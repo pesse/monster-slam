@@ -13,9 +13,12 @@
   tippen; nach einer Übersetzung zeigt die Auflösung die Lexikonform mit, etwa den
   Genitiv und das Genus.
 - **Französisch** fragt bei den unregelmäßigen Verben die Konjugation ab: das Präsens
-  für eine Person („Präsens, nous") oder das Passé composé mit *je*. Du kannst die
-  Person mitschreiben („nous recevons") oder nur das Verb („recevons"). Akzente musst
-  du nicht tippen, die richtige Schreibweise wird dir aber gleich gezeigt.
+  für eine Person („Präsens, nous"), das Passé composé und den Conditionnel mit *je*.
+  Reflexive Verben fragen das Passé composé ab, weil sie es mit *être* bilden („je me
+  suis concentré"). Den Conditionnel gibt es ab der Partie, die ihn im Buch einführt. Die
+  Verben, die du vorher gelernt hast, üben ihn in einem Bonus. Du kannst die Person
+  mitschreiben („nous recevons") oder nur das Verb („recevons"). Akzente musst du nicht
+  tippen, die richtige Schreibweise wird dir aber gleich gezeigt.
 - **Der farbige Rand** eines Monsters und seines Wortschilds zeigt die Wortart, auch die
   Schrift auf dem Schild hat diese Farbe. Die Legende am unteren Bildrand sagt, welche
   Farbe was bedeutet (zum Beispiel Nomen, Verb, Adjektiv). Das hilft, wenn ein Wort

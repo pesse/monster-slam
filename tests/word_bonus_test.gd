@@ -101,3 +101,27 @@ func test_a_bonus_word_can_stand_in_a_second_bonus() -> void:
 	assert_array(_ids(ContentRegistry.lexemes_scoped([BOOK + "/2"], []))).not_contains([twice])
 	assert_array(_tasks([auftakt])).contains(["translate:de_to_fr:" + twice])
 	ContentRegistry.lexemes.erase(twice)
+
+
+## Ein unregelmäßiges Verb im Wort-Bonus zählt seine Formen mit, aber nicht die, die das Buch
+## später lehrt: Die stehen in ihrem eigenen Bonus (ADR 0012 Punkt 5, ADR 0013 Punkt 5).
+func test_a_form_taught_later_counts_in_its_own_bonus_not_in_the_word_bonus() -> void:
+	var verb := "zz-lex.fr.test.sourire"
+	var now := "zz-form.fr.test.sourire.pc"
+	var later := "zz-form.fr.test.sourire.cond"
+	ContentRegistry.lexemes[verb] = {"id": verb, "language": "fr", "type": "verb",
+			"irregular": true, "book": BOOK, "unit": 1, "bonus": "zz-thema",
+			"lemma_fr": "sourire", "lemma_de": "lächeln"}
+	ContentRegistry.lexeme_forms[now] = {"id": now, "lexeme_id": verb, "language": "fr",
+			"form_type": "fr_passe_compose", "value": "j'ai souri"}
+	ContentRegistry.lexeme_forms[later] = {"id": later, "lexeme_id": verb, "language": "fr",
+			"form_type": "fr_conditionnel", "value": "je sourirais", "unit": 1, "part": 2}
+	_reindex()
+	var word_bonus: Dictionary = ContentRegistry.bonuses()[BONUS]
+	var form_bonus: Dictionary = ContentRegistry.bonuses()["bonus:%s/1/2/fr_conditionnel" % BOOK]
+	assert_array(word_bonus["task_ids"]).contains(["conjugation:%s:fr_passe_compose" % verb])
+	assert_array(word_bonus["task_ids"]).not_contains(["conjugation:%s:fr_conditionnel" % verb])
+	assert_array(form_bonus["task_ids"]).contains_exactly(["conjugation:%s:fr_conditionnel" % verb])
+	ContentRegistry.lexemes.erase(verb)
+	ContentRegistry.lexeme_forms.erase(now)
+	ContentRegistry.lexeme_forms.erase(later)

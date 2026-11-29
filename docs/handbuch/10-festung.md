@@ -91,8 +91,8 @@ nicht mit lauter alten Wörtern vollläuft, stehen diese Aufgaben in einem eigen
 diese Formen ab, zählt seine eigenen Aufgaben und hat keinen Einfluss auf die Festung.
 „Gesamt“ spielt die Boni der Unit mit. In der Statistik steht jeder Bonus unter seiner
 Unit. Ein Bonus kann auch zusätzliche Vokabeln bringen, etwa eine Seite aus einem anderen
-Buch: Dann fragt er diese Wörter in beide Richtungen ab, und auch sie zählen nicht zur
-Festung.
+Buch oder die Grundverben aus früheren Bänden: Dann fragt er diese Wörter in beide Richtungen
+ab, bei Verben auch ihre Formen, und auch sie zählen nicht zur Festung.
 
 **Sätze aus dem Buch.** Manche Lehrkräfte fragen auch die Beispielsätze im
 Vokabelverzeichnis ab, also die dritte Spalte. Dafür hat jede Unit einen Bonus „Sätze aus dem

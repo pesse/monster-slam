@@ -40,6 +40,7 @@ const FORM_LABELS := {
 	"fr_pres_2pl": "Präsens, vous",
 	"fr_pres_3pl": "Präsens, ils/elles",
 	"fr_passe_compose": "Passé composé, je",
+	"fr_conditionnel": "Conditionnel, je",
 	"la_dat_sg": "Dat. Sg.",
 	"la_acc_sg": "Akk. Sg.",
 	"la_abl_sg": "Abl. Sg.",

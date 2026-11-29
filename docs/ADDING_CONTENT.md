@@ -111,10 +111,16 @@ Ids `lex.fr.<buch>.…` und Dateien `fr_<buch>_unit<n>.json`. Die Aufgaben stehe
   `assets/maps/<buch>/map.json` (`BookNaming`).
 - Formen (`fr_*`) erst, wenn die Unit sie lernen lässt, samt Label in
   `TaskResolver.FORM_LABELS` und einer Definition in `fr_basics.json`. Konjugiert werden
-  nur die unregelmäßigen Verben, mit Präsens und Passé composé nach ADR 0008, Punkt 7.
-  Regelmäßige bekommen keine Formen, auch nicht *-ir* wie *finir*, *-dre* wie *attendre*
-  und *-er* mit Stammwechsel (*gérer*, *effacer*), selbst wenn das Buch „wird wie …
-  konjugiert" dazuschreibt.
+  die unregelmäßigen Verben, mit Präsens, Passé composé und Conditionnel nach ADR 0008,
+  Punkt 7 samt Nachtrag. Der Conditionnel trägt `unit`/`part` der lehrenden Partie, wenn
+  das Verb früher steht. Regelmäßige Verben bekommen nur dann eine Form, wenn sie das
+  Passé composé mit *être* bilden (reflexiv oder ein Verb der Bewegung). Diese eine Form
+  ist das Passé composé, und das Verb trägt `irregular: true`. Sonst bekommen sie keine
+  Formen, auch nicht *-ir* wie *finir*, *-dre* wie *attendre* und *-er* mit Stammwechsel
+  (*gérer*, *effacer*), selbst wenn das Buch „wird wie … konjugiert" dazuschreibt.
+- Verben früherer Bände stehen im Wort-Bonus `grundverben`
+  (`fr_<buch>_unit<n>_grundverben.json`) nur mit Passé composé und, bei unregelmäßigem
+  Stamm, Conditionnel.
 
 **Zusätzliche Vokabeln zu einer Unit** (Wort-Bonus, ADR 0013), etwa eine Seite aus einem
 anderen Band: eigene Datei `fr_<buch>_unit<n>_bonus.json`, jedes Lexem mit `book`, `unit`

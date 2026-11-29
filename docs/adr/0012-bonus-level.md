@@ -30,6 +30,8 @@ Festungsstufe.
    Formen) und das Perfekt aus Lektion 11 (Abschnitt 2, 68 Formen, auch die der Verben
    aus Lektion 7–10). Englisch und Französisch tragen keine Lektion an ihren Formen und
    haben keinen Bonus.
+   *Nachtrag 2026-11-29:* Französisch hat seitdem einen Bonus, den Conditionnel aus
+   Dossier 1, Partie B (ADR 0008, Nachtrag zu Punkt 7).
 3. **Die lehrende Lektion holt keine Wiederholung mehr** (ersetzt ADR 0011 Punkt 3).
    `lexemes_for_run` bringt nur die eigenen Wörter der Lektion. Lektion 11 übt das
    Perfekt an den eigenen Verben, die älteren Verben üben es im Bonus. ADR 0011 Punkt 2

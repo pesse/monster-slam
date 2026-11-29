@@ -29,6 +29,10 @@ ADR 0012 kennt Boni nur für Formen.
    beiden Übersetzungsrichtungen, bei einem unregelmäßigen Verb dazu seine Formaufgaben
    — dieselbe Regel, nach der ein Wort gemeistert ist. Die Festung im Bonus-Lauf ist die
    seiner Unit, auch wenn Wörter aus `also_bonus` aus anderen Units stammen.
+   *Nachtrag 2026-11-29:* Eine Form, die selbst in einem Bonus steht (ADR 0012), zählt
+   nicht zum Wort-Bonus ihres Wortes, wie sie auch nicht zu seiner Meisterung zählt.
+   Das betrifft zum Beispiel den Conditionnel eines Verbs aus dem Auftakt (ADR 0008,
+   Nachtrag zu Punkt 7).
 
 ## Folgen
 

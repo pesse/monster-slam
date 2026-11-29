@@ -289,7 +289,8 @@ func _index_word_bonuses(resolver: TaskResolver) -> void:
 		if bool(lexeme.get("irregular", false)):
 			var form_types := {}
 			for form in lexeme_forms.values():
-				if str(form.get("lexeme_id", "")) == lexeme_id:
+				if str(form.get("lexeme_id", "")) == lexeme_id \
+						and not _bonus_of_form.has(str(form.get("id", ""))):
 					form_types[str(form.get("form_type", ""))] = true
 			task_ids.append_array(_form_task_ids(resolver, lexeme, form_types))
 		for key in keys:

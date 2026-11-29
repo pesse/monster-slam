@@ -56,6 +56,28 @@ Gespielt wird am Lehrbuch *À plus!* entlang, zunächst ohne Bosskampf.
    nicht-reflexive Form mit Subjekt aussähe. Mit *être* trägt das Passé composé beide
    Genera. Die Formen stammen aus der Grammatik, nicht aus dem Buch: Das Buch nennt nur
    für einen Teil der Verben die Konjugation und verweist sonst auf „wird wie … konjugiert".
+
+   **Nachtrag 2026-11-29: Hilfsverb und Conditionnel.** Anlass waren Heftübungen der
+   Klasse 10: *j'avais rentré*, *je m'étais intéresser*, *nous pouvions* statt
+   *pourrions*. Die Fehler lagen bei Formen von Grundverben, nicht im Wortschatz.
+   - **Passé composé auch für Verben mit *être*:** Jedes reflexive Verb und jedes Verb,
+     das das Passé composé mit *être* bildet, bekommt `fr_passe_compose`, auch wenn es
+     regelmäßig ist. Welches Hilfsverb ein Verb nimmt, lernt man mit dem Wort. Folgt ein
+     Objekt (*se casser qc*), wird das Partizip nicht angeglichen und hat nur eine Form.
+   - **Neue Form `fr_conditionnel`** (*je*, mit und ohne Subjekt) für die unregelmäßigen
+     Verben. Sie trägt die Lektion, die den Conditionnel lehrt (*À plus!*: Dossier 1,
+     Partie B, ADR 0011). Ältere Verben üben sie in einem Bonus (ADR 0012). Nur die 1.
+     Person, denn die Endungen sind die des Imparfait. Unregelmäßig ist nur der Stamm,
+     und sechs Personen je Verb verdrängten die Vokabeln (ADR 0009, Nachtrag 6).
+   - **Wort-Bonus `grundverben`** (ADR 0013) zu der Unit, die den Conditionnel lehrt:
+     Verben früherer Bände, die man für Passé composé und Conditionnel braucht. Das sind
+     die mit unregelmäßigem Stamm (*avoir*, *être*, *aller*, *faire*, *pouvoir* …) und
+     die Verben der Bewegung mit *être* (*rentrer*, *tomber*, *naître* …). Sie haben nur
+     diese beiden Formen und kein Präsens, das seit Band 1 sitzt. Den Conditionnel
+     bekommen nur Verben mit unregelmäßigem Stamm. Unpersönliche Verben (*falloir*)
+     fehlen, weil es keine Form mit *je* gibt.
+   - Wer Formen hat, trägt `irregular: true` (ADR 0009, Punkt 2), auch ein regelmäßiges
+     reflexives Verb. Damit ist das Wort erst mit seinem Passé composé gemeistert.
 8. **Jedes Buch nennt seine Ebenen selbst.** Intern bleiben es Unit und Teil, als Zahlen.
    Was dasteht, kommt aus `naming` in `assets/maps/<book>/map.json` (`BookNaming`):
    *À plus!* zeigt „Dossier 2 · Partie A" (Teile als Buchstaben), Latein „Abschnitt 2 ·
