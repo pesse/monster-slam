@@ -69,19 +69,26 @@ func refresh(loud := false) -> void:
 	message = ""
 	_set_state(State.LOADING)
 
-	var response := await _fetch("%s/index.json" % release_base)
+	var problem := await _load_index()
 	_busy = false
-	if not response["error"].is_empty():
-		_fail_refresh(response["error"], loud)
+	if not problem.is_empty():
+		_fail_refresh(problem, loud)
 		return
-	if response["body"].size() > MAX_INDEX_BYTES:
-		_fail_refresh("Pack-Verzeichnis unplausibel groß — verworfen.", loud)
-		return
+	_retire_missing()
+	rebuild()
+	_set_state(State.READY)
 
+
+## Holt das Verzeichnis nach `_entries`; "" bei Erfolg, sonst der Grund.
+func _load_index() -> String:
+	var response := await _fetch("%s/index.json" % release_base)
+	if not response["error"].is_empty():
+		return response["error"]
+	if response["body"].size() > MAX_INDEX_BYTES:
+		return "Pack-Verzeichnis unplausibel groß — verworfen."
 	var parsed: Variant = JSON.parse_string(response["body"].get_string_from_utf8())
 	if not parsed is Dictionary or not (parsed as Dictionary).has("packs"):
-		_fail_refresh("Pack-Verzeichnis unlesbar.", loud)
-		return
+		return "Pack-Verzeichnis unlesbar."
 
 	_entries.clear()
 	var listed: Array = (parsed as Dictionary)["packs"]
@@ -90,9 +97,7 @@ func refresh(loud := false) -> void:
 	for entry in listed + (companions if companions is Array else []):
 		if entry is Dictionary and not str(entry.get("id", "")).is_empty():
 			_entries[str(entry["id"])] = entry
-	_retire_missing()
-	rebuild()
-	_set_state(State.READY)
+	return ""
 
 
 ## Deinstalliert Packs, die das Verzeichnis nicht mehr führt; `rebuild()` sähe sie nicht,
@@ -227,7 +232,10 @@ func install_many(ids: Array, adopt := false) -> void:
 	_set_state(State.READY)
 
 
-func _install_one(pack: PackStatus, adopt: bool) -> PackInstaller.Summary:
+## `retry`: bei falscher Prüfsumme einmal mit frisch geholtem Verzeichnis neu laden. Beim
+## Veröffentlichen tauscht das Transport-Repo Packs und Verzeichnis nacheinander aus, und ein
+## Verzeichnis von kurz davor nennt dann die alte Prüfsumme.
+func _install_one(pack: PackStatus, adopt: bool, retry := true) -> PackInstaller.Summary:
 	var summary := PackInstaller.Summary.new()
 
 	# Zweite Sicherung neben APP_OUTDATED, falls die Oberfläche die Sperre übergeht.
@@ -250,7 +258,13 @@ func _install_one(pack: PackStatus, adopt: bool) -> PackInstaller.Summary:
 		return summary
 
 	if not Digest.equal(Digest.of_file(raw_path), pack.sha256):
-		summary.error = "Prüfsumme weicht ab — Download verworfen."
+		if retry and (await _load_index()).is_empty():
+			rebuild()
+			var fresh := find(pack.id)
+			if fresh != null:
+				return await _install_one(fresh, adopt, false)
+		summary.error = "Prüfsumme weicht ab — Download verworfen. Vielleicht werden die " \
+				+ "Inhalte gerade neu veröffentlicht: in ein paar Minuten noch einmal versuchen."
 		return summary
 
 	var zip_path := raw_path

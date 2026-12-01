@@ -1211,6 +1211,13 @@ Zwei Kanäle, weil die beiden Dinge unterschiedlich groß und unterschiedlich h�
 neue Vokabeln dürfen nicht 120 MB kosten, und ein Fehler im Content-Kanal darf die
 installierte App nicht beschädigen.
 
+**Veröffentlichen ist nicht atomar.** Der Content-Kanal ersetzt erst die Packs, dann das
+Verzeichnis; ein Verzeichnis von kurz davor nennt alte Prüfsummen. Deshalb holt
+`ContentService` bei falscher Prüfsumme einmal ein frisches Verzeichnis und lädt neu. Im
+App-Kanal bleibt die vorige Fassung `latest`, bis das neue Release Dateien und
+`latest.json` trägt (`hold-latest` in `release.yml`, `tools/release/latest_tag.sh`); ein
+gescheiterter Build lässt so die alte Fassung angeboten.
+
 **Versions-Tor in beide Richtungen** (`SemVer`, `PackStatus`): ein Pack nennt
 `minVersion` — ist die App älter, wird der Pack als `APP_OUTDATED` blockiert (kein
 Zugangscode hebt das auf), und der App-Kanal wird zum Update gedrängt. Umgekehrt nervt ein
