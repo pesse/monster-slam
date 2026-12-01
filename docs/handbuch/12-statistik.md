@@ -89,6 +89,7 @@ aus „Runde vorbereiten“. Die Themen-Auswahl wird dabei bewusst nicht mitgere
 
 Bei Latein stehen unter den Units zwei Tabellen, **Deklination** und **Konjugation**: Zeilen
 sind die Fälle bzw. Personen, Spalten die Klassen (a, o, 3. …), in jedem Feld die Endung.
+Bei Französisch gibt es eine Tabelle, das Präsens der Verben auf *-er*.
 Die Farbe zeigt ihren Stand: **grün** sitzt, **rot bis gelb** wird gerade gelernt, **grau**
 noch nicht geübt. **Blass** ist, was nicht abgefragt wird: kein Wort deiner Auswahl trägt
 die Endung (Perfekt- und Plusquamperfekt-Endungen erst ab der Lektion mit dem Perfekt), oder sie steht schon in

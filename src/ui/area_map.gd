@@ -26,12 +26,21 @@ const BossFight := preload("res://src/battle/boss_fight.gd")
 @onready var _discard_run: Button = %DiscardRunButton
 ## Bei „Gesamt“: ob die Sätze aus dem Buch mitkommen (RunRequest.want_examples, ADR 0026).
 @onready var _examples: Button = %ExamplesToggle
-## Was ein Level abfragt: Grundformen, Deklinationen je Gruppe, Konjugationen je Zeit
-## (RunRequest.want_content).
+## Was ein Level abfragt: die Wörter, ihre Formen je Zeit, im Lateinischen die Deklinationen
+## je Gruppe (RunRequest.want_content, WaveGenerator.CONTENT_PARTS).
 @onready var _content: CheckMenu = %ContentPick
 ## Am Boss-Ort fragt „Spielen“, welcher Boss, wenn die Unit beide hergibt (ADR 0023).
 @onready var _boss_choice: BossChoice = %BossChoice
 @onready var _confirm: ConfirmDialog = %Confirm
+
+## Überschrift über den Zeiten der Abfragewahl je Sprache.
+const VERB_HEADINGS := {"la": "Konjugationen", "fr": "Konjugation", "en": "Verbformen"}
+## Beschriftung der Teile der Abfragewahl (WaveGenerator.CONTENT_PARTS); die lateinische
+## Deklination nennt LatinMorphology.group_label.
+const PART_LABELS := {"pres": "Präsens", "impf": "Imperfekt", "perf": "Perfekt",
+		"pqp": "Plusquamperfekt", "imp": "Imperativ", "passe_compose": "Passé composé",
+		"conditionnel": "Conditionnel", "past_simple": "Simple Past",
+		"past_participle": "Past Participle"}
 
 var _levels: Array = []
 ## Die markierten Orte (Schlüssel aus MapLevel.levels_for), in Spielreihenfolge.
@@ -131,38 +140,49 @@ func _hint_examples() -> void:
 
 
 func _setup_content_pick() -> void:
-	var options: Array = [{"text": "Grundformen", "value": WaveGenerator.CONTENT_WORDS},
-			{"heading": "Deklinationen"}]
-	for group in WaveGenerator.CONTENT_DECL:
-		options.append({"text": LatinMorphology.group_label(group), "value": group})
-	options.append({"heading": "Konjugationen"})
-	for table in WaveGenerator.CONTENT_CONJ:
-		options.append({"text": LatinMorphology.TABLE_LABELS[table], "value": table})
-	_content.set_options(options)
-	_content.set_values(RunRequest.wanted_content())
+	var language := ContentRegistry.book_language(MapSelection.book)
+	_content.set_options(content_options(language))
+	_content.set_values(RunRequest.wanted_content(MapSelection.book))
 	_content.changed.connect(func() -> void:
-		RunRequest.want_content(_content.values())
+		RunRequest.want_content(MapSelection.book, _content.values())
 		_select(_selected))
 	Hints.attach(_content, "Was abgefragt wird",
-			"Grundformen sind die Wörter mit Genitiv, Genus und Stammformen, die übrigen "
-					+ "Einträge die Endungen je Deklination und je Zeit. Grau ist, was dieses Level "
-					+ "noch nicht hat.",
+			("Grundformen sind die Wörter mit Genitiv, Genus und Stammformen, die übrigen "
+					+ "Einträge die Endungen je Deklination und je Zeit." if language == "la"
+					else "Vokabeln sind die Wörter, die übrigen Einträge ihre Formen je Zeit.")
+					+ " Grau ist, was dieses Level noch nicht hat.",
 			"Umschalten geht jederzeit, auch in einem begonnenen Lauf.")
 
 
-## Die Wahl steht nur, wo ein Wort des Levels Endungen trägt; nicht beim Boss. Gesperrt ist,
-## wofür das Level keinen Träger hat (Perfekt vor seiner Lektion).
+## Die Einträge der Abfragewahl einer Sprache (CheckMenu), mit Zwischenüberschriften.
+static func content_options(language: String) -> Array:
+	var out: Array = []
+	var heading := ""
+	for part: String in WaveGenerator.content_parts(language):
+		if part == WaveGenerator.CONTENT_WORDS:
+			out.append({"text": "Grundformen" if language == "la" else "Vokabeln", "value": part})
+			continue
+		var group := "Deklinationen" if part.begins_with("decl.") \
+				else str(VERB_HEADINGS.get(language, "Formen"))
+		if group != heading:
+			heading = group
+			out.append({"heading": heading})
+		out.append({"text": LatinMorphology.group_label(part) if part.begins_with("decl.")
+				else str(PART_LABELS.get(part, part)), "value": part})
+	return out
+
+
+## Die Wahl steht nur, wo das Level mehr als eine Art Aufgaben hat; nicht beim Boss. Gesperrt
+## ist, was das Level nicht hat (Perfekt vor seiner Lektion).
 func _show_content_pick(level: Dictionary) -> void:
-	var scope := RunRequest.level_scope(level, false) if not level.is_empty() else []
-	var present := Endings.present_units(ContentRegistry.lexemes_scoped(scope, []), scope) \
-			if not level.is_empty() else {}
-	_content.visible = not level.is_empty() and str(level["kind"]) != MapLevel.KIND_BOSS \
-			and not present.is_empty()
-	var parts := {}
-	for unit in present:
-		parts[LatinMorphology.content_part(unit)] = true
-	_content.disable_values(WaveGenerator.CONTENT_ALL.filter(func(part):
-		return part != WaveGenerator.CONTENT_WORDS and not parts.has(part)))
+	var present := {}
+	if not level.is_empty() and str(level["kind"]) != MapLevel.KIND_BOSS:
+		present = WaveGenerator.new().content_present(
+				{"scope": RunRequest.level_scope(level, false)})
+	_content.visible = present.size() > 1
+	_content.disable_values(WaveGenerator.content_parts(
+			ContentRegistry.book_language(MapSelection.book)).filter(func(part):
+		return not present.has(part)))
 
 
 ## Hat das Level nichts von dem, was die Abfragewahl will? Keine Wahl heißt alles.

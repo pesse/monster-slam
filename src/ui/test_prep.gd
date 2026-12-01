@@ -184,20 +184,22 @@ func _build_ending_rows(order: int) -> void:
 	var present := Endings.present_units(ContentRegistry.lexemes_scoped([_book], []), [])
 	if present.is_empty():
 		return
-	var groups := LatinMorphology.all_groups()
+	var language := Endings.main_language(present)
+	var morph := Endings.morphology(language)
+	var groups: Array = morph.all_groups()
 	for i in groups.size():
 		var group: String = groups[i]
-		var units := LatinMorphology.units_of_group(group).filter(func(u): return present.has(u))
+		var units: Array = morph.units_of_group(group).filter(func(u): return present.has(u))
 		if units.is_empty():
 			continue
 		var done := units.filter(func(u):
-			return PlayerProgress.is_mastered(Endings.learnable_id("la", u))).size()
+			return PlayerProgress.is_mastered(Endings.learnable_id(language, u))).size()
 		var kind := "Deklination" if group.begins_with("decl.") else "Konjugation"
 		order += 1
 		_rows.append({
 			"kind": "ending", "id": group, "unit": 0, "place": "endings/" + kind,
 			"place_label": "Endungen · " + kind, "type": ENDING_TYPE,
-			"foreign": "◆ " + LatinMorphology.group_label(group),
+			"foreign": "◆ " + str(morph.group_label(group)),
 			"german": "%d Endungen" % units.size(),
 			"order": [ENDING_ORDER, 0, i, order],
 			"state": STATE_MASTERED if done == units.size() else STATE_UNSURE,

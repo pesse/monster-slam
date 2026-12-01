@@ -31,6 +31,9 @@ const DEFINITIONS := {
 	"zz-def.ending.pqp": {"ending_table": "pqp", "allowed_types": ["verb"]},
 }
 
+## Die Konjugationsteile der lateinischen Abfragewahl.
+const CONJ := ["pres", "impf", "perf", "pqp", "imp"]
+
 var _saved_definitions := {}
 
 
@@ -180,7 +183,7 @@ func test_the_table_shows_the_state_of_each_ending() -> void:
 	var present := Endings.present_units(ContentRegistry.lexemes_scoped([BOOK + "/1/1"], []),
 			[BOOK + "/1/1"])
 	var mastered := Endings.learnable_id("la", "decl.3.gen_pl")
-	var sheet := EndingTable.sheet("decl", present,
+	var sheet := EndingTable.sheet("la", "decl", present,
 			func(id): return 0.9 if id == mastered else -1.0, func(id): return id == mastered)
 	var gen_pl: Dictionary = sheet["rows"][5]
 	assert_str(gen_pl["label"]).is_equal("Gen. Pl.")
@@ -197,12 +200,12 @@ func test_the_table_shows_the_state_of_each_ending() -> void:
 ## Die Abfragewahl der Karte: ohne Grundformen nur Endungen, ohne Deklinationen keine Fälle.
 func test_a_level_asks_only_what_was_chosen() -> void:
 	var scope := [BOOK + "/1/1"]
-	var only_conj := _candidates({"scope": scope, "content": WaveGenerator.CONTENT_CONJ})
+	var only_conj := _candidates({"scope": scope, "content": CONJ})
 	assert_array(only_conj).is_not_empty()
 	for c in only_conj:
-		assert_array(WaveGenerator.CONTENT_CONJ).contains([WaveGenerator.content_of(c["definition"])])
+		assert_array(CONJ).contains([WaveGenerator.content_of(c["definition"])])
 	var no_decl := _units({"scope": scope,
-			"content": [WaveGenerator.CONTENT_WORDS] + WaveGenerator.CONTENT_CONJ})
+			"content": [WaveGenerator.CONTENT_WORDS] + CONJ})
 	assert_array(no_decl.filter(func(u): return str(u).begins_with("decl."))).is_empty()
 	assert_array(no_decl).contains(["pres.cons.3pl"])
 
@@ -229,12 +232,13 @@ func test_a_level_asks_single_declensions() -> void:
 ## Grundformen: ohne Endungen fragt ein Level auch dūc nicht.
 func test_a_written_out_cell_counts_to_its_table() -> void:
 	var forms := func(form_type: String) -> Dictionary:
-		return {"task_type": "forms", "requires_form": form_type}
+		return {"language": "la", "task_type": "forms", "requires_form": form_type}
 	assert_str(WaveGenerator.content_of(forms.call("la_imp_sg"))).is_equal("imp")
 	assert_str(WaveGenerator.content_of(forms.call("la_dat_pl"))).is_equal("decl")
 	assert_bool(WaveGenerator.content_wanted("decl", ["decl.u"])).is_true()
 	assert_bool(WaveGenerator.content_wanted("decl", ["impf"])).is_false()
 	assert_bool(WaveGenerator.content_wanted("imp", ["imp"])).is_true()
+	assert_bool(WaveGenerator.content_wanted("imp", [])).is_true()
 	for form_type in ["la_genitive", "la_present_1sg", "la_perfect", "la_gender", "la_ppp", ""]:
 		assert_str(WaveGenerator.content_of(forms.call(form_type))).is_equal(WaveGenerator.CONTENT_WORDS)
 	assert_str(WaveGenerator.content_of({"task_type": "translate"})).is_equal(WaveGenerator.CONTENT_WORDS)

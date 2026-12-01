@@ -8,5 +8,6 @@
   { "id": "def.conj.fr_pres_2pl", "language": "fr", "task_type": "conjugation", "direction": "fr", "requires_form": "fr_pres_2pl", "allowed_types": ["verb"], "difficulty": 2 },
   { "id": "def.conj.fr_pres_3pl", "language": "fr", "task_type": "conjugation", "direction": "fr", "requires_form": "fr_pres_3pl", "allowed_types": ["verb"], "difficulty": 2 },
   { "id": "def.conj.fr_passe_compose", "language": "fr", "task_type": "conjugation", "direction": "fr", "requires_form": "fr_passe_compose", "allowed_types": ["verb"], "difficulty": 3 },
-  { "id": "def.conj.fr_conditionnel", "language": "fr", "task_type": "conjugation", "direction": "fr", "requires_form": "fr_conditionnel", "allowed_types": ["verb"], "difficulty": 3 }
+  { "id": "def.conj.fr_conditionnel", "language": "fr", "task_type": "conjugation", "direction": "fr", "requires_form": "fr_conditionnel", "allowed_types": ["verb"], "difficulty": 3 },
+  { "id": "def.ending.fr_pres", "language": "fr", "task_type": "ending", "direction": "fr", "ending_table": "pres", "allowed_types": ["verb"], "difficulty": 2 }
 ]

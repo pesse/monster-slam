@@ -14,6 +14,8 @@
   Genitiv und das Genus.
 - **Französisch** fragt bei den unregelmäßigen Verben die Konjugation ab: das Präsens
   für eine Person („Präsens, nous"), das Passé composé und den Conditionnel mit *je*.
+  Regelmäßige Verben auf *-er* fragen ab und zu ihre Präsensendung („parler → Präsens,
+  nous"); gelernt wird dabei die Endung, nicht das Wort.
   Reflexive Verben fragen das Passé composé ab, weil sie es mit *être* bilden („je me
   suis concentré"). Den Conditionnel gibt es ab der Partie, die ihn im Buch einführt. Die
   Verben, die du vorher gelernt hast, üben ihn in einem Bonus. Du kannst die Person

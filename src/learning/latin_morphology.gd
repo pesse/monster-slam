@@ -5,6 +5,7 @@ extends RefCounted
 ## 1. Person und Perfekt und kennt weder Registry noch Lernstand.
 ##
 ## Eine Zelle ist { cell: "<tabelle>.<zelle>", form, unit: "<tabelle>.<klasse>.<zelle>" }.
+## Dieselbe Schnittstelle hat FrenchMorphology (Endings.morphology).
 
 const TABLES := ["decl", "pres", "impf", "imp", "perf", "pqp"]
 ## Tabellen, die alle Klassen gleich bilden, aus dem Perfektstamm.
@@ -81,6 +82,10 @@ const CONJ_LABELS := {"a": "a-Konjugation", "e": "e-Konjugation", "i": "i-Konjug
 		"cons": "kons. Konjugation", "mixed": "gemischte Konjugation"}
 const TABLE_LABELS := {"decl": "Deklination", "pres": "Präsens", "impf": "Imperfekt",
 		"imp": "Imperativ", "perf": "Perfekt", "pqp": "Plusquamperfekt"}
+## Spaltenköpfe der Endungstabellen: Klasse -> kurz. Die Hinweiskarte nennt den vollen Namen.
+const DECL_COLUMNS := {"a": "a", "o": "o", "o_n": "o, n.", "3": "3.", "3_n": "3., n.",
+		"3_i": "3., i", "3_in": "3., i, n.", "u": "u", "e": "e"}
+const CONJ_COLUMNS := {"a": "a", "e": "e", "i": "i", "cons": "kons.", "mixed": "gem."}
 const CELL_LABELS := {
 	"gen_sg": "Gen. Sg.", "dat_sg": "Dat. Sg.", "acc_sg": "Akk. Sg.", "abl_sg": "Abl. Sg.",
 	"nom_pl": "Nom. Pl.", "gen_pl": "Gen. Pl.", "dat_pl": "Dat. Pl.", "acc_pl": "Akk. Pl.",
@@ -370,8 +375,27 @@ static func all_groups() -> Array:
 	return out
 
 
-## Was eine Lerneinheit in der Abfragewahl der Karte ist (WaveGenerator.CONTENT_ALL): die
+## Was eine Lerneinheit in der Abfragewahl der Karte ist (WaveGenerator.CONTENT_PARTS): die
 ## Deklination je Gruppe („decl.3"), die Konjugation je Tabelle („impf").
 static func content_part(unit: String) -> String:
 	var table := unit.get_slice(".", 0)
 	return group_of(unit) if table == "decl" else table
+
+
+## Was als Antwort zählt: nur die Form.
+static func answers(_cell: String, form: String) -> Array:
+	return [form]
+
+
+## Die Tabellen einer Art in Endings-Sheets: „decl" oder „conj".
+static func sheet_tables(kind: String) -> Array:
+	return ["decl"] if kind == "decl" else ["pres", "impf", "imp", "perf", "pqp"]
+
+
+## Spaltenköpfe einer Art: Klasse -> kurz.
+static func sheet_columns(kind: String) -> Dictionary:
+	return DECL_COLUMNS if kind == "decl" else CONJ_COLUMNS
+
+
+static func class_label(kind: String, cls: String) -> String:
+	return str(CLASS_LABELS[cls] if kind == "decl" else CONJ_LABELS[cls])

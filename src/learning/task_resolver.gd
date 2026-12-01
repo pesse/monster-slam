@@ -168,7 +168,8 @@ func describe_learnable(id: String) -> String:
 				return id
 			return "%s (Buchsatz %s)" % [Lexeme.foreign(lex), parts[2]]
 		Endings.TASK_TYPE:
-			return "Endung " + LatinMorphology.unit_label(parts[2])
+			var morph := Endings.morphology(parts[1])
+			return id if morph == null else "Endung " + morph.unit_label(parts[2])
 		_:
 			return id
 
@@ -280,13 +281,13 @@ func _resolve_example(definition: Dictionary, source: Dictionary, extra: Diction
 func _resolve_ending(definition: Dictionary, source: Dictionary, extra: Dictionary) -> Dictionary:
 	var carrier := _lexeme(extra.get("carrier_id", ""))
 	var cell := str(extra.get("cell", ""))
-	var form := Endings.form_of(carrier, cell)
-	if carrier.is_empty() or form.is_empty():
+	var answers := Endings.answers_of(carrier, cell) if not carrier.is_empty() else []
+	if answers.is_empty():
 		push_warning("TaskResolver: keine Endung '%s' an %s" % [cell, extra.get("carrier_id", "")])
 		return {}
 	var prompt := "%s → %s" % [Endings.head(carrier, cell.get_slice(".", 0), scope),
-			LatinMorphology.cell_label(cell)]
-	var task := _build(definition, source, prompt, [form], extra, _meaning_of(carrier))
+			Endings.morphology(Lexeme.language(carrier)).cell_label(cell)]
+	var task := _build(definition, source, prompt, answers, extra, _meaning_of(carrier))
 	task["carrier_id"] = str(carrier.get("id", ""))
 	return task
 

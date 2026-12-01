@@ -1,6 +1,6 @@
 class_name EndingTable
 extends VBoxContainer
-## Die lateinischen Endungen als Tabelle (ADR 0032): Zeilen sind Zellen, Spalten Klassen, in
+## Endungen als Tabelle (ADR 0032): Zeilen sind Zellen, Spalten Klassen, in
 ## jedem Feld die Endung, gefärbt nach ihrem Stand. Eine Endung, die mehrere Klassen gleich
 ## bilden, ist eine Lerneinheit und steht mit demselben Stand in jeder ihrer Spalten.
 
@@ -9,11 +9,6 @@ const PROGRESS := preload("res://src/learning/player_progress.gd")
 
 ## Breite der Zeilenbeschriftung (px), damit Deklination und Konjugation fluchten.
 const ROW_LABEL_WIDTH := 132
-
-## Spaltenköpfe: Klasse -> kurz. Die Hinweiskarte nennt den vollen Namen.
-const DECL_COLUMNS := {"a": "a", "o": "o", "o_n": "o, n.", "3": "3.", "3_n": "3., n.",
-		"3_i": "3., i", "3_in": "3., i, n.", "u": "u", "e": "e"}
-const CONJ_COLUMNS := {"a": "a", "e": "e", "i": "i", "cons": "kons.", "mixed": "gem."}
 
 ## Feldfarben (self_modulate auf weißem Grund): ohne Träger, ungeübt, Stand 0 % und knapp unter
 ## der Meisterung, gemeistert.
@@ -25,40 +20,40 @@ const COLOR_MASTERED := Color(0.22, 0.6, 0.32, 0.85)
 const COLOR_HEAD := Color(1, 1, 1, 0)
 
 
-## Die Tabelle einer Art ("decl" oder "conj"): { title, columns: [{text, hint}], rows: [{label,
-## cells: [{text, unit, state, confidence}]}] }. `present`: Endings.present_units;
-## `conf`: Confidence einer learnable_id, -1 ohne Record.
-static func sheet(kind: String, present: Dictionary, conf: Callable, is_mastered: Callable) -> Dictionary:
-	var columns: Dictionary = DECL_COLUMNS if kind == "decl" else CONJ_COLUMNS
+## Die Tabelle einer Art ("decl" oder "conj") in `language`: { title, columns: [{text, hint}],
+## rows: [{label, cells: [{text, unit, state, confidence}]}] }. `present`:
+## Endings.present_units; `conf`: Confidence einer learnable_id, -1 ohne Record.
+static func sheet(language: String, kind: String, present: Dictionary, conf: Callable,
+		is_mastered: Callable) -> Dictionary:
+	var morph := Endings.morphology(language)
+	var columns: Dictionary = morph.sheet_columns(kind) if morph != null else {}
 	var heads: Array = []
 	for cls in columns:
-		var full: String = LatinMorphology.CLASS_LABELS[cls] if kind == "decl" \
-				else LatinMorphology.CONJ_LABELS[cls]
-		heads.append({"text": columns[cls], "hint": full})
+		heads.append({"text": columns[cls], "hint": morph.class_label(kind, cls)})
 	var rows: Array = []
-	for table in (["decl"] if kind == "decl" else ["pres", "impf", "imp", "perf", "pqp"]):
-		var cells: Array = LatinMorphology.CELLS[table]
+	for table in (morph.sheet_tables(kind) if morph != null else []):
+		var cells: Array = morph.CELLS[table]
 		for i in cells.size():
-			var row := {"label": LatinMorphology.cell_label("%s.%s" % [table, cells[i]]), "cells": []}
+			var row := {"label": morph.cell_label("%s.%s" % [table, cells[i]]), "cells": []}
 			for cls in columns:
-				var unit := LatinMorphology.unit_at(table, cls, i)
-				var id := Endings.learnable_id("la", unit)
+				var unit: String = morph.unit_at(table, cls, i)
+				var id := Endings.learnable_id(language, unit)
 				var confidence := float(conf.call(id))
 				var state := "absent"
 				if present.has(unit):
 					state = "mastered" if is_mastered.call(id) else ("new" if confidence < 0.0 else "learning")
-				row["cells"].append({"text": LatinMorphology.ending_text(table, cls, i), "unit": unit,
+				row["cells"].append({"text": morph.ending_text(table, cls, i), "unit": unit,
 						"state": state, "confidence": confidence})
 			rows.append(row)
-	return {"title": LatinMorphology.TABLE_LABELS["decl"] if kind == "decl" else "Konjugation",
-			"columns": heads, "rows": rows}
+	return {"title": "Deklination" if kind == "decl" else "Konjugation", "columns": heads,
+			"rows": rows, "language": language}
 
 
 ## Gemeistert und gesamt über die Endungen in `present`, je Lerneinheit einmal.
 static func summary(present: Dictionary, is_mastered: Callable) -> Dictionary:
 	var done := 0
 	for unit in present:
-		if is_mastered.call(Endings.learnable_id("la", unit)):
+		if is_mastered.call(Endings.learnable_id(str(present[unit]), unit)):
 			done += 1
 	return {"done": done, "total": present.size()}
 
@@ -113,7 +108,8 @@ func show_sheet(table_sheet: Dictionary) -> void:
 		for cell in row["cells"]:
 			var box := _add(grid, str(cell["text"]), cell_color(cell),
 					"Hint" if cell["state"] == "absent" else "")
-			Hints.attach(box, LatinMorphology.unit_label(str(cell["unit"])), cell_note(cell))
+			Hints.attach(box, Endings.morphology(str(table_sheet["language"])).unit_label(
+					str(cell["unit"])), cell_note(cell))
 
 
 func _add(grid: GridContainer, text: String, color: Color, variation: String) -> PanelContainer:

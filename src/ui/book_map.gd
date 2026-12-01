@@ -72,7 +72,7 @@ func _setup_endings() -> void:
 	var count := EndingTable.summary(present, PlayerProgress.is_mastered)
 	button.text = "◆ Endungen · %d / %d" % [count["done"], count["total"]]
 	Hints.attach(button, "Endungen",
-			"Deklination und Konjugation als Tabelle: welche Endungen schon sitzen.",
+			"Die Endungen als Tabelle: welche schon sitzen.",
 			"Gezählt wird jede Endung einmal, auch wenn mehrere Klassen sie teilen.")
 	button.pressed.connect(func() -> void: EndingSheet.open(self, present))
 

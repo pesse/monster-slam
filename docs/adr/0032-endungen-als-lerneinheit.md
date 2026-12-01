@@ -141,7 +141,8 @@ Nomen, Infinitiv, 1. Person und Perfekt beim Verb.
 - Ein Tabellen-Boss für Latein, der eine ganze Tabelle am Stück verlangt.
 - Futur, Futur II, Passiv, Adjektive und Pronomen, Wortgruppen
   (*cum amīcō*, Übereinstimmung von Adjektiv und Nomen).
-- Endungen für Englisch und Französisch.
+- Endungen für Englisch; im Französischen alles außer dem Präsens der -er-Verben
+  (Nachtrag 2).
 
 ## Nachtrag 1 (2026-12-01): Plusquamperfekt und feinere Abfragewahl
 
@@ -164,3 +165,33 @@ Plusquamperfekt fehlte.
    Konjugationszelle mit ihrer Zeit.
 3. Was das Level nicht trägt (Perfekt vor seiner Lektion), ist in der Wahl gesperrt. Bleibt
    von der Wahl im Level nichts, ist „Spielen“ gesperrt und der Hinweis sagt warum.
+
+## Nachtrag 2 (2026-12-01): Französisches Präsens und Abfragewahl in jeder Sprache
+
+Damit die Karte in jedem Buch gleich funktioniert, gibt es die Abfragewahl auch für
+Englisch und Französisch, und Französisch bekommt Endungen.
+
+1. **Präsens der regelmäßigen -er-Verben** (`FrenchMorphology`, dieselbe Schnittstelle wie
+   `LatinMorphology`, `Endings.morphology`): eine Klasse `er`, sechs Lerneinheiten
+   `pres.er.1sg` … `pres.er.3pl`, Id `ending:fr:<einheit>`. Die Regel kennt *-ger*
+   (*jugeons*), *-cer* (*commençons*) und *é* → *è* vor stummer Endung (*préfère*). Kein
+   Träger ist, was sie nicht sicher bildet: *aller*, *-yer*, *e* vor einem Konsonanten
+   (*lever* → *lève*, aber *appeler* → *appelle*), reflexive Verben und Wendungen aus
+   mehreren Wörtern. Platzhalter und Präpositionen im Lemma (*pardonner (à qn)*) zählen
+   nicht. Eine Aufgabe zeigt „parler (à qn) → Präsens, nous“; getippt wird die Form mit oder
+   ohne Subjekt, wie bei den Formen der unregelmäßigen Verben (ADR 0008 Punkt 7). Ein Verb,
+   das sein Präsens ausgeschrieben trägt, ist kein Träger (Punkt 4). ADR 0008 bleibt: Ein
+   regelmäßiges Verb bekommt keine Formen, es trägt nur Endungen.
+2. **Abfragewahl je Sprache** (`WaveGenerator.CONTENT_PARTS`): Französisch Vokabeln,
+   Präsens, Passé composé, Conditionnel; Englisch Vokabeln, Simple Past, Past Participle.
+   Eine Formaufgabe gehört zu ihrer Zeit (`WaveGenerator.content_of`); das Präsens umfasst
+   die ausgeschriebenen Formen der unregelmäßigen Verben und die Endungen. Was ein Level
+   hat, rechnet `WaveGenerator.content_present` aus seinen Kandidaten; die Wahl steht, wo es
+   mehr als eine Art Aufgaben gibt.
+3. **Die Wahl gilt je Buch** (`RunRequest.want_content(book, …)`) und ist anfangs leer, also
+   alles. Vorher galt eine Wahl ohne Grundformen auch in einem Buch ohne Endungen, und der
+   Pool war leer.
+4. Tabellen (`EndingTable`, Buchkarte, Statistik) und „Für eine Arbeit üben“ nehmen die
+   Morphologie der Sprache; eine Auswahl über zwei Sprachen zeigt die mit den meisten
+   Endungen (`Endings.main_language`). Neue `task_definition` `def.ending.fr_pres`; eine
+   ältere App findet für Französisch keine Träger, `min_app_version` bleibt.

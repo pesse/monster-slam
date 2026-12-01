@@ -700,9 +700,11 @@ func _refresh_progress() -> void:
 	_fill_progress(_unit_list, units, "Keine Units im gewählten Bereich.")
 	var present := Endings.present_units(pool, UserSettings.selected_scope())
 	(%EndingSection as Control).visible = not present.is_empty()
+	# Eine Auswahl über zwei Sprachen zeigt die mit den meisten Endungen.
+	var language := Endings.main_language(present)
 	for table: EndingTable in [%DeclTable, %ConjTable]:
 		var kind := "decl" if table == %DeclTable else "conj"
-		var sheet := EndingTable.sheet(kind, present, PlayerProgress.confidence.bind(-1.0),
+		var sheet := EndingTable.sheet(language, kind, present, PlayerProgress.confidence.bind(-1.0),
 				PlayerProgress.is_mastered)
 		table.visible = EndingTable.has_present(sheet)
 		table.show_sheet(sheet)

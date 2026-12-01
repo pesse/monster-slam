@@ -1,6 +1,6 @@
 class_name EndingSheet
 extends Control
-## Overlay der Buchkarte: der Stand der lateinischen Endungen eines Buchs als Tabellen
+## Overlay der Buchkarte: der Stand der Endungen eines Buchs als Tabellen
 ## (EndingTable, ADR 0032). Esc oder das Kreuz schließen.
 
 const SCENE := preload("res://scenes/ui/ending_sheet.tscn")
@@ -22,8 +22,9 @@ func _ready() -> void:
 func fill(present: Dictionary) -> void:
 	var count := EndingTable.summary(present, PlayerProgress.is_mastered)
 	(%Summary as Label).text = "%d von %d Endungen gemeistert" % [count["done"], count["total"]]
+	var language := Endings.main_language(present)
 	for table: EndingTable in [%DeclTable, %ConjTable]:
-		var sheet := EndingTable.sheet("decl" if table == %DeclTable else "conj", present,
+		var sheet := EndingTable.sheet(language, "decl" if table == %DeclTable else "conj", present,
 				PlayerProgress.confidence.bind(-1.0), PlayerProgress.is_mastered)
 		table.visible = EndingTable.has_present(sheet)
 		table.show_sheet(sheet)

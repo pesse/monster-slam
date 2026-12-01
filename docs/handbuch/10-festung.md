@@ -106,14 +106,18 @@ das gesuchte Wort. Nach der Welle siehst du den Satz, wie er im Buch steht. Bei 
 kommen die Sätze mit, solange der Schalter „…“ neben „Spielen“ an ist; aus fragt Gesamt nur
 die Wörter ab. Umschalten darfst du jederzeit, auch in einem begonnenen Lauf.
 
-**Latein: Grundformen und Endungen.** In Latein fragen manche Monster statt einer Vokabel eine
-Endung ab, etwa „rēx, rēgis m → Abl. Pl.“. Mit dem Knopf „Alles ▾“ über „Spielen“ wählst
-du, was ein Level abfragt: Grundformen (die Wörter mit Genitiv, Genus und Stammformen),
-einzelne Deklinationen (a, o, 3., u, e), einzelne Zeiten (Präsens, Imperfekt, Perfekt,
-Plusquamperfekt, Imperativ) oder eine Mischung. Ohne Grundformen kommen nur Endungen. Wer
-etwa nur Imperfekt und Plusquamperfekt üben will, hakt genau die beiden an.
-Grau ist, was das Level noch nicht hat, etwa das Perfekt vor seiner Lektion. Auch
-das darfst du jederzeit umschalten. Unter „Für eine Arbeit üben“ stehen die Endungen ganz
+**Was ein Level abfragt.** Mit dem Knopf „Alles ▾“ über „Spielen“ wählst du, was ein Level
+abfragt. Ohne Haken kommt alles; jeder Haken grenzt ein. Wer etwa in Latein nur Imperfekt
+und Plusquamperfekt üben will, hakt genau die beiden an.
+- **Latein:** Grundformen (die Wörter mit Genitiv, Genus und Stammformen), einzelne
+  Deklinationen (a, o, 3., u, e) und einzelne Zeiten (Präsens, Imperfekt, Perfekt,
+  Plusquamperfekt, Imperativ). Manche Monster fragen statt einer Vokabel eine Endung ab,
+  etwa „rēx, rēgis m → Abl. Pl.“.
+- **Französisch:** Vokabeln, Präsens, Passé composé, Conditionnel.
+- **Englisch:** Vokabeln, Simple Past, Past Participle.
+
+Grau ist, was das Level noch nicht hat, etwa das Perfekt vor seiner Lektion. Die Wahl gilt
+je Buch. Auch sie darfst du jederzeit umschalten. Unter „Für eine Arbeit üben“ stehen die Endungen ganz
 oben in der Liste, je Deklination und Konjugation eine Zeile; der Filter „Wortarten“ →
 „Endungen“ zeigt nur sie.
 

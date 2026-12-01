@@ -171,7 +171,7 @@ func test_content_parts() -> void:
 	assert_str(MORPH.content_part("pqp.1sg")).is_equal("pqp")
 	for group in MORPH.all_groups():
 		for unit in MORPH.units_of_group(group):
-			assert_array(WaveGenerator.CONTENT_ALL).contains([MORPH.content_part(unit)])
+			assert_array(WaveGenerator.content_parts("la")).contains([MORPH.content_part(unit)])
 
 
 func test_form_types_of_written_out_cells() -> void:

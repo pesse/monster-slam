@@ -18,9 +18,9 @@ static var _first_person_wanted := false
 ## begonnenen Lauf (RunSave): Umschalten ändert nur, was ab jetzt kommt.
 static var _examples_wanted := true
 
-## Was ein Level abfragt (WaveGenerator.CONTENT_ALL); wie `_examples_wanted` nur für das,
-## was ab jetzt kommt.
-static var _content: Array = WaveGenerator.CONTENT_ALL.duplicate()
+## Was ein Level abfragt, je Buch (WaveGenerator.CONTENT_PARTS); fehlt oder leer heißt alles.
+## Wie `_examples_wanted` nur für das, was ab jetzt kommt.
+static var _content: Dictionary = {}
 
 ## Die Testliste (TestLists) eines Testlaufs, sonst leer. Er spielt genau ihre Wörter.
 static var _test: Dictionary = {}
@@ -87,13 +87,12 @@ static func wants_examples() -> bool:
 
 
 ## Leer heißt alles.
-static func want_content(content: Array) -> void:
-	_content = content.duplicate() if not content.is_empty() \
-			else WaveGenerator.CONTENT_ALL.duplicate()
+static func want_content(book: String, content: Array) -> void:
+	_content[book] = content.duplicate()
 
 
-static func wanted_content() -> Array:
-	return _content.duplicate()
+static func wanted_content(book: String) -> Array:
+	return Array(_content.get(book, [])).duplicate()
 
 
 ## Der Scope eines Levels; „Gesamt“ mit `examples` nimmt den Buchsatz-Bonus seiner Unit dazu.
@@ -164,7 +163,7 @@ static func tags() -> Array:
 
 
 ## Der Aufgaben-Pool des Wellenkampfs; ein Level spielt alle Aufgaben- und Wortarten, auf
-## Wunsch ohne Wörter oder ohne eine Art Endungen (want_content).
+## Wunsch nur mit einem Teil der Wörter, Formen und Endungen (want_content).
 static func task_pool() -> Dictionary:
 	if is_test():
 		return {
@@ -184,7 +183,7 @@ static func task_pool() -> Dictionary:
 		"lexeme_types": [],
 		"scope": scope(),
 		"tags": [],
-		"content": wanted_content(),
+		"content": wanted_content(str(_level.get("book", ""))),
 	}
 
 

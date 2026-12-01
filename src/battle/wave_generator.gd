@@ -48,14 +48,18 @@ const OPEN_SHARE := 0.5
 ## (endings_allowed()); eine Testliste kennt keinen.
 const ENDING_SHARE := 0.25
 
-## Was ein Lauf abfragt (RunRequest.want_content): die Wörter samt ihren Grundformen und die
-## Endungen, die Deklination je Gruppe, die Konjugation je Zeit
-## (LatinMorphology.content_part). Ohne `content` im Pool kommt alles.
+## Was ein Lauf abfragt (RunRequest.want_content), je Sprache in Anzeigereihenfolge: die
+## Wörter samt ihren Grundformen, dazu die Formen je Zeit, im Lateinischen die Deklination
+## je Gruppe (content_of, Endings.morphology().content_part). Leer oder ohne `content` im
+## Pool kommt alles.
 const CONTENT_WORDS := "words"
 const CONTENT_DECL: Array[String] = ["decl.a", "decl.o", "decl.3", "decl.u", "decl.e"]
-const CONTENT_CONJ: Array[String] = ["pres", "impf", "perf", "pqp", "imp"]
-const CONTENT_ALL: Array[String] = [CONTENT_WORDS, "decl.a", "decl.o", "decl.3", "decl.u",
-		"decl.e", "pres", "impf", "perf", "pqp", "imp"]
+const CONTENT_PARTS := {
+	"la": [CONTENT_WORDS, "decl.a", "decl.o", "decl.3", "decl.u", "decl.e",
+			"pres", "impf", "perf", "pqp", "imp"],
+	"fr": [CONTENT_WORDS, "pres", "passe_compose", "conditionnel"],
+	"en": [CONTENT_WORDS, "past_simple", "past_participle"],
+}
 
 ## Neue Aufgaben (ADR 0027): so viele Einführungen je Welle, solange es in der Welle noch
 ## nicht gezeigte bekannte Aufgaben gibt; danach kommen erst die.
@@ -580,7 +584,7 @@ func _candidates(pool: Dictionary, limit: int = 0) -> Array:
 			var id := str(lx.get("id", ""))
 			return listed.has(id) or bonus_only.has(id))
 	var direction_mode := str(pool.get("direction_mode", ""))
-	var content: Array = pool.get("content", CONTENT_ALL)
+	var content: Array = pool.get("content", [])
 	var result: Array = []
 	for definition in ContentRegistry.task_definitions.values():
 		if not definition_allowed(definition, task_types, direction):
@@ -600,22 +604,59 @@ func _candidates(pool: Dictionary, limit: int = 0) -> Array:
 	return result
 
 
-## Zu welchem Teil der Abfrage eine task_definition gehört: CONTENT_WORDS oder ihre Tabelle
-## („decl", „impf"). Eine ausgeschriebene Zelle (ADR 0032 Punkt 4, etwa *dūc*) zählt zu
-## ihrer Tabelle, nicht zu den Grundformen.
+## Die Teile der Abfragewahl einer Sprache (CONTENT_PARTS), ohne Formen nur die Wörter.
+static func content_parts(language: String) -> Array:
+	return CONTENT_PARTS.get(language, [CONTENT_WORDS])
+
+
+## Zu welchem Teil der Abfrage eine task_definition gehört: CONTENT_WORDS, ihre Tabelle
+## („decl", „impf") oder ihre Zeit („pres", „past_simple"). Eine ausgeschriebene Zelle
+## (ADR 0032 Punkt 4, etwa *dūc*) zählt zu ihrer Tabelle, nicht zu den Grundformen, eine
+## ausgeschriebene Präsensform eines unregelmäßigen französischen Verbs zum Präsens.
 static func content_of(definition: Dictionary) -> String:
 	if str(definition.get("task_type", "")) == Endings.TASK_TYPE:
 		return str(definition.get("ending_table", ""))
-	var table := LatinMorphology.table_of_form_type(str(definition.get("requires_form", "")))
-	return CONTENT_WORDS if table.is_empty() else table
+	var form_type := str(definition.get("requires_form", ""))
+	if form_type.is_empty():
+		return CONTENT_WORDS
+	match Lexeme.language(definition):
+		"la":
+			var table := LatinMorphology.table_of_form_type(form_type)
+			return CONTENT_WORDS if table.is_empty() else table
+		"fr":
+			return "pres" if form_type.begins_with("fr_pres_") else form_type.trim_prefix("fr_")
+	return form_type
 
 
-## Fragt die Wahl `content` etwas aus `part` (content_of)? Die Deklination, sobald eine ihrer
-## Gruppen gewählt ist; welche Endungen dann kommen, entscheidet _expand_endings.
+## Der Teil einer Kandidatin der Abfragewahl (content_of); eine Endung nach ihrer
+## Lerneinheit, die lateinische Deklination also je Gruppe.
+static func content_of_candidate(candidate: Dictionary) -> String:
+	var definition: Dictionary = candidate["definition"]
+	if str(definition.get("task_type", "")) != Endings.TASK_TYPE:
+		return content_of(definition)
+	return Endings.morphology(Lexeme.language(definition)).content_part(
+			str(candidate["extra"]["unit"]))
+
+
+## Fragt die Wahl `content` etwas aus `part` (content_of)? Leer heißt alles. Die
+## Deklination, sobald eine ihrer Gruppen gewählt ist; welche Endungen dann kommen,
+## entscheidet _expand_endings.
 static func content_wanted(part: String, content: Array) -> bool:
+	if content.is_empty():
+		return true
 	if part == "decl":
 		return CONTENT_DECL.any(func(group): return group in content)
 	return part in content
+
+
+## Die Teile der Abfragewahl, die `pool` ohne Wahl abfragt: { Teil: true }.
+func content_present(pool: Dictionary) -> Dictionary:
+	var open := pool.duplicate()
+	open.erase("content")
+	var out := {}
+	for candidate in _candidates(open):
+		out[content_of_candidate(candidate)] = true
+	return out
 
 
 ## Fragt eine Testliste mit diesen `groups` die Definition? Eine ausgeschriebene Zelle
@@ -667,7 +708,10 @@ func _expand_endings(definition: Dictionary, lexemes: Array, result: Array, pool
 	if test and groups.is_empty():
 		return
 	var scope: Array = pool.get("scope", [])
-	var content: Array = pool.get("content", CONTENT_ALL)
+	var content: Array = pool.get("content", [])
+	var morph := Endings.morphology(Lexeme.language(definition))
+	if morph == null:
+		return
 	var carriers := _ending_carriers(definition, lexemes, scope, bonus_only)
 	if test and not str(pool.get("book", "")).is_empty():
 		var book_scope := [str(pool["book"])]
@@ -677,9 +721,9 @@ func _expand_endings(definition: Dictionary, lexemes: Array, result: Array, pool
 			if not carriers.has(unit):
 				carriers[unit] = more[unit]
 	for unit in carriers:
-		if test and not LatinMorphology.group_of(unit) in groups:
+		if test and not morph.group_of(unit) in groups:
 			continue
-		if not LatinMorphology.content_part(unit) in content:
+		if not content.is_empty() and not morph.content_part(unit) in content:
 			continue
 		var choice: Array = carriers[unit].pick_random()
 		var carrier: Dictionary = choice[0]
