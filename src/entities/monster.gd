@@ -452,7 +452,8 @@ func body_box() -> AABB:
 		var mi := node as MeshInstance3D
 		if mi == _placeholder or mi.mesh == null or not mi.visible:
 			continue
-		if (_frost != null and _frost.is_ancestor_of(mi)) or (_aura != null and _aura.is_ancestor_of(mi)):
+		if (_frost != null and _frost.is_ancestor_of(mi)) or (_aura != null and _aura.is_ancestor_of(mi)) \
+				or mi.get_parent() is BossAura:
 			continue
 		var part := global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()
 		box = part if not found else box.merge(part)

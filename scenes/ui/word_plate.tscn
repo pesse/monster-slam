@@ -41,6 +41,15 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudStack"
 
+[node name="Title" type="Label" parent="Frame/Lines" unique_id=1867310245]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudPlateAlt"
+text = "☠ Mini-Boss"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Text" type="Label" parent="Frame/Lines" unique_id=314136168]
 unique_name_in_owner = true
 layout_mode = 2

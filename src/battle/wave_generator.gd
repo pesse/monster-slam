@@ -216,6 +216,12 @@ func has_playable(pool: Dictionary) -> bool:
 	return false
 
 
+## Der Plan zu einem Kandidaten einer listing(), {} wenn er sich nicht auflösen lässt; für
+## den Mini-Boss, der seine Aufgaben selbst wählt (MiniBoss.choose).
+func plan(candidate: Dictionary) -> Dictionary:
+	return _build_plan(candidate)
+
+
 ## `exclude_sources` (Lexem-id -> true): Grundwörter auf dem Feld. `shown_sources` (Lexem-id
 ## -> Spawn-Nummer): in dieser Welle gezeigte, sie kommen nach dem Rest. `order`: Playlist
 ## einer Testliste (TestPlaylist.wave_order). `open_first`: eine nicht gemeisterte Aufgabe

@@ -65,6 +65,9 @@ var _wave_endings: int = 0
 ## Testliste (TestPlaylist): Grundwörter der vorigen Welle und Reihenfolge dieser.
 var _previous_shown: Dictionary = {}
 var _playlist_order: Array = []
+## Der Mini-Boss der Welle (MiniBoss): {boss: Plan, splits: [Plan, …]}, leer ohne. Der Boss
+## fällt beim Spawn heraus, die Splitter beim Treffer.
+var _mini_boss: Dictionary = {}
 
 var _cam_base: Vector3
 var _shake_left: float = 0.0
@@ -148,6 +151,7 @@ var _paused_since_ms := -1
 @onready var _level_flare: LevelFlare = $UI/HUD.level_flare
 @onready var _spell_slots: SpellSlots = $UI/SpellSlots
 @onready var _spell_banner: SpellBanner = $UI/SpellBanner
+@onready var _mini_boss_banner: MiniBossBanner = $UI/MiniBossBanner
 ## Was ein Zauber aus dem Vorrat tut (ADR 0014); wie es aussieht, macht `_spell_fx`.
 var _spells := SpellCaster.new()
 ## Setzt dieser Kampf einen begonnenen Lauf fort (RunSave, ADR 0020)?
@@ -333,6 +337,8 @@ func _warm_up() -> void:
 		extras.append(Blast.new())
 	# Zauber (ADR 0014) gibt es in jedem Kampf.
 	extras.append_array(SpellFx.specimens(at))
+	# Das Zeichen des Mini-Bosses (ADR 0034) kommt spätestens in Welle 5.
+	extras.append(BossAura.new())
 	await FxWarmup.run(self, at, FxWarmup.monster_defs(), extras, _fp != null)
 	_celebration.cool_down()
 	AchievementToast.cool_down()
@@ -1232,6 +1238,12 @@ func _start_next_wave() -> void:
 		_total += int(entry.get("count", 0))
 	var open := _open_wave
 	_open_wave = {}
+	# Eine fortgesetzte Welle bringt ihn nicht mit: wer rastet, findet ihn als normales Monster.
+	_mini_boss = _plan_mini_boss(spawns[-1].get("task_pool", {})) \
+			if open.is_empty() and MiniBoss.due(_wave_number) else {}
+	if not _mini_boss.is_empty():
+		spawns[-1]["mini_boss"] = true
+		_total += 1
 	var armor := GameState.fortress_armor
 	if not open.is_empty():
 		_continue_wave(open, spawns)
@@ -1309,6 +1321,46 @@ func _open_wave_state() -> Dictionary:
 			return [pile["at"].x, pile["at"].z]),
 		"played": played,
 	}
+
+
+## Pläne für Boss und Splitter aus dem Pool (MiniBoss.choose), {} wenn kein Wort passt.
+## Gerechnet zu Wellenbeginn: Punkte und Erfahrung folgen dem Stand von da.
+func _plan_mini_boss(pool: Dictionary) -> Dictionary:
+	var listing := _generator.listing(pool, _wave_shown, -1, _intro)
+	var choice := MiniBoss.choose(listing)
+	if choice.is_empty():
+		return {}
+	var boss := _mini_plan(listing, int(choice["boss"]), MiniBoss.ROLE_BOSS)
+	var splits: Array = []
+	for i in choice["splits"]:
+		var plan := _mini_plan(listing, int(i), MiniBoss.ROLE_SPLIT)
+		if not plan.is_empty():
+			splits.append(plan)
+	if boss.is_empty() or splits.size() < MiniBoss.MIN_SPLITS:
+		return {}
+	boss["monster_def"] = _mini_boss_def(boss["monster_def"])
+	boss["damage"] = maxi(1, roundi(int(boss["damage"]) * MiniBoss.DAMAGE_FACTOR))
+	return {"boss": boss, "splits": splits}
+
+
+func _mini_plan(listing: Array, index: int, role: String) -> Dictionary:
+	var plan := _generator.plan(listing[index])
+	if plan.is_empty():
+		return {}
+	plan["task"]["pick"] = WaveGenerator.pick_reason(listing, index, false, float(plan["net"]),
+			int(listing[index].get("due_at", 0)))
+	plan["task"]["mini_boss"] = role
+	return plan
+
+
+## Das Modell des Bosses; fehlt es im game-Pack, das gewöhnliche, nur größer.
+static func _mini_boss_def(fallback: Dictionary) -> Dictionary:
+	var def := ContentRegistry.get_entry("monsters", MiniBoss.MONSTER_ID)
+	if not def.is_empty():
+		return def
+	def = fallback.duplicate()
+	def["model_scale"] = float(def.get("model_scale", 1.0)) * MiniBoss.FALLBACK_SCALE
+	return def
 
 
 ## Testliste: die Reihenfolge der Wörter in dieser Welle (TestPlaylist). Eine neue Runde
@@ -1389,7 +1441,9 @@ func _run_spawn_batch(entry: Dictionary, gen: int) -> void:
 	var count := int(entry.get("count", 0))
 	var interval := float(entry.get("interval", 2.0))
 	var gap := 0.0
-	for i in count:
+	# Der Mini-Boss kommt als letzter, nach demselben Abstand.
+	var boss := bool(entry.get("mini_boss", false))
+	for i in count + (1 if boss else 0):
 		# In der Baum-Pause steht der Timer; im Physiktakt holt er nach einem Stocken nur so
 		# viel nach wie die Monster (max_physics_steps_per_frame).
 		await get_tree().create_timer(interval, false, true).timeout
@@ -1399,7 +1453,10 @@ func _run_spawn_batch(entry: Dictionary, gen: int) -> void:
 			waited += TYPING_POLL
 		if _finished or not is_inside_tree() or gen != _wave_gen:
 			return
-		gap = _spawn(entry)
+		if boss and i == count:
+			gap = await _spawn_mini_boss(gen)
+		else:
+			gap = _spawn(entry)
 
 
 ## Gibt zurück, wie lange der nächste Spawn mindestens warten soll (Tippzeit, ADR 0026).
@@ -1419,17 +1476,70 @@ func _spawn(entry: Dictionary) -> float:
 		_check_end()
 		return 0.0
 
+	var monster := _spawn_plan(plan,
+			Vector3(randf_range(-LANE_HALF_WIDTH, LANE_HALF_WIDTH), 0.0, SPAWN_Z))
+	_typing_monster = monster if float(plan.get("gap", 0.0)) > 0.0 else null
+	return float(plan.get("gap", 0.0)) * _spawn_gap_scale
+
+
+## Der Mini-Boss der Welle (MiniBoss): erst angekündigt, mit Banner, Grollen und seinem
+## Zeichen am Spawnpunkt, nach MiniBoss.ANNOUNCE_LEAD kommt er daraus hervor und nimmt das
+## Zeichen mit. Coroutine wie _run_spawn_batch, `gen` bindet sie an ihre Welle.
+func _spawn_mini_boss(gen: int) -> float:
+	var plan: Dictionary = _mini_boss.get("boss", {})
+	_mini_boss.erase("boss")
+	if plan.is_empty():
+		_total = maxi(0, _total - 1)
+		EventBus.wave_totals.emit(_total)
+		_check_end()
+		return 0.0
+	var at := Vector3(0.0, 0.0, SPAWN_Z)
+	var aura := BossAura.new()
+	aura.position = at
+	add_child(aura)
+	_mini_boss_banner.play(MiniBoss.ANNOUNCE_LEAD)
+	Sfx.play(&"spell_thunder_windup")
+	_shake(0.4)
+	await get_tree().create_timer(MiniBoss.ANNOUNCE_LEAD, false, true).timeout
+	if _finished or not is_inside_tree() or gen != _wave_gen:
+		aura.queue_free()
+		return 0.0
+	var monster := _spawn_plan(plan, at, MiniBoss.PACE)
+	aura.reparent(monster, false)
+	aura.position = Vector3.ZERO
+	_spawn_explosion(at + Vector3(0.0, 1.5, 0.0), BossAura.GLOW, 2.2)
+	_shake(0.7)
+	_typing_monster = monster if float(plan.get("gap", 0.0)) > 0.0 else null
+	return 0.0
+
+
+## Der Boss ist getroffen: an seiner Stelle stehen seine Formen (MiniBoss.split_positions).
+func _split_mini_boss(at: Vector3) -> void:
+	var splits: Array = _mini_boss.get("splits", [])
+	_mini_boss.erase("splits")
+	if splits.is_empty():
+		return
+	_total += splits.size()
+	EventBus.wave_totals.emit(_total)
+	var spots := MiniBoss.split_positions(at, splits.size(), GOAL_Z, LANE_HALF_WIDTH)
+	for k in splits.size():
+		var monster := _spawn_plan(splits[k], spots[k])
+		monster.flinch(at)
+
+
+## Stellt das Monster zu `plan` bei `at` aufs Feld und zählt es. `pace`: Anteil des Tempos.
+func _spawn_plan(plan: Dictionary, at: Vector3, pace := 1.0) -> Monster:
 	var monster := MONSTER_SCENE.instantiate() as Monster
 	# Der Zeitwandler-Skill bremst erst hier, hinter der Formel: `plan["reward"]` und
 	# `plan["xp"]` bleiben, was `t - c` sagt.
-	monster.setup(plan["monster_def"], plan["task"], GOAL_Z, plan["speed"] * _monster_pace)
+	monster.setup(plan["monster_def"], plan["task"], GOAL_Z, plan["speed"] * _monster_pace * pace)
 	monster.mastered = bool(plan.get("mastered", false))
 	monster.damage = plan["damage"]
 	monster.reward = plan["reward"]
 	monster.xp = plan["xp"]
 	monster.spawned_at_ms = Time.get_ticks_msec()
 	monster.screen_sized_label = _fp != null
-	monster.position = Vector3(randf_range(-LANE_HALF_WIDTH, LANE_HALF_WIDTH), 0.0, SPAWN_Z)
+	monster.position = at
 	monster.reached_goal.connect(_on_monster_reached_goal)
 	_monsters.add_child(monster)
 	_active.append(monster)
@@ -1443,10 +1553,11 @@ func _spawn(entry: Dictionary) -> float:
 	var mastered := PlayerProgress.is_mastered(str(plan["task"].get("learnable_id", "")))
 	if not mastered:
 		_wave_open += 1
-	if _catapult and _fortress_tier >= FortressModel.CATAPULT_TIER and mastered:
+	# Den Boss holt kein Katapult: erst die Antwort sprengt ihn.
+	if _catapult and _fortress_tier >= FortressModel.CATAPULT_TIER and mastered \
+			and str(plan["task"].get("mini_boss", "")) != MiniBoss.ROLE_BOSS:
 		_catapult_later(monster, _wave_gen)
-	_typing_monster = monster if float(plan.get("gap", 0.0)) > 0.0 else null
-	return float(plan.get("gap", 0.0)) * _spawn_gap_scale
+	return monster
 
 
 ## Muss der nächste Spawn offen sein? Eine Testliste behält ihre Reihenfolge.
@@ -2014,6 +2125,8 @@ func _book_defeat(monster: Monster) -> void:
 	var info := monster.monster_def.duplicate()
 	info["reward"] = monster.reward
 	EventBus.monster_defeated.emit(info, true)
+	if str(monster.task.get("mini_boss", "")) == MiniBoss.ROLE_BOSS:
+		_split_mini_boss(monster.position)
 
 
 ## „+XP“ an der Trefferstelle: poppt auf, steigt und blendet aus.

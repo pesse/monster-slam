@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" uid="uid://bjvhvldamg1v8" path="res://assets/ui/tooltip/pointer_up.webp" id="hint_pointer_up"]
 [ext_resource type="Texture2D" uid="uid://cldg0a71qf2gt" path="res://assets/ui/gameplay/frames/answer_closed.webp" id="hud_answer_closed_tex"]
 [ext_resource type="Texture2D" uid="uid://crumtmmdq6wtu" path="res://assets/ui/gameplay/frames/answer.webp" id="hud_answer_tex"]
+[ext_resource type="Texture2D" uid="uid://b13n1gjvtk2h3" path="res://assets/ui/gameplay/frames/boss_banner.webp" id="hud_boss_banner_tex"]
 [ext_resource type="Texture2D" uid="uid://0tf1cqf6gowx" path="res://assets/ui/gameplay/frames/encounter.webp" id="hud_encounter_tex"]
 [ext_resource type="Texture2D" uid="uid://bmm4imuvs4ns0" path="res://assets/ui/gameplay/frames/fortress.webp" id="hud_fortress_tex"]
 [ext_resource type="Texture2D" uid="uid://cbgy6kpfllhqp" path="res://assets/ui/gameplay/frames/legend.webp" id="hud_legend_tex"]
@@ -516,6 +517,21 @@ texture_margin_top = 6.0
 texture_margin_right = 8.0
 texture_margin_bottom = 6.0
 modulate_color = Color(0.33, 0.64, 0.95, 1)
+
+[sub_resource type="StyleBox" id="hud_boss_banner"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 48.0
+content_margin_top = 8.0
+content_margin_right = 48.0
+content_margin_bottom = 8.0
+script = ExtResource("frame_style")
+texture = ExtResource("hud_boss_banner_tex")
+slice_left = 48.0
+slice_top = 18.0
+slice_right = 48.0
+slice_bottom = 18.0
+scale = 0.75
 
 [sub_resource type="StyleBoxFlat" id="hud_disc"]
 content_margin_left = 0.0
@@ -1718,6 +1734,8 @@ HudAnswer/styles/read_only = SubResource("hud_answer_closed")
 HudBar/base_type = &"ProgressBar"
 HudBar/styles/background = SubResource("hud_track")
 HudBar/styles/fill = SubResource("hud_fill_blue")
+HudBossBanner/base_type = &"PanelContainer"
+HudBossBanner/styles/panel = SubResource("hud_boss_banner")
 HudDisc/base_type = &"PanelContainer"
 HudDisc/styles/panel = SubResource("hud_disc")
 HudEncounter/base_type = &"PanelContainer"

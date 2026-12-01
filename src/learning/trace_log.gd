@@ -177,6 +177,9 @@ func note_spawn(task: Dictionary) -> void:
 	# Die Lösung stand auf dem Schild (ADR 0027); das Feld steht nur dann.
 	if bool(task.get("help", false)):
 		line["help"] = true
+	# Mini-Boss oder einer seiner Splitter (MiniBoss.ROLE_*); das Feld steht nur dann.
+	if task.has("mini_boss"):
+		line["mini"] = str(task["mini_boss"])
 	_write(line)
 
 

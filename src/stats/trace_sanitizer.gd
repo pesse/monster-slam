@@ -24,7 +24,7 @@ const KEEP := {
 	"wave_start": ["wave", "hp", "armor"],
 	"wave_clear": ["wave", "hp"],
 	"fast_resolve": ["wave", "unspawned", "on_field"],
-	"spawn": ["id", "lex", "type", "dir", "conf", "diff", "help"],
+	"spawn": ["id", "lex", "type", "dir", "conf", "diff", "help", "mini"],
 	"answer": ["hit", "full", "id", "rt", "field", "conf", "exact", "unseen", "help", "hint"],
 	"leak": ["id", "lex", "dmg"],
 	"catapult": ["id", "lex", "conf"],

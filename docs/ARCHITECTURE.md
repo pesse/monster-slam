@@ -142,6 +142,10 @@ speed = REFERENCE_SPEED · clamp(1 + K·e) · speed_scale
 Die Differenzierung „opposite/synonym sind schwerer als translate" lebt damit allein in
 `task_definition.difficulty` — nicht in per-Monster- oder per-Regel-Geschwindigkeiten.
 
+Hinter der Formel bremsen nur Faktoren, die keine Schwierigkeit messen und Punkte und
+Erfahrung nicht berühren: die Tippzeit langer Antworten (ADR 0026), der Zeitwandler und
+der Mini-Boss, der Weg für seine Splitter lässt (ADR 0034).
+
 **Punkte folgen derselben Schwierigkeit, invers zum Tempo:** je schwerer das Monster
 (hohe Grundschwierigkeit, niedrige Confidence, härtere Welle), desto **mehr** Punkte —
 `reward = REFERENCE_REWARD · clamp(1 + K_r·(t − c)) · speed_scale`. Ein hartes Monster ist

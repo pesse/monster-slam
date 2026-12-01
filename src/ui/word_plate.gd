@@ -31,6 +31,8 @@ const LARGE_WRAP_FACTOR := 1.5
 ## Alternativen, golden bei den Anfangsbuchstaben (Farben wie SpellFx.COLORS).
 const REVEAL_GLOW := Color(1.6, 1.25, 2.0)
 const INITIAL_GLOW := Color(2.0, 1.6, 0.9)
+## Die Titelzeile des Mini-Bosses (ADR 0034), golden wie seine Glut (BossAura.EMBER).
+const TITLE_INK := Color(1.0, 0.8, 0.35)
 ## Hinter jedem Anfangsbuchstaben der Lösung.
 const INITIAL_TAIL := "…"
 ## Startgröße des Aufspringens und Dauer von Rückfedern und Ausleuchten, s.
@@ -44,6 +46,8 @@ var push := Vector2.ZERO
 
 @onready var _frame: PanelContainer = $Frame
 @onready var _text: Label = %Text
+## „Mini-Boss“ über dem Wort, nur beim Boss.
+@onready var _title: Label = %Title
 ## Die Lösung einer neuen Aufgabe (ADR 0027) von Anfang an, sonst nach dem Zauber ihr
 ## erster Buchstabe.
 @onready var _help: Label = %Help
@@ -61,7 +65,10 @@ func setup(of: Monster, large: bool) -> void:
 		_text.theme_type_variation = &"HudPlateTextLarge"
 		_alt.theme_type_variation = &"HudPlateAltLarge"
 		_help.theme_type_variation = &"HudPlateAltLarge"
+		_title.theme_type_variation = &"HudPlateAltLarge"
 	_text.text = (MASTERED_MARK if of.mastered else "") + of.prompt()
+	_title.visible = str(of.task.get("mini_boss", "")) == MiniBoss.ROLE_BOSS
+	_title.self_modulate = TITLE_INK
 	if _text.text.length() > WRAP_CHARS:
 		_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_text.custom_minimum_size.x = WRAP_WIDTH * (LARGE_WRAP_FACTOR if large else 1.0)

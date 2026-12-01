@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://cbqtlirg40f2x" path="res://scenes/ui/pause_overlay.tscn" id="22_pause"]
 [ext_resource type="PackedScene" uid="uid://dg68lc8px8081" path="res://scenes/ui/pause_button.tscn" id="23_pause_button"]
 [ext_resource type="PackedScene" uid="uid://q4mlkmwi0q3q" path="res://scenes/ui/spell_slots.tscn" id="24_spell_slots"]
+[ext_resource type="PackedScene" uid="uid://c8otnnnwnt0ei" path="res://scenes/ui/mini_boss_banner.tscn" id="25_mini_boss_banner"]
 [ext_resource type="PackedScene" uid="uid://dembpyqo8n7c3" path="res://scenes/ui/spell_banner.tscn" id="25_spell_banner"]
 [ext_resource type="PackedScene" uid="uid://4x478mex264u" path="res://scenes/ui/view_button.tscn" id="26_view_button"]
 
@@ -102,6 +103,8 @@ anchors_preset = 15
 [node name="MasteryCelebration" parent="UI" unique_id=1551685001 instance=ExtResource("12_celebration")]
 
 [node name="SpellBanner" parent="UI" unique_id=1875016055 instance=ExtResource("25_spell_banner")]
+
+[node name="MiniBossBanner" parent="UI" unique_id=569579371 instance=ExtResource("25_mini_boss_banner")]
 
 [node name="HUD" parent="UI" unique_id=1148927226 instance=ExtResource("2_hud")]
 

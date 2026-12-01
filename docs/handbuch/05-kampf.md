@@ -98,6 +98,22 @@ macht. Stehen im Lehrbuch Alternativen mit Schrägstrich („einen Bus/eine Fäh
 
 Dasselbe Wort steht nie zweimal gleichzeitig auf dem Feld.
 
+## Mini-Boss
+
+Am Ende jeder fünften Welle kommt zuletzt ein **Mini-Boss**. Er kündigt sich an: Oben
+erscheint ein Schädelwappen mit „Ein Mini-Boss naht!“, es grollt, und hinten auf dem Weg
+glüht ein roter Kreis auf. Kurz danach
+steigt daraus ein großer Skelett-Magier, der langsam läuft und den Kreis mitnimmt. Über
+seinem Wort steht „☠ Mini-Boss“. Sein Schild zeigt ein Wort, das Formen hat, zum Beispiel
+ein Verb. Tippst du
+die Grundform, zerspringt er: an seiner Stelle stehen bis zu vier kleine Monster, jedes mit
+einer Form desselben Worts (etwa Past Simple und Past Participle, oder das Präsens für eine
+Person). Erst wenn auch sie erledigt sind, ist die Welle geschafft.
+
+Jedes Teil bringt Erfahrung und Gold wie ein gewöhnliches Monster, der Boss mit seinen
+Splittern also bis zu fünfmal so viel. Erreicht er die Festung, trifft er sie doppelt so
+hart. Hat dein Bereich kein Wort mit Formen, bleibt die Welle ohne Mini-Boss.
+
 ## Zauber
 
 Zauber kaufst du mit Gold unter **„Zauber“** im Hauptmenü oder über den Knopf an der

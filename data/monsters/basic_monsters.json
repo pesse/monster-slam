@@ -28,5 +28,15 @@
     "model": "res://assets/models/monsters/Skeleton_Warrior.glb",
     "model_scale": 2.4,
     "model_yaw": 0.0
+  },
+  {
+    "id": "monster.mini_boss",
+    "name": "Skelett-Magier",
+    "description": "Mini-Boss am Ende jeder fünften Welle; zerspringt getroffen in seine Formen.",
+    "hp": 1,
+    "carries": "vocabulary",
+    "model": "res://assets/models/monsters/Skeleton_Mage.glb",
+    "model_scale": 3.1,
+    "model_yaw": 0.0
   }
 ]

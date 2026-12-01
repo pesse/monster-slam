@@ -100,3 +100,16 @@ Für garantiert nahtlose Darstellung bei Verkleinerung beide Ebenen **vor dem ge
 [Ebenenübersicht](preview/word-plate-layers.png): links Rand, rechts Basis; darunter der Zipfel vergrößert. [Farbprobe](preview/word-plate-tints.png): oben neutrales Grau, Mitte Blau `#3B82F5`, unten Gelb `#F5D12E`; jeweils 48 und 24 px Plakettenhöhe auf dunklem und hellem Waldgrund. Die Innenfläche wird mit 12 % Farbmischung multipliziert, die Endrauten bleiben unverändert. Nur Platzhalterbalken, keine Wörter.
 
 Die Prüfungen in `preview/checks.json` unter `word_plate_layers` bestätigen für beide Paare: keine überlappenden Alpha-Pixel am Ursprung, keine Alpha-Abweichung zur ursprünglichen Gesamtgrafik, keine farbstichigen Rahmenpixel, unveränderte Basisfarben und unveränderte Quelldateien anhand SHA-256. Beleuchtung und Kontur stammen aus den bestehenden Grafiken; der Metallton wurde nach einer mit Imagegen erzeugten neutralen Materialstudie pixelgenau auf Grau 102–250 normalisiert. Die Studie wurde nicht als zusätzliche Asset-Datei abgelegt.
+
+## Ergänzung: Mini-Boss-Ankündigung
+
+| Grafik | Größe | Slice links/oben/rechts/unten |
+| --- | --- | --- |
+| `icons/mini_boss_emblem.webp` | 256 × 256 px | proportional zeichnen, im Spiel 112 px |
+| `frames/boss_banner.webp` | 512 × 96 px | 48 / 18 / 48 / 18; Mittelspalten pixelgleich |
+
+Wappen über dem Band, Text setzt das Spiel (`scenes/ui/mini_boss_banner.tscn`, Variation `HudBossBanner` mit Maßstab 0,75). Rohbilder in `sources/`, Vorschau [preview/mini-boss-announce.png](preview/mini-boss-announce.png). Erzeugt mit Imagegen (Codex-Sitzung `01a23196-d885-7c12-b21e-375b036dc3d1`), Vorlagen: `icons/skull.webp`, `frames/word_plate.webp`, `frames/encounter.webp`, `../bosses/satzmeister.webp`.
+
+Prompt Wappen: „Front-facing heraldic shield seal with one large ivory horned skull, short substantial horns curving up and outward, expressive sockets and broad simple forms easily read at 96 pixels. A contained carmine #FF2E4D ember halo behind the skull, dark navy enamel shield, bright beveled steel perimeter with restrained warm gold edging and one small golden diamond at the pointed bottom. Exciting, ominous fantasy for players 10–14, playful bones, no blood. No lettering.“
+
+Prompt Band: „Empty wide HUD banner, aspect ratio 512:96, slim straight parallel beveled metal rails across the central 416/512, decoration only in the outer 48/512 at each end: compact angular winglike end caps with gold diamond inlays, subtle carmine #FF2E4D accent. Flat interior, dark navy to dark carmine top-to-bottom enamel gradient, uniform left to right so it can be stretched as a nine-slice texture. No text.“

@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://c8otnnnwnt0ei"]
+
+[ext_resource type="Script" uid="uid://chc7ktn7nrdm2" path="res://src/ui/mini_boss_banner.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cjdlbwxv1jp8v" path="res://assets/ui/gameplay/icons/mini_boss_emblem.webp" id="2_emblem"]
+
+[node name="MiniBossBanner" type="Control" unique_id=132570376]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Box" type="VBoxContainer" parent="." unique_id=796363947]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 80.0
+offset_right = 200.0
+offset_bottom = 272.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"Tight"
+
+[node name="EmblemSlot" type="Control" parent="Box" unique_id=636406151]
+custom_minimum_size = Vector2(112, 112)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Emblem" type="TextureRect" parent="Box/EmblemSlot" unique_id=606770539]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_emblem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Plate" type="PanelContainer" parent="Box" unique_id=115339718]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"HudBossBanner"
+
+[node name="Text" type="Label" parent="Box/Plate" unique_id=1073574024]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CelebrateDetail"
+text = "Ein Mini-Boss naht!"
+horizontal_alignment = 1
