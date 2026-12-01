@@ -23,6 +23,8 @@ func fill(present: Dictionary) -> void:
 	var count := EndingTable.summary(present, PlayerProgress.is_mastered)
 	(%Summary as Label).text = "%d von %d Endungen gemeistert" % [count["done"], count["total"]]
 	var language := Endings.main_language(present)
+	var legend := $Window/Layout/Content/Scroll/Gutter/Stack/Legend as Label
+	legend.text = EndingTable.legend(legend.text, language)
 	for table: EndingTable in [%DeclTable, %ConjTable]:
 		var sheet := EndingTable.sheet(language, "decl" if table == %DeclTable else "conj", present,
 				PlayerProgress.confidence.bind(-1.0), PlayerProgress.is_mastered)

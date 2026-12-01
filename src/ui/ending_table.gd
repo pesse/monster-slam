@@ -10,6 +10,10 @@ const PROGRESS := preload("res://src/learning/player_progress.gd")
 ## Breite der Zeilenbeschriftung (px), damit Deklination und Konjugation fluchten.
 const ROW_LABEL_WIDTH := 132
 
+## Der Halbsatz der Legende (ending_sheet.tscn, stats_screen.tscn), der nur fürs Lateinische
+## gilt: Nur dort zeigt die Aufgabe eine Zelle (den Genitiv).
+const LATIN_ONLY_LEGEND := ", oder sie steht schon in der Aufgabe wie der Genitiv"
+
 ## Feldfarben (self_modulate auf weißem Grund): ohne Träger, ungeübt, Stand 0 % und knapp unter
 ## der Meisterung, gemeistert.
 const COLOR_ABSENT := Color(1, 1, 1, 0.04)
@@ -47,6 +51,11 @@ static func sheet(language: String, kind: String, present: Dictionary, conf: Cal
 			rows.append(row)
 	return {"title": "Deklination" if kind == "decl" else "Konjugation", "columns": heads,
 			"rows": rows, "language": language}
+
+
+## Die Legende aus der Szene für die Tabellen in `language`.
+static func legend(scene_text: String, language: String) -> String:
+	return scene_text if language == "la" else scene_text.replace(LATIN_ONLY_LEGEND, "")
 
 
 ## Gemeistert und gesamt über die Endungen in `present`, je Lerneinheit einmal.

@@ -156,3 +156,13 @@ func test_the_conjugation_sheet_of_french() -> void:
 	assert_bool(EndingTable.has_present(
 			EndingTable.sheet("fr", "decl", present, func(_id): return -1.0, func(_id): return false))) \
 			.is_false()
+
+
+## Der Genitiv-Halbsatz der Legende steht in beiden Szenen und fällt außerhalb von Latein weg.
+func test_the_legend_mentions_the_genitive_only_in_latin() -> void:
+	for path in ["res://scenes/ui/ending_sheet.tscn", "res://scenes/ui/stats_screen.tscn"]:
+		var text := FileAccess.get_file_as_string(path)
+		assert_str(text).override_failure_message(path).contains(EndingTable.LATIN_ONLY_LEGEND)
+	var scene := "Blass ist: kein Wort trägt sie" + EndingTable.LATIN_ONLY_LEGEND + "."
+	assert_str(EndingTable.legend(scene, "la")).is_equal(scene)
+	assert_str(EndingTable.legend(scene, "fr")).is_equal("Blass ist: kein Wort trägt sie.")

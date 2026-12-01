@@ -73,6 +73,8 @@ var reveal_hidden := false
 var _badges := Badges.new()
 ## SessionLog.correct_by_day(), je `_refresh` einmal.
 var _correct_by_day := {}
+## Die Legende der Endungstabellen, wie sie in der Szene steht (EndingTable.legend).
+var _ending_legend := ""
 ## Kampfzeit (ms) je Tagesindex, für Monatsreihe und Tagesband.
 var _battle_by_day := {}
 ## Fächert die Aufgaben eines Wortes auf (learnables_of); spawnt nichts.
@@ -702,6 +704,10 @@ func _refresh_progress() -> void:
 	(%EndingSection as Control).visible = not present.is_empty()
 	# Eine Auswahl über zwei Sprachen zeigt die mit den meisten Endungen.
 	var language := Endings.main_language(present)
+	var hint := %EndingSection.get_node("EndingHint") as Label
+	if _ending_legend.is_empty():
+		_ending_legend = hint.text
+	hint.text = EndingTable.legend(_ending_legend, language)
 	for table: EndingTable in [%DeclTable, %ConjTable]:
 		var kind := "decl" if table == %DeclTable else "conj"
 		var sheet := EndingTable.sheet(language, kind, present, PlayerProgress.confidence.bind(-1.0),
