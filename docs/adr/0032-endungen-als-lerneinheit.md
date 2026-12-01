@@ -195,3 +195,21 @@ Englisch und Französisch, und Französisch bekommt Endungen.
    Morphologie der Sprache; eine Auswahl über zwei Sprachen zeigt die mit den meisten
    Endungen (`Endings.main_language`). Neue `task_definition` `def.ending.fr_pres`; eine
    ältere App findet für Französisch keine Träger, `min_app_version` bleibt.
+
+## Nachtrag 3 (2026-12-01): „Meistern“ in der Abfragewahl
+
+Eine ausgeschriebene Zelle zählt zu ihrer Tabelle (Punkt 4, Nachtrag 1), die Meisterung
+eines unregelmäßigen Worts verlangt sie aber (ADR 0009). Wer nur Grundformen wählt oder eine
+Testliste ohne Endungsgruppe übt, bekommt die fehlenden Formen nie gestellt, und der Ring
+bleibt offen.
+
+1. **„Meistern“** (`WaveGenerator.CONTENT_MASTER`) steht als eigener Eintrag über den Teilen
+   der Abfragewahl und allein (`CheckMenu`, `alone`). Der Pool bekommt dann
+   `learnable_ids`: genau die Aufgaben, die den Wörtern des Levels bis zur Meisterung fehlen
+   (`RunRequest.missing_ids`, je Wort `PlayerProgress.missing_for_mastery`, dieselbe Regel
+   wie `mastered_lexemes`), dazu die offenen Aufgaben gewählter Boni. Endungen gehören zu
+   keinem Wort und kommen nicht.
+2. Gerechnet wird je Welle (`RunRequest.task_pool`). Fehlt nichts mehr, spielt der Pool
+   alles. Wird im Lauf das Letzte gemeistert, feiert eine Plakette; am Wellenende stellt die
+   Wahl des Buchs auf alles zurück, und die Wellenstatistik sagt es.
+3. Ist im Level alles gemeistert, ist „Meistern“ gesperrt.

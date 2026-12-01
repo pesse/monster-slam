@@ -150,13 +150,15 @@ func _setup_content_pick() -> void:
 			("Grundformen sind die Wörter mit Genitiv, Genus und Stammformen, die übrigen "
 					+ "Einträge die Endungen je Deklination und je Zeit." if language == "la"
 					else "Vokabeln sind die Wörter, die übrigen Einträge ihre Formen je Zeit.")
+					+ " „Meistern“ fragt nur, was den Wörtern bis zum goldenen Ring fehlt, auch ihre Formen."
 					+ " Grau ist, was dieses Level noch nicht hat.",
 			"Umschalten geht jederzeit, auch in einem begonnenen Lauf.")
 
 
 ## Die Einträge der Abfragewahl einer Sprache (CheckMenu), mit Zwischenüberschriften.
 static func content_options(language: String) -> Array:
-	var out: Array = []
+	var out: Array = [{"text": "Meistern", "value": WaveGenerator.CONTENT_MASTER, "alone": true},
+			{"heading": ""}]
 	var heading := ""
 	for part: String in WaveGenerator.content_parts(language):
 		if part == WaveGenerator.CONTENT_WORDS:
@@ -173,15 +175,17 @@ static func content_options(language: String) -> Array:
 
 
 ## Die Wahl steht nur, wo das Level mehr als eine Art Aufgaben hat; nicht beim Boss. Gesperrt
-## ist, was das Level nicht hat (Perfekt vor seiner Lektion).
+## ist, was das Level nicht hat (Perfekt vor seiner Lektion), „Meistern“, wenn nichts fehlt.
 func _show_content_pick(level: Dictionary) -> void:
 	var present := {}
 	if not level.is_empty() and str(level["kind"]) != MapLevel.KIND_BOSS:
 		present = WaveGenerator.new().content_present(
 				{"scope": RunRequest.level_scope(level, false)})
+		if not RunRequest.missing_ids(Array(level.get("scope", []))).is_empty():
+			present[WaveGenerator.CONTENT_MASTER] = true
 	_content.visible = present.size() > 1
-	_content.disable_values(WaveGenerator.content_parts(
-			ContentRegistry.book_language(MapSelection.book)).filter(func(part):
+	var parts: Array = WaveGenerator.content_parts(ContentRegistry.book_language(MapSelection.book))
+	_content.disable_values(([WaveGenerator.CONTENT_MASTER] + parts).filter(func(part):
 		return not present.has(part)))
 
 
@@ -406,8 +410,9 @@ static func hint_lines(node: Dictionary) -> Dictionary:
 		# Der Ring ist der Meisterungsstand, nicht die Festungsstufe (MapCanvas.RING_GOLD).
 		var missing := total - done
 		body = "%d von %d Wörtern gemeistert" % [done, total]
-		body += "\nAlles gemeistert ✨" if missing <= 0 else "\nNoch %d %s bis zum goldenen Ring" % [
-				missing, "Wort" if missing == 1 else "Wörter"]
+		body += "\nAlles gemeistert ✨" if missing <= 0 \
+				else "\nNoch %d %s bis zum goldenen Ring, „Meistern“ übt genau %s" % [
+				missing, "Wort" if missing == 1 else "Wörter", "das" if missing == 1 else "die"]
 	return {"title": title, "body": body}
 
 
@@ -466,7 +471,10 @@ func _select(keys: Array) -> void:
 		note = "Dein begonnener Lauf (%s) bleibt liegen." % saved_label(_saved)
 	elif not _saved.is_empty() and not resumes:
 		note = "Begonnener Lauf: %s" % saved_label(_saved)
-	if nothing:
+	if nothing and WaveGenerator.CONTENT_MASTER in _content.values():
+		Hints.attach(_play, "Spielen", "Hier ist schon alles gemeistert.",
+				"Wähle unter „Meistern ▾“ etwas anderes oder ein anderes Level.")
+	elif nothing:
 		Hints.attach(_play, "Spielen", "Was du unter „%s“ gewählt hast, gibt es hier noch nicht."
 				% _content.text.trim_suffix(" ▾"), "Wähle mehr dazu oder ein späteres Level.")
 	elif level.is_empty():

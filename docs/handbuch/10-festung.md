@@ -116,6 +116,13 @@ und Plusquamperfekt üben will, hakt genau die beiden an.
 - **Französisch:** Vokabeln, Präsens, Passé composé, Conditionnel.
 - **Englisch:** Vokabeln, Simple Past, Past Participle.
 
+**Meistern.** Ganz oben in „Alles ▾“ steht „Meistern“. Damit fragt das Level nur, was dir
+bis zum goldenen Ring noch fehlt: die Wörter, die noch nicht sitzen, und bei unregelmäßigen
+Wörtern auch die Formen, die dazugehören, etwa das Imperfekt von *esse*. Was schon sitzt, kommt
+nicht. „Meistern“ steht allein; hakst du etwas anderes an, geht der Haken dort weg. Sitzt
+alles, gibt es eine Plakette „Level gemeistert!“, und ab der nächsten Welle fragt das Level
+wieder alles ab. Ist im Level schon alles gemeistert, ist „Meistern“ grau.
+
 Grau ist, was das Level noch nicht hat, etwa das Perfekt vor seiner Lektion. Die Wahl gilt
 je Buch. Auch sie darfst du jederzeit umschalten. Unter „Für eine Arbeit üben“ stehen die Endungen ganz
 oben in der Liste, je Deklination und Konjugation eine Zeile; der Filter „Wortarten“ →

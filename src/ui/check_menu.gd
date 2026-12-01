@@ -10,7 +10,8 @@ signal changed()
 ## Steht, wenn gesetzt, auf dem Knopf, solange alles oder nichts gewählt ist.
 @export var all_label := ""
 
-## [{ text, value }] in Anzeigereihenfolge; { heading } ist eine Zwischenüberschrift.
+## [{ text, value }] in Anzeigereihenfolge; { heading } ist eine Zwischenüberschrift. Ein
+## Eintrag mit `alone: true` steht nur allein: ihn zu wählen nimmt die anderen heraus.
 var _options: Array = []
 var _checked: Dictionary = {}
 ## Gesperrte Werte (disable_values): sie bleiben gewählt, lassen sich aber nicht umschalten.
@@ -92,8 +93,15 @@ func _on_id_pressed(id: int) -> void:
 	if _checked.has(value):
 		_checked.erase(value)
 	else:
+		var alone := bool(_options[id].get("alone", false))
+		for option in _choices():
+			if alone or bool(option.get("alone", false)):
+				_checked.erase(option["value"])
 		_checked[value] = true
-	get_popup().set_item_checked(get_popup().get_item_index(id), _checked.has(value))
+	for i in _options.size():
+		if not _options[i].has("heading"):
+			get_popup().set_item_checked(get_popup().get_item_index(i),
+					_checked.has(_options[i]["value"]))
 	_render()
 	changed.emit()
 

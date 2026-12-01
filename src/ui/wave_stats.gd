@@ -56,6 +56,8 @@ enum Stage {
 @onready var _balance_lines: VBoxContainer = %BalanceLines
 @onready var _balance_template: Label = %BalanceLineTemplate
 @onready var _defeat_label: Label = %DefeatLabel
+## „Meistern“ hat alles gemeistert, die nächste Welle fragt wieder alles ab.
+@onready var _mastery_label: Label = %MasteryLabel
 @onready var _diff_label: Label = %DiffLabel
 @onready var _choice_row: HBoxContainer = %ChoiceRow
 @onready var _start_button: Button = %StartButton
@@ -94,7 +96,8 @@ func _ready() -> void:
 ## Befüllt den Screen mit den Statistiken einer Welle und zeigt ihn an (Stufe 1).
 ## Erwartete Felder in `data`: won, wave_number, difficulty, correct, leaked, total,
 ## accuracy, fortress_health, mastered, fortress_tier, xp_gained, levels_gained; optional
-## review (gibt es Antworten zum Zurückblättern?), chest (`ChestReward.for_wave`) und
+## review (gibt es Antworten zum Zurückblättern?), mastery_done (RunRequest.mastering ist
+## fertig, es geht mit allem weiter), chest (`ChestReward.for_wave`) und
 ## session (`RunBalance.build`, leer = keine Bilanz).
 func show_stats(data: Dictionary) -> void:
 	_won = bool(data.get("won", true))
@@ -150,6 +153,7 @@ func show_stats(data: Dictionary) -> void:
 	_choice_row.visible = _won
 	_shop_row.visible = _won
 	_defeat_label.visible = not _won
+	_mastery_label.visible = _won and bool(data.get("mastery_done", false))
 	_label_menu_button()
 	_show_balance(data.get("session", {}))
 

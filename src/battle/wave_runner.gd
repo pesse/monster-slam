@@ -173,6 +173,8 @@ var _wave_low_hp := 0
 var _last_left := INF
 ## Sind die Plaketten der gewonnenen Welle schon gemeldet? _check_end kommt zweimal.
 var _wave_badges_done := false
+## Ist die Feier für „Meistern“ (RunRequest.mastering) in diesem Lauf schon gelaufen?
+var _level_mastered := false
 ## Ob der Ausgang schon gespeichert hat (Rückweg oder Abbruch) — sonst verwirft _exit_tree.
 var _saved_on_exit := false
 ## Die nächste Beispiel-Plakette des Debug-Panels.
@@ -1774,6 +1776,8 @@ func _score_hit(monster: Monster, text: String = "", verdict: Dictionary = {}) -
 			EventBus.lexeme_mastered.emit(lexeme_id)
 	# Nach der Meisterung: ihre Feier geht vor.
 	_announce_badges(_badges.after_hit(badge_ctx))
+	if newly_mastered:
+		_check_level_mastered()
 	if _badges.revenges_this_wave >= Achievements.REVENGES:
 		AchievementBook.unlock("revenge_3")
 	_finish_hit(monster)
@@ -1902,6 +1906,18 @@ func _announce_badges(badges: Array) -> bool:
 		EventBus.badge_earned.emit(str(badge["id"]), int(badge["tier"]))
 		_celebration.announce(badge)
 	return not badges.is_empty()
+
+
+## „Meistern“: ist jetzt nichts mehr offen, feiert eine Plakette das Level. Keine Plakette
+## im Sinn von Badges, also ohne `badge_earned`.
+func _check_level_mastered() -> void:
+	if _level_mastered or not RunRequest.mastering() \
+			or not RunRequest.missing_ids(Array(RunRequest.level().get("scope", []))).is_empty():
+		return
+	_level_mastered = true
+	_celebration.announce({"id": "level_mastered", "tier": 0, "mark": "",
+			"title": "Level gemeistert!", "detail": "Alle Wörter sitzen. Gleich geht es mit allem weiter.",
+			"palette": &"gold", "sound": Badges.sound_of(&"gold")})
 
 
 ## Debug-Panel: zeigt reihum je eine Plakette jeder Art, ohne Spur und Datei.
@@ -2300,7 +2316,13 @@ func _finish_wave(won: bool) -> void:
 	# Belohnung (ChestReward): die Punkte tragen die Schwierigkeit, die Güte der Kiste kommt
 	# aus der Genauigkeit. Gerechnet wird hier, nicht im Screen.
 	var score_gained := GameState.score - _score_at_start
+	# Nach „Meistern“ fragt das Level ab der nächsten Welle wieder alles ab.
+	var mastery_done := RunRequest.mastering() \
+			and RunRequest.missing_ids(Array(RunRequest.level().get("scope", []))).is_empty()
+	if mastery_done:
+		RunRequest.want_content(str(RunRequest.level().get("book", "")), [])
 	_stats.show_stats({
+		"mastery_done": mastery_done,
 		"won": won,
 		"wave_number": _wave_number,
 		"difficulty": _difficulty,

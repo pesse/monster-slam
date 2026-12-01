@@ -178,13 +178,42 @@ static func task_pool() -> Dictionary:
 		}
 	if not is_level():
 		return WaveGenerator.pool_from_settings()
-	return {
+	var pool := {
 		"task_types": [],
 		"lexeme_types": [],
 		"scope": scope(),
 		"tags": [],
 		"content": wanted_content(str(_level.get("book", ""))),
 	}
+	# „Meistern“ ohne Fehlendes spielt alles; die Wahl stellt erst _finish_wave um.
+	if mastering():
+		pool["content"] = []
+		var missing := missing_ids(Array(_level.get("scope", [])))
+		if not missing.is_empty():
+			pool["learnable_ids"] = missing
+	return pool
+
+
+## Spielt das Level „Meistern“ (WaveGenerator.CONTENT_MASTER)?
+static func mastering() -> bool:
+	return is_level() and WaveGenerator.CONTENT_MASTER in wanted_content(str(_level.get("book", "")))
+
+
+## Was in `scope` (Scope eines Levels) zum goldenen Ring fehlt: die Aufgaben der noch nicht
+## gemeisterten Wörter (gezählt wie FortressTier) und die offenen Aufgaben der Boni.
+static func missing_ids(scope: Array) -> Array:
+	var out: Array = []
+	if scope.is_empty():
+		return out
+	for entry in ContentRegistry.lexemes_scoped(scope, []):
+		if PlayerProgress.masterable(entry) and not FortressTier.unit_key(entry).is_empty():
+			out.append_array(PlayerProgress.missing_for_mastery(entry))
+	var bonuses := ContentRegistry.bonuses()
+	for key in scope:
+		for id in (bonuses.get(str(key), {}) as Dictionary).get("task_ids", []):
+			if not PlayerProgress.is_mastered(str(id)) and not str(id) in out:
+				out.append(str(id))
+	return out
 
 
 ## Die Unit des Levels („<book>/<unit>“), leer außerhalb eines Levels.

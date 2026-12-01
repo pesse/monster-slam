@@ -398,6 +398,23 @@ static func _all_mastered(records: Dictionary, ids: Array, threshold: float) -> 
 	return true
 
 
+## Die learnable_ids, die dem Wort `lexeme` zur Meisterung noch fehlen, leer, wenn es sitzt.
+## Regel wie mastered_lexemes(): beide Richtungen, ein unregelmäßiges dazu seine Formaufgaben.
+func missing_for_mastery(lexeme: Dictionary, threshold := MASTERY_CONFIDENCE) -> Array:
+	return missing_in(_records, lexeme, threshold, ContentRegistry.form_requirements())
+
+
+static func missing_in(records: Dictionary, lexeme: Dictionary, threshold := MASTERY_CONFIDENCE,
+		requirements: Dictionary = {}) -> Array:
+	var id := str(lexeme.get("id", ""))
+	var needed: Array = requirements.get(id, [])
+	if needed.is_empty():
+		for direction in Lexeme.mastery_directions(Lexeme.language(lexeme)):
+			needed.append("translate:%s:%s" % [direction, id])
+	return needed.filter(func(task_id):
+		return float(records.get(task_id, {}).get("confidence", 0.0)) < threshold)
+
+
 ## Kann dieses Lexem gemeistert werden, gibt es zu ihm Übersetzungsaufgaben? Wer nicht,
 ## gehört in keinen Wert des Fortschrittsbalkens.
 static func masterable(lexeme: Dictionary) -> bool:

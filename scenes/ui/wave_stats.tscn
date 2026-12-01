@@ -158,6 +158,16 @@ text = "Die Festung ist gefallen — dieser Lauf ist zu Ende. Das Gold bleibt di
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="MasteryLabel" type="Label" parent="Layout/Content/Root/Pages/NextPage/Decision" unique_id=347820261]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_type_variation = &"StatGold"
+text = "Level gemeistert ✨ Ab der nächsten Welle fragt es wieder alles ab."
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="ShopRow" type="CenterContainer" parent="Layout/Content/Root/Pages/NextPage/Decision" unique_id=1648203517]
 unique_name_in_owner = true
 layout_mode = 2

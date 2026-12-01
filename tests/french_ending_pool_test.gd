@@ -137,10 +137,10 @@ func test_the_map_menu_per_language() -> void:
 	var area := preload("res://src/ui/area_map.gd")
 	var texts := func(language: String) -> Array:
 		return area.content_options(language).map(func(o): return o.get("text", "# " + str(o.get("heading"))))
-	assert_array(texts.call("fr")).is_equal(["Vokabeln", "# Konjugation", "Präsens",
-			"Passé composé", "Conditionnel"])
-	assert_array(texts.call("en")).is_equal(["Vokabeln", "# Verbformen", "Simple Past",
-			"Past Participle"])
+	assert_array(texts.call("fr")).is_equal(["Meistern", "# ", "Vokabeln", "# Konjugation",
+			"Präsens", "Passé composé", "Conditionnel"])
+	assert_array(texts.call("en")).is_equal(["Meistern", "# ", "Vokabeln", "# Verbformen",
+			"Simple Past", "Past Participle"])
 	assert_array(texts.call("la")).contains(["Grundformen", "# Deklinationen", "3. Deklination",
 			"# Konjugationen", "Plusquamperfekt"])
 

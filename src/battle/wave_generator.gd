@@ -53,6 +53,9 @@ const ENDING_SHARE := 0.25
 ## je Gruppe (content_of, Endings.morphology().content_part). Leer oder ohne `content` im
 ## Pool kommt alles.
 const CONTENT_WORDS := "words"
+## „Meistern“: nur, was den Wörtern des Levels zur Meisterung fehlt (RunRequest.task_pool
+## setzt dann `learnable_ids`). Steht allein, nicht in CONTENT_PARTS.
+const CONTENT_MASTER := "master"
 const CONTENT_DECL: Array[String] = ["decl.a", "decl.o", "decl.3", "decl.u", "decl.e"]
 const CONTENT_PARTS := {
 	"la": [CONTENT_WORDS, "decl.a", "decl.o", "decl.3", "decl.u", "decl.e",
@@ -585,6 +588,11 @@ func _candidates(pool: Dictionary, limit: int = 0) -> Array:
 			return listed.has(id) or bonus_only.has(id))
 	var direction_mode := str(pool.get("direction_mode", ""))
 	var content: Array = pool.get("content", [])
+	# Mit `learnable_ids` kommen genau diese Aufgaben, Endungen gehören zu keinem Wort.
+	var only := {}
+	for id in pool.get("learnable_ids", []):
+		only[str(id)] = true
+	var restricted := pool.has("learnable_ids")
 	var result: Array = []
 	for definition in ContentRegistry.task_definitions.values():
 		if not definition_allowed(definition, task_types, direction):
@@ -596,7 +604,12 @@ func _candidates(pool: Dictionary, limit: int = 0) -> Array:
 		if not TestLists.direction_allows(direction_mode, str(definition.get("direction", ""))):
 			continue
 		if str(definition.get("task_type", "")) == Endings.TASK_TYPE:
-			_expand_endings(definition, lexemes, result, pool, bonus_only)
+			if not restricted:
+				_expand_endings(definition, lexemes, result, pool, bonus_only)
+		elif restricted:
+			var found: Array = []
+			_expand(definition, lexemes, found, 0, scope, bonus_only)
+			result.append_array(found.filter(func(c): return only.has(str(c["learnable_id"]))))
 		else:
 			_expand(definition, lexemes, result, limit, scope, bonus_only)
 		if limit > 0 and result.size() >= limit:
