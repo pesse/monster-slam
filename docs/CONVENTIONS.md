@@ -43,7 +43,8 @@ tools/report/php.sh server/melden/test_endpoint.php
   (`config/use_custom_user_dir.editor` in `project.godot`). Nie auf die Basis-Schlüssel
   ausweiten — sonst zieht die EXE mit und verliert die Profile der Spieler.
 - **Ein echter Kampf headless spielt im aktiven Entwicklungsprofil** und schreibt Lernstand,
-  Sitzungen und Spur. Nicht tun, oder in einem `zz-`-Profil.
+  Sitzungen und Spur. Deshalb in einem `zz-`-Profil fahren und dessen Dateien danach
+  einzeln wegräumen.
 - **Nie eine Datei aus einer Sicherung pauschal nach `user://` zurückspielen.** Oft läuft
   parallel ein Spiel, die Spur ist offen und wird angehängt — ein `cp` hat schon eine
   laufende Sitzung überschrieben (NUL-Bytes in der Spur). Nur eigene Zeilen oder Dateien
