@@ -28,6 +28,34 @@ env:
   PRESET_LINUX: "Linux"
 
 jobs:
+  # Ein veröffentlichtes Release wird sofort „latest“, sein latest.json kommt aber erst mit
+  # `publish`. Bis dahin (und für immer, wenn der Build scheitert) bekäme jeder Client 404,
+  # deshalb bleibt die letzte Fassung mit Manifest latest; `publish` gibt es am Ende weiter.
+  hold-latest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          submodules: false
+          sparse-checkout: tools/release
+
+      - name: Vorige Fassung bleibt latest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" --jq '.[]' \
+            | jq -s . > releases.json
+          PREVIOUS="$(bash tools/release/latest_tag.sh releases.json "$TAG")"
+          if [ -z "$PREVIOUS" ]; then
+            echo "Kein früheres Release mit latest.json — nichts festzuhalten."
+            exit 0
+          fi
+          gh release edit "$PREVIOUS" --repo "${{ github.repository }}" --latest
+
   build:
     runs-on: windows-latest
     outputs:
@@ -139,7 +167,7 @@ jobs:
 
   # Signieren und Manifest auf Linux, weil openssl und jq dort verlässlich vorliegen.
   publish:
-    needs: build
+    needs: [build, hold-latest]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -187,10 +215,27 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # latest.json zuletzt: es darf nie auf eine Datei zeigen, die noch fehlt.
         run: |
+          set -euo pipefail
           gh release upload "${{ github.event.release.tag_name }}" \
             "${{ needs.build.outputs.exe }}" "${{ needs.build.outputs.mac }}" \
-            "${{ needs.build.outputs.linux }}" latest.json --clobber
+            "${{ needs.build.outputs.linux }}" --clobber
+          gh release upload "${{ github.event.release.tag_name }}" latest.json --clobber
+
+      # Erst jetzt, mit Manifest und Dateien, wird das neue Release latest (siehe hold-latest).
+      # Ein erneut gestarteter älterer Release bleibt dahinter.
+      - name: Als latest freigeben
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" --jq '.[]' \
+            | jq -s . > releases.json
+          NEWEST="$(bash tools/release/latest_tag.sh releases.json)"
+          test -n "$NEWEST"
+          gh release edit "$NEWEST" --repo "${{ github.repository }}" --latest
 
   # Schreibt die freigegebene Version in den Default-Branch zurück, damit der committete
   # Stand nicht hinter den Releases zurückbleibt — die Versionsschranke der Content-Packs
