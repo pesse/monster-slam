@@ -36,7 +36,7 @@ static func sheet(kind: String, present: Dictionary, conf: Callable, is_mastered
 				else LatinMorphology.CONJ_LABELS[cls]
 		heads.append({"text": columns[cls], "hint": full})
 	var rows: Array = []
-	for table in (["decl"] if kind == "decl" else ["pres", "impf", "imp", "perf"]):
+	for table in (["decl"] if kind == "decl" else ["pres", "impf", "imp", "perf", "pqp"]):
 		var cells: Array = LatinMorphology.CELLS[table]
 		for i in cells.size():
 			var row := {"label": LatinMorphology.cell_label("%s.%s" % [table, cells[i]]), "cells": []}

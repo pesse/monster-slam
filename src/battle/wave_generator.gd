@@ -48,12 +48,14 @@ const OPEN_SHARE := 0.5
 ## (endings_allowed()); eine Testliste kennt keinen.
 const ENDING_SHARE := 0.25
 
-## Was ein Lauf abfragt (RunRequest.want_content): die Wörter samt ihren Grundformen, die
-## Endungen der Deklination, die der Konjugation. Ohne `content` im Pool kommt alles.
+## Was ein Lauf abfragt (RunRequest.want_content): die Wörter samt ihren Grundformen und die
+## Endungen, die Deklination je Gruppe, die Konjugation je Zeit
+## (LatinMorphology.content_part). Ohne `content` im Pool kommt alles.
 const CONTENT_WORDS := "words"
-const CONTENT_DECL := "decl"
-const CONTENT_CONJ := "conj"
-const CONTENT_ALL: Array[String] = [CONTENT_WORDS, CONTENT_DECL, CONTENT_CONJ]
+const CONTENT_DECL: Array[String] = ["decl.a", "decl.o", "decl.3", "decl.u", "decl.e"]
+const CONTENT_CONJ: Array[String] = ["pres", "impf", "perf", "pqp", "imp"]
+const CONTENT_ALL: Array[String] = [CONTENT_WORDS, "decl.a", "decl.o", "decl.3", "decl.u",
+		"decl.e", "pres", "impf", "perf", "pqp", "imp"]
 
 ## Neue Aufgaben (ADR 0027): so viele Einführungen je Welle, solange es in der Welle noch
 ## nicht gezeigte bekannte Aufgaben gibt; danach kommen erst die.
@@ -583,7 +585,7 @@ func _candidates(pool: Dictionary, limit: int = 0) -> Array:
 	for definition in ContentRegistry.task_definitions.values():
 		if not definition_allowed(definition, task_types, direction):
 			continue
-		if not content_of(definition) in content:
+		if not content_wanted(content_of(definition), content):
 			continue
 		if pool.has("lexeme_ids") and not test_asks_form(definition, pool.get("ending_groups", [])):
 			continue
@@ -598,16 +600,22 @@ func _candidates(pool: Dictionary, limit: int = 0) -> Array:
 	return result
 
 
-## Zu welchem Teil der Abfrage (CONTENT_ALL) eine task_definition gehört.
-## Eine ausgeschriebene Zelle (ADR 0032 Punkt 4, etwa *dūc*) zählt zu ihrer Tabelle, nicht
-## zu den Grundformen.
+## Zu welchem Teil der Abfrage eine task_definition gehört: CONTENT_WORDS oder ihre Tabelle
+## („decl", „impf"). Eine ausgeschriebene Zelle (ADR 0032 Punkt 4, etwa *dūc*) zählt zu
+## ihrer Tabelle, nicht zu den Grundformen.
 static func content_of(definition: Dictionary) -> String:
-	var table := str(definition.get("ending_table", ""))
-	if str(definition.get("task_type", "")) != Endings.TASK_TYPE:
-		table = LatinMorphology.table_of_form_type(str(definition.get("requires_form", "")))
-		if table.is_empty():
-			return CONTENT_WORDS
-	return CONTENT_DECL if table == "decl" else CONTENT_CONJ
+	if str(definition.get("task_type", "")) == Endings.TASK_TYPE:
+		return str(definition.get("ending_table", ""))
+	var table := LatinMorphology.table_of_form_type(str(definition.get("requires_form", "")))
+	return CONTENT_WORDS if table.is_empty() else table
+
+
+## Fragt die Wahl `content` etwas aus `part` (content_of)? Die Deklination, sobald eine ihrer
+## Gruppen gewählt ist; welche Endungen dann kommen, entscheidet _expand_endings.
+static func content_wanted(part: String, content: Array) -> bool:
+	if part == "decl":
+		return CONTENT_DECL.any(func(group): return group in content)
+	return part in content
 
 
 ## Fragt eine Testliste mit diesen `groups` die Definition? Eine ausgeschriebene Zelle
@@ -659,6 +667,7 @@ func _expand_endings(definition: Dictionary, lexemes: Array, result: Array, pool
 	if test and groups.is_empty():
 		return
 	var scope: Array = pool.get("scope", [])
+	var content: Array = pool.get("content", CONTENT_ALL)
 	var carriers := _ending_carriers(definition, lexemes, scope, bonus_only)
 	if test and not str(pool.get("book", "")).is_empty():
 		var book_scope := [str(pool["book"])]
@@ -669,6 +678,8 @@ func _expand_endings(definition: Dictionary, lexemes: Array, result: Array, pool
 				carriers[unit] = more[unit]
 	for unit in carriers:
 		if test and not LatinMorphology.group_of(unit) in groups:
+			continue
+		if not LatinMorphology.content_part(unit) in content:
 			continue
 		var choice: Array = carriers[unit].pick_random()
 		var carrier: Dictionary = choice[0]

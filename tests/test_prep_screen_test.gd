@@ -125,3 +125,21 @@ func test_check_menu_takes_several_values() -> void:
 	assert_str(menu.text).is_equal("neu +1 ▾")
 	menu._on_id_pressed(0)
 	assert_array(menu.values()).is_equal([2])
+
+
+func test_check_menu_skips_headings_and_keeps_disabled_choices() -> void:
+	var menu: CheckMenu = auto_free(CheckMenu.new())
+	add_child(menu)
+	menu.all_label = "Alles"
+	menu.set_options([{"text": "a", "value": "a"}, {"heading": "Zeiten"},
+			{"text": "b", "value": "b"}, {"text": "c", "value": "c"}])
+	assert_str(menu.text).is_equal("Alles ▾")
+	menu._on_id_pressed(2)
+	assert_array(menu.values()).is_equal(["b"])
+	assert_bool(menu.get_popup().is_item_checked(menu.get_popup().get_item_index(2))).is_true()
+	menu.disable_values(["b"])
+	assert_bool(menu.is_value_disabled("b")).is_true()
+	assert_bool(menu.get_popup().is_item_disabled(menu.get_popup().get_item_index(2))).is_true()
+	assert_array(menu.values()).is_equal(["b"])
+	menu.set_values(["a", "b", "c"])
+	assert_str(menu.text).is_equal("Alles ▾")

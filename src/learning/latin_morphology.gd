@@ -6,7 +6,9 @@ extends RefCounted
 ##
 ## Eine Zelle ist { cell: "<tabelle>.<zelle>", form, unit: "<tabelle>.<klasse>.<zelle>" }.
 
-const TABLES := ["decl", "pres", "impf", "imp", "perf"]
+const TABLES := ["decl", "pres", "impf", "imp", "perf", "pqp"]
+## Tabellen, die alle Klassen gleich bilden, aus dem Perfektstamm.
+const PERFECT_TABLES := ["perf", "pqp"]
 
 ## Die Zellen einer Tabelle. Nominativ Singular, 1. Person Präsens und 1. Person Perfekt
 ## stehen in der Aufgabe selbst (Lemma bzw. Lexikonform) und werden nicht gefragt.
@@ -16,6 +18,7 @@ const CELLS := {
 	"impf": ["1sg", "2sg", "3sg", "1pl", "2pl", "3pl"],
 	"imp": ["sg", "pl"],
 	"perf": ["2sg", "3sg", "1pl", "2pl", "3pl"],
+	"pqp": ["1sg", "2sg", "3sg", "1pl", "2pl", "3pl"],
 }
 
 ## Endung je Klasse und Zelle, an den Stamm gehängt; bei a/e/i trägt sie den Stammvokal
@@ -52,6 +55,7 @@ const CONJ := {
 		"cons": ["e", "ite"], "mixed": ["e", "ite"],
 	},
 	"perf": {"all": ["istī", "it", "imus", "istis", "ērunt"]},
+	"pqp": {"all": ["eram", "erās", "erat", "erāmus", "erātis", "erant"]},
 }
 
 ## Klassen, deren Endung in einer Zelle mit der einer anderen übereinstimmt, lernen sie
@@ -76,7 +80,7 @@ const CLASS_LABELS := {
 const CONJ_LABELS := {"a": "a-Konjugation", "e": "e-Konjugation", "i": "i-Konjugation",
 		"cons": "kons. Konjugation", "mixed": "gemischte Konjugation"}
 const TABLE_LABELS := {"decl": "Deklination", "pres": "Präsens", "impf": "Imperfekt",
-		"imp": "Imperativ", "perf": "Perfekt"}
+		"imp": "Imperativ", "perf": "Perfekt", "pqp": "Plusquamperfekt"}
 const CELL_LABELS := {
 	"gen_sg": "Gen. Sg.", "dat_sg": "Dat. Sg.", "acc_sg": "Akk. Sg.", "abl_sg": "Abl. Sg.",
 	"nom_pl": "Nom. Pl.", "gen_pl": "Gen. Pl.", "dat_pl": "Dat. Pl.", "acc_pl": "Akk. Pl.",
@@ -222,8 +226,8 @@ static func noun_cells(lemma: String, genitive: String, gender: String) -> Array
 	return out
 
 
-## Die gefragten Zellen eines Verbs nach der Regel, leer ohne Klasse. Perfektzellen nur mit
-## Perfekt.
+## Die gefragten Zellen eines Verbs nach der Regel, leer ohne Klasse. Perfekt- und
+## Plusquamperfektzellen nur mit Perfekt.
 static func verb_cells(infinitive: String, present_1sg: String, perfect := "") -> Array:
 	var info := verb_class(infinitive, present_1sg, perfect)
 	if info.is_empty():
@@ -240,20 +244,22 @@ static func verb_cells(infinitive: String, present_1sg: String, perfect := "") -
 					"form": str(info["stem"]) + ending,
 					"unit": _unit(table, cls, i, CONJ[table])})
 	var perfect_stem := str(info["perfect_stem"])
-	if not perfect_stem.is_empty():
-		var cells: Array = CELLS["perf"]
+	if perfect_stem.is_empty():
+		return out
+	for table in PERFECT_TABLES:
+		var cells: Array = CELLS[table]
 		for i in cells.size():
-			out.append({"cell": "perf." + str(cells[i]),
-					"form": perfect_stem + str(CONJ["perf"]["all"][i]),
-					"unit": "perf.%s" % cells[i]})
+			out.append({"cell": "%s.%s" % [table, cells[i]],
+					"form": perfect_stem + str(CONJ[table]["all"][i]),
+					"unit": "%s.%s" % [table, cells[i]]})
 	return out
 
 
-## Die Lerneinheit von Klasse `cls` in Zelle `index` einer Tabelle; das Perfekt hat eine
-## für alle Klassen.
+## Die Lerneinheit von Klasse `cls` in Zelle `index` einer Tabelle; Perfekt und
+## Plusquamperfekt haben eine für alle Klassen.
 static func unit_at(table: String, cls: String, index: int) -> String:
-	if table == "perf":
-		return "perf.%s" % CELLS["perf"][index]
+	if table in PERFECT_TABLES:
+		return "%s.%s" % [table, CELLS[table][index]]
 	return _unit(table, cls, index, DECL if table == "decl" else CONJ[table])
 
 
@@ -262,8 +268,8 @@ static func ending_text(table: String, cls: String, index: int) -> String:
 	var ending: String
 	if table == "decl":
 		ending = DECL[cls][index]
-	elif table == "perf":
-		ending = CONJ["perf"]["all"][index]
+	elif table in PERFECT_TABLES:
+		ending = CONJ[table]["all"][index]
 	else:
 		ending = CONJ[table][cls][index]
 	return "= Nom." if ending == NOM else "-" + ending
@@ -278,7 +284,7 @@ static func _unit(table: String, cls: String, index: int, endings: Dictionary) -
 	return "%s.%s.%s" % [table, owner, CELLS[table][index]]
 
 
-## Die Gruppe einer Lerneinheit: „decl.3", „pres.a", „imp", „perf".
+## Die Gruppe einer Lerneinheit: „decl.3", „pres.a", „imp", „perf", „pqp".
 static func group_of(unit: String) -> String:
 	var bits := unit.split(".")
 	match bits[0]:
@@ -319,7 +325,7 @@ static func unit_label(unit: String) -> String:
 	var cell := "%s.%s" % [bits[0], bits[bits.size() - 1]]
 	if bits[0] == "decl":
 		return "%s: %s" % [CLASS_LABELS.get(bits[1], bits[1]), cell_label(cell)]
-	if bits.size() == 3 and bits[0] != "perf":
+	if bits.size() == 3:
 		return "%s: %s" % [CONJ_LABELS.get(bits[1], bits[1]), cell_label(cell)]
 	return cell_label(cell)
 
@@ -329,9 +335,9 @@ static func units_of_group(group: String) -> Array:
 	var out: Array = []
 	var bits := group.split(".")
 	var table := bits[0]
-	if table == "perf":
-		for cell in CELLS["perf"]:
-			out.append("perf." + str(cell))
+	if table in PERFECT_TABLES:
+		for cell in CELLS[table]:
+			out.append("%s.%s" % [table, cell])
 		return out
 	var classes: Array = []
 	if table == "decl":
@@ -360,5 +366,12 @@ static func all_groups() -> Array:
 		for cls in ["a", "e", "i", "cons"]:
 			out.append("%s.%s" % [table, cls])
 	out.append("imp")
-	out.append("perf")
+	out.append_array(PERFECT_TABLES)
 	return out
+
+
+## Was eine Lerneinheit in der Abfragewahl der Karte ist (WaveGenerator.CONTENT_ALL): die
+## Deklination je Gruppe („decl.3"), die Konjugation je Tabelle („impf").
+static func content_part(unit: String) -> String:
+	var table := unit.get_slice(".", 0)
+	return group_of(unit) if table == "decl" else table

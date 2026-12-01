@@ -139,6 +139,28 @@ Nomen, Infinitiv, 1. Person und Perfekt beim Verb.
 - Formen erkennen (*amīcīs* → „Dat./Abl. Pl.“): als zweite Aufgabe auf derselben Einheit
   möglich, später.
 - Ein Tabellen-Boss für Latein, der eine ganze Tabelle am Stück verlangt.
-- Futur, Plusquamperfekt, Futur II, Passiv, Adjektive und Pronomen, Wortgruppen
+- Futur, Futur II, Passiv, Adjektive und Pronomen, Wortgruppen
   (*cum amīcō*, Übereinstimmung von Adjektiv und Nomen).
 - Endungen für Englisch und Französisch.
+
+## Nachtrag 1 (2026-12-01): Plusquamperfekt und feinere Abfragewahl
+
+Ein Spieler wollte auf der Karte eine Lektion wählen und dort nur Imperfekt und
+Plusquamperfekt üben. Die Wahl „Deklinationen / Konjugationen“ war dafür zu grob, und das
+Plusquamperfekt fehlte.
+
+1. **Plusquamperfekt** (`pqp`): Perfektstamm + *-eram, -erās, -erat, -erāmus, -erātis,
+   -erant*, für alle Klassen gleich, wie das Perfekt (`LatinMorphology.PERFECT_TABLES`).
+   Sechs Lerneinheiten (`pqp.1sg` … `pqp.3pl`); die 1. Person wird gefragt, weil die
+   Aufgabe nur das Perfekt zeigt. Eingeführt mit dem Perfekt des Trägerworts (Punkt 9),
+   eine eigene Zeitleiste gibt es weiter nicht. Neue `task_definition`
+   `def.ending.la_pqp`; eine ältere App findet für die Tabelle keine Träger und überspringt
+   sie, `min_app_version` bleibt.
+2. **Abfragewahl je Teil** (Punkt 10): „Alles ▾“ zeigt Grundformen, darunter die
+   Deklinationen je Gruppe (a, o, 3., u, e) und die Konjugation je Zeit (Präsens,
+   Imperfekt, Perfekt, Plusquamperfekt, Imperativ), mit Zwischenüberschriften. Der Teil
+   einer Endung ist `LatinMorphology.content_part`. Eine ausgeschriebene Zelle eines
+   unregelmäßigen Nomens kommt, sobald eine Deklinationsgruppe gewählt ist, eine
+   Konjugationszelle mit ihrer Zeit.
+3. Was das Level nicht trägt (Perfekt vor seiner Lektion), ist in der Wahl gesperrt. Bleibt
+   von der Wahl im Level nichts, ist „Spielen“ gesperrt und der Hinweis sagt warum.

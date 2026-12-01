@@ -109,7 +109,10 @@ die Wörter ab. Umschalten darfst du jederzeit, auch in einem begonnenen Lauf.
 **Latein: Grundformen und Endungen.** In Latein fragen manche Monster statt einer Vokabel eine
 Endung ab, etwa „rēx, rēgis m → Abl. Pl.“. Mit dem Knopf „Alles ▾“ über „Spielen“ wählst
 du, was ein Level abfragt: Grundformen (die Wörter mit Genitiv, Genus und Stammformen),
-Deklinationen, Konjugationen oder eine Mischung. Ohne Grundformen kommen nur Endungen. Auch
+einzelne Deklinationen (a, o, 3., u, e), einzelne Zeiten (Präsens, Imperfekt, Perfekt,
+Plusquamperfekt, Imperativ) oder eine Mischung. Ohne Grundformen kommen nur Endungen. Wer
+etwa nur Imperfekt und Plusquamperfekt üben will, hakt genau die beiden an.
+Grau ist, was das Level noch nicht hat, etwa das Perfekt vor seiner Lektion. Auch
 das darfst du jederzeit umschalten. Unter „Für eine Arbeit üben“ stehen die Endungen ganz
 oben in der Liste, je Deklination und Konjugation eine Zeile; der Filter „Wortarten“ →
 „Endungen“ zeigt nur sie.

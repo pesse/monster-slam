@@ -91,7 +91,7 @@ Bei Latein stehen unter den Units zwei Tabellen, **Deklination** und **Konjugati
 sind die Fälle bzw. Personen, Spalten die Klassen (a, o, 3. …), in jedem Feld die Endung.
 Die Farbe zeigt ihren Stand: **grün** sitzt, **rot bis gelb** wird gerade gelernt, **grau**
 noch nicht geübt. **Blass** ist, was nicht abgefragt wird: kein Wort deiner Auswahl trägt
-die Endung (Perfekt-Endungen erst ab der Lektion mit dem Perfekt), oder sie steht schon in
+die Endung (Perfekt- und Plusquamperfekt-Endungen erst ab der Lektion mit dem Perfekt), oder sie steht schon in
 der Aufgabe, wie der Genitiv. Zeigt die Maus auf ein Feld, steht der Stand in Prozent da.
 
 Bilden zwei Klassen eine Endung gleich (*-um* im Gen. Pl. der 3. Deklination, ob Neutrum

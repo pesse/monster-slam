@@ -28,6 +28,7 @@ const DEFINITIONS := {
 	"zz-def.ending.pres": {"ending_table": "pres", "allowed_types": ["verb"]},
 	"zz-def.ending.imp": {"ending_table": "imp", "allowed_types": ["verb"]},
 	"zz-def.ending.perf": {"ending_table": "perf", "allowed_types": ["verb"]},
+	"zz-def.ending.pqp": {"ending_table": "pqp", "allowed_types": ["verb"]},
 }
 
 var _saved_definitions := {}
@@ -92,6 +93,8 @@ func test_one_candidate_per_ending() -> void:
 func test_the_perfect_comes_with_its_lesson() -> void:
 	assert_array(_units({"scope": [BOOK + "/1/1"]})).not_contains(["perf.2sg"])
 	assert_array(_units({"scope": [BOOK]})).contains(["perf.2sg", "perf.3pl"])
+	assert_array(_units({"scope": [BOOK + "/1/1"]})).not_contains(["pqp.1sg"])
+	assert_array(_units({"scope": [BOOK]})).contains(["pqp.1sg", "pqp.3pl"])
 
 
 ## dūc steht am Wort; als Träger des Imperativ Singular taugt dūcere nicht, für den Plural schon.
@@ -194,14 +197,32 @@ func test_the_table_shows_the_state_of_each_ending() -> void:
 ## Die Abfragewahl der Karte: ohne Grundformen nur Endungen, ohne Deklinationen keine Fälle.
 func test_a_level_asks_only_what_was_chosen() -> void:
 	var scope := [BOOK + "/1/1"]
-	var only_conj := _candidates({"scope": scope, "content": [WaveGenerator.CONTENT_CONJ]})
+	var only_conj := _candidates({"scope": scope, "content": WaveGenerator.CONTENT_CONJ})
 	assert_array(only_conj).is_not_empty()
 	for c in only_conj:
-		assert_str(WaveGenerator.content_of(c["definition"])).is_equal(WaveGenerator.CONTENT_CONJ)
+		assert_array(WaveGenerator.CONTENT_CONJ).contains([WaveGenerator.content_of(c["definition"])])
 	var no_decl := _units({"scope": scope,
-			"content": [WaveGenerator.CONTENT_WORDS, WaveGenerator.CONTENT_CONJ]})
+			"content": [WaveGenerator.CONTENT_WORDS] + WaveGenerator.CONTENT_CONJ})
 	assert_array(no_decl.filter(func(u): return str(u).begins_with("decl."))).is_empty()
 	assert_array(no_decl).contains(["pres.cons.3pl"])
+
+
+## Imperfekt und Plusquamperfekt allein: nur ihre Endungen, keine Wörter, kein Präsens.
+func test_a_level_asks_single_tenses() -> void:
+	var units := _units({"scope": [BOOK], "content": ["impf", "pqp"]})
+	assert_array(units).is_not_empty()
+	for unit in units:
+		assert_array(["impf", "pqp"]).contains([LatinMorphology.content_part(str(unit))])
+	assert_array(units).contains(["pqp.1sg"])
+
+
+## Eine Deklinationsgruppe allein: nur ihre Fälle.
+func test_a_level_asks_single_declensions() -> void:
+	var units := _units({"scope": [BOOK + "/1/1"], "content": ["decl.3"]})
+	assert_array(units).contains(["decl.3.gen_pl"])
+	for unit in units:
+		assert_str(LatinMorphology.group_of(str(unit))).is_equal("decl.3")
+	assert_array(_units({"scope": [BOOK + "/1/1"], "content": ["decl.a"]})).is_empty()
 
 
 ## Eine ausgeschriebene Zelle wie dūc gehört zur Konjugation, Genitiv und Perfekt bleiben
@@ -209,8 +230,11 @@ func test_a_level_asks_only_what_was_chosen() -> void:
 func test_a_written_out_cell_counts_to_its_table() -> void:
 	var forms := func(form_type: String) -> Dictionary:
 		return {"task_type": "forms", "requires_form": form_type}
-	assert_str(WaveGenerator.content_of(forms.call("la_imp_sg"))).is_equal(WaveGenerator.CONTENT_CONJ)
-	assert_str(WaveGenerator.content_of(forms.call("la_dat_pl"))).is_equal(WaveGenerator.CONTENT_DECL)
+	assert_str(WaveGenerator.content_of(forms.call("la_imp_sg"))).is_equal("imp")
+	assert_str(WaveGenerator.content_of(forms.call("la_dat_pl"))).is_equal("decl")
+	assert_bool(WaveGenerator.content_wanted("decl", ["decl.u"])).is_true()
+	assert_bool(WaveGenerator.content_wanted("decl", ["impf"])).is_false()
+	assert_bool(WaveGenerator.content_wanted("imp", ["imp"])).is_true()
 	for form_type in ["la_genitive", "la_present_1sg", "la_perfect", "la_gender", "la_ppp", ""]:
 		assert_str(WaveGenerator.content_of(forms.call(form_type))).is_equal(WaveGenerator.CONTENT_WORDS)
 	assert_str(WaveGenerator.content_of({"task_type": "translate"})).is_equal(WaveGenerator.CONTENT_WORDS)

@@ -26,7 +26,8 @@ const BossFight := preload("res://src/battle/boss_fight.gd")
 @onready var _discard_run: Button = %DiscardRunButton
 ## Bei „Gesamt“: ob die Sätze aus dem Buch mitkommen (RunRequest.want_examples, ADR 0026).
 @onready var _examples: Button = %ExamplesToggle
-## Was ein Level abfragt: Grundformen, Deklinationen, Konjugationen (RunRequest.want_content).
+## Was ein Level abfragt: Grundformen, Deklinationen je Gruppe, Konjugationen je Zeit
+## (RunRequest.want_content).
 @onready var _content: CheckMenu = %ContentPick
 ## Am Boss-Ort fragt „Spielen“, welcher Boss, wenn die Unit beide hergibt (ADR 0023).
 @onready var _boss_choice: BossChoice = %BossChoice
@@ -130,24 +131,45 @@ func _hint_examples() -> void:
 
 
 func _setup_content_pick() -> void:
-	_content.set_options([
-		{"text": "Grundformen", "value": WaveGenerator.CONTENT_WORDS},
-		{"text": "Deklinationen", "value": WaveGenerator.CONTENT_DECL},
-		{"text": "Konjugationen", "value": WaveGenerator.CONTENT_CONJ},
-	])
+	var options: Array = [{"text": "Grundformen", "value": WaveGenerator.CONTENT_WORDS},
+			{"heading": "Deklinationen"}]
+	for group in WaveGenerator.CONTENT_DECL:
+		options.append({"text": LatinMorphology.group_label(group), "value": group})
+	options.append({"heading": "Konjugationen"})
+	for table in WaveGenerator.CONTENT_CONJ:
+		options.append({"text": LatinMorphology.TABLE_LABELS[table], "value": table})
+	_content.set_options(options)
 	_content.set_values(RunRequest.wanted_content())
-	_content.changed.connect(func() -> void: RunRequest.want_content(_content.values()))
+	_content.changed.connect(func() -> void:
+		RunRequest.want_content(_content.values())
+		_select(_selected))
 	Hints.attach(_content, "Was abgefragt wird",
-			"Grundformen sind die Wörter mit Genitiv, Genus und Stammformen, Deklinationen und "
-					+ "Konjugationen ihre Endungen.",
+			"Grundformen sind die Wörter mit Genitiv, Genus und Stammformen, die übrigen "
+					+ "Einträge die Endungen je Deklination und je Zeit. Grau ist, was dieses Level "
+					+ "noch nicht hat.",
 			"Umschalten geht jederzeit, auch in einem begonnenen Lauf.")
 
 
-## Die Wahl steht nur, wo ein Wort des Levels Endungen trägt; nicht beim Boss.
+## Die Wahl steht nur, wo ein Wort des Levels Endungen trägt; nicht beim Boss. Gesperrt ist,
+## wofür das Level keinen Träger hat (Perfekt vor seiner Lektion).
 func _show_content_pick(level: Dictionary) -> void:
 	var scope := RunRequest.level_scope(level, false) if not level.is_empty() else []
+	var present := Endings.present_units(ContentRegistry.lexemes_scoped(scope, []), scope) \
+			if not level.is_empty() else {}
 	_content.visible = not level.is_empty() and str(level["kind"]) != MapLevel.KIND_BOSS \
-			and not Endings.present_units(ContentRegistry.lexemes_scoped(scope, []), scope).is_empty()
+			and not present.is_empty()
+	var parts := {}
+	for unit in present:
+		parts[LatinMorphology.content_part(unit)] = true
+	_content.disable_values(WaveGenerator.CONTENT_ALL.filter(func(part):
+		return part != WaveGenerator.CONTENT_WORDS and not parts.has(part)))
+
+
+## Hat das Level nichts von dem, was die Abfragewahl will? Keine Wahl heißt alles.
+func _content_empty() -> bool:
+	var chosen := _content.values()
+	return _content.visible and not chosen.is_empty() \
+			and chosen.all(func(part): return _content.is_value_disabled(part))
 
 
 ## Der Schalter steht nur bei „Gesamt“ und nur, wenn die Unit Buchsätze hat.
@@ -414,6 +436,8 @@ func _select(keys: Array) -> void:
 	_lock_first_person(boss)
 	_show_examples_toggle(level)
 	_show_content_pick(level)
+	var nothing := _content_empty()
+	_play.disabled = _play.disabled or nothing
 	var resumes := _resumes(keys)
 	_play.text = "Fortsetzen" if resumes else "Spielen"
 	_discard_run.visible = resumes
@@ -422,7 +446,10 @@ func _select(keys: Array) -> void:
 		note = "Dein begonnener Lauf (%s) bleibt liegen." % saved_label(_saved)
 	elif not _saved.is_empty() and not resumes:
 		note = "Begonnener Lauf: %s" % saved_label(_saved)
-	if level.is_empty():
+	if nothing:
+		Hints.attach(_play, "Spielen", "Was du unter „%s“ gewählt hast, gibt es hier noch nicht."
+				% _content.text.trim_suffix(" ▾"), "Wähle mehr dazu oder ein späteres Level.")
+	elif level.is_empty():
 		Hints.attach(_play, "Spielen", "Wähle auf der Karte, was du spielen willst.",
 				"Mehrere Teile und Boni lassen sich zusammen markieren; Gesamt und Boss stehen allein.")
 	elif resumes:

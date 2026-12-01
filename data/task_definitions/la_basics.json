@@ -11,6 +11,7 @@
   { "id": "def.ending.la_impf", "language": "la", "task_type": "ending", "direction": "la", "ending_table": "impf", "allowed_types": ["verb"], "difficulty": 2 },
   { "id": "def.ending.la_imp", "language": "la", "task_type": "ending", "direction": "la", "ending_table": "imp", "allowed_types": ["verb"], "difficulty": 2 },
   { "id": "def.ending.la_perf", "language": "la", "task_type": "ending", "direction": "la", "ending_table": "perf", "allowed_types": ["verb"], "difficulty": 3 },
+  { "id": "def.ending.la_pqp", "language": "la", "task_type": "ending", "direction": "la", "ending_table": "pqp", "allowed_types": ["verb"], "difficulty": 3 },
   { "id": "def.forms.la_dat_sg", "language": "la", "task_type": "forms", "direction": "la", "requires_form": "la_dat_sg", "allowed_types": ["noun"], "difficulty": 2 },
   { "id": "def.forms.la_acc_sg", "language": "la", "task_type": "forms", "direction": "la", "requires_form": "la_acc_sg", "allowed_types": ["noun"], "difficulty": 2 },
   { "id": "def.forms.la_abl_sg", "language": "la", "task_type": "forms", "direction": "la", "requires_form": "la_abl_sg", "allowed_types": ["noun"], "difficulty": 2 },

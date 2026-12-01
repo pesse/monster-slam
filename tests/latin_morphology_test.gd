@@ -110,6 +110,22 @@ func test_the_perfect_needs_the_perfect_stem() -> void:
 	assert_str(_units(MORPH.verb_cells("mittere", "mittō", "mīsī"))["perf.3pl"]).is_equal("perf.3pl")
 
 
+## Das Plusquamperfekt hängt -eram … an den Perfektstamm, in jeder Klasse gleich, und fragt
+## auch die 1. Person.
+func test_the_pluperfect_comes_from_the_perfect_stem() -> void:
+	assert_bool(_forms(MORPH.verb_cells("amāre", "amō")).has("pqp.1sg")).is_false()
+	var f := _forms(MORPH.verb_cells("amāre", "amō", "amāvī"))
+	assert_str(f["pqp.1sg"]).is_equal("amāveram")
+	assert_str(f["pqp.3pl"]).is_equal("amāverant")
+	assert_str(_forms(MORPH.verb_cells("mittere", "mittō", "mīsī"))["pqp.2pl"]).is_equal("mīserātis")
+	assert_str(_units(MORPH.verb_cells("capere", "capiō", "cēpī"))["pqp.3sg"]).is_equal("pqp.3sg")
+	assert_str(MORPH.cell_label("pqp.3pl")).is_equal("3. Pl. Plusquamperfekt")
+	assert_str(MORPH.unit_label("pqp.1sg")).is_equal("1. Sg. Plusquamperfekt")
+	assert_str(MORPH.ending_text("pqp", "a", 0)).is_equal("-eram")
+	assert_array(MORPH.units_of_group("pqp")).has_size(6)
+	assert_array(MORPH.all_groups()).contains(["pqp"])
+
+
 func test_verbs_outside_the_rule_have_no_cells() -> void:
 	assert_array(MORPH.verb_cells("esse", "sum")).is_empty()
 	assert_array(MORPH.verb_cells("licēre", "")).is_empty()
@@ -144,6 +160,18 @@ func test_groups_and_labels() -> void:
 			assert_str(MORPH.group_of(unit)).is_equal(group)
 	assert_array(MORPH.units_of_group("decl.3")).contains(["decl.3_i.gen_pl", "decl.3_in.abl_sg"])
 	assert_array(MORPH.units_of_group("perf")).has_size(5)
+
+
+## Die Abfragewahl der Karte: Deklination je Gruppe, Konjugation je Zeit.
+func test_content_parts() -> void:
+	assert_str(MORPH.content_part("decl.3_i.gen_pl")).is_equal("decl.3")
+	assert_str(MORPH.content_part("decl.o_n.nom_pl")).is_equal("decl.o")
+	assert_str(MORPH.content_part("impf.a.3pl")).is_equal("impf")
+	assert_str(MORPH.content_part("imp.cons.sg")).is_equal("imp")
+	assert_str(MORPH.content_part("pqp.1sg")).is_equal("pqp")
+	for group in MORPH.all_groups():
+		for unit in MORPH.units_of_group(group):
+			assert_array(WaveGenerator.CONTENT_ALL).contains([MORPH.content_part(unit)])
 
 
 func test_form_types_of_written_out_cells() -> void:

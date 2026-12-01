@@ -29,8 +29,8 @@ static func unit_of(learnable: String) -> String:
 	return parts[2] if parts.size() == 3 and parts[0] == TASK_TYPE else ""
 
 
-## Die Zellen, die `lexeme` in `table` trägt, in `scope` eingeführt: Perfektzellen erst mit
-## eingeführtem Perfekt (ADR 0011). Jede ist { cell, form, unit }.
+## Die Zellen, die `lexeme` in `table` trägt, in `scope` eingeführt: Perfekt- und
+## Plusquamperfektzellen erst mit eingeführtem Perfekt (ADR 0011). Jede ist { cell, form, unit }.
 static func carrier_cells(lexeme: Dictionary, table: String, scope: Array) -> Array:
 	_ensure()
 	var id := str(lexeme.get("id", ""))
@@ -38,7 +38,7 @@ static func carrier_cells(lexeme: Dictionary, table: String, scope: Array) -> Ar
 	for entry in _cells.get(id, []):
 		if not str(entry["cell"]).begins_with(table + "."):
 			continue
-		if table == "perf" and not ContentRegistry.form_in_scope(_forms[id]["la_perfect"], scope):
+		if table in LatinMorphology.PERFECT_TABLES and not ContentRegistry.form_in_scope(_forms[id]["la_perfect"], scope):
 			continue
 		out.append(entry)
 	return out
@@ -63,8 +63,8 @@ static func form_of(lexeme: Dictionary, cell: String) -> String:
 	return ""
 
 
-## Die Lexikonform vor dem Pfeil: „rēx, rēgis m", „mittere, mittō", beim Perfekt mit
-## Perfekt. Nur Formen, die in `scope` eingeführt sind.
+## Die Lexikonform vor dem Pfeil: „rēx, rēgis m", „mittere, mittō", beim Perfekt und
+## Plusquamperfekt mit Perfekt. Nur Formen, die in `scope` eingeführt sind.
 static func head(lexeme: Dictionary, table: String, scope: Array) -> String:
 	_ensure()
 	var forms: Dictionary = _forms.get(str(lexeme.get("id", "")), {})
@@ -82,7 +82,7 @@ static func head(lexeme: Dictionary, table: String, scope: Array) -> String:
 		var gender: String = shown.call("la_gender")
 		return text if gender.is_empty() else "%s %s" % [text, gender]
 	for form_type in ["la_present_1sg", "la_perfect"]:
-		if form_type == "la_perfect" and table != "perf":
+		if form_type == "la_perfect" and not table in LatinMorphology.PERFECT_TABLES:
 			continue
 		var value: String = shown.call(form_type)
 		if not value.is_empty():
