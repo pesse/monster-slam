@@ -87,3 +87,19 @@ func test_music_stays_silent_under_test() -> void:
 func test_the_music_bus_has_the_slow_motion_filter() -> void:
 	var bus := AudioServer.get_bus_index(Sfx.BUS_MUSIC)
 	assert_object(AudioServer.get_bus_effect(bus, 0)).is_instanceof(AudioEffectLowPassFilter)
+
+
+## Die Boss-Szene meldet `boss_started` aus ihrem `_ready`, bevor die Musik im `_process`
+## den Szenenwechsel bemerkt hat.
+func test_the_boss_track_starts_from_the_scene_ready() -> void:
+	var music: Node = auto_free(preload("res://src/core/music.gd").new())
+	add_child(music)
+	var previous := get_tree().current_scene
+	var boss_scene: Node = auto_free(Node.new())
+	boss_scene.scene_file_path = Music.BOSS_SCENES[0]
+	get_tree().root.add_child(boss_scene)
+	get_tree().current_scene = boss_scene
+	music._on_boss_started("boss.grammar_golem")
+	get_tree().current_scene = previous
+	assert_int(music._area).is_equal(BOSS)
+	assert_str(music._boss_id).is_equal("boss.grammar_golem")

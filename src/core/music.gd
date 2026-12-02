@@ -172,7 +172,10 @@ func _follow_scene() -> void:
 		_play(pick(_pool(), null))
 
 
+## Kommt aus dem `_ready` der Boss-Szene, vor dem nächsten `_process`: erst der Szene folgen,
+## sonst gilt noch der alte Bereich und das Stück bliebe aus.
 func _on_boss_started(boss_id: String) -> void:
+	_follow_scene()
 	if _area != MusicSet.Area.BOSS:
 		return
 	_boss_id = boss_id
