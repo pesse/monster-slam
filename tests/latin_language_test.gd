@@ -34,6 +34,7 @@ func before_test() -> void:
 			"form_type": "la_genitive", "value": "amīcī"}
 	ContentRegistry.lexeme_forms[GENDER] = {"id": GENDER, "lexeme_id": LA, "language": "la",
 			"form_type": "la_gender", "value": "m"}
+	ContentRegistry.generation += 1
 
 
 func after_test() -> void:
@@ -41,6 +42,7 @@ func after_test() -> void:
 	ContentRegistry.lexemes.erase(EN)
 	ContentRegistry.lexeme_forms.erase(GEN)
 	ContentRegistry.lexeme_forms.erase(GENDER)
+	ContentRegistry.generation += 1
 
 
 func test_a_lexeme_without_language_is_english() -> void:

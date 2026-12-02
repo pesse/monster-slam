@@ -1238,6 +1238,8 @@ func _start_next_wave() -> void:
 	_plan_playlist(spawns)
 	for entry in spawns:
 		_total += int(entry.get("count", 0))
+	# Die Aufzählung jetzt, nicht beim ersten Spawn: der stünde sonst kurz still.
+	_generator.candidates(spawns[0].get("task_pool", {}))
 	var open := _open_wave
 	_open_wave = {}
 	# Eine fortgesetzte Welle bringt ihn nicht mit: wer rastet, findet ihn als normales Monster.

@@ -59,6 +59,11 @@ var _by_category: Dictionary = {}
 
 var _source_files: Dictionary = {}
 
+## Lexem-Id -> seine Einträge aus `lexeme_forms` (forms_for), gebaut für `_forms_generation`.
+## Wer `lexeme_forms` von Hand ändert (Tests), erhöht danach `generation`.
+var _forms_by_lexeme: Dictionary = {}
+var _forms_generation := -1
+
 ## "<kategorie>/<name>" -> Ordner im zuletzt sortierten Pack, der ihn trägt (ASSET_CATEGORIES).
 var _asset_dirs: Dictionary = {}
 
@@ -755,15 +760,25 @@ func all_task_types() -> PackedStringArray:
 ## gelehrten (form_in_scope) gefiltert.
 func forms_for(lexeme_id: String, form_type: String = "", scope: Array = []) -> Array:
 	var result: Array = []
-	for entry in lexeme_forms.values():
-		if entry.get("lexeme_id", "") != lexeme_id:
-			continue
+	for entry in _forms_of(lexeme_id):
 		if form_type != "" and entry.get("form_type", "") != form_type:
 			continue
 		if not form_in_scope(entry, scope):
 			continue
 		result.append(entry)
 	return result
+
+
+func _forms_of(lexeme_id: String) -> Array:
+	if _forms_generation != generation:
+		_forms_generation = generation
+		_forms_by_lexeme.clear()
+		for entry: Dictionary in lexeme_forms.values():
+			var id := str(entry.get("lexeme_id", ""))
+			if not _forms_by_lexeme.has(id):
+				_forms_by_lexeme[id] = []
+			_forms_by_lexeme[id].append(entry)
+	return _forms_by_lexeme.get(lexeme_id, [])
 
 
 ## Relationen ab `lexeme_id` vom Typ opposite | synonym | confused_with | related.

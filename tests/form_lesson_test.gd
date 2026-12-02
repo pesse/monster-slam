@@ -43,6 +43,7 @@ func _reindex() -> void:
 	ContentRegistry._index_parts()
 	ContentRegistry._index_bonuses()
 	ContentRegistry._index_form_requirements()
+	ContentRegistry.generation += 1
 
 
 const PERFECT_BONUS := "bonus:%s/2/5/la_perfect" % BOOK

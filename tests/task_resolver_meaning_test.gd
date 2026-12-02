@@ -27,6 +27,7 @@ func before_test() -> void:
 	ContentRegistry.lexeme_forms["zz-form.bully.pp"] = {
 		"id": "zz-form.bully.pp", "lexeme_id": SRC, "form_type": "past_participle", "value": "bullied",
 	}
+	ContentRegistry.generation += 1
 
 
 func after_test() -> void:
@@ -34,6 +35,7 @@ func after_test() -> void:
 	ContentRegistry.lexemes.erase(BIG)
 	ContentRegistry.lexemes.erase(TGT)
 	ContentRegistry.lexeme_forms.erase("zz-form.bully.pp")
+	ContentRegistry.generation += 1
 
 
 func test_the_form_task_carries_the_meaning_of_the_word() -> void:

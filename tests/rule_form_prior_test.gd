@@ -25,6 +25,7 @@ func after_test() -> void:
 		ContentRegistry.lexemes.erase(id)
 		for suffix in [".base", ".past", ".pp"]:
 			ContentRegistry.lexeme_forms.erase(id + suffix)
+	ContentRegistry.generation += 1
 
 
 func _verb(id: String, base: String, past: String, pp: String, irregular: bool) -> void:
@@ -34,6 +35,7 @@ func _verb(id: String, base: String, past: String, pp: String, irregular: bool) 
 			[".pp", "past_participle", pp]]:
 		ContentRegistry.lexeme_forms[id + entry[0]] = {"id": id + entry[0], "lexeme_id": id,
 				"language": "en", "form_type": entry[1], "value": entry[2]}
+	ContentRegistry.generation += 1
 
 
 func test_plain_ed_forms_are_rule_forms() -> void:

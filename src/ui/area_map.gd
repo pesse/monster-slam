@@ -53,6 +53,9 @@ var _on_confirmed: Callable
 var _pending_notice := false
 ## Was am Boss-Ort spielbar ist: Sätze für den Satzmeister, Vorlagen für The Rambler.
 var _golem_ready := false
+## Generation und Scope -> was die Abfragewahl dort hat (_show_content_pick). Der Lernstand
+## ändert sich auf der Karte nicht, und jede Wahl zählt sonst den ganzen Pool neu durch.
+var _present_by_scope: Dictionary = {}
 var _rambler_ready := false
 
 
@@ -179,14 +182,22 @@ static func content_options(language: String) -> Array:
 func _show_content_pick(level: Dictionary) -> void:
 	var present := {}
 	if not level.is_empty() and str(level["kind"]) != MapLevel.KIND_BOSS:
-		present = WaveGenerator.new().content_present(
-				{"scope": RunRequest.level_scope(level, false)})
-		if not RunRequest.missing_ids(Array(level.get("scope", []))).is_empty():
-			present[WaveGenerator.CONTENT_MASTER] = true
+		present = _content_present(level)
 	_content.visible = present.size() > 1
 	var parts: Array = WaveGenerator.content_parts(ContentRegistry.book_language(MapSelection.book))
 	_content.disable_values(([WaveGenerator.CONTENT_MASTER] + parts).filter(func(part):
 		return not present.has(part)))
+
+
+func _content_present(level: Dictionary) -> Dictionary:
+	var scope := RunRequest.level_scope(level, false)
+	var key := "%d %s" % [ContentRegistry.generation, scope]
+	if not _present_by_scope.has(key):
+		var present := WaveGenerator.new().content_present({"scope": scope})
+		if not RunRequest.missing_ids(Array(level.get("scope", []))).is_empty():
+			present[WaveGenerator.CONTENT_MASTER] = true
+		_present_by_scope[key] = present
+	return _present_by_scope[key]
 
 
 ## Hat das Level nichts von dem, was die Abfragewahl will? Keine Wahl heißt alles.

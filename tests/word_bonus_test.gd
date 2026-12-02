@@ -37,6 +37,7 @@ func _reindex() -> void:
 	ContentRegistry._index_parts()
 	ContentRegistry._index_bonuses()
 	ContentRegistry._index_form_requirements()
+	ContentRegistry.generation += 1
 
 
 func _ids(entries: Array) -> Array:
@@ -125,3 +126,4 @@ func test_a_form_taught_later_counts_in_its_own_bonus_not_in_the_word_bonus() ->
 	ContentRegistry.lexemes.erase(verb)
 	ContentRegistry.lexeme_forms.erase(now)
 	ContentRegistry.lexeme_forms.erase(later)
+	ContentRegistry.generation += 1

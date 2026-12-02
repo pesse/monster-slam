@@ -27,12 +27,14 @@ func before_test() -> void:
 	for id in FORMS:
 		ContentRegistry.lexeme_forms[id] = {"id": id, "lexeme_id": FR, "language": "fr",
 				"form_type": "fr_pres_3pl", "value": FORMS[id]}
+	ContentRegistry.generation += 1
 
 
 func after_test() -> void:
 	ContentRegistry.lexemes.erase(FR)
 	for id in FORMS:
 		ContentRegistry.lexeme_forms.erase(id)
+	ContentRegistry.generation += 1
 
 
 func test_the_prompt_names_the_person() -> void:

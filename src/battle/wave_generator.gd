@@ -6,6 +6,10 @@ extends RefCounted
 ## Spielbares da ist.
 
 var _resolver := TaskResolver.new()
+## Aufgezählte Kandidaten des zuletzt gefragten Pools (_candidates), gültig für `_cache_key`.
+## Jeder Spawn fragt denselben Pool; neu aufzählen kostet je nach Buch 50–100 ms.
+var _cache: Array = []
+var _cache_key: Array = []
 
 ## Tempo bei `t - c` = 0; ändern verschiebt die Schwierigkeit aller Aufgaben.
 const REFERENCE_SPEED := 35.0
@@ -256,7 +260,8 @@ func pick(pool: Dictionary, exclude_sources: Dictionary = {}, shown_sources: Dic
 	return plan
 
 
-## Alle Kandidaten des Pools, ungeordnet, für die Playlist einer Testliste.
+## Alle Kandidaten des Pools, ungeordnet, für die Playlist einer Testliste. Hält die
+## Aufzählung bereit, die pick() für denselben Pool wiederverwendet.
 func candidates(pool: Dictionary) -> Array:
 	return _candidates(pool)
 
@@ -557,6 +562,24 @@ static func weighted_order(candidates: Array) -> Array:
 ## Alle spielbaren Kandidaten (Definition × Lexem [× Form/Relation]) mit learnable_id.
 ## `limit` > 0 schneidet ab, nur für die Stichprobe in has_playable().
 func _candidates(pool: Dictionary, limit: int = 0) -> Array:
+	_resolver.scope = pool.get("scope", [])
+	var key := [pool.hash(), limit, ContentRegistry.generation]
+	if key != _cache_key:
+		_cache = _enumerate(pool, limit)
+		_cache_key = key
+	# Kopien: ordered() und retests_first() schreiben in die Kandidaten.
+	var result: Array = []
+	for item in _cache:
+		if item is Dictionary:
+			result.append(item.duplicate())
+		else:
+			result.append(_ending_candidate(item[0], item[1], item[2]))
+	return result
+
+
+## Wie _candidates, aber eine Endung steht als [Definition, Endung, Träger] (_ending_choices):
+## ihr Trägerwort wird bei jedem Abruf neu gezogen.
+func _enumerate(pool: Dictionary, limit: int) -> Array:
 	var task_types: Array = pool.get("task_types", [])
 	var tags: Array = pool.get("tags", [])
 	var scope: Array = pool.get("scope", []) # leer -> alle Bücher/Units
@@ -605,7 +628,7 @@ func _candidates(pool: Dictionary, limit: int = 0) -> Array:
 			continue
 		if str(definition.get("task_type", "")) == Endings.TASK_TYPE:
 			if not restricted:
-				_expand_endings(definition, lexemes, result, pool, bonus_only)
+				result.append_array(_ending_choices(definition, lexemes, pool, bonus_only))
 		elif restricted:
 			var found: Array = []
 			_expand(definition, lexemes, found, 0, scope, bonus_only)
@@ -653,7 +676,7 @@ static func content_of_candidate(candidate: Dictionary) -> String:
 
 ## Fragt die Wahl `content` etwas aus `part` (content_of)? Leer heißt alles. Die
 ## Deklination, sobald eine ihrer Gruppen gewählt ist; welche Endungen dann kommen,
-## entscheidet _expand_endings.
+## entscheidet _ending_choices.
 static func content_wanted(part: String, content: Array) -> bool:
 	if content.is_empty():
 		return true
@@ -710,21 +733,20 @@ func _expand(definition: Dictionary, lexemes: Array, result: Array, limit: int =
 			result.append(_candidate(definition, source, extra))
 
 
-## Hängt je Endung der Tabelle `ending_table` einen Kandidaten an (ADR 0032), mit einem
-## zufälligen Trägerwort aus `lexemes`. Die Endung ist ihr eigenes Grundwort (`source`), so
-## zählen Sperre, Wellenwiederholung und Playlist sie wie ein Wort. Eine Testliste spielt
-## nur ihre `ending_groups` und nimmt Träger, die ihr fehlen, aus dem ganzen Buch (`book`).
-func _expand_endings(definition: Dictionary, lexemes: Array, result: Array, pool: Dictionary,
-		bonus_only: Dictionary) -> void:
+## Je Endung der Tabelle `ending_table` ein [Definition, Endung, Träger] (ADR 0032);
+## _ending_candidate zieht daraus ein zufälliges Trägerwort. Eine Testliste spielt nur ihre
+## `ending_groups` und nimmt Träger, die ihr fehlen, aus dem ganzen Buch (`book`).
+func _ending_choices(definition: Dictionary, lexemes: Array, pool: Dictionary,
+		bonus_only: Dictionary) -> Array:
 	var test := pool.has("lexeme_ids")
 	var groups: Array = pool.get("ending_groups", [])
 	if test and groups.is_empty():
-		return
+		return []
 	var scope: Array = pool.get("scope", [])
 	var content: Array = pool.get("content", [])
 	var morph := Endings.morphology(Lexeme.language(definition))
 	if morph == null:
-		return
+		return []
 	var carriers := _ending_carriers(definition, lexemes, scope, bonus_only)
 	if test and not str(pool.get("book", "")).is_empty():
 		var book_scope := [str(pool["book"])]
@@ -733,20 +755,27 @@ func _expand_endings(definition: Dictionary, lexemes: Array, result: Array, pool
 		for unit in more:
 			if not carriers.has(unit):
 				carriers[unit] = more[unit]
+	var out: Array = []
 	for unit in carriers:
 		if test and not morph.group_of(unit) in groups:
 			continue
 		if not content.is_empty() and not morph.content_part(unit) in content:
 			continue
-		var choice: Array = carriers[unit].pick_random()
-		var carrier: Dictionary = choice[0]
-		var extra := {"unit": unit, "cell": str(choice[1]), "carrier_id": str(carrier.get("id", ""))}
-		var lid := _resolver.learnable_id(Endings.TASK_TYPE, str(definition.get("direction", "")),
-				"", extra)
-		var source := {"id": lid, "language": Lexeme.language(definition),
-				"type": str(carrier.get("type", ""))}
-		result.append({"definition": definition, "source": source, "extra": extra,
-				"learnable_id": lid})
+		out.append([definition, unit, carriers[unit]])
+	return out
+
+
+## Der Kandidat einer Endung mit zufälligem Trägerwort. Die Endung ist ihr eigenes Grundwort
+## (`source`), so zählen Sperre, Wellenwiederholung und Playlist sie wie ein Wort.
+func _ending_candidate(definition: Dictionary, unit: String, carriers: Array) -> Dictionary:
+	var choice: Array = carriers.pick_random()
+	var carrier: Dictionary = choice[0]
+	var extra := {"unit": unit, "cell": str(choice[1]), "carrier_id": str(carrier.get("id", ""))}
+	var lid := _resolver.learnable_id(Endings.TASK_TYPE, str(definition.get("direction", "")),
+			"", extra)
+	var source := {"id": lid, "language": Lexeme.language(definition),
+			"type": str(carrier.get("type", ""))}
+	return {"definition": definition, "source": source, "extra": extra, "learnable_id": lid}
 
 
 ## Endung -> [[Trägerwort, Zelle], …] für die Tabelle der Definition.
@@ -787,7 +816,7 @@ func _bonus_task(definition: Dictionary, source: Dictionary, scope: Array) -> bo
 ## `excluded_task_types` (docs/ADDING_CONTENT.md) und die Sprache (ohne Feld englisch).
 ## `scope` filtert Formen über ContentRegistry.form_task_in_scope, leer zählt jede.
 func _instances(definition: Dictionary, source: Dictionary, scope: Array = []) -> Array:
-	# Eine Endung gehört zu keinem Wort (_expand_endings).
+	# Eine Endung gehört zu keinem Wort (_ending_choices).
 	if str(definition.get("task_type", "")) == Endings.TASK_TYPE:
 		return []
 	if Lexeme.language(definition) != Lexeme.language(source):
