@@ -39,8 +39,10 @@ stellt sich das Spiel auf dessen Einstellungen um, auch Grafik, Menügröße und
   steht gedrückt; ein Wechsel ist sofort zu hören. „Latein“ bringt Mönchschor und Metal
   mit lateinischen Texten und ein eigenes Stück für den Bosskampf.
 
-Im Kampf läuft die Musik leiser, solange das Spiel pausiert, und klingt gedämpft, solange
-die Zeitlupe beim Tippen läuft.
+- **„Musik beim Tippen dämpfen“**: solange im Kampf die Zeitlupe beim Tippen läuft, klingt
+  die Musik leiser und dumpfer. Ausgeschaltet spielt sie dabei unverändert weiter.
+
+Im Kampf läuft die Musik außerdem leiser, solange das Spiel pausiert.
 
 ## Reiter „Melden“
 

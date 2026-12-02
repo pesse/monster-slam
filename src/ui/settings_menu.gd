@@ -26,6 +26,7 @@ signal closed()
 @onready var _standstill: CheckBox = %StandstillToggle
 @onready var _music_slider: HSlider = %MusicSlider
 @onready var _sfx_slider: HSlider = %SfxSlider
+@onready var _muffle_toggle: CheckBox = %MuffleToggle
 @onready var _set_row: HFlowContainer = %SetRow
 @onready var _reset_confirm: ConfirmDialog = %ResetDialog
 @onready var _import_confirm: ConfirmDialog = %ImportDialog
@@ -71,6 +72,7 @@ func _ready() -> void:
 	_standstill.toggled.connect(func(on: bool) -> void: UserSettings.set_typing_standstill(on))
 	_music_slider.value_changed.connect(_on_music_volume_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_volume_changed)
+	_muffle_toggle.toggled.connect(func(on: bool) -> void: UserSettings.set_typing_music_muffle(on))
 	# Zum Abhören des neuen Pegels; bei jedem Schritt wäre es ein Geknatter.
 	_sfx_slider.drag_ended.connect(func(_changed: bool) -> void: Sfx.play(&"monster_kill"))
 	_build_set_choices()
@@ -209,6 +211,7 @@ func _build_set_choices() -> void:
 func _refresh_sound() -> void:
 	_music_slider.set_value_no_signal(UserSettings.music_volume())
 	_sfx_slider.set_value_no_signal(UserSettings.sfx_volume())
+	_muffle_toggle.set_pressed_no_signal(UserSettings.typing_music_muffle())
 	_update_volume_labels()
 	var chosen := Music.music_set(UserSettings.music_set())
 	for choice: Button in _set_row.get_children():

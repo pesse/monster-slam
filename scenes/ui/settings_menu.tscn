@@ -597,6 +597,22 @@ autowrap_mode = 3
 layout_mode = 2
 theme_type_variation = &"StatRule"
 
+[node name="MuffleToggle" type="CheckBox" parent="Window/Layout/Content/Body/Pages/SoundPage/Gutter/Sound" unique_id=190759383]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Musik beim Tippen dämpfen"
+
+[node name="MuffleNote" type="Label" parent="Window/Layout/Content/Body/Pages/SoundPage/Gutter/Sound" unique_id=1573982593]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Solange im Kampf die Zeitlupe beim Tippen läuft, klingt die Musik leiser und dumpfer. Ausgeschaltet spielt sie unverändert weiter."
+autowrap_mode = 3
+
+[node name="MuffleRule" type="HSeparator" parent="Window/Layout/Content/Body/Pages/SoundPage/Gutter/Sound" unique_id=118920629]
+layout_mode = 2
+theme_type_variation = &"StatRule"
+
 [node name="SetLabel" type="Label" parent="Window/Layout/Content/Body/Pages/SoundPage/Gutter/Sound" unique_id=816748420]
 layout_mode = 2
 theme_type_variation = &"StatHeading"

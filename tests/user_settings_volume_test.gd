@@ -54,3 +54,10 @@ func test_an_old_device_volume_still_counts() -> void:
 	_settings.call("set_music_volume", 0.8, "zz-b")
 	assert_float(_settings.call("music_volume", "zz-b")).is_equal_approx(0.8, 0.0001)
 	assert_float(_settings.call("music_volume", "zz-a")).is_equal_approx(0.3, 0.0001)
+
+
+func test_music_muffle_while_typing_is_on_by_default_and_per_profile() -> void:
+	assert_bool(_settings.call("typing_music_muffle")).is_true()
+	_settings.call("set_typing_music_muffle", false)
+	assert_bool(_settings.call("typing_music_muffle")).is_false()
+	assert_bool(_settings.call("typing_music_muffle", "zz-b")).is_true()

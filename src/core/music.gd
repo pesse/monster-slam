@@ -16,7 +16,8 @@ const FADE_DB_PER_SEC := 40.0
 const SILENT_DB := -60.0
 ## Dämpfung in dB, solange der Baum pausiert (Pause, Feier, Wellenende).
 const PAUSE_DUCK_DB := -8.0
-## Dämpfung in dB bei voller Zeitlupe, zusätzlich zum Tiefpass.
+## Dämpfung in dB bei voller Zeitlupe, zusätzlich zum Tiefpass; abschaltbar je Profil
+## (`UserSettings.typing_music_muffle`).
 const SLOW_DUCK_DB := -5.0
 ## Grenzfrequenz des Tiefpasses auf dem Music-Bus in Hz: offen und bei voller Zeitlupe.
 const OPEN_CUTOFF_HZ := 20000.0
@@ -66,7 +67,8 @@ func _process(_delta: float) -> void:
 	var real_delta := float(now - _last_tick_ms) / 1000.0
 	_last_tick_ms = now
 	_follow_scene()
-	_slow = move_toward(_slow, _slow_target, SLOW_RAMP_PER_SEC * real_delta)
+	var slow_target := _slow_target if UserSettings.typing_music_muffle() else 0.0
+	_slow = move_toward(_slow, slow_target, SLOW_RAMP_PER_SEC * real_delta)
 	_apply_filter()
 	var duck := SLOW_DUCK_DB * _slow + (PAUSE_DUCK_DB if get_tree().paused else 0.0)
 	for i in _players.size():

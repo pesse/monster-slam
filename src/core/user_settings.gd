@@ -174,6 +174,15 @@ func set_music_volume(value: float, profile := "") -> void:
 	_set_profile_value("music_volume", profile, clampf(value, 0.0, 1.0))
 
 
+## Klingt die Musik während der Zeitlupe beim Tippen leiser und dumpfer? Vorgabe an.
+func typing_music_muffle(profile := "") -> bool:
+	return bool(_profile_value("typing_music_muffle", profile, true))
+
+
+func set_typing_music_muffle(on: bool, profile := "") -> void:
+	_set_profile_value("typing_music_muffle", profile, on)
+
+
 ## Musik-Set eines Profils (`MusicSet.id`, ADR 0033); ein unbekanntes spielt das Standard-Set.
 func music_set(profile := "") -> StringName:
 	return StringName(str(_profile_value("music_set", profile, String(MusicSet.DEFAULT_ID))))
