@@ -177,7 +177,7 @@ static func task_pool() -> Dictionary:
 			"direction_mode": str(_test.get("direction", "")),
 		}
 	if not is_level():
-		return WaveGenerator.pool_from_settings()
+		return pool_from_settings()
 	var pool := {
 		"task_types": [],
 		"lexeme_types": [],
@@ -192,6 +192,16 @@ static func task_pool() -> Dictionary:
 		if not missing.is_empty():
 			pool["learnable_ids"] = missing
 	return pool
+
+
+## Aufgaben-Pool aus der Auswahl des Profils (Expertenmodus); leer schränkt nicht ein.
+static func pool_from_settings() -> Dictionary:
+	return {
+		"task_types": Array(UserSettings.selected_task_types()),
+		"lexeme_types": Array(UserSettings.selected_lexeme_types()),
+		"scope": Array(UserSettings.selected_scope()),
+		"tags": Array(UserSettings.selected_tags()),
+	}
 
 
 ## Spielt das Level „Meistern“ (WaveGenerator.CONTENT_MASTER)?

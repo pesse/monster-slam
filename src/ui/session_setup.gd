@@ -73,7 +73,7 @@ func _ready() -> void:
 ## Welle endete sonst nie), und den Bosskampf, solange sie keinen Satz trifft. Läuft nach
 ## jeder Änderung.
 func _refresh_start_gate() -> void:
-	var pool := WaveGenerator.pool_from_settings()
+	var pool := RunRequest.pool_from_settings()
 	var playable := _generator.has_playable(pool)
 	var boss_playable := has_boss_sentences()
 	_start_button.disabled = not playable

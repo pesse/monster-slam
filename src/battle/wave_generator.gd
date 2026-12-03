@@ -205,17 +205,6 @@ func _rule_form_prior(definition: Dictionary, source: Dictionary) -> float:
 	return SPELLING_FORM_PRIOR if spelling else RULE_FORM_PRIOR
 
 
-## Aufgaben-Pool aus der Auswahl des Profils (Expertenmodus); leer schränkt nicht ein. Der
-## Kampf liest seinen Pool über RunRequest.task_pool().
-static func pool_from_settings() -> Dictionary:
-	return {
-		"task_types": Array(UserSettings.selected_task_types()),
-		"lexeme_types": Array(UserSettings.selected_lexeme_types()),
-		"scope": Array(UserSettings.selected_scope()),
-		"tags": Array(UserSettings.selected_tags()),
-	}
-
-
 ## Stichprobe in has_playable() vor dem ganzen Pool (~300 ms bei ~2000 Lexemen).
 const PROBE_CANDIDATES := 64
 

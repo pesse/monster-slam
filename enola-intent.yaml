@@ -6,6 +6,12 @@ components:
   match: [src/core/event_bus.gd]
 - name: user-settings
   match: [src/core/user_settings.gd]
+- name: game-state
+  match: [src/core/game_state.gd]
+- name: player-progress
+  match: [src/learning/player_progress.gd]
+- name: writing-log
+  match: [src/progression/writing_log.gd]
 - name: battle
   match: [src/battle/**, scenes/battle/**]
 - name: content
@@ -122,8 +128,21 @@ rules:
   to: user-settings
   via: imports
   because: Kampf und Boss lesen Scope, Tags und Aufgabenpool über RunRequest, nie aus UserSettings (ADR 0006).
+  exempt:
+  - witness: "gd-imp: src/battle/wave_runner.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
+    owner: pesse
+    because: Liest nur Profil, Tempo, Startschwierigkeit und Tipp-Stillstand, keinen Scope.
+    since: 2026-12-03
+  - witness: "gd-imp: src/battle/boss_fight.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
+    owner: pesse
+    because: Liest nur Profil und die Cloud-Zustimmung (ADR 0025), keinen Scope.
+    since: 2026-12-03
+  - witness: "gd-imp: src/battle/writing_boss.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
+    owner: pesse
+    because: Liest nur das Profil, keinen Scope.
+    since: 2026-12-03
 - id: trace-log-only-event-bus
   allow: trace-log
-  only: [event-bus]
+  only: [event-bus, user-settings, game-state, player-progress, writing-log]
   via: imports
-  because: TraceLog hängt nur am EventBus und wirkt nie zurück.
+  because: TraceLog wird nur vom EventBus ausgelöst und liest Zustand (Profil, GameState, PlayerProgress, WritingLog.FIELDS); es wirkt nie zurück.

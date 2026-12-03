@@ -139,9 +139,10 @@ Einheit, einen Vertrag, eine Engine-Falle.
   wächst, in `SaveGuard.MONOTONIC`. Der Statistik-Kanal liest nur Sicherungen.
 - Schwierigkeit hat **ein** Maß: `t - c` in `WaveGenerator._build_plan`. Tempo, Punkte und
   Erfahrung sind Projektionen davon; kein eigenes Maß daneben bauen.
-- `TraceLog` hängt nur am EventBus und wirkt nie zurück. Braucht die Spur ein neues
-  Ereignis, bekommt der EventBus ein Signal. Felder der Spur und der Pack-Formate kommen
-  dazu, sie werden **nicht umbenannt**.
+- `TraceLog` wird nur vom EventBus ausgelöst und wirkt nie zurück: es liest Zustand
+  (`GameState`, `PlayerProgress`, das Profil aus `UserSettings`), schreibt nur die Spur und
+  sendet kein Signal. Braucht die Spur ein neues Ereignis, bekommt der EventBus ein Signal.
+  Felder der Spur und der Pack-Formate kommen dazu, sie werden **nicht umbenannt**.
 - `Engine.time_scale` gehört `SlowMotion`; wer das Tempo ändern will, tut es dort.
 - Token-Format des Melde-Kanals hat zwei Implementierungen (`tools/report/mint_token.py`,
   `server/melden/token.php`): jede Änderung an beiden, beide `--self-test` müssen passen.

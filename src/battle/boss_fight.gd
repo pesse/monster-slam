@@ -295,7 +295,6 @@ func _present() -> void:
 	_stage.resume()
 	_boss_bubble.pop()
 	_show_result(false)
-	EventBus.boss_sentence_presented.emit(sentence)
 
 
 ## Sperrt oder öffnet die Eingabe; der Knopf sagt, worauf gewartet wird.
@@ -366,7 +365,6 @@ func _decide(result: Dictionary, headline := "", explanation_coming := false) ->
 	_react(hit, headline.is_empty())
 	_show_result(true)
 	var sentence: Dictionary = sentences[index]
-	EventBus.boss_answer_evaluated.emit(float(result.get("quality", 0.0)), str(result.get("feedback", "")))
 	EventBus.boss_answer_judged.emit(str(sentence.get("id", "")), _answer, {
 		"quality": float(result.get("quality", 0.0)),
 		"stage": str(result.get("stage", "")),

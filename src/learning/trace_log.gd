@@ -1,7 +1,7 @@
 extends Node
 ## Ereignis-Protokoll für die Fehlersuche (Autoload `TraceLog`): Rohdaten je Ereignis
-## (Lexem erschienen, Antwort getippt und beurteilt). Hängt nur am EventBus, wirkt nie
-## zurück; Felder kommen dazu, werden nie umbenannt; hinaus geht nur `TraceSanitizer`
+## (Lexem erschienen, Antwort getippt und beurteilt). Nur vom EventBus ausgelöst, liest
+## Zustand, wirkt nie zurück; Felder kommen dazu, werden nie umbenannt; hinaus geht nur `TraceSanitizer`
 ## (CONVENTIONS, ADR 0021). Ein Fehler hier warnt nur.
 ## Persistenz: JSON Lines unter user://logs/<player_id>_trace.jsonl, sofort mit flush().
 

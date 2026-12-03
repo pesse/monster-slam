@@ -36,8 +36,6 @@ signal frame_stalled(ms: int)
 
 ## --- Boss fights ---
 signal boss_started(boss_id: String)
-signal boss_sentence_presented(sentence: Dictionary)
-signal boss_answer_evaluated(quality: float, feedback: String)
 ## `result` = { quality, stage, sure, hit }.
 signal boss_answer_judged(sentence_id: String, text: String, result: Dictionary)
 ## Erklärung des Modells zur Antwort (ADR 0005).

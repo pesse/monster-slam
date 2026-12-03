@@ -31,7 +31,7 @@ func test_expert_mode_reads_the_profile_selection() -> void:
 	assert_bool(RunRequest.is_level()).is_false()
 	assert_str(RunRequest.return_scene()).is_equal(RunRequest.MENU_SCENE)
 	assert_str(RunRequest.unit_key()).is_empty()
-	assert_dict(RunRequest.task_pool()).is_equal(WaveGenerator.pool_from_settings())
+	assert_dict(RunRequest.task_pool()).is_equal(RunRequest.pool_from_settings())
 	assert_array(RunRequest.scope()).is_equal(Array(UserSettings.selected_scope()))
 
 

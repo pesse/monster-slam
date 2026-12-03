@@ -15,8 +15,6 @@ const JOURNAL_SUFFIX := ".commit.json"
 
 ## Ein Commit ist durch (`reason` wie beim Aufruf).
 signal committed(profile: String, reason: String)
-## Es gibt etwas, das der Spieler erfahren soll (take_notices).
-signal notices_changed()
 
 ## Ordner — Tests setzen eigene.
 var progress_dir := SAVE_DIR
@@ -339,7 +337,6 @@ func _backup(reason: String, id := "") -> void:
 
 func _add_notice(notice: Dictionary) -> void:
 	_notices.append(notice)
-	notices_changed.emit()
 
 
 func _suffixes_of(manifest: Dictionary) -> Array:
