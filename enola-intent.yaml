@@ -1,0 +1,129 @@
+# Komponenten und Regeln für enola (GDScript-Provider aus arch-tooling). Regeln aus docs/CONVENTIONS.md.
+components:
+- name: trace-log
+  match: [src/learning/trace_log.gd]
+- name: event-bus
+  match: [src/core/event_bus.gd]
+- name: user-settings
+  match: [src/core/user_settings.gd]
+- name: battle
+  match: [src/battle/**, scenes/battle/**]
+- name: content
+  match: [src/content/**]
+- name: core
+  match: [src/core/**]
+- name: dev
+  match: [src/dev/**, scenes/dev/**]
+- name: economy
+  match: [src/economy/**]
+- name: entities
+  match: [src/entities/**, scenes/entities/**]
+- name: fx
+  match: [src/fx/**]
+- name: learning
+  match: [src/learning/**]
+- name: main
+  match: [src/main/**, scenes/main/**]
+- name: progression
+  match: [src/progression/**]
+- name: report
+  match: [src/report/**]
+- name: stats
+  match: [src/stats/**]
+- name: ui
+  match: [src/ui/**, scenes/ui/**]
+- name: update
+  match: [src/update/**]
+- name: tests
+  match: [tests/**]
+rules:
+- id: battle-not-dev
+  forbid: battle
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: content-not-dev
+  forbid: content
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: core-not-dev
+  forbid: core
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: economy-not-dev
+  forbid: economy
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: entities-not-dev
+  forbid: entities
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: fx-not-dev
+  forbid: fx
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: learning-not-dev
+  forbid: learning
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: main-not-dev
+  forbid: main
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: progression-not-dev
+  forbid: progression
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: report-not-dev
+  forbid: report
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: stats-not-dev
+  forbid: stats
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: ui-not-dev
+  forbid: ui
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: update-not-dev
+  forbid: update
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: trace-log-not-dev
+  forbid: trace-log
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: event-bus-not-dev
+  forbid: event-bus
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: user-settings-not-dev
+  forbid: user-settings
+  to: dev
+  via: imports
+  because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: battle-not-user-settings
+  forbid: battle
+  to: user-settings
+  via: imports
+  because: Kampf und Boss lesen Scope, Tags und Aufgabenpool über RunRequest, nie aus UserSettings (ADR 0006).
+- id: trace-log-only-event-bus
+  allow: trace-log
+  only: [event-bus]
+  via: imports
+  because: TraceLog hängt nur am EventBus und wirkt nie zurück.
