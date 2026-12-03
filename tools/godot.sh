@@ -28,19 +28,26 @@
 #
 #   GODOT_WINDOW=1 tools/godot.sh res://scenes/dev/battle_theme_lab.tscn -- --shoot=<dir>
 #
-# --headless und --path setzt das Skript selbst (inklusive der Windows-Schreibweise des
-# Pfades, die Godot unter WSL braucht). Godot-Pfad per GODOT=... überschreibbar.
+# --headless und --path setzt das Skript selbst (für die Windows-EXE in Windows-Schreibweise).
+# Godot-Pfad per GODOT=... überschreibbar.
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-GODOT="${GODOT:-/mnt/c/dev/_tools/godot/Godot_v4.7-stable_win64_console.exe}"
+# Liegt das Projekt auf einem Windows-Laufwerk, läuft die Windows-EXE, sonst der Linux-Build.
+if [[ -z "${GODOT:-}" ]]; then
+	case "$PWD" in
+		/mnt/[a-z]/*) GODOT=/mnt/c/dev/_tools/godot/Godot_v4.7-stable_win64_console.exe ;;
+		*) GODOT="$HOME/.local/share/godot-4.7/Godot_v4.7-stable_linux.x86_64" ;;
+	esac
+fi
 if [[ ! -x "$GODOT" ]]; then
-	echo "FEHLER: Godot-Konsolen-Build nicht gefunden: $GODOT" >&2
-	echo "        Der GUI-Build (.exe ohne _console) gibt nichts auf stdout aus." >&2
+	echo "FEHLER: Godot nicht gefunden: $GODOT" >&2
+	echo "        Unter Windows den Konsolen-Build (_console.exe) nehmen: der GUI-Build gibt nichts auf stdout aus." >&2
 	exit 1
 fi
-WIN_PATH="${GODOT_WIN_PATH:-$(wslpath -m "$PWD" 2>/dev/null || echo "$PWD")}"
+PROJECT_PATH="$PWD"
+[[ "$GODOT" == *.exe ]] && PROJECT_PATH="${GODOT_WIN_PATH:-$(wslpath -m "$PWD" 2>/dev/null || echo "$PWD")}"
 
 # Alle gegenüber HEAD geänderten, versionierten Pfade eines Repos (inkl. Submodul-Zeiger).
 changed_in() { git -C "$1" diff --name-only HEAD 2>/dev/null; }
@@ -78,7 +85,12 @@ before_sub=""
 # speichern (headless gibt es keinen Renderer). Die Nacharbeit unten läuft trotzdem.
 HEADLESS=(--headless)
 [[ "${GODOT_WINDOW:-}" == "1" ]] && HEADLESS=()
-"$GODOT" "${HEADLESS[@]}" --path "$WIN_PATH" "$@" 2>&1 | tr -d '\r'
+# Unter WSLg rendert Mesa sonst auf der CPU (llvmpipe); d3d12 reicht die GPU über /dev/dxg durch.
+if [[ "${GODOT_WINDOW:-}" == "1" && "$GODOT" != *.exe && -e /dev/dxg ]]; then
+	export GALLIUM_DRIVER="${GALLIUM_DRIVER:-d3d12}"
+	export LD_LIBRARY_PATH="/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+"$GODOT" "${HEADLESS[@]}" --path "$PROJECT_PATH" "$@" 2>&1 | tr -d '\r'
 rc=${PIPESTATUS[0]}
 
 echo ">> Nacharbeit: Einrückungsschäden des Editors zurücknehmen"

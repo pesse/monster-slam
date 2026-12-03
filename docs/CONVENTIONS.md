@@ -33,13 +33,17 @@ tools/report/php.sh server/melden/test_endpoint.php
 ./build.sh            # alle; ./build.sh windows | macos | linux für eins
 ```
 
-- Der Wrapper braucht den **Konsolen**-Build (`GODOT=… tools/godot.sh` überschreibt den
-  Pfad) und strippt CRLF schon selbst.
+- Der Wrapper nimmt in einem Klon unter WSL den Linux-Build
+  (`~/.local/share/godot-4.7/`), auf einem Windows-Laufwerk (`/mnt/c/…`) den
+  **Konsolen**-Build der Windows-EXE; `GODOT=… tools/godot.sh` überschreibt das. Mit
+  `GODOT_WINDOW=1` rendert er unter WSLg über Mesa `d3d12` auf der GPU, sonst würde die CPU
+  rechnen (llvmpipe).
 - Physik und `SceneTreeTimer` laufen headless nach Wanduhr — lange genug laufen lassen.
 - GDScript-Änderungen end-to-end prüfen, bevor sie als funktionierend gemeldet werden.
 - **Editor und EXE haben getrennte `user://`**: jeder Lauf mit dem Editor-Binary (auch
-  `tools/godot.sh`, Tests, CI) nutzt `%APPDATA%\Monster Slam (Entwicklung)`, die
-  installierte EXE `%APPDATA%\Godot\app_userdata\Monster Slam`
+  `tools/godot.sh`, Tests, CI) nutzt `%APPDATA%\Monster Slam (Entwicklung)` (unter Linux
+  `~/.local/share/Monster Slam (Entwicklung)`), die installierte EXE
+  `%APPDATA%\Godot\app_userdata\Monster Slam`
   (`config/use_custom_user_dir.editor` in `project.godot`). Nie auf die Basis-Schlüssel
   ausweiten — sonst zieht die EXE mit und verliert die Profile der Spieler.
 - **Ein echter Kampf headless spielt im aktiven Entwicklungsprofil** und schreibt Lernstand,
