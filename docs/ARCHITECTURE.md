@@ -555,12 +555,12 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
 
 | Baustein | Wo | Aufgabe |
 |---|---|---|
-| `RunRequest` | `src/core/run_request.gd` | statisch: was der nächste Lauf spielt — ein Level der Karte oder die Auswahl des Expertenmodus; Scope, Tags, Aufgabenpool, Unit, Rücksprung |
+| `RunRequest` | `src/battle/run_request.gd` | statisch: was der nächste Lauf spielt — ein Level der Karte oder die Auswahl des Expertenmodus; Scope, Tags, Aufgabenpool, Unit, Rücksprung |
 | `MapLevel` | `src/progression/map_level.gd` | die Level einer Unit (T1…T4, Gesamt, Boss) aus `ContentRegistry.parts_for`; Stufe und Zählung je Level |
 | `BossRecord` | `src/progression/boss_record.gd` | Boss-Siege je Unit (Ursprungswert), Medaille bei 1/3/5 Siegen |
 | `RunSave` | `src/progression/run_save.gd` | begonnene Läufe von der Karte, ein Platz je Unit (ADR 0020 mit Nachtrag) |
 | `MapSelection` | `src/ui/map_selection.gd` | welches Buch, welche Unit gerade offen ist (überdauert den Szenenwechsel) |
-| `MapLayout` | `src/ui/map_layout.gd` | Bild und Punkte eines Buchs (`book.webp`, `unit<n>.webp`, `map.json`) aus dem Karten-Pack, im Editor-Lauf sonst aus `assets/maps/<book>/` (ADR 0031) |
+| `MapLayout` | `src/core/map_layout.gd` | Bild und Punkte eines Buchs (`book.webp`, `unit<n>.webp`, `map.json`) aus dem Karten-Pack, im Editor-Lauf sonst aus `assets/maps/<book>/` (ADR 0031) |
 | `BookNaming` | `src/core/book_naming.gd` | Wie das Buch sich und seine Ebenen nennt („Dossier 2 · Partie A", „Abschnitt 2 · Lektion 10"); unter `naming` in `map.json`, ohne Eintrag „Unit"/„Teil" |
 | `MapCanvas` | `src/ui/map_canvas.gd` | zeichnet eine Karte: Bild letterboxed in 16:9, Weg, Orte mit Fortschrittsring, Bonus-Sternen, Medaille |
 | Screens | `book_select` (die Bibliothek), `book_map`, `area_map` (`src/ui/` + `scenes/ui/`) | die drei Ebenen; die Bibliothek ist kein eigener Screen, sondern die dritte Seite von `profile_menu.tscn` |
@@ -584,8 +584,8 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   ist kein Buch herausgenommen; erst eine echte Mausbewegung oder ←/→ wählt. Das Pult hat
   `BookSelect.SLOTS` Plätze, mehr Bücher blättern die Pfeile (`slot_x`, jede Seite mittig).
 - **Kampf und Boss lesen ihren Bereich aus `RunRequest`, nie aus `UserSettings`.**
-  `WaveRunner` (Aufgabenpool, Festungsstufe, Rücksprung), `SentenceSelector.pool_from_settings`
-  und `BossFight` fragen dort. Ohne Level fällt `RunRequest` auf die gespeicherte Auswahl
+  `WaveRunner` (Aufgabenpool, Festungsstufe, Rücksprung) und `BossFight` (Satz-Pool über
+  `RunRequest.sentence_pool`) fragen dort. Ohne Level fällt `RunRequest` auf die gespeicherte Auswahl
   zurück — das ist der Expertenmodus, der beim Öffnen `start_expert()` ruft. Ein Level
   spielt alle Aufgaben- und Wortarten seines Scopes und keine Tags.
 - **Bonus-Level** (ADR 0012): Formen, die das Buch später lehrt als ihr Wort, bilden je
@@ -1057,7 +1057,7 @@ Ein Zauber ist ein Verbrauchsgegenstand: `price` in Gold, `effect` aus
   Gezählt wird wie beim Katapult: `GameState` zählt
   `wave_resolved`, die Spur schreibt `struck`, sonst nichts — kein Lernstand, keine
   Erfahrung, kein Gold, kein Eintrag in der Auflösung.
-- **Bild** (`SpellFx`, `src/fx/spell_fx.gd`, im Kampf und in der Werkbank dasselbe):
+- **Bild** (`SpellFx`, `src/battle/spell_fx.gd`, im Kampf und in der Werkbank dasselbe):
   Schleier über dem ganzen Bild (`SpellVeil`), Banner mit Bild und Name
   (`SpellBanner`), dazu je Wirkung ein Effekt im Feld — Lichtvorhang, nach dem die
   Schilder der Reihe nach aufspringen (`SpellFx.reveal_delay`), Schlamm-Spritzer,

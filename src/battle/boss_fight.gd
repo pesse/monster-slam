@@ -167,7 +167,7 @@ func _input(event: InputEvent) -> void:
 static func pick_sentences(the_boss: Dictionary) -> Array:
 	var rule: Dictionary = the_boss.get("sentence_rule", {})
 	var count := int(rule.get("count", DEFAULT_COUNT))
-	var pool := SentenceSelector.pool_for_boss(the_boss)
+	var pool := SentenceSelector.pool_for_boss(the_boss, RunRequest.sentence_pool())
 	var selector := SentenceSelector.new()
 	var used := {}
 	var out: Array = []

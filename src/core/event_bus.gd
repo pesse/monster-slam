@@ -94,6 +94,8 @@ signal monster_struck(task: Dictionary)
 ## --- Spielstand (ADR 0024) ---
 ## SaveGuard hat ein Speichern verweigert; `file` bleibt unverändert.
 signal save_refused(file: String, reason: String)
+## Mehr Skillpunkte ausgegeben als verdient, also verlorene Erfahrung; wird nur gemeldet.
+signal skill_points_implausible(profile: String, available: int)
 ## Beschädigter Spielstand aus der Sicherung von `backup_at` (unix) zurückgeholt.
 ## `files` nennt die beschädigten Dateien (nur Endungen).
 signal save_restored(files: Array, backup_at: int)

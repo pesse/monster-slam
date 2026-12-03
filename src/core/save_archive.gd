@@ -136,8 +136,8 @@ static func files_for(data: Dictionary, profile: String) -> Dictionary:
 	return out
 
 
-## Was die Rückfrage vor dem Einspielen zeigt: Name, Zeitpunkt, enthaltene Teile, Level und
-## Gold. Fehlt ein Teil, fehlt sein Schlüssel (nicht 0).
+## Was die Rückfrage vor dem Einspielen zeigt: Name, Zeitpunkt, enthaltene Teile, Erfahrung
+## (`total_xp`) und Gold. Fehlt ein Teil, fehlt sein Schlüssel (nicht 0).
 static func preview(archive: Dictionary) -> Dictionary:
 	var data: Dictionary = archive.get("data", {})
 	var head: Dictionary = archive.get("head", {})
@@ -147,7 +147,7 @@ static func preview(archive: Dictionary) -> Dictionary:
 		"parts": data.keys(),
 	}
 	if data.has("_level"):
-		out["level"] = Experience.level_for(int((data["_level"] as Dictionary).get("total_xp", 0)))
+		out["total_xp"] = int((data["_level"] as Dictionary).get("total_xp", 0))
 	if data.has("_wallet"):
 		out["gold"] = int((data["_wallet"] as Dictionary).get("gold", 0))
 	return out

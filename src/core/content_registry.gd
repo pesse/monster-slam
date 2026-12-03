@@ -26,9 +26,14 @@ const LANGUAGE_CATEGORIES: Array[String] = [
 	"writing",
 ]
 
+## Obergrenze der `difficulty`-Skala von Aufgaben und Sätzen (1..DIFFICULTY_MAX).
+const DIFFICULTY_MAX := 5
+
 ## Kategorien installierter Packs, die Dateien statt Einträge tragen: je Name ein Ordner
 ## `<kategorie>/<name>/` (ADR 0031). Liest `asset_dir`, nicht der Katalog.
-const ASSET_CATEGORIES: Array[String] = ["maps"]
+const ASSET_CATEGORIES: Array[String] = [MAPS]
+## Die Kategorie der Karten (ADR 0031): je Buch ein Ordner `maps/<book>/`.
+const MAPS := "maps"
 
 ## Zählt jedes `reload()`; wer aus Pack-Dateien etwas zwischenspeichert, verwirft es, wenn sich
 ## die Zahl ändert.

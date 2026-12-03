@@ -8,7 +8,7 @@ extends RefCounted
 ##   { "scope": Array, "tags": Array, "grammar_tags": Array, "difficulty_max": int }
 
 ## Obergrenze der difficulty-Skala für die Normalisierung auf 0..1.
-const DIFFICULTY_MAX := WaveGenerator.DIFFICULTY_MAX
+const DIFFICULTY_MAX := ContentRegistry.DIFFICULTY_MAX
 
 ## Die Richtung, in der ein Satz übt: deutscher Satz, englische Antwort.
 const DIRECTION := "de_to_en"
@@ -27,14 +27,10 @@ static func pool_for_scope(scope: Array, tags: Array, difficulty: int = 0) -> Di
 	}
 
 
-## Der Pool aus dem Bereich des Laufs (RunRequest).
-static func pool_from_settings(difficulty: int = 0) -> Dictionary:
-	return pool_for_scope(RunRequest.scope(), RunRequest.tags(), difficulty)
-
-
-## Der Pool eines Bosses: seine `sentence_rule` über dem Bereich; ohne `base` der des Laufs.
-static func pool_for_boss(boss: Dictionary, difficulty: int = 0, base: Dictionary = {}) -> Dictionary:
-	var pool := base.duplicate(true) if not base.is_empty() else pool_from_settings(difficulty)
+## Der Pool eines Bosses: seine `sentence_rule` über dem Bereich `base` (pool_for_scope, für
+## den Lauf RunRequest.sentence_pool).
+static func pool_for_boss(boss: Dictionary, base: Dictionary) -> Dictionary:
+	var pool := base.duplicate(true)
 	var rule: Dictionary = boss.get("sentence_rule", {})
 	pool["grammar_tags"] = Array(rule.get("grammar_tags", []))
 	var limit := int(rule.get("difficulty_max", 0))

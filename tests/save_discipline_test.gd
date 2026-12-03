@@ -14,7 +14,7 @@ const ALLOWED := {
 	"res://src/content/pack_installer.gd": "entpackte Packs",
 	"res://src/learning/trace_log.gd": "Spur, wird nur angehängt",
 	"res://src/progression/skill_layout.gd": "Werkbank, schreibt nach res://",
-	"res://src/ui/map_layout.gd": "Werkbank, schreibt nach res://",
+	"res://src/core/map_layout.gd": "Werkbank, schreibt nach res://",
 }
 const WRITES := ["FileAccess.WRITE", "FileAccess.READ_WRITE", "FileAccess.WRITE_READ"]
 

@@ -107,7 +107,7 @@ func _input(event: InputEvent) -> void:
 func pool() -> Dictionary:
 	var out := {"scope": [], "tags": [], "grammar_tags": [], "difficulty_max": 0}
 	if _use_profile.button_pressed:
-		out = SentenceSelector.pool_from_settings()
+		out = RunRequest.sentence_pool()
 	var index := _boss_select.selected
 	if index > 0:
 		var bosses: Array = ContentRegistry.bosses.values()

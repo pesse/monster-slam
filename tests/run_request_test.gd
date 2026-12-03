@@ -38,7 +38,7 @@ func test_expert_mode_reads_the_profile_selection() -> void:
 ## Der Boss liest denselben Bereich wie der Kampf.
 func test_the_boss_pool_follows_the_level() -> void:
 	RunRequest.start_level(MapLevel.levels_for("access4", 2, 4)[5])
-	var pool := SentenceSelector.pool_for_boss({"id": "boss.test"})
+	var pool := SentenceSelector.pool_for_boss({"id": "boss.test"}, RunRequest.sentence_pool())
 	assert_array(pool["scope"]).is_equal(["access4/2"])
 	assert_array(pool["tags"]).is_empty()
 

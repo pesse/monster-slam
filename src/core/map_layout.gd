@@ -100,7 +100,7 @@ static func dir_of(book: String) -> String:
 ## Der Ordner, aus dem das Spiel liest: der Karten-Pack des Buchs, sonst `dir_of`.
 static func source_of(book: String) -> String:
 	if not bundled_only:
-		var installed := ContentRegistry.asset_dir(PackInstaller.MAPS, book)
+		var installed := ContentRegistry.asset_dir(ContentRegistry.MAPS, book)
 		if not installed.is_empty():
 			return installed
 	return dir_of(book)

@@ -63,7 +63,7 @@ func test_round_trip_with_preview() -> void:
 	assert_array((archive["data"] as Dictionary).keys()).contains_exactly_in_any_order(SUFFIXES)
 	var seen := SaveArchive.preview(archive)
 	assert_str(str(seen["name"])).is_equal("Anna")
-	assert_int(int(seen["level"])).is_equal(3)
+	assert_int(Experience.level_for(int(seen["total_xp"]))).is_equal(3)
 	assert_int(int(seen["gold"])).is_equal(77)
 	assert_int(int(seen["saved_at"])).is_equal(1_760_100_000)
 
@@ -127,7 +127,7 @@ func test_preview_of_a_partial_archive_names_only_what_is_in_it() -> void:
 	var seen := SaveArchive.preview({"head": {"name": "Anna", "saved_at": 1},
 			"data": {"_level": {"total_xp": 0}}})
 	assert_array(seen["parts"]).contains_exactly(["_level"])
-	assert_bool(seen.has("level")).is_true()
+	assert_bool(seen.has("total_xp")).is_true()
 	assert_bool(seen.has("gold")).is_false()
 
 

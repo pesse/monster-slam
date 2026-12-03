@@ -392,8 +392,8 @@ func _check_import(path: String) -> void:
 	_import_pending = archive
 	var seen := SaveArchive.preview(archive)
 	var facts: Array = [str(seen["name"]) if not str(seen["name"]).is_empty() else "ohne Namen"]
-	if seen.has("level"):
-		facts.append("Level %d" % int(seen["level"]))
+	if seen.has("total_xp"):
+		facts.append("Level %d" % Experience.level_for(int(seen["total_xp"])))
 	if seen.has("gold"):
 		facts.append("%d Gold" % int(seen["gold"]))
 	facts.append("gesichert am %s" % SaveNotices.date(int(seen["saved_at"])))

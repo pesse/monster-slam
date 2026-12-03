@@ -88,7 +88,7 @@ static func has_boss_sentences() -> bool:
 	var boss := ContentRegistry.get_entry("bosses", BossFight.BOSS_ID)
 	if boss.is_empty():
 		return false
-	return not SentenceSelector.new().candidates(SentenceSelector.pool_for_boss(boss)).is_empty()
+	return not SentenceSelector.new().candidates(SentenceSelector.pool_for_boss(boss, RunRequest.sentence_pool())).is_empty()
 
 
 ## Macht `header` zum Auf-/Zuklapp-Schalter für `content` (Pfeil ▸/▾), zugeklappt.

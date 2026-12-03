@@ -204,6 +204,11 @@ static func pool_from_settings() -> Dictionary:
 	}
 
 
+## Der Satz-Pool über dem Bereich des Laufs (SentenceSelector.pool_for_scope).
+static func sentence_pool(difficulty: int = 0) -> Dictionary:
+	return SentenceSelector.pool_for_scope(scope(), tags(), difficulty)
+
+
 ## Spielt das Level „Meistern“ (WaveGenerator.CONTENT_MASTER)?
 static func mastering() -> bool:
 	return is_level() and WaveGenerator.CONTENT_MASTER in wanted_content(str(_level.get("book", "")))

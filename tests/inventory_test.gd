@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## Auf EIGENEN Instanzen von Vorrat und Geldbörse mit `zz-`-Profil, nicht an den Autoloads —
 ## deren Dateien sind Vorrat und Gold des Spielers. Nicht im Szenenbaum, also kein _ready().
 
-const INVENTORY := preload("res://src/economy/inventory.gd")
+const INVENTORY := preload("res://src/progression/inventory.gd")
 const WALLET := preload("res://src/economy/wallet.gd")
 const TEST_PROFILE := "zz-inventory-test"
 const OTHER_PROFILE := "zz-inventory-test-other"

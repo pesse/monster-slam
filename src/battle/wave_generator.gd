@@ -16,7 +16,7 @@ const REFERENCE_SPEED := 35.0
 ## Wie stark `t - c` das Tempo auslenkt.
 const SPEED_SENSITIVITY := 0.3
 ## Obergrenze der difficulty-Skala für die Normalisierung auf 0..1.
-const DIFFICULTY_MAX := 5
+const DIFFICULTY_MAX := ContentRegistry.DIFFICULTY_MAX
 
 ## Punkte bei `t - c` = 0.
 const REFERENCE_REWARD := 12

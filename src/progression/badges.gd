@@ -15,8 +15,6 @@ const KEPT_STEPS := [1, 5, 10, 25]
 const CATCH_UP_BELOW := 0.10
 ## Elefantengedächtnis: so viele Tage lag die letzte Antwort mindestens zurück.
 const ELEPHANT_DAYS := 30
-## Rote Zone des Lebensbalkens (Anteil), dieselbe wie im HUD.
-const COMEBACK_RATIO := preload("res://src/ui/hud.gd").HP_WARN
 ## Höchstens so viel Spielzeit (s) hätte das letzte Monster der Welle noch bis zur Festung
 ## gebraucht, als es getroffen wurde (Monster.seconds_left).
 const LAST_SECOND := 1.0
@@ -311,7 +309,7 @@ func after_hit(ctx: Dictionary) -> Array:
 func wave_won(low_ratio: float, last_left := INF) -> Array:
 	_roll_day()
 	var out: Array = []
-	if low_ratio <= COMEBACK_RATIO and _earn("comeback"):
+	if low_ratio <= GameState.HP_WARN and _earn("comeback"):
 		out.append(make("comeback", 0))
 	if last_left <= LAST_SECOND and _earn("last_second"):
 		out.append(make("last_second", 0))

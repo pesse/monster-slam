@@ -39,7 +39,7 @@ func test_a_sentence_without_lexemes_is_out_of_any_scope() -> void:
 func test_a_boss_rule_becomes_a_pool() -> void:
 	var boss := {"id": "boss.test", "sentence_rule": {
 		"grammar_tags": ["past_perfect"], "difficulty_max": 4}}
-	var pool := SentenceSelector.pool_for_boss(boss)
+	var pool := SentenceSelector.pool_for_boss(boss, SentenceSelector.pool_for_scope([], []))
 	assert_array(pool["grammar_tags"] as Array).contains(["past_perfect"])
 	assert_int(int(pool["difficulty_max"])).is_equal(4)
 	assert_bool(SentenceSelector.matches(HARD, pool)).is_true()
@@ -49,7 +49,7 @@ func test_a_boss_rule_becomes_a_pool() -> void:
 ## Ein Boss ohne Regel schränkt nichts ein — sonst stünde ein neu angelegter Boss vor
 ## einem leeren Vorrat, ohne dass es jemand merkt.
 func test_a_boss_without_a_rule_takes_everything() -> void:
-	var pool := SentenceSelector.pool_for_boss({"id": "boss.test"})
+	var pool := SentenceSelector.pool_for_boss({"id": "boss.test"}, SentenceSelector.pool_for_scope([], []))
 	assert_bool(SentenceSelector.matches(EASY, pool)).is_true()
 	assert_bool(SentenceSelector.matches(HARD, pool)).is_true()
 

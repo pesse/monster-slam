@@ -340,13 +340,6 @@ func plate_anchor() -> Vector3:
 	return _plate_anchor.global_position
 
 
-## Im Bild ist der Körper oder das Schild über ihm. Danach trifft eine Antwort in der Ich-Sicht.
-func in_view(camera: Camera3D) -> bool:
-	# 1.2 m: etwa die Körpermitte.
-	return FirstPersonView.sees(camera, global_position + Vector3(0.0, 1.2, 0.0)) \
-			or FirstPersonView.sees(camera, plate_anchor())
-
-
 ## Lädt das Modell aus "model" (GLTF/GLB/scn); fehlt es, bleibt der Platzhalter sichtbar.
 ## Optional: "model_scale" (Standard 1.0) und "model_yaw" (Grad, Drehung in Laufrichtung).
 func _apply_model() -> void:

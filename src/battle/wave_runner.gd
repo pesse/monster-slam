@@ -1643,7 +1643,7 @@ func _hittable() -> Array[Monster]:
 
 
 func _in_view(monster: Monster) -> bool:
-	return monster.in_view(_fp.camera)
+	return FirstPersonView.sees_monster(_fp.camera, monster)
 
 
 ## Für die Spur: die Aufgaben auf dem Feld, aber außerhalb des Bildes. Leer ohne Ich-Sicht.

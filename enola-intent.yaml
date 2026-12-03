@@ -1,4 +1,29 @@
 # Komponenten und Regeln für enola (GDScript-Provider aus arch-tooling). Regeln aus docs/CONVENTIONS.md.
+# Schichten, äußerste zuerst; jede darf auf sich und tiefere zugreifen. src/dev und tests
+# stehen außerhalb (Werkbänke dürfen alles, die *-not-dev-Regeln schützen die Gegenrichtung).
+layers:
+  # Einstieg: startet die Bildschirme.
+  - {name: main, paths: ["src/main/**"]}
+  # Bildschirme und Kampf: der Kampf zeigt HUD-Bausteine, Menüs starten den Kampf.
+  - {name: app, paths: ["src/battle/**", "src/ui/**"]}
+  # Spielfiguren; nutzen Effekte, kennen den Kampf nicht.
+  - {name: entities, paths: ["src/entities/**"]}
+  - {name: fx, paths: ["src/fx/**"]}
+  # Statistik-Kanal: liest Lernstand und Spur, sendet nach außen.
+  - {name: stats, paths: ["src/stats/**"]}
+  # Fortschritt des Profils: Skills, Erfolge, Vorrat, Laufstand.
+  - {name: progression, paths: ["src/progression/**"]}
+  - {name: economy, paths: ["src/economy/**"]}
+  - {name: report, paths: ["src/report/**"]}
+  # Packs und Zusatzdienste (Modell-Download über LocalModelServer).
+  - {name: content, paths: ["src/content/**"]}
+  # Lernstand, Bewertung, Spur.
+  - {name: learning, paths: ["src/learning/**"]}
+  - {name: update, paths: ["src/update/**"]}
+  # Autoloads und Speicher, die alle benutzen. Offen: ContentRegistry rechnet
+  # form_requirements mit TaskResolver/Lexeme (learning).
+  - {name: core, paths: ["src/core/**"]}
+
 components:
 - name: trace-log
   match: [src/learning/trace_log.gd]
@@ -11,7 +36,7 @@ components:
 - name: player-progress
   match: [src/learning/player_progress.gd]
 - name: writing-log
-  match: [src/progression/writing_log.gd]
+  match: [src/learning/writing_log.gd]
 - name: battle
   match: [src/battle/**, scenes/battle/**]
 - name: content
@@ -129,6 +154,10 @@ rules:
   via: imports
   because: Kampf und Boss lesen Scope, Tags und Aufgabenpool über RunRequest, nie aus UserSettings (ADR 0006).
   exempt:
+  - witness: "gd-imp: src/battle/run_request.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
+    owner: pesse
+    because: RunRequest ist die Laufanfrage selbst; im Expertenmodus liest sie die Auswahl des Profils (ADR 0006).
+    since: 2026-12-03
   - witness: "gd-imp: src/battle/wave_runner.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
     owner: pesse
     because: Liest nur Profil, Tempo, Startschwierigkeit und Tipp-Stillstand, keinen Scope.

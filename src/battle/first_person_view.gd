@@ -145,6 +145,13 @@ static func sees(camera: Camera3D, point: Vector3) -> bool:
 	return camera.is_position_in_frustum(point)
 
 
+## Im Bild ist der Körper oder das Schild über ihm. Danach trifft eine Antwort in der Ich-Sicht.
+static func sees_monster(camera: Camera3D, monster: Monster) -> bool:
+	# 1.2 m: etwa die Körpermitte.
+	return sees(camera, monster.global_position + Vector3(0.0, 1.2, 0.0)) \
+			or sees(camera, monster.plate_anchor())
+
+
 ## Die Laufrichtung in der Welt aus Tasten (x = rechts, y = vorwärts), nur nach Gierwinkel.
 static func walk_direction(input: Vector2, yaw: float) -> Vector3:
 	if input.is_zero_approx():

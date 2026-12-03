@@ -1,9 +1,9 @@
 extends Control
 ## Kopfleiste im Kampf. Liest nur GameState, PlayerLevel und Wallet und reagiert auf Signale.
 
-## Farbschwellen des Lebensbalkens (Anteil 0..1) für HudHp, HudHpWarn, sonst HudHpLow.
+## Farbschwelle des Lebensbalkens (Anteil 0..1) für HudHp; bis GameState.HP_WARN HudHpWarn,
+## darunter HudHpLow.
 const HP_OK := 0.6
-const HP_WARN := 0.3
 
 @onready var _hp_bar: ProgressBar = %HpBar
 @onready var _hp_text: Label = %HpText
@@ -67,7 +67,7 @@ func _refresh() -> void:
 	var ratio := GameState.fortress_health / max_hp if max_hp > 0.0 else 0.0
 	if ratio > HP_OK:
 		_hp_bar.theme_type_variation = &"HudHp"
-	elif ratio > HP_WARN:
+	elif ratio > GameState.HP_WARN:
 		_hp_bar.theme_type_variation = &"HudHpWarn"
 	else:
 		_hp_bar.theme_type_variation = &"HudHpLow"

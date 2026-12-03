@@ -48,7 +48,7 @@ func _ready() -> void:
 	# Als erster am Signal: der alte Stand wird gesichert, bevor die Speicher umschalten.
 	UserSettings.active_profile_changed.connect(_on_profile_changed)
 	EventBus.save_refused.connect(_on_save_refused)
-	_check_plausible.call_deferred()
+	EventBus.skill_points_implausible.connect(_on_implausible)
 
 
 # --- Anmelden und Speichern ---------------------------------------------------
@@ -270,7 +270,6 @@ func _on_profile_changed(id: String) -> void:
 	profile = id
 	if not _quiet:
 		open_profile(id)
-		_check_plausible.call_deferred()
 
 
 func _on_save_refused(file: String, reason: String) -> void:
@@ -280,12 +279,9 @@ func _on_save_refused(file: String, reason: String) -> void:
 	_add_notice({"kind": "refused", "profile": profile, "file": file, "reason": reason})
 
 
-## Mehr Skillpunkte ausgegeben als verdient heißt verlorene Erfahrung; wird nur gemeldet.
-func _check_plausible() -> void:
-	if SkillBook.unlimited_points or SkillBook.available() >= 0:
-		return
-	push_warning("SaveCoordinator: '%s' hat %d Skillpunkte" % [profile, SkillBook.available()])
-	_add_notice({"kind": "implausible", "profile": profile})
+func _on_implausible(id: String, available: int) -> void:
+	push_warning("SaveCoordinator: '%s' hat %d Skillpunkte" % [id, available])
+	_add_notice({"kind": "implausible", "profile": id})
 
 
 func _restore(id: String, generation: Dictionary, damaged: Array) -> void:

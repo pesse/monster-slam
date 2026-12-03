@@ -5,6 +5,8 @@ extends Node
 ## damit Skills beide unabhängig heben können.
 const FORTRESS_BASE_MAX_HEALTH := 100
 const FORTRESS_BASE_HEAL_PER_CORRECT := 1
+## Rote Zone der Festung (Anteil 0..1): darunter warnt das HUD, darunter zählt eine Aufholjagd.
+const HP_WARN := 0.3
 
 ## Effektive Werte des Laufs: Grundwert plus Skill-Boni. Wer HP anzeigt oder verrechnet,
 ## liest diese, nie die Konstanten.

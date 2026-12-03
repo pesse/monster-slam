@@ -27,9 +27,8 @@ const CATEGORIES: Array[String] = [
 	"maps",
 ]
 
-## Die Kategorie der Karten (ADR 0031): je Buch ein Ordner `maps/<book>/` mit `map.json` und
-## Bildern, keine Einträge für die ContentRegistry.
-const MAPS := "maps"
+## Die Kategorie der Karten: `map.json` und Bilder, keine Einträge für die ContentRegistry.
+const MAPS := ContentRegistry.MAPS
 const MAP_EXTENSIONS: Array[String] = ["json", "webp"]
 
 

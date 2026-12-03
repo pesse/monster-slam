@@ -25,6 +25,7 @@ func _ready() -> void:
 	load_skills()
 	SaveCoordinator.register(self)
 	UserSettings.active_profile_changed.connect(switch_to)
+	_check_plausible.call_deferred()
 
 
 ## Die Knoten, aus denen gerechnet wird. Eine Funktion, weil die Registry nach jeder
@@ -108,6 +109,13 @@ func bonuses() -> Dictionary:
 func switch_to(id: String) -> void:
 	player_id = id
 	reload()
+	_check_plausible.call_deferred()
+
+
+## Mehr ausgegeben als verdient? Deferred, damit PlayerLevel das Profil auch geladen hat.
+func _check_plausible() -> void:
+	if not unlimited_points and available() < 0:
+		EventBus.skill_points_implausible.emit(player_id, available())
 
 
 ## Lädt den Stand des Profils neu und meldet ihn.

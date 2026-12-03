@@ -433,7 +433,7 @@ static func has_boss_sentences(book: String, unit: int) -> bool:
 	if boss.is_empty():
 		return false
 	var base := SentenceSelector.pool_for_scope(["%s/%d" % [book, unit]], [])
-	return not SentenceSelector.new().candidates(SentenceSelector.pool_for_boss(boss, 0, base)).is_empty()
+	return not SentenceSelector.new().candidates(SentenceSelector.pool_for_boss(boss, base)).is_empty()
 
 
 func _unhandled_input(event: InputEvent) -> void:
