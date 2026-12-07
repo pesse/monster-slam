@@ -15,6 +15,17 @@ static func language(entry: Dictionary) -> String:
 	return DEFAULT_LANGUAGE if lang.is_empty() else lang
 
 
+## Kann `entry` Aufgaben nach `definition` tragen? Gleiche Sprache, Aufgabenart nicht in
+## `excluded_task_types`, Typ in `allowed_types` (["*"] oder leer: alle).
+static func takes(entry: Dictionary, definition: Dictionary) -> bool:
+	if language(definition) != language(entry):
+		return false
+	if str(definition.get("task_type", "")) in entry.get("excluded_task_types", []):
+		return false
+	var allowed: Array = definition.get("allowed_types", ["*"])
+	return allowed.is_empty() or "*" in allowed or str(entry.get("type", "")) in allowed
+
+
 ## Das fremdsprachige Lemma, leer wenn es fehlt.
 static func foreign(entry: Dictionary) -> String:
 	return str(entry.get("lemma_%s" % language(entry), ""))

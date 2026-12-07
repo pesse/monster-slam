@@ -25,7 +25,7 @@ func _ready() -> void:
 func play(spell: Dictionary) -> void:
 	SpellIcons.show(spell, _picture, _glyph)
 	_name.text = str(spell.get("name", ""))
-	var color: Color = SpellFx.COLORS.get(str(spell.get("effect", "")), Color.WHITE)
+	var color: Color = SpellPalette.COLORS.get(str(spell.get("effect", "")), Color.WHITE)
 	_name.self_modulate = color.lerp(Color.WHITE, 0.35)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()

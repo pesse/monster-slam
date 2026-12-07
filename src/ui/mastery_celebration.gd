@@ -147,18 +147,18 @@ func release() -> void:
 		_run()
 
 
-## Vorwärmen (FxWarmup): zündet jedes Partikelsystem und zeigt die Schriften, ohne Klang,
-## ohne `started`, an der Warteschlange vorbei. Danach cool_down().
-func warm_up() -> void:
+## Vorwärmen (FxWarmup): zündet jedes Partikelsystem und zeigt die Schriften mit `glyphs`,
+## ohne Klang, ohne `started`, an der Warteschlange vorbei. Danach cool_down().
+func warm_up(glyphs: String) -> void:
 	if is_busy():
 		return
 	_headline.theme_type_variation = &"CelebrateWord"
-	_headline.text = FxWarmup.GLYPHS
-	_detail.text = FxWarmup.GLYPHS
+	_headline.text = glyphs
+	_detail.text = glyphs
 	_content.modulate = Color.WHITE
 	_content.visible = true
-	_badge_title.text = FxWarmup.GLYPHS
-	_badge_detail.text = FxWarmup.GLYPHS
+	_badge_title.text = glyphs
+	_badge_detail.text = glyphs
 	_plate.setup(&"gold", "0123456789")
 	_badge_content.modulate = Color.WHITE
 	_badge_content.visible = true

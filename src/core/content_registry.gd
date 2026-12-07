@@ -79,11 +79,9 @@ var _origins: Dictionary = {}
 ## Lexem-Id -> Teil (1…PART_COUNT oder Feld `part`) innerhalb seiner Unit.
 var _parts: Dictionary = {}
 
-## Lexem-Id -> learnable_ids, die für seine Meisterung sitzen müssen; nur `irregular: true`.
-var _form_requirements: Dictionary = {}
-
 ## Die Bonus-Level (ADR 0012, 0013, 0026): Scope-Schlüssel -> { key, book, unit, part, topic,
-## form_type, lexeme_ids, task_ids, explicit }. `explicit`: spielt nur, wo er selbst gewählt ist.
+## form_type, lexeme_ids, explicit }. `explicit`: spielt nur, wo er selbst gewählt ist. Ihre
+## Aufgaben rechnet Learnables.bonus_task_ids.
 var _bonuses: Dictionary = {}
 ## Form-Id -> Schlüssel ihres Bonus, nur für Formen, die in einem Bonus stehen.
 var _bonus_of_form: Dictionary = {}
@@ -139,7 +137,6 @@ func reload() -> void:
 
 	_index_parts()
 	_index_bonuses()
-	_index_form_requirements()
 	_apply_flags()
 	_index_asset_dirs()
 	generation += 1
@@ -196,61 +193,12 @@ func _index_parts() -> void:
 				index += 1
 
 
-## Sammelt je unregelmäßigem Verb die learnable_ids, die für seine Meisterung sitzen
-## müssen: beide Richtungen und seine Formaufgaben (ADR 0009), ohne Bonus-Formen (ADR 0012).
-func _index_form_requirements() -> void:
-	_form_requirements.clear()
-	var form_types: Dictionary = {}   # lexeme_id -> {form_type: true}, nur unregelmäßige
-	for id in lexemes:
-		if bool(lexemes[id].get("irregular", false)):
-			form_types[id] = {}
-	if form_types.is_empty():
-		return
-	for entry in lexeme_forms.values():
-		var lexeme_id := str(entry.get("lexeme_id", ""))
-		if not form_types.has(lexeme_id):
-			continue
-		if _bonus_of_form.has(str(entry.get("id", ""))):
-			continue
-		form_types[lexeme_id][str(entry.get("form_type", ""))] = true
-	var resolver := TaskResolver.new()
-	for lexeme_id in form_types:
-		var lexeme: Dictionary = lexemes[lexeme_id]
-		var ids := _form_task_ids(resolver, lexeme, form_types[lexeme_id])
-		if ids.is_empty():
-			continue
-		for direction in Lexeme.mastery_directions(Lexeme.language(lexeme)):
-			ids.push_front(resolver.learnable_id("translate", direction, lexeme_id))
-		_form_requirements[lexeme_id] = ids
-
-
-## Die learnable_ids der Formaufgaben zu `lexeme` für `form_types` (form_type -> true).
-## Muss dieselbe Auswahl treffen wie WaveGenerator._instances.
-func _form_task_ids(resolver: TaskResolver, lexeme: Dictionary, form_types: Dictionary) -> Array:
-	var ids: Array = []
-	var lexeme_id := str(lexeme.get("id", ""))
-	for definition in task_definitions.values():
-		var form_type := str(definition.get("requires_form", ""))
-		if form_type.is_empty() or not form_types.has(form_type):
-			continue
-		var task_type := str(definition.get("task_type", ""))
-		if Lexeme.language(definition) != Lexeme.language(lexeme) \
-				or task_type in lexeme.get("excluded_task_types", []):
-			continue
-		var allowed: Array = definition.get("allowed_types", ["*"])
-		if not (allowed.is_empty() or "*" in allowed or str(lexeme.get("type", "")) in allowed):
-			continue
-		ids.append(resolver.learnable_id(task_type, str(definition.get("direction", "")),
-				lexeme_id, {"form_type": form_type}))
-	return ids
-
-
 ## Sammelt die Bonus-Level (ADR 0012): eine Form, deren Lektion (`unit`/`part` an der Form,
-## ADR 0011) hinter der ihres Lexems liegt, steht im Bonus ihrer Lektion und Formart.
+## ADR 0011) hinter der ihres Lexems liegt, steht im Bonus ihrer Lektion und Formart, wenn
+## eine Aufgabe sie abfragt.
 func _index_bonuses() -> void:
 	_bonuses.clear()
 	_bonus_of_form.clear()
-	var resolver := TaskResolver.new()
 	for form_id in lexeme_forms:
 		var form: Dictionary = lexeme_forms[form_id]
 		if not form.has("unit"):
@@ -266,90 +214,54 @@ func _index_bonuses() -> void:
 		if unit < own_unit or (unit == own_unit and part <= part_of(lexeme_id)):
 			continue
 		var form_type := str(form.get("form_type", ""))
-		var task_ids := _form_task_ids(resolver, lexeme, {form_type: true})
-		if task_ids.is_empty():
+		if not _has_task(lexeme, func(d): return str(d.get("requires_form", "")) == form_type):
 			continue
 		var key := bonus_key(book, unit, part, form_type)
 		if not _bonuses.has(key):
 			_bonuses[key] = {"key": key, "book": book, "unit": unit, "part": part,
-					"topic": form_type, "form_type": form_type, "lexeme_ids": [], "task_ids": []}
+					"topic": form_type, "form_type": form_type, "lexeme_ids": []}
 		var bonus: Dictionary = _bonuses[key]
 		if not lexeme_id in bonus["lexeme_ids"]:
 			(bonus["lexeme_ids"] as Array).append(lexeme_id)
-		for id in task_ids:
-			if not id in bonus["task_ids"]:
-				(bonus["task_ids"] as Array).append(id)
 		_bonus_of_form[str(form_id)] = key
-	_index_word_bonuses(resolver)
-	_index_example_bonuses(resolver)
+	_index_word_bonuses()
+	_index_example_bonuses()
 
 
-## Sammelt die Wort-Boni (ADR 0013): je Unit und Thema, Teil 0. Ihre Aufgaben sind die der
-## Meisterung, dieselbe Regel wie _index_form_requirements.
-func _index_word_bonuses(resolver: TaskResolver) -> void:
+## Sammelt die Wort-Boni (ADR 0013): je Unit und Thema, Teil 0.
+func _index_word_bonuses() -> void:
 	for lexeme_id in lexemes:
 		var lexeme: Dictionary = lexemes[lexeme_id]
-		var book := str(lexeme.get("book", ""))
 		var keys := word_bonus_keys(lexeme)
 		if keys.is_empty() or "translate" in lexeme.get("excluded_task_types", []):
 			continue
-		var task_ids: Array = []
-		for direction in Lexeme.mastery_directions(Lexeme.language(lexeme)):
-			task_ids.append(resolver.learnable_id("translate", direction, lexeme_id))
-		if bool(lexeme.get("irregular", false)):
-			var form_types := {}
-			for form in lexeme_forms.values():
-				if str(form.get("lexeme_id", "")) == lexeme_id \
-						and not _bonus_of_form.has(str(form.get("id", ""))):
-					form_types[str(form.get("form_type", ""))] = true
-			task_ids.append_array(_form_task_ids(resolver, lexeme, form_types))
 		for key in keys:
 			if not _bonuses.has(key):
 				var bits := str(key).trim_prefix(BONUS_PREFIX).split("/")
-				_bonuses[key] = {"key": key, "book": book, "unit": int(bits[1]), "part": 0,
-						"topic": bits[3], "form_type": "", "lexeme_ids": [], "task_ids": []}
-			var bonus: Dictionary = _bonuses[key]
-			(bonus["lexeme_ids"] as Array).append(lexeme_id)
-			(bonus["task_ids"] as Array).append_array(task_ids)
+				_bonuses[key] = {"key": key, "book": str(lexeme["book"]), "unit": int(bits[1]),
+						"part": 0, "topic": bits[3], "form_type": "", "lexeme_ids": []}
+			(_bonuses[key]["lexeme_ids"] as Array).append(lexeme_id)
 
 
 ## Sammelt die Buchsatz-Boni (ADR 0026): je Unit einer mit den Buchsätzen ihrer Wörter.
-func _index_example_bonuses(resolver: TaskResolver) -> void:
+func _index_example_bonuses() -> void:
 	for lexeme_id in lexemes:
 		var lexeme: Dictionary = lexemes[lexeme_id]
 		var key := example_bonus_key(lexeme)
-		if key.is_empty():
-			continue
-		var task_ids := example_task_ids(resolver, lexeme)
-		if task_ids.is_empty():
+		if key.is_empty() \
+				or not _has_task(lexeme, func(d): return bool(d.get("requires_example", false))):
 			continue
 		if not _bonuses.has(key):
 			_bonuses[key] = {"key": key, "book": str(lexeme["book"]), "unit": int(lexeme["unit"]),
 					"part": 0, "topic": EXAMPLE_TOPIC, "form_type": "", "lexeme_ids": [],
-					"task_ids": [], "explicit": true}
-		var bonus: Dictionary = _bonuses[key]
-		(bonus["lexeme_ids"] as Array).append(lexeme_id)
-		(bonus["task_ids"] as Array).append_array(task_ids)
+					"explicit": true}
+		(_bonuses[key]["lexeme_ids"] as Array).append(lexeme_id)
 
 
-## Die learnable_ids der Buchsätze eines Lexems. Muss dieselbe Auswahl treffen wie
-## WaveGenerator._instances.
-func example_task_ids(resolver: TaskResolver, lexeme: Dictionary) -> Array:
-	var ids: Array = []
-	var examples := Lexeme.examples(lexeme)
-	if examples.is_empty():
-		return ids
-	for definition in task_definitions.values():
-		if not bool(definition.get("requires_example", false)) \
-				or Lexeme.language(definition) != Lexeme.language(lexeme):
-			continue
-		var task_type := str(definition.get("task_type", ""))
-		if task_type in lexeme.get("excluded_task_types", []):
-			continue
-		for example in examples:
-			ids.append(resolver.learnable_id(task_type, str(definition.get("direction", "")),
-					str(lexeme.get("id", "")), {"example_key": str(example["key"])}))
-	return ids
+## Gibt es eine task_definition, die `wanted` erfüllt und zu `lexeme` passt (Lexeme.takes)?
+func _has_task(lexeme: Dictionary, wanted: Callable) -> bool:
+	return task_definitions.values().any(func(d):
+			return wanted.call(d) and Lexeme.takes(lexeme, d))
 
 
 ## Der Scope-Schlüssel des Buchsatz-Bonus eines Lexems, leer ohne Buchsätze oder ohne Unit.
@@ -410,7 +322,7 @@ func in_word_bonus(lexeme: Dictionary, scope: Array) -> bool:
 
 
 ## Die Boni einer Unit, nach Lektion und Thema: [{ key, book, unit, part, topic, form_type,
-## lexeme_ids, task_ids }]. Wort-Boni (Teil 0) stehen vorn.
+## lexeme_ids }]. Wort-Boni (Teil 0) stehen vorn.
 func bonuses_of(book: String, unit: int) -> Array:
 	var out: Array = _bonuses.values().filter(func(b):
 			return str(b["book"]) == book and int(b["unit"]) == unit)
@@ -462,11 +374,6 @@ func bonus_units(scope: Array) -> Array:
 		if not unit in out:
 			out.append(unit)
 	return out
-
-
-## Lexem-Id -> learnable_ids, die ein unregelmäßiges Verb für seine Meisterung braucht.
-func form_requirements() -> Dictionary:
-	return _form_requirements
 
 
 ## Die Roots in Vorrangfolge: ein späterer überschreibt bei gleicher `id` einen früheren.

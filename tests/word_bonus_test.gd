@@ -36,7 +36,6 @@ func after_test() -> void:
 func _reindex() -> void:
 	ContentRegistry._index_parts()
 	ContentRegistry._index_bonuses()
-	ContentRegistry._index_form_requirements()
 	ContentRegistry.generation += 1
 
 
@@ -54,7 +53,7 @@ func test_the_words_form_one_bonus_of_their_unit() -> void:
 	var bonus: Dictionary = bonuses[0]
 	assert_str(str(bonus["key"])).is_equal(BONUS)
 	assert_array(bonus["lexeme_ids"]).contains_exactly_in_any_order([EXTRA, LATER])
-	assert_array(bonus["task_ids"]).contains_exactly_in_any_order([
+	assert_array(Learnables.bonus_task_ids(bonus)).contains_exactly_in_any_order([
 			"translate:de_to_fr:" + EXTRA, "translate:fr_to_de:" + EXTRA,
 			"translate:de_to_fr:" + LATER, "translate:fr_to_de:" + LATER])
 	assert_str(BonusLevel.map_key(bonus)).is_equal("bonus/0/zz-thema")
@@ -120,9 +119,9 @@ func test_a_form_taught_later_counts_in_its_own_bonus_not_in_the_word_bonus() ->
 	_reindex()
 	var word_bonus: Dictionary = ContentRegistry.bonuses()[BONUS]
 	var form_bonus: Dictionary = ContentRegistry.bonuses()["bonus:%s/1/2/fr_conditionnel" % BOOK]
-	assert_array(word_bonus["task_ids"]).contains(["conjugation:%s:fr_passe_compose" % verb])
-	assert_array(word_bonus["task_ids"]).not_contains(["conjugation:%s:fr_conditionnel" % verb])
-	assert_array(form_bonus["task_ids"]).contains_exactly(["conjugation:%s:fr_conditionnel" % verb])
+	assert_array(Learnables.bonus_task_ids(word_bonus)).contains(["conjugation:%s:fr_passe_compose" % verb])
+	assert_array(Learnables.bonus_task_ids(word_bonus)).not_contains(["conjugation:%s:fr_conditionnel" % verb])
+	assert_array(Learnables.bonus_task_ids(form_bonus)).contains_exactly(["conjugation:%s:fr_conditionnel" % verb])
 	ContentRegistry.lexemes.erase(verb)
 	ContentRegistry.lexeme_forms.erase(now)
 	ContentRegistry.lexeme_forms.erase(later)

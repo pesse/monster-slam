@@ -61,7 +61,6 @@ func after_test() -> void:
 func _reindex() -> void:
 	ContentRegistry._index_parts()
 	ContentRegistry._index_bonuses()
-	ContentRegistry._index_form_requirements()
 	ContentRegistry.generation += 1
 
 

@@ -268,7 +268,7 @@ func test_warm_up_card_stays_under_the_veil() -> void:
 	add_child(toast)
 	var veil: CanvasLayer = auto_free(preload("res://scenes/ui/scene_zoom.tscn").instantiate())
 	var top := toast.layer
-	toast.warm_up()
+	toast.warm_up("Ab1")
 	assert_int(toast.layer).is_less(veil.layer)
 	toast.cool_down()
 	assert_int(toast.layer).is_equal(top)

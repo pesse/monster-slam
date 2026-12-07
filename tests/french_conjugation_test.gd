@@ -12,7 +12,6 @@ const FORMS := {
 	"zz-form.fr.test.recevoir.pres_3pl.2": "elles reçoivent",
 	"zz-form.fr.test.recevoir.pres_3pl.3": "reçoivent",
 }
-const GENERATOR := preload("res://src/battle/wave_generator.gd")
 const DEF := {"id": "zz-def.conj.fr_pres_3pl", "language": "fr", "task_type": "conjugation",
 		"direction": "fr", "requires_form": "fr_pres_3pl", "allowed_types": ["verb"],
 		"difficulty": 2}
@@ -56,11 +55,10 @@ func test_with_or_without_subject_and_without_accents() -> void:
 
 
 func test_only_a_verb_with_that_form_gets_the_task() -> void:
-	var generator := GENERATOR.new()
-	assert_array(generator._instances(DEF, ContentRegistry.lexemes[FR])).is_not_empty()
+	assert_array(Learnables.instances(DEF, ContentRegistry.lexemes[FR])).is_not_empty()
 	var without := {"id": "zz-lex.fr.test.parler", "language": "fr", "type": "verb",
 			"lemma_fr": "parler", "lemma_de": "sprechen"}
-	assert_array(generator._instances(DEF, without)).is_empty()
+	assert_array(Learnables.instances(DEF, without)).is_empty()
 
 
 func test_every_french_form_type_has_a_label() -> void:

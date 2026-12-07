@@ -22,9 +22,6 @@ const FALLBACK_SCALE := 1.3
 const SPLIT_MIN_DISTANCE := 12.0
 ## Seitlicher Abstand (m) der Splitter voneinander.
 const SPLIT_SPACING := 2.5
-## Kennzeichen an der Aufgabe (`task["mini_boss"]`), so auch in der Spur (`mini`).
-const ROLE_BOSS := "boss"
-const ROLE_SPLIT := "split"
 
 
 ## Endet die Welle `wave_number` mit einem Mini-Boss?

@@ -1,7 +1,7 @@
 class_name OffscreenMarkers
 extends Control
 ## Pfeile am Bildrand für Monster, die in der Ich-Sicht nicht im Bild sind
-## (FirstPersonView.sees), in der Farbe ihrer Wortart. Nur Anzeige.
+## (Camera3D.is_position_in_frustum), in der Farbe ihrer Wortart. Nur Anzeige.
 
 const ARROW := 20.0
 
@@ -30,7 +30,7 @@ func _draw() -> void:
 			continue
 		var monster := entry as Monster
 		var point := monster.global_position + Vector3(0.0, 1.5, 0.0)  # Brusthöhe (m)
-		if FirstPersonView.sees(_camera, point):
+		if _camera.is_position_in_frustum(point):
 			continue
 		var dir := edge_direction(_camera, point)
 		var tip := edge_point(rect, dir)

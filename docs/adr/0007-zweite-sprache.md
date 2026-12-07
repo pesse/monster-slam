@@ -15,12 +15,12 @@ mitlernen lässt —, zunächst ohne Bosskampf.
 
 1. **Sprache als neues Feld, nichts umbenannt.** Lexem und task_definition tragen
    `language`; ohne Feld sind sie englisch. Die fremde Seite steht in `lemma_<language>`,
-   gelesen nur über `Lexeme.foreign`/`foreign_alt` (`src/learning/lexeme.gd`).
+   gelesen nur über `Lexeme.foreign`/`foreign_alt` (`src/core/lexeme.gd`).
 2. **Richtungen tragen die Sprache** (`de_to_la`, `la_to_de`). Ein Wort ist gemeistert, wenn
    beide Richtungen EINER Sprache sitzen; die Sprache kommt aus der Richtung
    (`Lexeme.language_of_direction`), die Zählung bleibt ohne Katalog.
 3. **Eine Definition gilt nur für Lexeme ihrer Sprache** — geprüft in
-   `WaveGenerator._instances`, der einen Stelle für Wave-Pool und Statistik.
+   `Learnables.instances`, der einen Stelle für Wave-Pool und Statistik.
 4. **Formen als eigene Aufgabenart `forms`** über `requires_form` und `lexeme_forms`
    (`la_genitive`, `la_gender`, `la_perfect`, `la_ppp`). Das Genus wird als Buchstabe
    hinterlegt; der Resolver nimmt auch das Wort dazu an. Im Reveal der Übersetzung stehen

@@ -96,18 +96,19 @@ func _show(canonical: String, marks: PackedInt32Array, zoom: Callable,
 	await tw.finished
 
 
-## Vorwärmen (FxWarmup): Schleier und Schrift samt Markierung einmal zeigen. Danach cool_down().
-func warm_up() -> void:
+## Vorwärmen (FxWarmup): Schleier und Schrift samt Markierung einmal mit `glyphs` zeigen.
+## Danach cool_down().
+func warm_up(glyphs: String) -> void:
 	if is_busy():
 		return
-	_word.text = markup(FxWarmup.GLYPHS, PackedInt32Array([0]),
+	_word.text = markup(glyphs, PackedInt32Array([0]),
 			get_theme_color("font_color", &"SpellingMark"), PackedInt32Array([1]),
 			get_theme_color("font_color", &"SpellingMissing"))
-	_prompt.text = FxWarmup.GLYPHS
+	_prompt.text = glyphs
 	_prompt.visible = true
 	_clear_names()
 	var label := ACCENT_NAME_SCENE.instantiate() as Label
-	label.text = FxWarmup.GLYPHS
+	label.text = glyphs
 	_names.add_child(label)
 	modulate.a = 1.0
 	visible = true

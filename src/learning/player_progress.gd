@@ -334,11 +334,11 @@ func _local_day_end(unix: int) -> int:
 ## Übersetzungsrichtungen, ein unregelmäßiges Verb dazu seine Formaufgaben (ADR 0009;
 ## ARCHITECTURE „Meisterung: ein Wort braucht beide Richtungen“).
 func mastered_lexemes(threshold := MASTERY_CONFIDENCE) -> Dictionary:
-	return mastered_lexemes_in(_records, threshold, ContentRegistry.form_requirements())
+	return mastered_lexemes_in(_records, threshold, Learnables.form_requirements())
 
 
 ## Wie mastered_lexemes(), statisch über übergebene Records. `requirements` ist
-## ContentRegistry.form_requirements(): Lexem-Id -> learnable_ids, die zusätzlich zu den
+## Learnables.form_requirements(): Lexem-Id -> learnable_ids, die zusätzlich zu den
 ## beiden Übersetzungsrichtungen sitzen müssen.
 static func mastered_lexemes_in(records: Dictionary, threshold := MASTERY_CONFIDENCE,
 		requirements: Dictionary = {}) -> Dictionary:
@@ -369,7 +369,7 @@ static func mastered_lexemes_in(records: Dictionary, threshold := MASTERY_CONFID
 ## Das Lexem, dessen Meisterung die Aufgabe `task_id` gerade abschließt, oder "".
 ## Gedacht direkt nach einem record(), das true geliefert hat; Regel wie mastered_lexemes().
 func mastered_lexeme_of(task_id: String, threshold := MASTERY_CONFIDENCE) -> String:
-	return mastered_lexeme_in(_records, task_id, threshold, ContentRegistry.form_requirements())
+	return mastered_lexeme_in(_records, task_id, threshold, Learnables.form_requirements())
 
 
 static func mastered_lexeme_in(records: Dictionary, task_id: String, threshold := MASTERY_CONFIDENCE,
@@ -401,7 +401,7 @@ static func _all_mastered(records: Dictionary, ids: Array, threshold: float) -> 
 ## Die learnable_ids, die dem Wort `lexeme` zur Meisterung noch fehlen, leer, wenn es sitzt.
 ## Regel wie mastered_lexemes(): beide Richtungen, ein unregelmäßiges dazu seine Formaufgaben.
 func missing_for_mastery(lexeme: Dictionary, threshold := MASTERY_CONFIDENCE) -> Array:
-	return missing_in(_records, lexeme, threshold, ContentRegistry.form_requirements())
+	return missing_in(_records, lexeme, threshold, Learnables.form_requirements())
 
 
 static func missing_in(records: Dictionary, lexeme: Dictionary, threshold := MASTERY_CONFIDENCE,

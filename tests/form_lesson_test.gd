@@ -42,7 +42,6 @@ func after_test() -> void:
 func _reindex() -> void:
 	ContentRegistry._index_parts()
 	ContentRegistry._index_bonuses()
-	ContentRegistry._index_form_requirements()
 	ContentRegistry.generation += 1
 
 
@@ -84,7 +83,7 @@ func test_a_form_taught_later_than_its_word_is_a_bonus_of_the_teaching_lesson() 
 	var perfect: Array = ContentRegistry.bonuses_of(BOOK, 2)
 	assert_array(perfect.map(func(b): return b["key"])).contains_exactly([PERFECT_BONUS])
 	assert_array(perfect[0]["lexeme_ids"]).contains_exactly([VERB])
-	assert_array(perfect[0]["task_ids"]).contains_exactly(["forms:%s:la_perfect" % VERB])
+	assert_array(Learnables.bonus_task_ids(perfect[0])).contains_exactly(["forms:%s:la_perfect" % VERB])
 	# Eine Form ohne eigene Lektion steht nie in einem Bonus.
 	assert_str(ContentRegistry.bonus_of_form(ContentRegistry.lexeme_forms[GENDER])).is_empty()
 
@@ -167,7 +166,7 @@ func test_the_present_task_names_the_person() -> void:
 func test_a_bonus_form_does_not_hold_back_the_mastery() -> void:
 	ContentRegistry.lexemes[VERB]["irregular"] = true
 	_reindex()
-	var required: Array = ContentRegistry.form_requirements().get(VERB, [])
+	var required: Array = Learnables.form_requirements().get(VERB, [])
 	ContentRegistry.lexemes[VERB].erase("irregular")
 	_reindex()
 	# Beide Formen kommen nach dem Wort (Lektion 3 und 11), beide sind Bonus — auch die aus

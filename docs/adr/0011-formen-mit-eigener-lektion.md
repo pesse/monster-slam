@@ -33,7 +33,7 @@ Dublette mit zwei Fortschrittsständen.
 4. **Gezählt wird das Wort weiter in seiner eigenen Unit.** Festung, Karte, Statistik und
    Sätze nehmen `lexemes_scoped`, nicht `lexemes_for_run`. Bei einem unregelmäßigen Verb
    zählt eine Form aus einer anderen Unit nicht zur Meisterung
-   (`_index_form_requirements`), sonst ließe sich Unit 1 nur in Unit 2 meistern.
+   (`Learnables.form_requirements`), sonst ließe sich Unit 1 nur in Unit 2 meistern.
 5. **Neue Form `la_present_1sg`** (1. Person Singular Präsens), im Reveal vor dem
    Genitiv bzw. Perfekt: „clāmō · Perf. clāmāvī".
 

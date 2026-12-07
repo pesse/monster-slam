@@ -310,9 +310,9 @@ func _warm_up() -> void:
 	_screen_size_in_first_person(xp, POPUP_SCREEN_SCALE)
 	var at := FxWarmup.point_in_view(get_viewport().get_camera_3d(),
 			Vector3(0.0, 1.0, VIEW_CENTER_Z))
-	_celebration.warm_up()
-	AchievementToast.warm_up()
-	_spelling.warm_up()
+	_celebration.warm_up(FxWarmup.GLYPHS)
+	AchievementToast.warm_up(FxWarmup.GLYPHS)
+	_spelling.warm_up(FxWarmup.GLYPHS)
 	_level_flare.warm_up()
 	var extras: Array[Node3D] = [xp]
 	# Pfeil und Schild der Ich-Sicht auch von oben, wenn die Sicht umschaltbar ist.
@@ -1334,10 +1334,10 @@ func _plan_mini_boss(pool: Dictionary) -> Dictionary:
 	var choice := MiniBoss.choose(listing)
 	if choice.is_empty():
 		return {}
-	var boss := _mini_plan(listing, int(choice["boss"]), MiniBoss.ROLE_BOSS)
+	var boss := _mini_plan(listing, int(choice["boss"]), Monster.MINI_BOSS)
 	var splits: Array = []
 	for i in choice["splits"]:
-		var plan := _mini_plan(listing, int(i), MiniBoss.ROLE_SPLIT)
+		var plan := _mini_plan(listing, int(i), Monster.MINI_SPLIT)
 		if not plan.is_empty():
 			splits.append(plan)
 	if boss.is_empty() or splits.size() < MiniBoss.MIN_SPLITS:
@@ -1559,7 +1559,7 @@ func _spawn_plan(plan: Dictionary, at: Vector3, pace := 1.0) -> Monster:
 		_wave_open += 1
 	# Den Boss holt kein Katapult: erst die Antwort sprengt ihn.
 	if _catapult and _fortress_tier >= FortressModel.CATAPULT_TIER and mastered \
-			and str(plan["task"].get("mini_boss", "")) != MiniBoss.ROLE_BOSS:
+			and str(plan["task"].get("mini_boss", "")) != Monster.MINI_BOSS:
 		_catapult_later(monster, _wave_gen)
 	return monster
 
@@ -1643,7 +1643,7 @@ func _hittable() -> Array[Monster]:
 
 
 func _in_view(monster: Monster) -> bool:
-	return FirstPersonView.sees_monster(_fp.camera, monster)
+	return monster.in_view(_fp.camera)
 
 
 ## Für die Spur: die Aufgaben auf dem Feld, aber außerhalb des Bildes. Leer ohne Ich-Sicht.
@@ -2143,7 +2143,7 @@ func _book_defeat(monster: Monster) -> void:
 	var info := monster.monster_def.duplicate()
 	info["reward"] = monster.reward
 	EventBus.monster_defeated.emit(info, true)
-	if str(monster.task.get("mini_boss", "")) == MiniBoss.ROLE_BOSS:
+	if str(monster.task.get("mini_boss", "")) == Monster.MINI_BOSS:
 		_split_mini_boss(monster.position)
 
 

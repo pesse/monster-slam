@@ -1461,7 +1461,7 @@ func _measure_hitches() -> void:
 	print("hitches: Grundrauschen %.1f ms" % baseline)
 	if _has_arg("warm"):
 		var t0 := Time.get_ticks_usec()
-		celebration.warm_up()
+		celebration.warm_up(FxWarmup.GLYPHS)
 		await FxWarmup.run(self, at, FxWarmup.monster_defs(),
 				[WaveRunnerScript.xp_label(FxWarmup.GLYPHS), Blast.new()])
 		celebration.cool_down()

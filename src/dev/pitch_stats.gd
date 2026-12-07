@@ -21,7 +21,6 @@ func _ready() -> void:
 	UserSettings._config.set_value("scope", UserSettings.active_profile(), PackedStringArray(BOOKS))
 	PlayerProgress.player_id = "zz-pitch"
 	PlayerProgress.reset()
-	var generator := WaveGenerator.new()
 	var by_unit := {}
 	for lexeme: Dictionary in ContentRegistry.lexemes.values():
 		if str(lexeme.get("book", "")) not in BOOKS:
@@ -36,7 +35,7 @@ func _ready() -> void:
 		var mastered := int(round(lexemes.size() * float(SHARE.get(unit, 0.0))))
 		for i in lexemes.size():
 			var times := 10 if i < mastered else (2 if i < mastered + lexemes.size() / 6 else 0)
-			for id in generator.learnables_of(lexemes[i]):
+			for id in Learnables.of(lexemes[i]):
 				for n in times:
 					PlayerProgress.record(str(id), true, 2500)
 	var screen := (load(SCREEN_SCENE) as PackedScene).instantiate()

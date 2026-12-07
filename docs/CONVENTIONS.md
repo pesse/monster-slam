@@ -152,7 +152,7 @@ Einheit, einen Vertrag, eine Engine-Falle.
 - Die Stufe misst den Anteil gemeisterter **Wörter** einer Unit (beide Richtungen,
   `PlayerProgress.masterable` im Nenner), Schwellen 10/32/53/75 %, +25 HP je Stufe.
 - Ein Verb mit `irregular: true` ist erst mit seinen Formaufgaben gemeistert (ADR 0009,
-  `ContentRegistry.form_requirements`), außer Bonus-Formen (ADR 0012) — in jeder Sprache;
+  `Learnables.form_requirements`), außer Bonus-Formen (ADR 0012) — in jeder Sprache;
   neue unregelmäßige Verben bekommen das Feld beim Erzeugen. Keine Zusatzbedingung für
   Stufe 4.
 - Im Kampf gilt die schwächste Unit des Scopes; ein Teil-Scope oder Tag-Filter wertet die

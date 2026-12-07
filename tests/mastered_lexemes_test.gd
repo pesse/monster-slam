@@ -76,7 +76,7 @@ func test_empty_progress_yields_no_mastered_lexemes() -> void:
 
 # --- Unregelmäßige Verben: die Formen gehören dazu (ADR 0009) ---------------------
 
-## So sieht ContentRegistry.form_requirements() für ein unregelmäßiges Verb aus.
+## So sieht Learnables.form_requirements() für ein unregelmäßiges Verb aus.
 const IRREGULAR := {"go": [
 	"translate:de_to_en:go", "translate:en_to_de:go",
 	"conjugation:go:past_simple", "conjugation:go:past_participle",
@@ -137,7 +137,7 @@ func test_the_word_row_of_an_irregular_verb_counts_its_forms() -> void:
 ## Die Daten: `irregular` steht nur an Verben und lateinischen Nomen (ADR 0032), jedes davon hat Formaufgaben (sonst wäre das
 ## Feld wirkungslos; ausgenommen Formen, die alle in einem Bonus stehen), und jedes Verb mit dem Thementag „irregular" der Access-Bände trägt es.
 func test_irregular_verbs_in_the_catalog_have_form_tasks() -> void:
-	var requirements := ContentRegistry.form_requirements()
+	var requirements := Learnables.form_requirements()
 	for id in ContentRegistry.lexemes:
 		var entry: Dictionary = ContentRegistry.lexemes[id]
 		var flagged := bool(entry.get("irregular", false))
@@ -337,7 +337,7 @@ func test_a_row_without_words_stays_closed() -> void:
 
 # --- Sternchen: die übrigen Aufgaben zum Wort ------------------------------------
 
-## Auffächerung wie im Spiel (WaveGenerator.learnables_of): `tasks` bildet die Lexem-Id
+## Auffächerung wie im Spiel (Learnables.of): `tasks` bildet die Lexem-Id
 ## auf ihre learnable_ids ab.
 static func _learnables(tasks: Dictionary) -> Callable:
 	return func(entry: Dictionary) -> Array: return tasks.get(str(entry.get("id", "")), [])
@@ -400,8 +400,7 @@ func test_the_tooltip_names_an_unpractised_direction() -> void:
 
 
 ## Die Auffächerung selbst: dieselbe, aus der der Wave-Pool spawnt.
-func test_learnables_of_covers_both_directions_and_the_extras() -> void:
-	var gen := WaveGenerator.new()
+func test_learnables_cover_both_directions_and_the_extras() -> void:
 	var lexemes: Array = ContentRegistry.lexemes.values()
 	if lexemes.is_empty():
 		return  # Ohne Sprachdaten (CI ohne Submodule) nicht prüfbar.
@@ -410,7 +409,7 @@ func test_learnables_of_covers_both_directions_and_the_extras() -> void:
 		# Ein Wort ohne Übersetzungsaufgabe (excluded_task_types, siehe
 		# tests/excluded_task_types_test.gd) hat die beiden Richtungen bewusst nicht.
 		if PROGRESS.masterable(entry):
-			counts.append(gen.learnables_of(entry).size())
+			counts.append(Learnables.of(entry).size())
 	counts.sort()
 	# Jedes Wort hat mindestens die beiden Übersetzungsrichtungen.
 	assert_int(int(counts[0])).is_greater_equal(2)

@@ -34,15 +34,15 @@ static func title(bonus: Dictionary, layout: Dictionary) -> String:
 			int(bonus["part"]))
 
 
-## Gemeistert / gesamt eines Bonus: { done, total } über seine Aufgaben (`task_ids`).
-## `is_mastered` sagt für eine learnable_id, ob sie sitzt (PlayerProgress.is_mastered).
-static func counts(bonus: Dictionary, is_mastered: Callable) -> Dictionary:
-	var ids: Array = bonus.get("task_ids", [])
+## Gemeistert / gesamt eines Bonus: { done, total } über seine Aufgaben `task_ids`
+## (Learnables.bonus_task_ids). `is_mastered` sagt für eine learnable_id, ob sie sitzt
+## (PlayerProgress.is_mastered).
+static func counts(task_ids: Array, is_mastered: Callable) -> Dictionary:
 	var done := 0
-	for id in ids:
+	for id in task_ids:
 		if bool(is_mastered.call(str(id))):
 			done += 1
-	return {"done": done, "total": ids.size()}
+	return {"done": done, "total": task_ids.size()}
 
 
 ## Der Anteil 0..1 eines Bonus aus `counts`.

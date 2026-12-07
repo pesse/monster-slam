@@ -36,6 +36,10 @@ var mastered := false
 
 ## Die Gruppe, aus der WordPlates die Schilder baut.
 const PLATE_GROUP := &"word_plate"
+## Rolle im Mini-Boss (ADR 0034), Kennzeichen an der Aufgabe (`task["mini_boss"]`), so auch
+## in der Spur (`mini`).
+const MINI_BOSS := "boss"
+const MINI_SPLIT := "split"
 
 var _speed: float = 2.0
 ## Anteil des eigenen Tempos, unter 1 nach einem Zauber (`slow_to`).
@@ -338,6 +342,13 @@ func _update_animation() -> void:
 ## Der Punkt über dem Kopf, auf den der Zipfel des Wortschilds zeigt.
 func plate_anchor() -> Vector3:
 	return _plate_anchor.global_position
+
+
+## Im Bild ist der Körper oder das Schild über ihm. Danach trifft eine Antwort in der Ich-Sicht.
+func in_view(camera: Camera3D) -> bool:
+	# 1.2 m: etwa die Körpermitte.
+	return camera.is_position_in_frustum(global_position + Vector3(0.0, 1.2, 0.0)) \
+			or camera.is_position_in_frustum(plate_anchor())
 
 
 ## Lädt das Modell aus "model" (GLTF/GLB/scn); fehlt es, bleibt der Platzhalter sichtbar.

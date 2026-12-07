@@ -303,7 +303,7 @@ Sprache (`Lexeme.mastery_directions`: `de_to_<sprache>`/`<sprache>_to_de`, ADR 0
 Reiter „Aufgaben" daneben zählt learnable_ids — zwei Maße, zwei Reiter, mit Absicht.
 
 Ein Verb mit `irregular: true` braucht dazu seine Formaufgaben (ADR 0009): die
-learnable_ids, die es braucht, sammelt `ContentRegistry.form_requirements()` beim Laden
+learnable_ids, die es braucht, rechnet `Learnables.form_requirements()` aus dem Katalog
 (Definitionen mit `requires_form`, deren Form das Lexem hat), und `mastered_lexemes_in`
 und `mastered_lexeme_in` bekommen sie übergeben, damit die Regel statisch prüfbar bleibt.
 Der Ring auf der Karte (`MapCanvas`, stetig bis 100 %, Füllfarbe nach
@@ -1064,7 +1064,7 @@ Ein Zauber ist ein Verbrauchsgegenstand: `price` in Gold, `effect` aus
   Dunst für die ganze Welle, Eisring und Schnee, verdunkeltes Bild mit gestaffelten
   Blitzen (`LightningBolt`, Plasma-`Blast`, Brandfleck), Lichtsäule an der Festung. Am
   Monster hängen `FrostShell` (wächst, reißt in den letzten Sekunden, zerspringt) und
-  `SlowAura`. Die Farbe je Wirkung steht in `SpellFx.COLORS`, nicht in den Daten (ein
+  `SlowAura`. Die Farbe je Wirkung steht in `SpellPalette.COLORS`, nicht in den Daten (ein
   neues Feld höbe `min_app_version`). Alles davon zeigt `FxWarmup` vorab
   (`SpellFx.specimens`). Bilder der Zauber: `SpellIcons`
   (`assets/ui/spells/spell_icons.json`), ohne Bild das Emoji. Töne: `SpellFx.SOUNDS` (Ids in

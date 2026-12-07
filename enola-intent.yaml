@@ -20,8 +20,7 @@ layers:
   # Lernstand, Bewertung, Spur.
   - {name: learning, paths: ["src/learning/**"]}
   - {name: update, paths: ["src/update/**"]}
-  # Autoloads und Speicher, die alle benutzen. Offen: ContentRegistry rechnet
-  # form_requirements mit TaskResolver/Lexeme (learning).
+  # Autoloads, Katalog und Speicher, die alle benutzen; kennt keine learnable_ids.
   - {name: core, paths: ["src/core/**"]}
 
 components:
@@ -63,6 +62,53 @@ components:
   match: [src/stats/**]
 - name: ui
   match: [src/ui/**, scenes/ui/**]
+- name: ui-widgets
+  # Bausteine, die Kampf und Bosse einbetten (HUD, Schilder, Einblendungen, Dialog).
+  match:
+  - src/ui/achievement_toast.gd
+  - scenes/ui/achievement_toast.tscn
+  - src/ui/answer_input.gd
+  - scenes/ui/answer_input.tscn
+  - src/ui/confirm_dialog.gd
+  - scenes/ui/confirm_dialog.tscn
+  - scenes/ui/fast_resolve_button.tscn
+  - src/ui/handbook_link.gd
+  - scenes/ui/handbook_link.tscn
+  - src/ui/hud.gd
+  - scenes/ui/hud.tscn
+  - src/ui/leak_reveal.gd
+  - scenes/ui/leak_reveal.tscn
+  - src/ui/level_flare.gd
+  - scenes/ui/level_flare.tscn
+  - src/ui/mastery_celebration.gd
+  - scenes/ui/mastery_celebration.tscn
+  - src/ui/mini_boss_banner.gd
+  - scenes/ui/mini_boss_banner.tscn
+  - src/ui/offscreen_markers.gd
+  - scenes/ui/pause_button.tscn
+  - src/ui/pause_overlay.gd
+  - scenes/ui/pause_overlay.tscn
+  - src/ui/profile_badge.gd
+  - scenes/ui/profile_badge.tscn
+  - src/ui/run_balance.gd
+  - src/ui/scene_zoom.gd
+  - scenes/ui/scene_zoom.tscn
+  - src/ui/slow_mo_vignette.gd
+  - scenes/ui/slow_mo_vignette.tscn
+  - src/ui/speech_bubble.gd
+  - src/ui/spell_banner.gd
+  - scenes/ui/spell_banner.tscn
+  - src/ui/spell_slots.gd
+  - scenes/ui/spell_slots.tscn
+  - src/ui/spelling_freeze.gd
+  - scenes/ui/spelling_freeze.tscn
+  - scenes/ui/view_button.tscn
+  - src/ui/word_plate.gd
+  - scenes/ui/word_plate.tscn
+  - src/ui/word_plates.gd
+  - scenes/ui/word_plates.tscn
+  - src/ui/word_type_legend.gd
+  - scenes/ui/word_type_legend.tscn
 - name: update
   match: [src/update/**]
 - name: tests
@@ -123,6 +169,11 @@ rules:
   to: dev
   via: imports
   because: Werkbänke (src/dev, scenes/dev) sind im Export ausgeschlossen.
+- id: ui-widgets-not-battle
+  forbid: ui-widgets
+  to: battle
+  via: imports
+  because: Der Kampf bettet die Bausteine ein; was sie aus dem Kampf brauchen, bekommen sie übergeben oder liegt tiefer (fx, entities).
 - id: ui-not-dev
   forbid: ui
   to: dev

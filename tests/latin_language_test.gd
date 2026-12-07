@@ -10,7 +10,6 @@ const LA := "zz-lex.la.test.amicus"
 const EN := "zz-lex.en.test.friend"
 const GEN := "zz-form.la.test.amicus.gen"
 const GENDER := "zz-form.la.test.amicus.gender"
-const GENERATOR := preload("res://src/battle/wave_generator.gd")
 const PROGRESS := preload("res://src/learning/player_progress.gd")
 const STATS := preload("res://src/ui/stats_screen.gd")
 
@@ -99,11 +98,10 @@ func test_macrons_are_never_required() -> void:
 
 
 func test_a_definition_only_pairs_with_lexemes_of_its_language() -> void:
-	var generator := GENERATOR.new()
-	assert_array(generator._instances(DEF_DE_LA, ContentRegistry.lexemes[LA])).is_not_empty()
-	assert_array(generator._instances(DEF_DE_LA, ContentRegistry.lexemes[EN])).is_empty()
-	assert_array(generator._instances(DEF_DE_EN, ContentRegistry.lexemes[LA])).is_empty()
-	assert_array(generator._instances(DEF_DE_EN, ContentRegistry.lexemes[EN])).is_not_empty()
+	assert_array(Learnables.instances(DEF_DE_LA, ContentRegistry.lexemes[LA])).is_not_empty()
+	assert_array(Learnables.instances(DEF_DE_LA, ContentRegistry.lexemes[EN])).is_empty()
+	assert_array(Learnables.instances(DEF_DE_EN, ContentRegistry.lexemes[LA])).is_empty()
+	assert_array(Learnables.instances(DEF_DE_EN, ContentRegistry.lexemes[EN])).is_not_empty()
 
 
 func test_a_latin_word_is_mastered_with_both_latin_directions() -> void:

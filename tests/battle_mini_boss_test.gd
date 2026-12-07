@@ -56,9 +56,9 @@ func _past_the_announcement() -> void:
 
 func test_the_boss_bursts_into_its_splits() -> void:
 	var battle := await _battle()
-	battle.set("_mini_boss", {"boss": _plan("boss", MiniBoss.ROLE_BOSS),
-		"splits": [_plan("a", MiniBoss.ROLE_SPLIT), _plan("b", MiniBoss.ROLE_SPLIT),
-			_plan("c", MiniBoss.ROLE_SPLIT)]})
+	battle.set("_mini_boss", {"boss": _plan("boss", Monster.MINI_BOSS),
+		"splits": [_plan("a", Monster.MINI_SPLIT), _plan("b", Monster.MINI_SPLIT),
+			_plan("c", Monster.MINI_SPLIT)]})
 	battle.set("_total", 1)
 	battle.set("_spawned", 0)
 	var auras := _auras(battle).size()
@@ -76,7 +76,7 @@ func test_the_boss_bursts_into_its_splits() -> void:
 	assert_int(battle.get("_total")).is_equal(4)
 	assert_int(battle.get("_spawned")).is_equal(4)
 	for split: Monster in active:
-		assert_str(str(split.task["mini_boss"])).is_equal(MiniBoss.ROLE_SPLIT)
+		assert_str(str(split.task["mini_boss"])).is_equal(Monster.MINI_SPLIT)
 		assert_float(split.position.z).is_less_equal(battle.GOAL_Z - MiniBoss.SPLIT_MIN_DISTANCE)
 	# Das Feld ist nicht leer: die Welle läuft weiter.
 	battle._check_end()
@@ -99,7 +99,7 @@ func test_a_missing_boss_leaves_the_count() -> void:
 ## Endet die Welle während der Ankündigung, kommt kein Boss mehr, und sein Zeichen geht.
 func test_an_announcement_of_a_past_wave_comes_to_nothing() -> void:
 	var battle := await _battle()
-	battle.set("_mini_boss", {"boss": _plan("boss", MiniBoss.ROLE_BOSS), "splits": []})
+	battle.set("_mini_boss", {"boss": _plan("boss", Monster.MINI_BOSS), "splits": []})
 	battle.set("_total", 1)
 	var before := _auras(battle)
 	battle._spawn_mini_boss(battle.get("_wave_gen"))

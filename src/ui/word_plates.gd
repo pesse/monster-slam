@@ -50,7 +50,7 @@ func _process(_delta: float) -> void:
 		var plate := _plates[monster] as WordPlate
 		var at := monster.plate_anchor()
 		# Nur Monster im Bild; sonst klemmte ein Schild am Rand, das keiner treffen kann.
-		if camera == null or not monster.is_visible_in_tree() or not FirstPersonView.sees_monster(camera, monster):
+		if camera == null or not monster.is_visible_in_tree() or not monster.in_view(camera):
 			plate.visible = false
 			continue
 		var head := camera.unproject_position(at)

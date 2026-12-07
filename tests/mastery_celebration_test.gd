@@ -162,7 +162,7 @@ func test_sounds_play_while_paused() -> void:
 ## Das Vorwärmen beim Kampfstart ist keine Feier: kein `started` (das hielte den Kampf an),
 ## nichts in der Warteschlange, und danach ist sie wieder weg.
 func test_warm_up_is_no_celebration() -> void:
-	_c.warm_up()
+	_c.warm_up("Ab1")
 	assert_bool(_c.visible).is_true()
 	await _frame()
 	_c.cool_down()

@@ -53,13 +53,14 @@ func is_busy() -> bool:
 	return _playing or not _queue.is_empty()
 
 
-## Vorwärmen (FxWarmup): Schriften der Einblendung einmal zeigen, ohne Klang. Danach cool_down().
-func warm_up() -> void:
+## Vorwärmen (FxWarmup): Schriften der Einblendung einmal mit `glyphs` zeigen, ohne Klang.
+## Danach cool_down().
+func warm_up(glyphs: String) -> void:
 	if is_busy():
 		return
 	_icon.texture = Achievements.icon(Achievements.HIDDEN_ICON)
-	_title.text = FxWarmup.GLYPHS
-	_body.text = FxWarmup.GLYPHS
+	_title.text = glyphs
+	_body.text = glyphs
 	layer = WARM_LAYER
 	_card.modulate.a = 1.0
 	_card.visible = true

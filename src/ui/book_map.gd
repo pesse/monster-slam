@@ -180,7 +180,7 @@ static func add_bonuses(nodes: Array, book: String, layout: Dictionary, is_maste
 		var shares: Array = []
 		var lines: Array = []
 		for bonus in ContentRegistry.bonuses_of(book, int(node["unit"])):
-			var counted := BonusLevel.counts(bonus, is_mastered)
+			var counted := BonusLevel.counts(Learnables.bonus_task_ids(bonus), is_mastered)
 			shares.append(BonusLevel.share(counted))
 			lines.append("%s Bonus: %s · %d von %d" % ["★" if BonusLevel.share(counted) >= 1.0 else "☆",
 					BonusLevel.title(bonus, layout), int(counted["done"]), int(counted["total"])])

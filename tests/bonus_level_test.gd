@@ -21,7 +21,7 @@ func _mastered(ids: Array) -> Callable:
 
 
 func test_a_bonus_counts_its_tasks() -> void:
-	var counted := BonusLevel.counts(_bonus(), _mastered(["forms:a:la_perfect", "forms:c:la_perfect"]))
+	var counted := BonusLevel.counts(_bonus()["task_ids"], _mastered(["forms:a:la_perfect", "forms:c:la_perfect"]))
 	assert_dict(counted).is_equal({"done": 2, "total": 4})
 	assert_float(BonusLevel.share(counted)).is_equal(0.5)
 	assert_float(BonusLevel.share({"done": 0, "total": 0})).is_equal(0.0)
@@ -93,7 +93,8 @@ func test_statistics_list_a_bonus_under_its_unit() -> void:
 			{"key": "b/2", "label": "B, Unit 2", "done": 5, "total": 9}]
 	var bonuses_of := func(_book: String, unit: int) -> Array:
 		return [_bonus()] if unit == 2 else []
-	var rows := STATS.with_bonus_rows(units, bonuses_of, _mastered(["forms:a:la_perfect"]),
+	var rows := STATS.with_bonus_rows(units, bonuses_of, func(b): return b["task_ids"],
+			_mastered(["forms:a:la_perfect"]),
 			func(_book): return {})
 	assert_array(rows.map(func(r): return r["key"])).is_equal(["b/1", "b/2", _bonus()["key"]])
 	assert_str(str(rows[2]["label"])).starts_with("Bonus: ")

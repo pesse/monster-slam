@@ -25,7 +25,7 @@ const FORMS := {
 }
 const SCOPE := [BOOK + "/1"]
 
-## Was dūcere zur Meisterung braucht (ContentRegistry.form_requirements).
+## Was dūcere zur Meisterung braucht (Learnables.form_requirements).
 const DUCERE_NEEDS := [
 	"translate:de_to_la:" + DUCERE, "translate:la_to_de:" + DUCERE,
 	"forms:" + DUCERE + ":la_present_1sg", "forms:" + DUCERE + ":la_imp_sg",
@@ -63,7 +63,6 @@ func after_test() -> void:
 func _reindex() -> void:
 	ContentRegistry._index_parts()
 	ContentRegistry._index_bonuses()
-	ContentRegistry._index_form_requirements()
 	ContentRegistry.generation += 1
 
 

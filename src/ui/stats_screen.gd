@@ -77,8 +77,6 @@ var _correct_by_day := {}
 var _ending_legend := ""
 ## Kampfzeit (ms) je Tagesindex, für Monatsreihe und Tagesband.
 var _battle_by_day := {}
-## Fächert die Aufgaben eines Wortes auf (learnables_of); spawnt nichts.
-var _generator := WaveGenerator.new()
 var _resolver := TaskResolver.new()
 
 @onready var _unit_list: VBoxContainer = %UnitList
@@ -697,7 +695,8 @@ func _refresh_progress() -> void:
 	for row in units:
 		var tier := int((tiers.get(str(row["key"]), {}) as Dictionary).get("tier", 0))
 		row["label"] = "%s  · 🏰 Stufe %d" % [row["label"], tier]
-	units = with_bonus_rows(units, ContentRegistry.bonuses_of, PlayerProgress.is_mastered,
+	units = with_bonus_rows(units, ContentRegistry.bonuses_of, Learnables.bonus_task_ids,
+			PlayerProgress.is_mastered,
 			func(book): return MapLayout.data(str(book)))
 	_fill_progress(_unit_list, units, "Keine Units im gewählten Bereich.")
 	var present := Endings.present_units(pool, UserSettings.selected_scope())
@@ -742,16 +741,17 @@ static func unit_rows(lexemes: Array, mastered: Dictionary, book_label: Callable
 
 
 ## Je Bonus der Unit eine Zeile darunter (ADR 0012): { key, label, done, total, bonus },
-## gezählt in Aufgaben (BonusLevel.counts). Callables: ContentRegistry.bonuses_of, MapLayout.data.
-static func with_bonus_rows(units: Array, bonuses_of: Callable, is_mastered: Callable,
-		layout: Callable) -> Array:
+## gezählt in Aufgaben (BonusLevel.counts). Callables: ContentRegistry.bonuses_of,
+## Learnables.bonus_task_ids, MapLayout.data.
+static func with_bonus_rows(units: Array, bonuses_of: Callable, task_ids: Callable,
+		is_mastered: Callable, layout: Callable) -> Array:
 	var out: Array = []
 	for row in units:
 		out.append(row)
 		var key := str(row.get("key", ""))
 		var book := key.get_slice("/", 0)
 		for bonus in bonuses_of.call(book, int(key.get_slice("/", 1))):
-			var counted := BonusLevel.counts(bonus, is_mastered)
+			var counted := BonusLevel.counts(task_ids.call(bonus), is_mastered)
 			out.append({
 				"key": str(bonus["key"]),
 				"label": "Bonus: %s" % BonusLevel.title(bonus, layout.call(book)),
@@ -763,7 +763,7 @@ static func with_bonus_rows(units: Array, bonuses_of: Callable, is_mastered: Cal
 ## Die Aufgaben eines Bonus mit Prozentstand, die sichersten zuerst.
 static func bonus_lines(bonus: Dictionary, conf: Callable, describe: Callable) -> Array:
 	var rows: Array = []
-	for id in bonus.get("task_ids", []):
+	for id in Learnables.bonus_task_ids(bonus):
 		rows.append({"id": str(id), "confidence": float(conf.call(str(id)))})
 	rows.sort_custom(func(a, b): return float(a["confidence"]) > float(b["confidence"]))
 	return rows.map(func(r): return {
@@ -778,7 +778,7 @@ static func bonus_lines(bonus: Dictionary, conf: Callable, describe: Callable) -
 ## auch die Formen (`requirements`) — dieselbe Rechnung wie PlayerProgress.mastered_lexemes.
 ## Die übrigen Aufgaben zählen nicht in die Meisterung; sie fahren als `extras` mit.
 ## `conf` liefert die Confidence einer Aufgabe, -1 für „kein Record“; `learnables` alle
-## learnable_ids eines Lexems (WaveGenerator.learnables_of).
+## learnable_ids eines Lexems (Learnables.of).
 static func word_rows(lexemes: Array, conf: Callable, learnables := Callable(),
 		requirements: Dictionary = {}, sort := SortMode.BEST_FIRST) -> Array:
 	var rows: Array = []
@@ -919,8 +919,8 @@ func _fill_progress(box: VBoxContainer, rows: Array, empty_text: String) -> void
 		# Erst beim Aufklappen gerufen (ProgressRow).
 		bar.setup(str(row["label"]), int(row["done"]), int(row["total"]),
 				func(): return word_lines(lexemes, PlayerProgress.confidence.bind(-1.0),
-						_generator.learnables_of, _resolver.describe_learnable,
-						ContentRegistry.form_requirements(), _sort_mode))
+						Learnables.of, _resolver.describe_learnable,
+						Learnables.form_requirements(), _sort_mode))
 
 
 ## Alle geübten Aufgaben, eine Zeile je learnable_id, sortiert nach `sort_rows`.

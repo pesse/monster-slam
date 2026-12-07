@@ -36,7 +36,7 @@ func after_test() -> void:
 func _reindex() -> void:
 	ContentRegistry._index_parts()
 	ContentRegistry._index_bonuses()
-	ContentRegistry._index_form_requirements()
+	ContentRegistry.generation += 1
 
 
 func _tasks(scope: Array) -> Array:
@@ -56,7 +56,8 @@ func test_the_sentences_form_one_bonus_of_their_unit() -> void:
 	var bonus: Dictionary = bonuses[0]
 	assert_str(str(bonus["key"])).is_equal(BONUS)
 	assert_array(bonus["lexeme_ids"]).contains_exactly([WORD])
-	assert_array(bonus["task_ids"]).contains_exactly(["example:%s:1" % WORD, "example:%s:2" % WORD])
+	assert_array(Learnables.bonus_task_ids(bonus)) \
+			.contains_exactly(["example:%s:1" % WORD, "example:%s:2" % WORD])
 	assert_str(BonusLevel.map_key(bonus)).is_equal("bonus/0/examples")
 
 
@@ -92,7 +93,7 @@ func test_the_bonus_does_not_count_for_the_fortress() -> void:
 	var tiers := FortressTier.unit_tiers([ContentRegistry.lexemes[WORD],
 			ContentRegistry.lexemes[PLAIN]], {})
 	assert_int(int(tiers[BOOK + "/1"]["total"])).is_equal(2)
-	assert_array(ContentRegistry.form_requirements().get(WORD, [])).is_empty()
+	assert_array(Learnables.form_requirements().get(WORD, [])).is_empty()
 
 
 func test_a_sentence_asks_the_german_and_takes_the_whole_english() -> void:

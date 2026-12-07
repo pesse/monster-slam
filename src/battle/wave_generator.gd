@@ -718,7 +718,7 @@ func _expand(definition: Dictionary, lexemes: Array, result: Array, limit: int =
 			return
 		if bonus_only.has(str(source.get("id", ""))) and not _bonus_task(definition, source, scope):
 			continue
-		for extra in _instances(definition, source, scope):
+		for extra in Learnables.instances(definition, source, scope):
 			result.append(_candidate(definition, source, extra))
 
 
@@ -774,8 +774,7 @@ func _ending_carriers(definition: Dictionary, lexemes: Array, scope: Array,
 	var out := {}
 	for source in lexemes:
 		if bonus_only.has(str(source.get("id", ""))) \
-				or Lexeme.language(definition) != Lexeme.language(source) \
-				or not _type_allowed(source, definition.get("allowed_types", ["*"])):
+				or not Lexeme.takes(source, definition):
 			continue
 		for entry in Endings.carrier_cells(source, table, scope):
 			var unit := str(entry["unit"])
@@ -800,64 +799,9 @@ func _bonus_task(definition: Dictionary, source: Dictionary, scope: Array) -> bo
 	return false
 
 
-## Die `extra`-Bausteine, mit denen eine Definition auf ein Lexem passt, leer, wenn nicht.
-## Die eine Stelle, die sagt, welche Aufgaben es zu einem Wort gibt; beachtet
-## `excluded_task_types` (docs/ADDING_CONTENT.md) und die Sprache (ohne Feld englisch).
-## `scope` filtert Formen über ContentRegistry.form_task_in_scope, leer zählt jede.
-func _instances(definition: Dictionary, source: Dictionary, scope: Array = []) -> Array:
-	# Eine Endung gehört zu keinem Wort (_ending_choices).
-	if str(definition.get("task_type", "")) == Endings.TASK_TYPE:
-		return []
-	if Lexeme.language(definition) != Lexeme.language(source):
-		return []
-	if str(definition.get("task_type", "")) in source.get("excluded_task_types", []):
-		return []
-	if not _type_allowed(source, definition.get("allowed_types", ["*"])):
-		return []
-	var source_id := str(source.get("id", ""))
-	var relation_req := str(definition.get("requires_relation", ""))
-	if relation_req != "":
-		var out: Array = []
-		for rel in ContentRegistry.relations_of(source_id, relation_req):
-			var target_id := str(rel.get("to_lexeme_id", ""))
-			if target_id != "":
-				out.append({"target_lexeme_id": target_id})
-		return out
-	var form_req := str(definition.get("requires_form", ""))
-	if form_req != "":
-		var forms := ContentRegistry.forms_for(source_id, form_req, scope)
-		return [{"form_type": form_req}] if forms.any(func(f):
-				return ContentRegistry.form_task_in_scope(f, scope)) else []
-	# Buchsätze nur im gewählten Bonus (ADR 0026), nie im leeren Scope.
-	if bool(definition.get("requires_example", false)):
-		if not ContentRegistry.examples_in_scope(source, scope):
-			return []
-		return Lexeme.examples(source).map(func(e): return {"example_key": str(e["key"])})
-	return [{}]
-
-
-## Alle learnable_ids eines Lexems, aus dem Katalog gerechnet.
-func learnables_of(lexeme: Dictionary) -> Array:
-	var ids: Array = []
-	for definition in ContentRegistry.task_definitions.values():
-		for extra in _instances(definition, lexeme):
-			ids.append(_resolver.learnable_id(
-					str(definition.get("task_type", "")),
-					str(definition.get("direction", "")),
-					str(lexeme.get("id", "")), extra))
-	return ids
-
-
 ## task_definition.difficulty (1..DIFFICULTY_MAX) auf 0..1, wie die Confidence.
 func _difficulty_norm(difficulty: int) -> float:
 	return clampf(float(difficulty - 1) / float(DIFFICULTY_MAX - 1), 0.0, 1.0)
-
-
-## True, wenn der Lexem-Typ zur Definition passt (["*"] oder leer = alle Typen).
-func _type_allowed(source: Dictionary, allowed: Array) -> bool:
-	if allowed.is_empty() or "*" in allowed:
-		return true
-	return str(source.get("type", "")) in allowed
 
 
 func _candidate(definition: Dictionary, source: Dictionary, extra: Dictionary) -> Dictionary:

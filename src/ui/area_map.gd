@@ -307,7 +307,8 @@ static func levels_of(book: String, unit: int, layout: Dictionary) -> Array:
 static func bonus_counts(bonuses: Array) -> Dictionary:
 	var out := {}
 	for bonus in bonuses:
-		out[str(bonus["key"])] = BonusLevel.counts(bonus, PlayerProgress.is_mastered)
+		out[str(bonus["key"])] = BonusLevel.counts(Learnables.bonus_task_ids(bonus),
+				PlayerProgress.is_mastered)
 	return out
 
 

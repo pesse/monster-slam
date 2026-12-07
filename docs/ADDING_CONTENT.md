@@ -210,7 +210,7 @@ Zwei Ausnahmen gibt es, und beide hängen daran, was im **Buch** steht:
   `"excluded_task_types": ["translate"]` und dazu ein `notes`, das die Buchstelle nennt:
   es bleibt im Bestand (en→de-Lesen der Nachbaraufgaben, Relationen), stellt aber keine
   Übersetzungsaufgabe mehr. Das Feld wirkt an **einer** Stelle
-  (`WaveGenerator._instances`), durch die Wave-Pool und Statistik beide gehen, und
+  (`Learnables.instances`), durch die Wave-Pool und Statistik beide gehen, und
   `PlayerProgress.masterable()` nimmt das Wort aus dem **Nenner** des
   Fortschrittsbalkens — sonst stünde die Unit dauerhaft auf „N-1 von N".
   Ein älterer Client kennt das Feld nicht und spawnte die Aufgabe weiter: der Pack, der

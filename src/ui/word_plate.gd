@@ -28,7 +28,7 @@ const WRAP_CHARS := 32
 const WRAP_WIDTH := 280.0
 const LARGE_WRAP_FACTOR := 1.5
 ## So leuchtet ein Schild auf, das der Zauber aufdeckt (überhellt): violett bei den
-## Alternativen, golden bei den Anfangsbuchstaben (Farben wie SpellFx.COLORS).
+## Alternativen, golden bei den Anfangsbuchstaben (Farben wie SpellPalette.COLORS).
 const REVEAL_GLOW := Color(1.6, 1.25, 2.0)
 const INITIAL_GLOW := Color(2.0, 1.6, 0.9)
 ## Die Titelzeile des Mini-Bosses (ADR 0034), golden wie seine Glut (BossAura.EMBER).
@@ -67,7 +67,7 @@ func setup(of: Monster, large: bool) -> void:
 		_help.theme_type_variation = &"HudPlateAltLarge"
 		_title.theme_type_variation = &"HudPlateAltLarge"
 	_text.text = (MASTERED_MARK if of.mastered else "") + of.prompt()
-	_title.visible = str(of.task.get("mini_boss", "")) == MiniBoss.ROLE_BOSS
+	_title.visible = str(of.task.get("mini_boss", "")) == Monster.MINI_BOSS
 	_title.self_modulate = TITLE_INK
 	if _text.text.length() > WRAP_CHARS:
 		_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

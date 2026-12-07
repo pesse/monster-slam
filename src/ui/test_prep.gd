@@ -161,7 +161,8 @@ func _build_rows() -> void:
 		for bonus in ContentRegistry.bonuses_of(_book, int(unit)):
 			if int(bonus["part"]) <= 0:
 				continue # Wort-Boni sind echte Wörter und stehen oben als Zeilen
-			var counted := BonusLevel.counts(bonus, PlayerProgress.is_mastered)
+			var counted := BonusLevel.counts(Learnables.bonus_task_ids(bonus),
+					PlayerProgress.is_mastered)
 			var title := BonusLevel.title(bonus, layout)
 			order += 1
 			_rows.append({
@@ -169,7 +170,7 @@ func _build_rows() -> void:
 				"place": str(bonus["key"]),
 				"place_label": "%s · %s" % [BookNaming.unit_label(_book, int(unit)), title],
 				"type": "", "foreign": "★ " + title,
-				"german": "%d Formen" % (bonus.get("task_ids", []) as Array).size(),
+				"german": "%d Formen" % Learnables.bonus_task_ids(bonus).size(),
 				"order": [int(unit), 2, int(bonus["part"]), order],
 				"state": STATE_MASTERED if BonusLevel.share(counted) >= 1.0 else STATE_UNSURE,
 				"state_label": "%d / %d" % [int(counted["done"]), int(counted["total"])],
@@ -218,7 +219,7 @@ func _word_state(row: Dictionary, entry: Dictionary, mastered: Dictionary) -> vo
 		return
 	var seen := 0
 	var sum := 0.0
-	for learnable in _generator.learnables_of(entry):
+	for learnable in Learnables.of(entry):
 		if PlayerProgress.has_seen(learnable):
 			seen += 1
 			sum += PlayerProgress.confidence(learnable)

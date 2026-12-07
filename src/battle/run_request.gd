@@ -225,7 +225,7 @@ static func missing_ids(scope: Array) -> Array:
 			out.append_array(PlayerProgress.missing_for_mastery(entry))
 	var bonuses := ContentRegistry.bonuses()
 	for key in scope:
-		for id in (bonuses.get(str(key), {}) as Dictionary).get("task_ids", []):
+		for id in Learnables.bonus_task_ids(bonuses.get(str(key), {})):
 			if not PlayerProgress.is_mastered(str(id)) and not str(id) in out:
 				out.append(str(id))
 	return out
