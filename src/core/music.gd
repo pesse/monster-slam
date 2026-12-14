@@ -5,7 +5,7 @@ extends Node
 
 const MUSIC_DIR := "res://assets/audio/music/"
 const SET_FILE := "set.tres"
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const BATTLE_SCENES := ["res://scenes/battle/battle.tscn", "res://scenes/battle/rampart_fight.tscn"]
 ## Bosskampf-Szenen; ihr Stück kommt erst mit `EventBus.boss_started`, das die Boss-Id trägt.
 const BOSS_SCENES := ["res://scenes/battle/boss_fight.tscn", "res://scenes/battle/writing_boss.tscn"]
 ## Werkbänke bleiben still.
@@ -84,7 +84,7 @@ func _process(_delta: float) -> void:
 static func area_for_scene(path: String) -> MusicSet.Area:
 	if path.is_empty() or path.begins_with(DEV_DIR):
 		return MusicSet.Area.NONE
-	if path == BATTLE_SCENE:
+	if path in BATTLE_SCENES:
 		return MusicSet.Area.BATTLE
 	if path in BOSS_SCENES:
 		return MusicSet.Area.BOSS

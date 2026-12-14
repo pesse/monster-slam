@@ -14,15 +14,15 @@ func _stream() -> AudioStream:
 func test_the_scene_decides_the_area() -> void:
 	assert_int(Music.area_for_scene("res://scenes/ui/profile_menu.tscn")).is_equal(MusicSet.Area.LOBBY)
 	assert_int(Music.area_for_scene("res://scenes/ui/area_map.tscn")).is_equal(MusicSet.Area.LOBBY)
-	assert_int(Music.area_for_scene(Music.BATTLE_SCENE)).is_equal(BATTLE)
+	for path: String in Music.BATTLE_SCENES:
+		assert_int(Music.area_for_scene(path)).is_equal(BATTLE)
 	for path: String in Music.BOSS_SCENES:
 		assert_int(Music.area_for_scene(path)).is_equal(BOSS)
 	assert_int(Music.area_for_scene("res://scenes/dev/battle_theme_lab.tscn")).is_equal(MusicSet.Area.NONE)
 
 
 func test_the_boss_scenes_exist() -> void:
-	assert_bool(ResourceLoader.exists(Music.BATTLE_SCENE)).is_true()
-	for path: String in Music.BOSS_SCENES:
+	for path: String in Music.BATTLE_SCENES + Music.BOSS_SCENES:
 		assert_bool(ResourceLoader.exists(path)).is_true()
 
 
