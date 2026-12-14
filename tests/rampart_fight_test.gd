@@ -162,3 +162,18 @@ func test_a_click_beside_a_monster_misses() -> void:
 			var beside := camera.unproject_position(Vector3(at.x, 1.0, at.y) + camera.global_basis.x * side * 1.6)
 			assert_int(stage.slot_at(beside))\
 					.override_failure_message("Platz %d, Seite %d" % [slot, side]).is_equal(-1)
+
+
+## Ein Thema fragt nur seine Begriffe; falsche Karten dürfen aus der ganzen Unit kommen.
+func test_a_topic_asks_only_its_terms() -> void:
+	_fight = auto_free(load(SCENE).instantiate())
+	_fight.auto_start = false
+	_fight.book_results = false
+	add_child(_fight)
+	var terms := _terms()
+	terms[4]["topic"] = "topic.zz.u"
+	terms[5]["topic"] = "topic.zz.u"
+	_fight.begin(terms, 0, ["topic.zz.u"])
+	assert_int(_fight._pool.size()).is_equal(4)
+	for q: Dictionary in _fight._pool:
+		assert_str(str(q["term"]["topic"])).is_equal("topic.zz.u")

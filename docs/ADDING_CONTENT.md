@@ -324,14 +324,17 @@ wörtlichen Begriff in der Definition):
 - Eine falsche Definition darf nicht doch zutreffen. Im Zweifel lieber weglassen.
 
 **Ins Spiel.** Jede Unit mit Begriffen bekommt auf ihrer Gebietskarte den Ort „Wehrgang“
-(`rampart` unter `areas` in `map.json`; ohne Punkt steht er neben dem Boss). Ein Fach ohne
-Vokabeln (z. B. `gk10`) braucht dazu:
+(`rampart` unter `areas` in `map.json`; ohne Punkt steht er neben dem Boss). Ab zwei Themen
+hat jedes Thema einen eigenen Ort `rampart/<thema-id>` (z. B. `rampart/topic.gk10.rente`),
+den `map_lab` wie die Teile anbietet; ohne Punkt stehen sie in einer Reihe neben `rampart`.
+Ein Fach ohne Vokabeln (z. B. `gk10`) braucht dazu:
 - einen Eintrag in `protected_books` und einen Pack `language-<buch>` mit
   `include: "terms/<sprache>_<buch>_*.json"` in `packs.yaml` (geschützt: eigener
   Zugangscode als GitHub-Secret im Content-Repo, in `.github/workflows/packs.yml`
   eintragen),
 - `assets/maps/<buch>/` mit `book.webp`, je Unit `unit<n>.webp` und einer `map.json` mit
-  `naming` (`title`, `unit`, `color`), `units`, `areas.<n>.rampart` und `themes`, dazu
+  `naming` (`title`, `unit`, `color`), `units`, `areas.<n>.rampart` (und je Thema
+  `areas.<n>.rampart/<thema-id>`) und `themes`, dazu
   den Pack `maps-<buch>`.
 
 ### 4. Aufgaben-*Regel* → `data/task_definitions/…json`

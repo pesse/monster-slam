@@ -23,6 +23,13 @@ static func learnable_id(direction: String, term_id: String) -> String:
 	return "%s:%s:%s" % [TASK_TYPE, direction, term_id]
 
 
+## Die Begriffe der Themen `topics` (Ids); leer heißt alle.
+static func of_topics(terms: Array, topics: Array) -> Array:
+	if topics.is_empty():
+		return terms
+	return terms.filter(func(t: Dictionary) -> bool: return str(t.get("topic", "")) in topics)
+
+
 ## Alle Fragen zu `terms`: { learnable_id, direction, term }, je Begriff beide Richtungen.
 ## Wie viele Begriffe in beiden Richtungen gemeistert sind: { done, total }.
 ## `is_mastered(learnable_id) -> bool`, im Spiel PlayerProgress.is_mastered.

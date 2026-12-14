@@ -500,6 +500,16 @@ func terms_of(book: String, unit: int) -> Array:
 	return out
 
 
+## Die Themen der Begriffe einer Unit: [{ id, title }], nach Id wie terms_of.
+func term_topics(book: String, unit: int) -> Array:
+	var out: Array = []
+	for topic in terms.values():
+		if str(topic.get("book", "")) == book and int(topic.get("unit", 0)) == unit:
+			out.append({"id": str(topic["id"]), "title": str(topic.get("title", ""))})
+	out.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
+	return out
+
+
 ## Die Units eines Buchs, die Begriffe haben, aufsteigend.
 func term_units(book: String) -> Array:
 	var seen := {}
