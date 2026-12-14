@@ -1154,7 +1154,7 @@ func _show_tally() -> void:
 	GameState.wave_number = int(%WaveNumberSpin.value)
 	GameState.wave_total = int(%WaveTotalSpin.value)
 	GameState.wave_resolved = mini(int(%WaveResolvedSpin.value), GameState.wave_total)
-	_hud.call("_refresh")
+	_hud.call("refresh")
 	var mastered := int(%MasteredSpin.value)
 	(_hud.get_node("%Book") as Control).visible = mastered > 0
 	(_hud.get_node("%Mastered") as Control).visible = mastered > 0

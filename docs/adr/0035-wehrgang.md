@@ -13,7 +13,7 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
 
 1. **Eigene Kategorie `terms`.** Eine Datei je Unit enthält Themen, jedes Thema seine
    Begriffe (Format: `docs/ADDING_CONTENT.md`, „Fachbegriff“). Begriffe sind keine Lexeme:
-   Sie erzeugen keine Tipp-Aufgaben und zählen nicht zur Festungsstufe der Unit. Sie liegen
+   Sie erzeugen keine Tipp-Aufgaben und zählen nicht zur Festungsstufe der Vokabeln. Sie liegen
    wie alle Sprachdaten im Submodule und in den Packs. Ein Pack, der Begriffe trägt, hebt
    sein `min_app_version` auf die App, die `terms/` kennt: Ein älterer Installer verwirft
    die unbekannte Kategorie.
@@ -46,6 +46,11 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    keine Zauber. Hat `map.json` keinen Punkt dafür, steht er neben dem Boss. Eine Unit nur
    mit Begriffen (ein Fach ohne Vokabeln) hat nur diesen Ort.
 8. **Gespeichert wird an der Wellengrenze** (ADR 0024) wie im Wellenkampf.
+9. **Die Festung des Wehrgangs.** Der Spieler steht auf dem `FortressModel` des Kampfs. Seine
+   Stufe kommt aus den Begriffen der Unit: Anteil der in beiden Richtungen gemeisterten an
+   den Schwellen von `FortressTier.tier_for` (`RampartFight.wall_tier`). Die Mauer hat
+   `max_health` aus `SkillBook.bonuses()` plus `FortressTier.health_bonus`, ohne Rüstung.
+   Die Kopfleiste ist die des Kampfs (`hud.tscn`), sie liest den Stand aus `GameState`.
 
 ## Folgen
 

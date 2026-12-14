@@ -2,13 +2,12 @@ extends Control
 ## Der Wehrgang (scenes/battle/rampart_fight.tscn, ADR 0035): Fachbegriffe als Multiple
 ## Choice ohne Zeitdruck. Wellen aus TermQuiz.pick_wave; gebucht wird nur der erste Versuch
 ## je Monster. Eine falsche Karte kostet die Mauer MISS_DAMAGE, das Monster bleibt stehen.
-## Tasten: 1–4 wählen eine Karte, ←/→ und Tab wechseln das Monster, Esc führt hinaus.
+## Karten per Maus; ←/→ und Tab wechseln das Monster, Esc führt hinaus.
 
 ## Monster je Welle; höchstens so viele, wie die Bühne Plätze hat.
 const WAVE_SIZE := 5
 const MAX_WAVES := 6
-## Lebenspunkte der Mauer und was ein Bolzen nimmt.
-const WALL_HP := 100
+## Schaden eines Bolzens (HP).
 const MISS_DAMAGE := 10
 const ASK_TERM := "Was bedeutet dieser Begriff?"
 const ASK_DEFINITION := "Welcher Begriff passt zu dieser Beschreibung?"
@@ -17,6 +16,8 @@ const EMPTY_TEXT := "Diese Unit hat keine Fachbegriffe."
 const LOST_TITLE := "Die Mauer ist gefallen"
 const DONE_TITLE := "Alle Begriffe geschafft"
 const WAVE_TITLE := "Welle geschafft"
+const LEAVE_TITLE := "Wehrgang verlassen?"
+const LEAVE_BODY := "Diese Welle zählt dann nicht. Was du bis zur letzten Kiste geschafft hast, bleibt."
 
 ## Die Vorlage für ein Schild über einem Monster.
 @export var plate_scene: PackedScene
@@ -30,7 +31,10 @@ var book_results := true
 ## Was gebucht wurde: [{ learnable_id, correct }], für Tests.
 var booked: Array = []
 
-var hp := WALL_HP
+var hp := 0
+var max_hp := 0
+## Die Festungsstufe dieses Laufs (0..4).
+var tier := 0
 var wave := 0
 ## Platz -> { question, tried: bool, locked: Array[int] }
 var _slots: Dictionary = {}
@@ -53,10 +57,9 @@ var _warming := false
 @onready var _scene_zoom: SceneZoom = $SceneZoom
 @onready var _flash: ColorRect = %Flash
 @onready var _plate_layer: Control = %Plates
-@onready var _back_button: Button = %BackButton
-@onready var _hp_label: Label = %HpLabel
-@onready var _hp_bar: ProgressBar = %HpBar
-@onready var _wave_label: Label = %WaveLabel
+@onready var _leave_button: Button = %LeaveButton
+@onready var _leave_confirm: ConfirmDialog = %LeaveConfirm
+@onready var _hud: Control = %HUD
 @onready var _prompt_bubble: SpeechBubble = %PromptBubble
 @onready var _prompt_hint: Label = %PromptHint
 @onready var _prompt_text: Label = %PromptText
@@ -72,13 +75,13 @@ var _warming := false
 
 func _ready() -> void:
 	_rng.randomize()
-	_back_button.pressed.connect(_leave)
+	_leave_button.pressed.connect(_ask_leave)
+	_leave_confirm.confirmed.connect(_leave)
 	_next_button.pressed.connect(_on_next)
 	_chest.opened.connect(_on_chest_opened)
 	for i in _answers.get_child_count():
 		(_answers.get_child(i) as Button).pressed.connect(choose.bind(i))
 	SaveCoordinator.hold()
-	_hp_bar.max_value = WALL_HP
 	_stage.setup(BattleTheme.for_level(RunRequest.theme_level()))
 	if auto_start:
 		var level := RunRequest.level()
@@ -98,15 +101,24 @@ func _exit_tree() -> void:
 	SaveCoordinator.release()
 
 
-## Startet den Kampf über diesen Begriffen (wie ContentRegistry.terms_of).
-func begin(terms: Array) -> void:
+## Startet den Kampf über diesen Begriffen (wie ContentRegistry.terms_of); `fortress_tier`
+## unter 0 nimmt die Stufe aus dem Lernstand (wall_tier).
+func begin(terms: Array, fortress_tier := -1) -> void:
 	_terms = terms
 	_pool = TermQuiz.questions(terms)
 	_used.clear()
-	hp = WALL_HP
+	tier = fortress_tier if fortress_tier >= 0 else wall_tier(terms)
+	_stage.raise_fortress(tier)
+	GameState.reset()
+	var bonuses := SkillBook.bonuses().duplicate()
+	bonuses["max_health"] = int(bonuses.get("max_health", 0)) + FortressTier.health_bonus(tier)
+	bonuses.erase("fortress_armor")
+	GameState.apply_skills(bonuses)
+	max_hp = GameState.fortress_max_health
+	hp = max_hp
 	wave = 0
 	_over = false
-	_render_hp()
+	_sync_hud()
 	if _pool.is_empty():
 		_prompt_hint.text = ""
 		_prompt_text.text = EMPTY_TEXT
@@ -115,15 +127,25 @@ func begin(terms: Array) -> void:
 	_start_wave()
 
 
+## Die Festungsstufe zu den Begriffen einer Unit (TermQuiz.counts, Schwellen von FortressTier).
+static func wall_tier(terms: Array) -> int:
+	var counts := TermQuiz.counts(terms, PlayerProgress.is_mastered)
+	return FortressTier.tier_for(int(counts["done"]), int(counts["total"]),
+			FortressTier.drop_of(SkillBook.bonuses()))
+
+
 func _start_wave() -> void:
 	wave += 1
 	_wave_score = 0
 	_wave_correct = 0
 	_wave_missed = 0
-	_wave_label.text = "Welle %d" % wave
 	_wave_end.visible = false
 	var picks := TermQuiz.pick_wave(_pool, _used, mini(WAVE_SIZE, RampartStage.SLOTS.size()),
 			_confidence, _rng)
+	GameState.wave_number = wave
+	GameState.wave_total = picks.size()
+	GameState.wave_resolved = 0
+	_sync_hud()
 	for i in picks.size():
 		var pick: Dictionary = picks[i]
 		_used[str(pick["learnable_id"])] = true
@@ -165,16 +187,16 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _leave_confirm.visible:
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_leave()
+		_ask_leave()
 		return
 	if _wave_end.visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key := (event as InputEventKey).keycode
-	if key >= KEY_1 and key <= KEY_4:
-		choose(key - KEY_1)
-	elif key == KEY_RIGHT or (key == KEY_TAB and not event.shift_pressed):
+	if key == KEY_RIGHT or (key == KEY_TAB and not event.shift_pressed):
 		_select(_next_slot(_selected, 1))
 	elif key == KEY_LEFT or (key == KEY_TAB and event.shift_pressed):
 		_select(_next_slot(_selected, -1))
@@ -218,7 +240,7 @@ func _show_cards(options: Array, locked: Array = []) -> void:
 		var card := _answers.get_child(i) as Button
 		card.visible = i < options.size()
 		if card.visible:
-			card.text = "%d   %s" % [i + 1, options[i]]
+			card.text = options[i]
 			card.disabled = locked.has(i)
 
 
@@ -265,6 +287,9 @@ func _book(question: Dictionary, correct: bool) -> void:
 func _hit(slot: int) -> void:
 	_busy = true
 	_slots.erase(slot)
+	GameState.monsters_defeated += 1
+	GameState.wave_resolved += 1
+	_sync_hud()
 	if _plates.has(slot):
 		(_plates[slot] as Control).queue_free()
 		_plates.erase(slot)
@@ -282,7 +307,7 @@ func _miss(slot: int) -> void:
 	await _stage.fire_back(slot)
 	if not is_inside_tree():
 		return
-	_render_hp()
+	_sync_hud()
 	var tw := create_tween()
 	tw.tween_property(_flash, "modulate:a", 1.0, 0.05)
 	tw.tween_property(_flash, "modulate:a", 0.0, 0.35)
@@ -294,9 +319,9 @@ func _miss(slot: int) -> void:
 		_select(next if next >= 0 else slot)
 
 
-func _render_hp() -> void:
-	_hp_bar.value = hp
-	_hp_label.text = "%d/%d" % [hp, WALL_HP]
+func _sync_hud() -> void:
+	GameState.fortress_health = hp
+	_hud.refresh()
 
 
 func _remaining() -> int:
@@ -370,6 +395,14 @@ func _on_next() -> void:
 func _scale_to(factor: float) -> void:
 	pivot_offset = size * 0.5
 	scale = Vector2(factor, factor)
+
+
+## Hinaus, nach Rückfrage, wenn die laufende Welle schon gebucht hat.
+func _ask_leave() -> void:
+	if _saved_on_exit or _over or _wave_correct + _wave_missed == 0:
+		_leave()
+	else:
+		_leave_confirm.ask(LEAVE_TITLE, LEAVE_BODY, "Verlassen", "Weiterspielen")
 
 
 func _leave() -> void:

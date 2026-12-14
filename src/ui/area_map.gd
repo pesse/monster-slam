@@ -264,7 +264,7 @@ func _fill() -> void:
 	_rambler_ready = WritingBoss.can_start_with(ApiKeys.available(), ["%s/%d" % [book, unit]])
 	var nodes := nodes_for(_levels, units, parts, wins, _golem_ready or _rambler_ready,
 			MapLayout.area_points(layout, unit), bonus_counts(ContentRegistry.bonuses_of(book, unit)),
-			term_counts(ContentRegistry.terms_of(book, unit), PlayerProgress.is_mastered))
+			TermQuiz.counts(ContentRegistry.terms_of(book, unit), PlayerProgress.is_mastered))
 	for node: Dictionary in nodes:
 		if bool(node.get("boss", false)):
 			node["rambler"] = _rambler_ready
@@ -312,17 +312,6 @@ static func levels_of(book: String, unit: int, layout: Dictionary) -> Array:
 			ContentRegistry.term_units(book).has(unit))
 
 
-## Gemeistert / gesamt der Begriffe einer Unit: ein Begriff sitzt, wenn beide Richtungen
-## sitzen (ADR 0035). `is_mastered` ist (learnable_id) -> bool.
-static func term_counts(terms: Array, is_mastered: Callable) -> Dictionary:
-	var done := 0
-	for term: Dictionary in terms:
-		if TermQuiz.DIRECTIONS.all(func(d): return bool(is_mastered.call(
-				TermQuiz.learnable_id(d, str(term["id"]))))):
-			done += 1
-	return {"done": done, "total": terms.size()}
-
-
 ## Stand je Bonus: Scope-Schlüssel -> { done, total } (BonusLevel.counts) aus dem Lernstand.
 static func bonus_counts(bonuses: Array) -> Dictionary:
 	var out := {}
@@ -342,7 +331,7 @@ static func part_count(book: String, unit: int, layout: Dictionary) -> int:
 
 
 ## Die Orte der Gebietskarte, einer je Level; ein Teil ohne Wörter ist gesperrt. `terms` ist
-## der Stand der Begriffe (term_counts) für den Wehrgang.
+## der Stand der Begriffe (TermQuiz.counts) für den Wehrgang.
 static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins: int,
 		boss_ready: bool, points: Dictionary, bonuses: Dictionary = {},
 		terms: Dictionary = {}) -> Array:

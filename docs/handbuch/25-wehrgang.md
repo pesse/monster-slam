@@ -11,10 +11,10 @@ Pfeiltasten (← →) bzw. Tab. Oben steht dann die Frage, unten vier Karten:
 - Trägt das Skelett einen **Begriff**, wählst du die passende **Beschreibung**.
 - Trägt es eine **Beschreibung**, wählst du den passenden **Begriff**.
 
-Die Karte wählst du mit einem Klick oder mit den Tasten **1** bis **4**.
+Die Karte wählst du mit einem Klick.
 
 **Richtig:** Dein Pfeil trifft, das Skelett fällt um.
-**Falsch:** Das Skelett schießt zurück, die Mauer verliert 10 Lebenspunkte. Das Skelett
+**Falsch:** Das Skelett schießt zurück, die Festung verliert 10 Lebenspunkte. Das Skelett
 bleibt stehen, die falsche Karte ist gesperrt. Du kannst es später noch einmal versuchen,
 die Auswahl springt erst zum nächsten Skelett.
 
@@ -25,11 +25,15 @@ Begriffe, die du noch nicht gut kannst, bringen mehr.
 **Wellen und Kiste.** Eine Welle hat bis zu fünf Skelette. Danach gibt es eine
 Schatzkiste ([Kapitel 8](08-wellenabschluss.md)), die du wie gewohnt öffnest, und mit
 „Nächste Welle“ geht es weiter. Jede Frage kommt in einem Lauf nur einmal dran. Der Lauf
-endet, wenn alle Fragen gestellt sind, nach sechs Wellen oder wenn die Mauer fällt.
+endet, wenn alle Fragen gestellt sind, nach sechs Wellen oder wenn die Festung fällt.
+Mit dem Pausenknopf oder Esc gehst du vorher hinaus.
 Gespeichert wird nach jeder Welle.
 
-Fachbegriffe zählen nicht für die Festungsstufe ([Kapitel 10](10-festung.md)). Auf der
-Gebietskarte zeigt der Wehrgang, wie viele Begriffe du in beide Richtungen gemeistert hast.
+**Deine Festung.** Oben steht dieselbe Leiste wie im Kampf. Du stehst auf deiner Festung,
+und sie wächst mit den Begriffen: Je mehr Begriffe der Unit du in beide Richtungen
+gemeistert hast, desto höher die Stufe und desto mehr Lebenspunkte
+([Kapitel 10](10-festung.md)). Für die Festung der Vokabeln zählen Begriffe nicht. Auf der
+Gebietskarte zeigt der Wehrgang, wie viele Begriffe du gemeistert hast.
 
 ---
 

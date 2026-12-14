@@ -5,6 +5,9 @@
 [ext_resource type="Script" uid="uid://dkphjuyqlpubu" path="res://src/ui/speech_bubble.gd" id="3_bubble"]
 [ext_resource type="PackedScene" uid="uid://bov6uw7f5ifgt" path="res://scenes/ui/treasure_chest.tscn" id="4_chest"]
 [ext_resource type="PackedScene" uid="uid://dcyppdu6alcv4" path="res://scenes/battle/rampart_plate.tscn" id="5_plate"]
+[ext_resource type="PackedScene" uid="uid://27myaowl2dtp" path="res://scenes/ui/hud.tscn" id="6_hud"]
+[ext_resource type="PackedScene" uid="uid://dg68lc8px8081" path="res://scenes/ui/pause_button.tscn" id="7_leave"]
+[ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="8_confirm"]
 [ext_resource type="PackedScene" uid="uid://cw22emvppdi21" path="res://scenes/ui/scene_zoom.tscn" id="20_zoom"]
 
 [node name="RampartFight" type="Control" unique_id=1328366243]
@@ -57,82 +60,22 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"ScreenStack"
 
-[node name="Header" type="HBoxContainer" parent="Margin/Root" unique_id=1699330534]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"SectionStack"
-
-[node name="BackButton" type="Button" parent="Margin/Root/Header" unique_id=990450676]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"WindowButton"
-text = "← Zurück"
-
-[node name="LeftSpace" type="Control" parent="Margin/Root/Header" unique_id=1078505299]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="WallPlate" type="PanelContainer" parent="Margin/Root/Header" unique_id=637657346]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-theme_type_variation = &"HudPanel"
-
-[node name="WallStack" type="VBoxContainer" parent="Margin/Root/Header/WallPlate" unique_id=2037004199]
-layout_mode = 2
-theme_type_variation = &"Tight"
-
-[node name="WallTop" type="HBoxContainer" parent="Margin/Root/Header/WallPlate/WallStack" unique_id=651920067]
-layout_mode = 2
-theme_type_variation = &"ScreenStack"
-
-[node name="WallName" type="Label" parent="Margin/Root/Header/WallPlate/WallStack/WallTop" unique_id=489307721]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"SectionTitle"
-text = "Wehrgang"
-
-[node name="HpLabel" type="Label" parent="Margin/Root/Header/WallPlate/WallStack/WallTop" unique_id=664027886]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SectionTitle"
-text = "100/100"
-
-[node name="HpBar" type="ProgressBar" parent="Margin/Root/Header/WallPlate/WallStack" unique_id=126784036]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-theme_type_variation = &"BossHp"
-value = 100.0
-show_percentage = false
-
-[node name="RightSpace" type="Control" parent="Margin/Root/Header" unique_id=173812079]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="WavePlate" type="PanelContainer" parent="Margin/Root/Header" unique_id=816597010]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"HudPanel"
-
-[node name="WaveLabel" type="Label" parent="Margin/Root/Header/WavePlate" unique_id=92568647]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SectionTitle"
-text = "Welle 1"
-horizontal_alignment = 1
-
 [node name="Middle" type="Control" parent="Margin/Root" unique_id=973651619]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="PromptBubble" type="PanelContainer" parent="Margin/Root" unique_id=870376650]
+[node name="PromptRow" type="HBoxContainer" parent="Margin/Root" unique_id=1840553101]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionStack"
+
+[node name="LeftSpace" type="Control" parent="Margin/Root/PromptRow" unique_id=1840553102]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PromptBubble" type="PanelContainer" parent="Margin/Root/PromptRow" unique_id=870376650]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(880, 0)
 layout_mode = 2
@@ -140,11 +83,11 @@ size_flags_horizontal = 4
 theme_type_variation = &"BossBubble"
 script = ExtResource("3_bubble")
 
-[node name="PromptStack" type="VBoxContainer" parent="Margin/Root/PromptBubble" unique_id=1377618253]
+[node name="PromptStack" type="VBoxContainer" parent="Margin/Root/PromptRow/PromptBubble" unique_id=1377618253]
 layout_mode = 2
 theme_type_variation = &"Tight"
 
-[node name="PromptHint" type="Label" parent="Margin/Root/PromptBubble/PromptStack" unique_id=1671062384]
+[node name="PromptHint" type="Label" parent="Margin/Root/PromptRow/PromptBubble/PromptStack" unique_id=1671062384]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(840, 0)
 layout_mode = 2
@@ -152,13 +95,25 @@ theme_type_variation = &"BubbleAccent"
 text = "Was bedeutet …"
 autowrap_mode = 3
 
-[node name="PromptText" type="Label" parent="Margin/Root/PromptBubble/PromptStack" unique_id=541019479]
+[node name="PromptText" type="Label" parent="Margin/Root/PromptRow/PromptBubble/PromptStack" unique_id=541019479]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(840, 0)
 layout_mode = 2
 theme_type_variation = &"BubbleTitle"
 text = "—"
 autowrap_mode = 3
+
+[node name="RightSpace" type="HBoxContainer" parent="Margin/Root/PromptRow" unique_id=1840553103]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 2
+
+[node name="LeaveButton" parent="Margin/Root/PromptRow/RightSpace" unique_id=1840553104 instance=ExtResource("7_leave")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+accessibility_name = "Wehrgang verlassen"
 
 [node name="Answers" type="GridContainer" parent="Margin/Root" unique_id=250572095]
 unique_name_in_owner = true
@@ -171,7 +126,7 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-theme_type_variation = &"IntroCard"
+theme_type_variation = &"AnswerCard"
 autowrap_mode = 3
 
 [node name="Answer2" type="Button" parent="Margin/Root/Answers" unique_id=2066965155]
@@ -179,7 +134,7 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-theme_type_variation = &"IntroCard"
+theme_type_variation = &"AnswerCard"
 autowrap_mode = 3
 
 [node name="Answer3" type="Button" parent="Margin/Root/Answers" unique_id=905723350]
@@ -187,7 +142,7 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-theme_type_variation = &"IntroCard"
+theme_type_variation = &"AnswerCard"
 autowrap_mode = 3
 
 [node name="Answer4" type="Button" parent="Margin/Root/Answers" unique_id=2072114684]
@@ -195,8 +150,12 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-theme_type_variation = &"IntroCard"
+theme_type_variation = &"AnswerCard"
 autowrap_mode = 3
+
+[node name="HUD" parent="." unique_id=1840553105 instance=ExtResource("6_hud")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="WaveEnd" type="CenterContainer" parent="." unique_id=2136087259]
 unique_name_in_owner = true
@@ -255,5 +214,9 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"ActionButton"
 text = "Nächste Welle"
+
+[node name="LeaveConfirm" parent="." unique_id=1840553106 instance=ExtResource("8_confirm")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="SceneZoom" parent="." unique_id=908425469 instance=ExtResource("20_zoom")]

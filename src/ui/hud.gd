@@ -28,23 +28,23 @@ const HP_OK := 0.6
 
 func _ready() -> void:
 	set_player_name(UserSettings.display_name())
-	EventBus.fortress_damaged.connect(func(_amount): _refresh())
-	EventBus.monster_defeated.connect(func(_monster, _correct): _refresh())
-	EventBus.monster_catapulted.connect(func(_task): _refresh())
-	EventBus.monster_struck.connect(func(_task): _refresh())
+	EventBus.fortress_damaged.connect(func(_amount): refresh())
+	EventBus.monster_defeated.connect(func(_monster, _correct): refresh())
+	EventBus.monster_catapulted.connect(func(_task): refresh())
+	EventBus.monster_struck.connect(func(_task): refresh())
 	# Aufgeschoben: das Signal kommt vor der Wirkung auf HP und Rüstung.
-	EventBus.spell_activated.connect(func(_id): _refresh(), CONNECT_DEFERRED)
+	EventBus.spell_activated.connect(func(_id): refresh(), CONNECT_DEFERRED)
 	# Gemeistert wird in PlayerProgress.record(), vor diesem Signal.
-	EventBus.item_reviewed.connect(func(_id, _correct, _rt): _refresh())
-	EventBus.wave_started.connect(func(_wave_id): _refresh())
-	EventBus.wave_totals.connect(func(_total): _refresh())
+	EventBus.item_reviewed.connect(func(_id, _correct, _rt): refresh())
+	EventBus.wave_started.connect(func(_wave_id): refresh())
+	EventBus.wave_totals.connect(func(_total): refresh())
 	# Gold kommt mit der Kiste nach der Welle, nicht über den EventBus.
-	Wallet.changed.connect(func(_gold): _refresh())
+	Wallet.changed.connect(func(_gold): refresh())
 	PlayerLevel.changed.connect(func(_total_xp, _level): _refresh_level())
 	# `changed` kommt vorher, das Badge zeigt beim Aufleuchten schon die neue Zahl.
 	PlayerLevel.leveled_up.connect(func(_level, _points): level_flare.play())
 	_refresh_level()
-	_refresh()
+	refresh()
 
 
 ## Die Namensplakette ist so breit wie der Name, höchstens wie die Festungstafel darüber.
@@ -58,7 +58,8 @@ func set_player_name(player_name: String) -> void:
 	_player_name.custom_minimum_size.x = ceilf(minf(wanted, widest))
 
 
-func _refresh() -> void:
+## Für Änderungen an GameState ohne Signal (Wehrgang).
+func refresh() -> void:
 	# Das Maximum kann im Lauf steigen, deshalb jedes Mal neu lesen.
 	var max_hp: float = float(GameState.fortress_max_health)
 	_hp_bar.max_value = max_hp

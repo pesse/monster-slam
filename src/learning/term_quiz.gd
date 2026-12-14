@@ -24,6 +24,16 @@ static func learnable_id(direction: String, term_id: String) -> String:
 
 
 ## Alle Fragen zu `terms`: { learnable_id, direction, term }, je Begriff beide Richtungen.
+## Wie viele Begriffe in beiden Richtungen gemeistert sind: { done, total }.
+## `is_mastered(learnable_id) -> bool`, im Spiel PlayerProgress.is_mastered.
+static func counts(terms: Array, is_mastered: Callable) -> Dictionary:
+	var done := 0
+	for term: Dictionary in terms:
+		if DIRECTIONS.all(func(d): return bool(is_mastered.call(learnable_id(d, str(term["id"]))))):
+			done += 1
+	return {"done": done, "total": terms.size()}
+
+
 static func questions(terms: Array) -> Array:
 	var out: Array = []
 	for term: Dictionary in terms:

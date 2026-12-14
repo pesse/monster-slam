@@ -1,26 +1,29 @@
 class_name RampartStage
 extends Node3D
-## Die Bühne des Wehrgangs (scenes/battle/rampart_stage.tscn, ADR 0035): Blick von der Zinne
-## über das Gelände der Unit (BattleTheme) auf Skelette mit Armbrust. Sie spielt nur vor und
-## weiß nichts von Begriffen und Antworten; der Wehrgang sagt ihr, was geschieht.
+## Die Bühne des Wehrgangs (scenes/battle/rampart_stage.tscn, ADR 0035): Blick von der
+## Festung der Stufe (FortressModel) über das Gelände der Unit (BattleTheme) auf Skelette mit
+## Armbrust. Sie spielt nur vor und weiß nichts von Begriffen und Antworten; der Wehrgang sagt
+## ihr, was geschieht.
 
 ## Die Plätze der Monster (x, z) in m, in zwei Reihen auf Lücke, damit die Schilder nicht
 ## übereinander liegen: vorn 0, 2, 4, hinten 1, 3.
-const SLOTS: Array[Vector2] = [Vector2(-8.0, -16.0), Vector2(-4.5, -24.0), Vector2(0.0, -16.0),
-		Vector2(4.5, -24.0), Vector2(8.0, -16.0)]
+const SLOTS: Array[Vector2] = [Vector2(-9.0, -16.0), Vector2(-6.5, -24.0), Vector2(0.0, -16.0),
+		Vector2(6.5, -24.0), Vector2(9.0, -16.0)]
 ## Monster, die im Wehrgang stehen (Ids aus data/monsters).
 const MONSTER_IDS := ["monster.skeleton_minion", "monster.skeleton_rogue",
 		"monster.skeleton_warrior"]
 const MODEL_DIR := "res://assets/models/"
-## Wo die Mauerkrone liegt (y, m) und wie weit vor der Kamera die Zinnen stehen (z, m).
-const WALL_TOP := 6.0
-const MERLON_Z := -1.4
-## Höhe der Brüstung über dem Wehrgang (m).
-const PARAPET_HEIGHT := 0.6
-## Zinnen: Breite, Höhe, Tiefe (m) und Abstand von Mitte zu Mitte.
-const MERLON_SIZE := Vector3(1.1, 0.5, 0.7)
-const MERLON_STEP := 2.0
-const STONE_COLOR := Color(0.78, 0.68, 0.52)
+## Mauerfront der Festung (z, m).
+const FORT_FRONT_Z := 0.0
+## Standpunkt je Stufe in Mauersegmenten (2 · FortressModel.SCALE): Verschiebung der Festung
+## in x, Abstand der Standspalte von der Front in z.
+const STAND_SHIFT_X := {0: 0.0, 1: 0.0, 2: 1.0, 3: 1.0, 4: 1.0}
+const STAND_Z := {0: 0.58, 1: 0.5, 2: 0.08, 3: 0.08, 4: 0.08}
+## Augenhöhe über der Standspalte (m) und Blickziel.
+const EYE_HEIGHT := 1.6
+const LOOK_AT := Vector3(0.0, 0.0, -15.0)
+## Halbe Breite der Standspalte (m).
+const STAND_RADIUS := 0.6
 ## Ausdehnung des Geländes (m) und Kantenlänge seiner Kacheln.
 const GROUND_HALF := 60.0
 const GROUND_STEP := 2.0
@@ -49,10 +52,10 @@ const PLATE_HEIGHT := 2.7
 const SHOT_TIME := 0.45
 const BOLT_TIME := 0.5
 const ARC := 0.06
-## Wo der Pfeil des Spielers losfliegt: vor der Brüstung, rechts unter dem Blick.
-const SHOT_FROM := Vector3(0.4, 7.3, -1.9)
-## Wohin ein Bolzen fliegt: knapp unter die Kamera.
-const BOLT_TARGET := Vector3(0.0, 7.6, -1.0)
+## Wo der Pfeil des Spielers losfliegt, von der Kamera aus: rechts unter dem Blick.
+const SHOT_FROM := Vector3(0.4, -0.6, -1.5)
+## Wohin ein Bolzen fliegt, von der Kamera aus: knapp unter den Blick.
+const BOLT_TARGET := Vector3(0.0, -0.3, -0.6)
 ## Kamerawackeln beim Einschlag: Stärke (m) und Dauer (s).
 const SHAKE := 0.12
 const SHAKE_TIME := 0.35
@@ -68,12 +71,13 @@ signal impact
 
 @onready var _camera: Camera3D = %Camera
 @onready var _ground: MeshInstance3D = %Ground
-@onready var _wall: Node3D = %Wall
+@onready var _fortress: Node3D = %Fortress
 @onready var _decor: Node3D = %Decor
 @onready var _monsters: Node3D = %Monsters
 @onready var _ring: MeshInstance3D = %Ring
 
 var _theme: BattleTheme
+var _noise: FastNoiseLite
 var _rng := RandomNumberGenerator.new()
 ## Platz -> { root, anim, model }
 var _on_slot: Dictionary = {}
@@ -84,7 +88,6 @@ var _shake_left := 0.0
 func _ready() -> void:
 	_rng.randomize()
 	_camera_home = _camera.position
-	_build_wall()
 	_ring.visible = false
 
 
@@ -117,6 +120,7 @@ func setup(theme: BattleTheme) -> void:
 	var noise := FastNoiseLite.new()
 	noise.seed = _rng.randi()
 	noise.frequency = NOISE_FREQUENCY
+	_noise = noise
 	_ground.mesh = build_ground(noise, _theme)
 	var mat := _theme.ground_material() as ShaderMaterial
 	if not GraphicsQuality.clouds():
@@ -126,6 +130,44 @@ func setup(theme: BattleTheme) -> void:
 	_ground.material_override = mat
 	_ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_scatter_decor(noise)
+	raise_fortress(0)
+
+
+## Baut die Festung der Stufe `tier` (0..4) und stellt die Kamera darauf.
+func raise_fortress(tier: int) -> void:
+	tier = clampi(tier, 0, FortressTier.MAX_TIER)
+	for child in _fortress.get_children():
+		_fortress.remove_child(child)
+		child.queue_free()
+	var seg := 2.0 * FortressModel.SCALE
+	_fortress.position = Vector3(float(STAND_SHIFT_X[tier]) * seg, 0.0, 0.0)
+	var noise := _noise
+	var shift := _fortress.position.x
+	FortressModel.build(_fortress, tier, FORT_FRONT_Z,
+			func(x: float, z: float) -> float:
+				return ground_height(x + shift, z, noise) if noise != null else 0.0,
+			FortressModel.SCALE, _theme.fortress_wear if _theme != null else 0.0)
+	var stand := Vector3(0.0, 0.0, FORT_FRONT_Z + float(STAND_Z[tier]) * seg)
+	stand.y = top_at(_fortress, stand.x, stand.z, STAND_RADIUS)
+	_camera.position = stand + Vector3(0.0, EYE_HEIGHT, 0.0)
+	_camera.look_at(LOOK_AT)
+	_camera_home = _camera.position
+	for slot: int in _on_slot:
+		_face_camera(_on_slot[slot]["root"], SLOTS[slot])
+
+
+## Die Oberkante (y, m) aller Meshes unter `root`, die über (x, z) liegen; 0 ohne.
+static func top_at(root: Node3D, x: float, z: float, radius: float) -> float:
+	var top := 0.0
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		var box := mi.global_transform * mi.mesh.get_aabb()
+		if x + radius < box.position.x or x - radius > box.end.x \
+				or z + radius < box.position.z or z - radius > box.end.z:
+			continue
+		top = maxf(top, box.end.y)
+	return top
 
 
 func _process(delta: float) -> void:
@@ -153,7 +195,7 @@ static func build_ground(noise: FastNoiseLite, theme: BattleTheme) -> ArrayMesh:
 	var x := -GROUND_HALF
 	while x < GROUND_HALF - 0.001:
 		var z := -GROUND_HALF
-		while z < 2.0:
+		while z < GROUND_HALF * 0.5:
 			var a := _point(x, z, noise)
 			var b := _point(x, z + GROUND_STEP, noise)
 			var c := _point(x + GROUND_STEP, z + GROUND_STEP, noise)
@@ -169,45 +211,6 @@ static func build_ground(noise: FastNoiseLite, theme: BattleTheme) -> ArrayMesh:
 
 static func _point(x: float, z: float, noise: FastNoiseLite) -> Vector3:
 	return Vector3(x, ground_height(x, z, noise), z)
-
-
-## Die Zinnen vorn im Bild und die Mauerkrone dazwischen, aus Quadern.
-func _build_wall() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = STONE_COLOR
-	mat.roughness = 0.95
-	var walk := MeshInstance3D.new()
-	var walk_box := BoxMesh.new()
-	walk_box.size = Vector3(40.0, 0.4, 2.4)
-	walk.mesh = walk_box
-	walk.material_override = mat
-	walk.position = Vector3(0.0, WALL_TOP - 0.2, MERLON_Z + 0.85)
-	_wall.add_child(walk)
-	var face := MeshInstance3D.new()
-	var face_box := BoxMesh.new()
-	face_box.size = Vector3(40.0, WALL_TOP, 0.5)
-	face.mesh = face_box
-	face.material_override = mat
-	face.position = Vector3(0.0, WALL_TOP * 0.5, MERLON_Z - MERLON_SIZE.z * 0.5)
-	_wall.add_child(face)
-	var parapet := MeshInstance3D.new()
-	var parapet_box := BoxMesh.new()
-	parapet_box.size = Vector3(40.0, PARAPET_HEIGHT, MERLON_SIZE.z)
-	parapet.mesh = parapet_box
-	parapet.material_override = mat
-	parapet.position = Vector3(0.0, WALL_TOP + PARAPET_HEIGHT * 0.5, MERLON_Z)
-	_wall.add_child(parapet)
-	var merlon := BoxMesh.new()
-	merlon.size = MERLON_SIZE
-	var i := -5
-	while i <= 5:
-		var m := MeshInstance3D.new()
-		m.mesh = merlon
-		m.material_override = mat
-		m.position = Vector3(i * MERLON_STEP + MERLON_STEP * 0.5,
-				WALL_TOP + PARAPET_HEIGHT + MERLON_SIZE.y * 0.5, MERLON_Z)
-		_wall.add_child(m)
-		i += 1
 
 
 func _scatter_decor(noise: FastNoiseLite) -> void:
@@ -249,9 +252,7 @@ func spawn(slot: int, monster_id := "") -> void:
 	var model := (load(path) as PackedScene).instantiate() as Node3D
 	model.scale = Vector3.ONE * float(def.get("model_scale", 2.4))
 	root.add_child(model)
-	# Zur Kamera gedreht; das Modell schaut nach +z.
-	var to_camera := Vector2(_camera_home.x - at.x, _camera_home.z - at.y)
-	root.rotation.y = atan2(to_camera.x, to_camera.y)
+	_face_camera(root, at)
 	_arm(model)
 	var anim := RigAnimations.attach_player(model, {"general": RigAnimations.general()})
 	if anim.has_animation(IDLE):
@@ -261,6 +262,12 @@ func spawn(slot: int, monster_id := "") -> void:
 			anim.play(IDLE))
 	_play(anim, SPAWN, IDLE)
 	_on_slot[slot] = {"root": root, "anim": anim, "model": model}
+
+
+## Zur Kamera gedreht; das Modell schaut nach +z.
+func _face_camera(root: Node3D, at: Vector2) -> void:
+	var to_camera := Vector2(_camera_home.x - at.x, _camera_home.z - at.y)
+	root.rotation.y = atan2(to_camera.x, to_camera.y)
 
 
 ## Die Armbrust in die rechte Hand (Knochen `handslot.r`).
@@ -310,7 +317,7 @@ func shoot(slot: int) -> void:
 		return
 	var at := SLOTS[slot]
 	var target := Vector3(at.x, 1.6, at.y)
-	await _fly(SHOT_FROM, target, SHOT_TIME, true)
+	await _fly(_camera_home + _camera.basis * SHOT_FROM, target, SHOT_TIME, true)
 	impact.emit()
 	var entry: Dictionary = _on_slot.get(slot, {})
 	if entry.is_empty():
@@ -335,7 +342,8 @@ func fire_back(slot: int) -> void:
 	if not is_inside_tree():
 		return
 	var at := SLOTS[slot]
-	await _fly(Vector3(at.x, 1.8, at.y + 0.5), BOLT_TARGET, BOLT_TIME, false)
+	await _fly(Vector3(at.x, 1.8, at.y + 0.5), _camera_home + _camera.basis * BOLT_TARGET,
+			BOLT_TIME, false)
 	_shake_left = SHAKE_TIME
 	impact.emit()
 

@@ -15,12 +15,12 @@ func _terms() -> Array:
 	return out
 
 
-func _build() -> void:
+func _build(tier := 0) -> void:
 	_fight = auto_free(load(SCENE).instantiate())
 	_fight.auto_start = false
 	_fight.book_results = false
 	add_child(_fight)
-	_fight.begin(_terms())
+	_fight.begin(_terms(), tier)
 
 
 ## Die erste falsche, noch nicht gesperrte Karte des gewählten Monsters.
@@ -42,7 +42,8 @@ func test_a_wrong_card_hurts_the_wall_and_the_monster_stays() -> void:
 	_build()
 	var wrong := _wrong_index()
 	await _fight.choose(wrong)
-	assert_int(_fight.hp).is_equal(_fight.WALL_HP - _fight.MISS_DAMAGE)
+	assert_int(_fight.hp).is_equal(_fight.max_hp - _fight.MISS_DAMAGE)
+	assert_int(GameState.fortress_health).is_equal(_fight.hp)
 	assert_int(_fight.standing()).is_equal(5)
 	assert_array(_fight.booked).has_size(1)
 	assert_bool(_fight.booked[0]["correct"]).is_false()
@@ -70,14 +71,15 @@ func test_a_right_card_fells_the_monster() -> void:
 	var q: Dictionary = _fight.selected_question()
 	await _fight.choose(int(q["answer"]))
 	assert_int(_fight.standing()).is_equal(4)
-	assert_int(_fight.hp).is_equal(_fight.WALL_HP)
+	assert_int(_fight.hp).is_equal(_fight.max_hp)
+	assert_int(GameState.monsters_defeated).is_equal(1)
 	assert_bool(_fight.booked[0]["correct"]).is_true()
 
 
 func test_the_wall_falls() -> void:
 	_build()
-	for _i in _fight.WALL_HP / _fight.MISS_DAMAGE:
-		await _fight.choose(_wrong_index())
+	_fight.hp = _fight.MISS_DAMAGE
+	await _fight.choose(_wrong_index())
 	assert_bool(_fight.over()).is_true()
 	assert_int(_fight.hp).is_equal(0)
 
@@ -89,3 +91,39 @@ func test_no_terms_no_monsters() -> void:
 	add_child(_fight)
 	_fight.begin([])
 	assert_int(_fight.standing()).is_equal(0)
+
+
+## Jede Festungsstufe trägt den Spieler: die Kamera steht über der Festung, jedes Monster ist
+## frei zu sehen (kein Teil der Festung zwischen Auge und Monster) und sein Schild im Bild.
+func test_every_fortress_tier_gives_a_clear_view() -> void:
+	for tier in FortressTier.MAX_TIER + 1:
+		_build(tier)
+		var stage: RampartStage = _fight._stage
+		var camera: Camera3D = stage.get_node("%Camera")
+		var fortress: Node3D = stage.get_node("%Fortress")
+		var eye := camera.global_position
+		assert_float(eye.y).override_failure_message("Stufe %d: Kamera nicht über der Festung" % tier)\
+				.is_greater(RampartStage.top_at(fortress, eye.x, eye.z, RampartStage.STAND_RADIUS))
+		var screen := get_viewport().get_visible_rect()
+		for slot in RampartStage.SLOTS.size():
+			var at: Vector2 = RampartStage.SLOTS[slot]
+			var body := Vector3(at.x, 1.0, at.y)
+			for mi: MeshInstance3D in fortress.find_children("*", "MeshInstance3D", true, false):
+				var box := mi.global_transform * mi.mesh.get_aabb()
+				assert_bool(box.intersects_segment(eye, body) != null)\
+						.override_failure_message("Stufe %d: %s verdeckt Platz %d" % [tier, mi.name, slot])\
+						.is_false()
+			var plate := stage.plate_point(slot)
+			assert_bool(screen.has_point(plate))\
+					.override_failure_message("Stufe %d: Schild %d bei %s" % [tier, slot, plate]).is_true()
+		_fight.free()
+
+
+## Wie im Kampf: jede Stufe gibt der Mauer 25 HP mehr (FortressTier.health_bonus).
+func test_the_wall_grows_with_the_tier() -> void:
+	_build(0)
+	var base: int = _fight.max_hp
+	_fight.free()
+	_build(FortressTier.MAX_TIER)
+	assert_int(_fight.max_hp).is_equal(base + FortressTier.health_bonus(FortressTier.MAX_TIER))
+	assert_int(GameState.fortress_max_health).is_equal(_fight.max_hp)

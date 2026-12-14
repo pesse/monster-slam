@@ -40,7 +40,7 @@ fov = 62.0
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=1770744731]
 unique_name_in_owner = true
 
-[node name="Wall" type="Node3D" parent="." unique_id=776895382]
+[node name="Fortress" type="Node3D" parent="." unique_id=776895382]
 unique_name_in_owner = true
 
 [node name="Decor" type="Node3D" parent="." unique_id=1400820787]

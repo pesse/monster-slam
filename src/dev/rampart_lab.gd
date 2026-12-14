@@ -1,8 +1,9 @@
 extends Control
 ## Werkbank des Wehrgangs (ADR 0035): der Kampf über den Begriffen eines Buchs, ohne Buchung.
 ##   -- --book=<buch> --unit=<n>   welche Begriffe (Vorgabe: das erste Buch mit Begriffen)
+##   -- --tier=<0..4>              Festungsstufe (Vorgabe: aus dem Lernstand)
 ##   -- --shoot [--miss]           Bild nach reports/rampart/, mit --miss nach einem Fehlschuss
-## Der Knopf „Neu“ startet den Kampf neu.
+## Der Knopf „Neu“ startet den Kampf neu, „Stufe“ mit der nächsten Festungsstufe.
 
 const FIGHT_SCENE := preload("res://scenes/battle/rampart_fight.tscn")
 const SHOT_DIR := "res://reports/rampart"
@@ -10,10 +11,13 @@ const SHOT_DIR := "res://reports/rampart"
 const SETTLE := 2.5
 
 var _fight: Control
+var _tier := -1
 
 
 func _ready() -> void:
 	(%Restart as Button).pressed.connect(_restart)
+	(%NextTier as Button).pressed.connect(_next_tier)
+	_tier = int(_arg("tier", "-1"))
 	_restart()
 	if _has_arg("shoot"):
 		_shoot.call_deferred()
@@ -31,16 +35,24 @@ func _restart() -> void:
 	var book := _arg("book", books[0] if not books.is_empty() else "")
 	var units := ContentRegistry.term_units(book)
 	var unit := int(_arg("unit", str(units.front()) if not units.is_empty() else "0"))
-	_fight.begin(ContentRegistry.terms_of(book, unit))
+	_fight.begin(ContentRegistry.terms_of(book, unit), _tier)
+	(%NextTier as Button).text = "Stufe %d" % _fight.tier
+
+
+func _next_tier() -> void:
+	_tier = (maxi(_tier, _fight.tier) + 1) % (FortressTier.MAX_TIER + 1)
+	_restart()
 
 
 func _shoot() -> void:
 	await get_tree().create_timer(SETTLE).timeout
-	var name := "rampart"
+	var name := "rampart" if _tier < 0 else "rampart_t%d" % _tier
 	if _has_arg("miss"):
+		var slot: int = _fight._selected
 		var q: Dictionary = _fight.selected_question()
 		await _fight.choose(0 if int(q["answer"]) != 0 else 1)
-		name = "rampart_miss"
+		_fight._select(slot)
+		name += "_miss"
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var dir := ProjectSettings.globalize_path(SHOT_DIR)

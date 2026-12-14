@@ -105,6 +105,19 @@ corner_radius_bottom_left = 4
 shadow_color = Color(0, 0, 0, 0.55)
 shadow_size = 8
 
+[sub_resource type="StyleBoxTexture" id="card_normal"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+texture = ExtResource("card_tex")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
 [sub_resource type="FontVariation" id="menu_font"]
 variation_embolden = 0.9
 
@@ -756,19 +769,6 @@ content_margin_top = 16.0
 content_margin_right = 16.0
 content_margin_bottom = 16.0
 texture = ExtResource("card_gold_tex")
-texture_margin_left = 32.0
-texture_margin_top = 32.0
-texture_margin_right = 32.0
-texture_margin_bottom = 32.0
-axis_stretch_horizontal = 2
-axis_stretch_vertical = 2
-
-[sub_resource type="StyleBoxTexture" id="card_normal"]
-content_margin_left = 16.0
-content_margin_top = 16.0
-content_margin_right = 16.0
-content_margin_bottom = 16.0
-texture = ExtResource("card_tex")
 texture_margin_left = 32.0
 texture_margin_top = 32.0
 texture_margin_right = 32.0
@@ -1504,6 +1504,9 @@ AchievementCard/styles/panel = SubResource("achievement_card")
 AchievementToast/base_type = &"PanelContainer"
 AchievementToast/styles/panel = SubResource("achievement_toast")
 ActionButton/base_type = &"WindowPrimary"
+AnswerCard/base_type = &"IntroCard"
+AnswerCard/colors/font_disabled_color = Color(0.55, 0.58, 0.64, 1)
+AnswerCard/styles/disabled = SubResource("card_normal")
 BadgeAction/base_type = &"ProfileLink"
 BadgeAction/constants/icon_max_width = 40
 BadgeGold/base_type = &"Label"
