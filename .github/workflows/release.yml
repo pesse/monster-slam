@@ -95,10 +95,10 @@ jobs:
           BASE="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
           curl -fsSL -o godot.zip "${BASE}/Godot_v${GODOT_VERSION}_win64.exe.zip"
           curl -fsSL -o templates.tpz "${BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          unzip -q godot.zip -d godot
+          7z x -y -ogodot godot.zip > /dev/null
           # Die .tpz ist ein ZIP mit einem templates/-Verzeichnis; Godot erwartet dessen
           # Inhalt direkt unter <version>/.
-          unzip -q templates.tpz -d tpz
+          7z x -y -otpz templates.tpz > /dev/null
           TARGET="$(cygpath "$APPDATA")/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
           mkdir -p "$TARGET"
           mv tpz/templates/* "$TARGET/"
