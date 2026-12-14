@@ -79,7 +79,7 @@ func _ready() -> void:
 	_camera.add_child(_bow)
 
 
-## Stellt die Landschaft des Kampfs im Thema auf, so weit wie im Kampf (SceneZoom.FROM),
+## Stellt die Landschaft des Kampfs im Thema auf, so weit wie im Kampf,
 ## mit dem Nebel der Ich-Sicht. Ohne Thema gilt die Vorgabe von BattleTheme.
 func setup(theme: BattleTheme) -> void:
 	_theme = theme if theme != null else BattleTheme.new()
@@ -87,7 +87,7 @@ func setup(theme: BattleTheme) -> void:
 	var sun := $Sun as DirectionalLight3D
 	BattleScenery.setup_view(_pivot, _iso_camera, sun)
 	var air_area := BattleScenery.visible_ground_area(_iso_camera)
-	_iso_camera.size /= SceneZoom.FROM
+	_iso_camera.size = BattleScenery.widest_size(_iso_camera.size)
 	world.environment = world.environment.duplicate() as Environment
 	_theme.apply(world, sun)
 	GraphicsQuality.apply_environment(world)

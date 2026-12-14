@@ -434,6 +434,12 @@ const SHADOW_DISTANCE := 400.0
 
 
 ## Orthografische Iso-Kamera und Sonne; statisch, damit ein Test dieselbe Kamera aufbaut.
+## Kameragröße (m) für den weitesten Blick beim Zoom zwischen Karte und Kampf: so groß wird
+## die Landschaft gebaut.
+static func widest_size(size: float) -> float:
+	return size / SceneZoom.FROM
+
+
 static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
 	pivot.rotation_degrees = Vector3(-30.0, 45.0, 0.0)
 	# Auf die Bahn zentriert; die Festung steht am Rand.

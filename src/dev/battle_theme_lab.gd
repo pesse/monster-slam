@@ -721,12 +721,12 @@ func _show(index: int) -> void:
 	_cover_density = GraphicsQuality.cover(_quality)
 	_sun_cycle.color = theme.sun_color
 	var noise := BattleScenery.terrain_noise(SEED)
-	# Für den weitesten Blick gebaut (SceneZoom), sonst ragt unten der Hintergrund hervor.
+	# Für den weitesten Blick gebaut, sonst ragt unten der Hintergrund hervor.
 	_pivot.position.z = _view_z - _shift()
 	_pivot.rotation_degrees.x = -_pitch
 	_camera.size = _cam_size
 	var view_size := _camera.size
-	_camera.size = view_size / SceneZoom.FROM
+	_camera.size = BattleScenery.widest_size(view_size)
 	_ground.mesh = BattleScenery.build_terrain(_camera, noise, theme)
 	_camera.size = view_size
 	var path_rng := RandomNumberGenerator.new()

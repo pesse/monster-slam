@@ -191,7 +191,7 @@ func _ready() -> void:
 	# Gelände für den weitesten Blick (SceneZoom), Teilchen nur für den Kampfblick.
 	var view_size := _camera.size
 	var air_area := BattleScenery.visible_ground_area(_camera)
-	_camera.size = view_size / SceneZoom.FROM
+	_camera.size = BattleScenery.widest_size(view_size)
 	# Das Thema vor Boden und Ich-Sicht: beide nehmen seine Farben.
 	_theme = BattleTheme.for_level(RunRequest.theme_level())
 	_theme.apply($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
