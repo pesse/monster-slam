@@ -149,7 +149,7 @@ func _start_wave() -> void:
 		var question := TermQuiz.question(pick["term"], str(pick["direction"]), _terms, _rng)
 		_slots[i] = {"question": question, "tried": false, "locked": []}
 		_stage.spawn(i)
-	_select(_next_slot(-1, 1))
+	_select(-1)
 
 
 ## Die Sicherheit 0..1 einer Frage, -1 für noch nie gesehen (TermQuiz.pick_wave).

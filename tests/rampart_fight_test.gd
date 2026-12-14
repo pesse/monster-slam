@@ -21,6 +21,7 @@ func _build(tier := 0) -> void:
 	_fight.book_results = false
 	add_child(_fight)
 	_fight.begin(_terms(), tier)
+	_fight._select(0)
 
 
 ## Die erste falsche, noch nicht gesperrte Karte des gewählten Monsters.
@@ -36,6 +37,18 @@ func test_a_wave_puts_five_monsters_up() -> void:
 	_build()
 	assert_int(_fight.standing()).is_equal(5)
 	assert_int((_fight.selected_question()["options"] as Array).size()).is_equal(4)
+
+
+## Eine neue Welle wählt kein Monster vor; erst ein Klick oder eine Pfeiltaste zeigt eine Frage.
+func test_a_new_wave_selects_no_monster() -> void:
+	_fight = auto_free(load(SCENE).instantiate())
+	_fight.auto_start = false
+	_fight.book_results = false
+	add_child(_fight)
+	_fight.begin(_terms(), 0)
+	assert_int(_fight._selected).is_equal(-1)
+	assert_dict(_fight.selected_question()).is_empty()
+	assert_int(_fight._next_slot(_fight._selected, 1)).is_equal(0)
 
 
 func test_a_wrong_card_hurts_the_wall_and_the_monster_stays() -> void:

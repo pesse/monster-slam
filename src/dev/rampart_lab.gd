@@ -5,6 +5,7 @@ extends Control
 ##   -- --shoot [--miss | --hit | --bolt]   Bild nach reports/rampart/, nach einem Fehlschuss,
 ##                                 mitten im Schuss nach einer richtigen Wahl oder mit dem
 ##                                 Bolzen des Monsters kurz nach dem Abschuss
+##   -- --slot=<0..4>              welches Monster dabei gewählt ist (Vorgabe 0)
 ##   -- --outlines                 zeichnet die Klickflächen der Monster
 ## Der Knopf „Neu“ startet den Kampf neu, „Stufe“ mit der nächsten Festungsstufe.
 
@@ -76,6 +77,8 @@ func _next_tier() -> void:
 func _shoot() -> void:
 	await get_tree().create_timer(SETTLE).timeout
 	var name := "rampart" if _tier < 0 else "rampart_t%d" % _tier
+	if _has_arg("miss") or _has_arg("hit") or _has_arg("bolt"):
+		_fight._select(int(_arg("slot", "0")))
 	if _has_arg("bolt"):
 		var q: Dictionary = _fight.selected_question()
 		_fight.choose(0 if int(q["answer"]) != 0 else 1)
