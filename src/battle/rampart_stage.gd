@@ -44,11 +44,13 @@ const BOLT_TARGET := Vector3(0.0, -0.3, -0.6)
 const SHAKE := 0.12
 const SHAKE_TIME := 0.35
 
-const IDLE := &"general/Idle_A"
-const AIM := &"general/Use_Item"
+const IDLE := &"ranged/Ranged_1H_Aiming"
+const AIM := &"ranged/Ranged_1H_Shoot"
 const HIT := &"general/Hit_A"
 const DEATH := &"general/Death_A"
 const SPAWN := &"general/Spawn_Ground"
+
+const CROSSBOW := preload("res://assets/models/monsters/Skeleton_Crossbow.gltf")
 
 ## Ein Pfeil oder Bolzen ist eingeschlagen.
 signal impact
@@ -173,7 +175,8 @@ func spawn(slot: int, monster_id := "") -> void:
 	var skeleton := _skeleton(model)
 	_face_camera(root, SLOTS[slot])
 	_arm(model)
-	var anim := RigAnimations.attach_player(model, {"general": RigAnimations.general()})
+	var anim := RigAnimations.attach_player(model, {"general": RigAnimations.general(),
+			"ranged": RigAnimations.ranged()})
 	if anim.has_animation(IDLE):
 		anim.get_animation(IDLE).loop_mode = Animation.LOOP_LINEAR
 	anim.animation_finished.connect(func(name: StringName) -> void:
@@ -226,7 +229,7 @@ func _face_camera(root: Node3D, at: Vector2) -> void:
 	root.rotation.y = atan2(to_camera.x, to_camera.y)
 
 
-## Die Armbrust in die rechte Hand (Knochen `handslot.r`).
+## Die Armbrust des Skeletons-Packs in die rechte Hand (Knochen `handslot.r`).
 func _arm(model: Node3D) -> void:
 	var skeleton := _skeleton(model)
 	if skeleton == null or skeleton.find_bone("handslot.r") < 0:
@@ -234,7 +237,10 @@ func _arm(model: Node3D) -> void:
 	var hold := BoneAttachment3D.new()
 	hold.bone_name = "handslot.r"
 	skeleton.add_child(hold)
-	hold.add_child(Crossbow.build())
+	var crossbow := CROSSBOW.instantiate() as Node3D
+	# Der Lauf liegt im Modell auf +z, in den Ranged-Posen zeigt +x des Knochens zum Ziel.
+	crossbow.rotation.y = PI / 2.0
+	hold.add_child(crossbow)
 
 
 func has_monster(slot: int) -> bool:

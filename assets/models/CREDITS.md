@@ -66,17 +66,23 @@ kommen in mehreren Kits von Quaternius genauso vor. Wer es weiß, trägt es hier
 | Datei | Quelle (URL) | Lizenz | Autor |
 | ----- | ------------ | ------ | ----- |
 | `Skeleton_Mage.glb`, `Skeleton_Minion.glb`, `Skeleton_Rogue.glb`, `Skeleton_Warrior.glb`, `skeleton_texture.png` | https://kaylousberg.itch.io/kaykit-skeletons | CC0 | Kay Lousberg |
+| `Skeleton_Crossbow.gltf`, `Skeleton_Crossbow.bin` (Free 1.1) | https://kaylousberg.itch.io/kaykit-skeletons | CC0 | Kay Lousberg |
 
 Die vier `Skeleton_*_skeleton_texture.png` stehen nicht im Pack: die `.glb` tragen ihre
 Textur eingebacken (glTF-Image `skeleton_texture`, ohne URI), und Godot zieht sie beim
 Import als Datei daneben heraus. Alle fünf PNGs sind byte-identisch (git-Blob
 `4097ba17…`, 17 037 Bytes) — dieselbe Textur, dieselbe Herkunft, dieselbe Lizenz.
 
+Die Armbrust ist ein Zubehörteil aus demselben Pack und verweist auf `skeleton_texture.png`.
+Die Textur im Pack 1.1 ist dieselbe Datei (gleicher Blob), deshalb kam keine neue dazu.
+Sie hängt im Wehrgang am Knochen `handslot.r` (`RampartStage._arm`).
+
 ## `animations/` — geteilte Rig-Animationen
 
 | Datei | Quelle (URL) | Lizenz | Autor |
 | ----- | ------------ | ------ | ----- |
 | `Rig_Medium_General.glb`, `Rig_Medium_MovementBasic.glb` | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
+| `Rig_Medium_CombatRanged.glb` (1.1) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
 
 Die Skelette werden nicht mit eigenen Animationen ausgeliefert, sondern über diese
 gemeinsame AnimationLibrary bewegt (dasselbe Rig „Medium"). Deshalb liegen die beiden

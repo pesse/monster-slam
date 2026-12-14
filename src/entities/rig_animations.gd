@@ -6,6 +6,7 @@ extends RefCounted
 
 const GENERAL := "res://assets/models/animations/Rig_Medium_General.glb"
 const MOVEMENT := "res://assets/models/animations/Rig_Medium_MovementBasic.glb"
+const RANGED := "res://assets/models/animations/Rig_Medium_CombatRanged.glb"
 
 static var _cache: Dictionary = {}
 
@@ -18,6 +19,11 @@ static func general() -> AnimationLibrary:
 ## Walking, Running, Jump …
 static func movement() -> AnimationLibrary:
 	return _library(MOVEMENT)
+
+
+## Zielen, Schießen, Nachladen: einhändig, zweihändig, Bogen, Magie.
+static func ranged() -> AnimationLibrary:
+	return _library(RANGED)
 
 
 static func _library(path: String) -> AnimationLibrary:
