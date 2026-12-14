@@ -1,0 +1,84 @@
+extends GdUnitTestSuite
+## Die ausgelieferten Fachbegriffe (ADR 0035, docs/ADDING_CONTENT.md „Fachbegriff“). Gelesen
+## wird direkt aus dem Submodule, wie in tests/sentence_data_test.gd.
+
+const TOPIC_FIELDS := ["id", "language", "book", "unit", "title", "terms"]
+const TERM_FIELDS := ["id", "term", "definition"]
+## Höchstlängen (Zeichen): Schild und Karte, siehe docs/ADDING_CONTENT.md.
+const MAX_TERM := 40
+const MAX_DEFINITION := 220
+
+var _topics: Array = []
+
+
+func before(do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	_topics = LanguageData.entries("terms")
+
+
+func _terms() -> Array:
+	var out: Array = []
+	for topic: Dictionary in _topics:
+		for term in topic.get("terms", []):
+			out.append(term)
+	return out
+
+
+func test_topics_and_terms_have_their_fields(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	for topic: Dictionary in _topics:
+		var id := str(topic.get("id", "?"))
+		for field: String in TOPIC_FIELDS:
+			assert_bool(topic.has(field)).override_failure_message(
+					"'%s': Feld %s fehlt" % [id, field]).is_true()
+		assert_str(id).starts_with("topic.%s." % topic.get("book", ""))
+	for term: Dictionary in _terms():
+		for field: String in TERM_FIELDS:
+			assert_bool(str(term.get(field, "")).is_empty()).override_failure_message(
+					"'%s': Feld %s fehlt" % [term.get("id", "?"), field]).is_false()
+
+
+func test_ids_are_unique(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	var seen := {}
+	for entry: Dictionary in _topics + _terms():
+		var id := str(entry.get("id", ""))
+		assert_bool(seen.has(id)).override_failure_message("'%s' doppelt" % id).is_false()
+		seen[id] = true
+
+
+## Weniger als vier Begriffe: in der Richtung Beschreibung → Begriff fehlen falsche Karten.
+func test_every_unit_has_four_terms(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	var counts := {}
+	for topic: Dictionary in _topics:
+		var key := "%s/%d" % [topic.get("book", ""), int(topic.get("unit", 0))]
+		counts[key] = int(counts.get(key, 0)) + Array(topic.get("terms", [])).size()
+	for key: String in counts:
+		assert_int(counts[key]).override_failure_message("%s: nur %d Begriffe" % [key, counts[key]])\
+				.is_greater_equal(TermQuiz.CHOICES)
+
+
+func test_texts_fit_plate_and_card(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	for term: Dictionary in _terms():
+		var id := str(term.get("id", "?"))
+		assert_int(str(term.get("term", "")).length()).override_failure_message(
+				"'%s': Begriff zu lang" % id).is_less_equal(MAX_TERM)
+		for text in [term.get("definition", "")] + Array(term.get("wrong_definitions", [])):
+			assert_int(str(text).length()).override_failure_message(
+					"'%s': Beschreibung zu lang: %s" % [id, text]).is_less_equal(MAX_DEFINITION)
+
+
+## Steht der Begriff wörtlich in seiner Beschreibung, ist die Frage geschenkt; eine falsche
+## Beschreibung gleich der richtigen machte zwei Karten richtig.
+func test_no_card_gives_itself_away(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	for term: Dictionary in _terms():
+		var id := str(term.get("id", "?"))
+		var definition := str(term.get("definition", "")).to_lower()
+		assert_bool(definition.contains(str(term.get("term", "")).to_lower()))\
+				.override_failure_message("'%s': Begriff steht in der Beschreibung" % id).is_false()
+		for wrong in term.get("wrong_definitions", []):
+			assert_str(str(wrong).strip_edges().to_lower()).override_failure_message(
+					"'%s': falsche Beschreibung gleich der richtigen" % id)\
+					.is_not_equal(definition.strip_edges())

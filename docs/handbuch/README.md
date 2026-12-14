@@ -46,3 +46,4 @@ als Nächstes drankommt — steht in [Kapitel 18: Wie das Spiel lernt](18-wie-da
 22. [The Rambler](22-schreib-boss.md)
 23. [Spielstand und Sicherungen](23-spielstand-und-sicherungen.md)
 24. [Erfolge](24-erfolge.md)
+25. [Der Wehrgang](25-wehrgang.md)

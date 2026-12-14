@@ -232,6 +232,108 @@ Zwei Ausnahmen gibt es, und beide hängen daran, was im **Buch** steht:
 **beiden** Richtungen angelegt werden (`relations_of` schaut nur auf `from_lexeme_id`).
 `related` ist Datenbestand ohne Aufgabe.
 
+### Fachbegriff (Wehrgang, Multiple Choice) → `data/language/terms/…json`
+
+Fachbegriffe mit ihrer Definition, gruppiert nach **Thema**. Gefragt wird im Wehrgang in
+zwei Richtungen: Das Monster trägt den Begriff und vier Definitionen stehen zur Wahl, oder
+es trägt die Definition und vier Begriffe stehen zur Wahl. Begriffe sind keine Lexeme.
+Sie zählen nicht zu den Vokabeln einer Unit und erzeugen keine Tipp-Aufgaben. Begriffe
+gibt es in jedem Buch, auch in einem Sprachbuch (z. B. Grammatikbegriffe im Latein).
+
+Eine Datei je Unit, `<sprache>_<buch>_unit<n>.json`. Sie enthält ein Array von Themen, und
+jedes Thema trägt seine Begriffe. `language`, `book` und `unit` stehen nur am Thema und
+gelten für alle seine Begriffe.
+```json
+[
+  {
+    "id": "topic.<buch>.winde",
+    "language": "de",
+    "book": "<buch>",
+    "unit": 3,
+    "title": "Winde der Erde",
+    "terms": [
+      {
+        "id": "term.<buch>.passat",
+        "term": "Passat",
+        "definition": "Beständiger Wind der Tropen, der das ganze Jahr aus östlicher Richtung zum Äquator hin weht.",
+        "wrong_definitions": [
+          "Beständiger Wind der mittleren Breiten, der das ganze Jahr aus westlicher Richtung weht.",
+          "Wind der Tropen, der mit den Jahreszeiten seine Richtung wechselt und Regenzeiten bringt.",
+          "Kalter Fallwind, der von einem Gebirge ins Tal stürzt."
+        ]
+      },
+      {
+        "id": "term.<buch>.monsun",
+        "term": "Monsun",
+        "definition": "Großräumiger Wind, der im Sommer vom Meer und im Winter vom Land her weht.",
+        "wrong_definitions": [
+          "Großräumiger Wind, der das ganze Jahr aus derselben Richtung zum Äquator weht.",
+          "Tropischer Wirbelsturm, der über warmem Meer entsteht.",
+          "Wind, der tagsüber vom Meer und nachts vom Land her weht."
+        ]
+      }
+    ]
+  }
+]
+```
+
+**Thema**
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `id` | ja | `topic.<buch>.<kürzel>`, eindeutig über alle Bücher |
+| `language` | ja | Sprache der Begriffe: `de` für ein deutschsprachiges Fach, `en`, wenn sie im Englischbuch englisch gelernt werden |
+| `book`, `unit` | ja | wie beim Lexem |
+| `title` | ja | Überschrift des Themas, wie sie im Spiel steht |
+| `terms` | ja | die Begriffe, in der Reihenfolge des Buchs |
+
+**Begriff**
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `id` | ja | `term.<buch>.<kürzel>`, eindeutig über alle Bücher |
+| `term` | ja | der Begriff, wie er auf dem Schild steht (höchstens ~40 Zeichen) |
+| `definition` | ja | die richtige Definition (höchstens ~220 Zeichen, sonst passen vier Karten nicht ins Bild) |
+| `wrong_definitions` | empfohlen | eigens geschriebene falsche Definitionen, die plausibel klingen, am besten drei. Sie werden in der Richtung Begriff → Definition gezeigt |
+| `notes` | nein | Freitext für Zweifelsfälle, das Spiel liest ihn nicht |
+
+**Falsche Antworten.** Die wichtigste Zutat sind die `wrong_definitions`: Sie prüfen, ob
+der Begriff verstanden ist, und nicht nur, ob man die Definitionen der Nachbarn
+auseinanderhalten kann. Gute falsche Definitionen klingen wie die richtige, verwechseln
+aber ein entscheidendes Merkmal (Richtung oder Jahreszeit vertauscht).
+Fehlen welche, füllt das Spiel mit den Definitionen anderer Begriffe auf, zuerst aus
+demselben Thema, dann aus der übrigen Unit.
+
+In der Richtung Definition → Begriff sind die falschen Antworten immer andere Begriffe,
+zuerst aus demselben Thema, dann aus der übrigen Unit. Dafür braucht es nichts Eigenes.
+
+Stehen mehr als drei `wrong_definitions` da, zieht das Spiel bei jeder Frage drei davon
+zufällig. Mehr sind also gut: Die Karten wechseln von Lauf zu Lauf.
+
+**Regeln** (`tests/term_data_test.gd` prüft Felder, Ids, Längen, die Mindestzahl und den
+wörtlichen Begriff in der Definition):
+- Eine Unit hat mindestens vier Begriffe, sonst fehlen in der Richtung
+  Definition → Begriff die falschen Antworten. Ein Thema darf kleiner sein.
+- Die Definition nennt den Begriff nicht wörtlich, sonst ist die Frage geschenkt.
+  Gemeinsame Wortteile (Versicherung in der Definition der Sozialversicherung) sind
+  erlaubt, solange sie die Antwort nicht verraten.
+- Keine zwei Definitionen einer Unit passen auf denselben Begriff, sonst sind zwei Karten
+  richtig.
+- Falsche Definitionen sind ungefähr so lang und so formuliert wie die richtige. Ist die
+  richtige Antwort immer die längste, erkennt man sie ohne Wissen.
+- Eine falsche Definition darf nicht doch zutreffen. Im Zweifel lieber weglassen.
+
+**Ins Spiel.** Jede Unit mit Begriffen bekommt auf ihrer Gebietskarte den Ort „Wehrgang“
+(`rampart` unter `areas` in `map.json`; ohne Punkt steht er neben dem Boss). Ein Fach ohne
+Vokabeln (z. B. `gk10`) braucht dazu:
+- einen Eintrag in `protected_books` und einen Pack `language-<buch>` mit
+  `include: "terms/<sprache>_<buch>_*.json"` in `packs.yaml` (geschützt: eigener
+  Zugangscode als GitHub-Secret im Content-Repo, in `.github/workflows/packs.yml`
+  eintragen),
+- `assets/maps/<buch>/` mit `book.webp`, je Unit `unit<n>.webp` und einer `map.json` mit
+  `naming` (`title`, `unit`, `color`), `units`, `areas.<n>.rampart` und `themes`, dazu
+  den Pack `maps-<buch>`.
+
 ### 4. Aufgaben-*Regel* → `data/task_definitions/…json`
 Beschreibt eine **Regel**, was abgefragt wird — **nicht** pro Wort, sondern einmal pro
 Aufgabentyp/Richtung. Der `WaveGenerator` kombiniert sie zur Laufzeit mit allen passenden

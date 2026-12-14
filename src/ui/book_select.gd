@@ -104,12 +104,13 @@ func _fill() -> void:
 		_books.remove_child(child)
 		child.queue_free()
 	_selected = -1
-	var tiers := FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
-			PlayerProgress.mastered_lexemes(), FortressTier.drop_of(SkillBook.bonuses()))
+	var tiers := BookMap.with_term_units(FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
+			PlayerProgress.mastered_lexemes(), FortressTier.drop_of(SkillBook.bonuses())),
+			ContentRegistry.term_books(), ContentRegistry.term_units)
 	var shelves := BookMap.book_units(tiers)
 	var wins := BossRecord.wins(UserSettings.active_profile())
 	_empty_hint.visible = shelves.is_empty()
-	var books := Array(ContentRegistry.all_books()).filter(func(b): return shelves.has(b))
+	var books := Array(ContentRegistry.shelf_books()).filter(func(b): return shelves.has(b))
 	var shelved: Array = []
 	for row: Array in shelf_rows(books, ContentRegistry.book_language):
 		shelved.append_array(row)

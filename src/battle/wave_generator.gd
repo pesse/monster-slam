@@ -800,8 +800,20 @@ func _bonus_task(definition: Dictionary, source: Dictionary, scope: Array) -> bo
 
 
 ## task_definition.difficulty (1..DIFFICULTY_MAX) auf 0..1, wie die Confidence.
-func _difficulty_norm(difficulty: int) -> float:
+static func difficulty_norm(difficulty: int) -> float:
 	return clampf(float(difficulty - 1) / float(DIFFICULTY_MAX - 1), 0.0, 1.0)
+
+
+## Faktor der Punkte auf REFERENCE_REWARD aus der Netto-Schwierigkeit `net` (t - c): schwer
+## heißt mehr Punkte (0,4- bis 1,6-fach), Gemeistertes bringt MASTERED_REWARD_FACTOR davon.
+static func reward_scale_of(net: float, speed_scale: float, mastered: bool) -> float:
+	var scale := clampf(1.0 + REWARD_SENSITIVITY * net, 0.4, 1.6) * speed_scale
+	return scale * MASTERED_REWARD_FACTOR if mastered else scale
+
+
+## Punkte einer gelösten Aufgabe ohne Wellentempo, etwa im Wehrgang (ADR 0035).
+static func reward_of(net: float, mastered: bool) -> int:
+	return maxi(1, int(round(REFERENCE_REWARD * reward_scale_of(net, 1.0, mastered))))
 
 
 func _candidate(definition: Dictionary, source: Dictionary, extra: Dictionary) -> Dictionary:
@@ -827,7 +839,7 @@ func _build_plan(candidate: Dictionary) -> Dictionary:
 		return {}
 
 	# t = Grundschwierigkeit der Aufgaben-Art (0..1), c = Confidence für diese Aufgabe (0..1).
-	var t := _difficulty_norm(int(task.get("difficulty", 1)))
+	var t := difficulty_norm(int(task.get("difficulty", 1)))
 	# Ungesehen gilt der Prior.
 	var prior := _rule_form_prior(candidate["definition"], candidate["source"])
 	if prior < 0.0:
@@ -845,11 +857,9 @@ func _build_plan(candidate: Dictionary) -> Dictionary:
 	var speed := REFERENCE_SPEED * clampf(1.0 - SPEED_SENSITIVITY * net, 0.7, 1.3) * speed_scale \
 			* typing_pace(chars)
 
-	# Punkte invers zum Tempo: schwer heißt mehr Punkte (0,4- bis 1,6-fach).
+	# Punkte invers zum Tempo.
 	var mastered := c >= PlayerProgress.MASTERY_CONFIDENCE
-	var reward_scale := clampf(1.0 + REWARD_SENSITIVITY * net, 0.4, 1.6) * speed_scale
-	if mastered:
-		reward_scale *= MASTERED_REWARD_FACTOR
+	var reward_scale := reward_scale_of(net, speed_scale, mastered)
 
 	# Mit der Lösung auf dem Schild (ADR 0027) ist Abtippen kein Abruf: Punkte und Erfahrung
 	# wie gemeistert, das Tempo bleibt das einer neuen Aufgabe, zum Lesen.

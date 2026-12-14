@@ -1,0 +1,62 @@
+extends Control
+## Werkbank des Wehrgangs (ADR 0035): der Kampf über den Begriffen eines Buchs, ohne Buchung.
+##   -- --book=<buch> --unit=<n>   welche Begriffe (Vorgabe: das erste Buch mit Begriffen)
+##   -- --shoot [--miss]           Bild nach reports/rampart/, mit --miss nach einem Fehlschuss
+## Der Knopf „Neu“ startet den Kampf neu.
+
+const FIGHT_SCENE := preload("res://scenes/battle/rampart_fight.tscn")
+const SHOT_DIR := "res://reports/rampart"
+## Wie lange vor der Aufnahme gewartet wird (s): Monster steigen aus dem Boden.
+const SETTLE := 2.5
+
+var _fight: Control
+
+
+func _ready() -> void:
+	(%Restart as Button).pressed.connect(_restart)
+	_restart()
+	if _has_arg("shoot"):
+		_shoot.call_deferred()
+
+
+func _restart() -> void:
+	if _fight != null:
+		_fight.queue_free()
+	_fight = FIGHT_SCENE.instantiate()
+	_fight.auto_start = false
+	_fight.book_results = false
+	add_child(_fight)
+	move_child(_fight, 0)
+	var books := ContentRegistry.term_books()
+	var book := _arg("book", books[0] if not books.is_empty() else "")
+	var units := ContentRegistry.term_units(book)
+	var unit := int(_arg("unit", str(units.front()) if not units.is_empty() else "0"))
+	_fight.begin(ContentRegistry.terms_of(book, unit))
+
+
+func _shoot() -> void:
+	await get_tree().create_timer(SETTLE).timeout
+	var name := "rampart"
+	if _has_arg("miss"):
+		var q: Dictionary = _fight.selected_question()
+		await _fight.choose(0 if int(q["answer"]) != 0 else 1)
+		name = "rampart_miss"
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var dir := ProjectSettings.globalize_path(SHOT_DIR)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := "%s/%s.png" % [dir, name]
+	get_viewport().get_texture().get_image().save_png(path)
+	print("rampart_lab: ", path)
+	get_tree().quit()
+
+
+func _has_arg(name: String) -> bool:
+	return OS.get_cmdline_user_args().has("--" + name)
+
+
+func _arg(name: String, fallback: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name):
+			return a.substr(name.length() + 3)
+	return fallback

@@ -24,6 +24,7 @@ const LANGUAGE_CATEGORIES: Array[String] = [
 	"sentences",
 	"sentence_lexemes",
 	"writing",
+	"terms",
 ]
 
 ## Obergrenze der `difficulty`-Skala von Aufgaben und Sätzen (1..DIFFICULTY_MAX).
@@ -49,6 +50,9 @@ var sentence_lexemes: Dictionary = {}
 ## Schreibaufgaben für den Schreib-Boss (docs/adr/0023-schreib-boss.md): je Aufgabe eine
 ## Vorlage mit Kernpunkten, Ablage wie die Sätze je Unit (`writing/en_<band>_unit<n>.json`).
 var writing: Dictionary = {}
+## Fachbegriffe für den Wehrgang (ADR 0035): Themen je Unit, jedes mit seinen `terms`.
+## Gelesen wird über `terms_of`, nicht direkt.
+var terms: Dictionary = {}
 var task_definitions: Dictionary = {}
 var monster_task_rules: Dictionary = {}
 var monsters: Dictionary = {}
@@ -101,6 +105,7 @@ func _ready() -> void:
 		"sentences": sentences,
 		"sentence_lexemes": sentence_lexemes,
 		"writing": writing,
+		"terms": terms,
 		"task_definitions": task_definitions,
 		"monster_task_rules": monster_task_rules,
 		"monsters": monsters,
@@ -462,12 +467,69 @@ func book_label(book: String) -> String:
 	return name if num.is_empty() else "%s %s" % [name, num]
 
 
-## Die Sprache eines Buchs (die seines ersten Lexems), "" für ein unbekanntes Buch.
+## Die Sprache eines Buchs (die seines ersten Lexems, ohne Lexeme die seiner Begriffe), ""
+## für ein unbekanntes Buch.
 func book_language(book: String) -> String:
 	for entry in lexemes.values():
 		if str(entry.get("book", "")) == book:
 			return Lexeme.language(entry)
+	for topic in terms.values():
+		if str(topic.get("book", "")) == book:
+			return str(topic.get("language", ""))
 	return ""
+
+
+## Die Begriffe einer Unit (ADR 0035) in Buchreihenfolge, Themen nach Id. Jeder Begriff trägt
+## dazu `topic` (Id), `topic_title`, `book`, `unit` und `language` seines Themas.
+func terms_of(book: String, unit: int) -> Array:
+	var topics: Array = terms.values().filter(func(t: Dictionary) -> bool:
+		return str(t.get("book", "")) == book and int(t.get("unit", 0)) == unit)
+	topics.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
+	var out: Array = []
+	for topic: Dictionary in topics:
+		for term in topic.get("terms", []):
+			if not term is Dictionary or str(term.get("id", "")).is_empty():
+				continue
+			var entry: Dictionary = (term as Dictionary).duplicate(true)
+			entry["topic"] = str(topic["id"])
+			entry["topic_title"] = str(topic.get("title", ""))
+			entry["book"] = book
+			entry["unit"] = unit
+			entry["language"] = str(topic.get("language", ""))
+			out.append(entry)
+	return out
+
+
+## Die Units eines Buchs, die Begriffe haben, aufsteigend.
+func term_units(book: String) -> Array:
+	var seen := {}
+	for topic in terms.values():
+		if str(topic.get("book", "")) == book and topic.has("unit"):
+			seen[int(topic["unit"])] = true
+	var out: Array = seen.keys()
+	out.sort()
+	return out
+
+
+## Die Bücher mit Begriffen, alphabetisch; ein Fach ohne Vokabeln steht nur hier.
+func term_books() -> PackedStringArray:
+	var seen := {}
+	for topic in terms.values():
+		var book := str(topic.get("book", ""))
+		if not book.is_empty():
+			seen[book] = true
+	var out := PackedStringArray(seen.keys())
+	out.sort()
+	return out
+
+
+## Alle Bücher für Regal und Karte: die mit Vokabeln, dahinter die Fächer nur mit Begriffen.
+func shelf_books() -> PackedStringArray:
+	var out := all_books()
+	for book in term_books():
+		if not book in out:
+			out.append(book)
+	return out
 
 
 func units_for(book: String) -> Array:

@@ -55,6 +55,8 @@ aktuelle Stand steigen um denselben Betrag.
    - **Teil 1 bis Teil 4** – die Unit in vier Stücken, in der Reihenfolge des Buchs.
    - **Gesamt (★)** – alle Wörter der Unit zusammen.
    - **Boss (💀)** – der Satzmeister mit Sätzen aus dieser Unit ([Kapitel 20](20-bosskampf.md)).
+   - **Wehrgang (🏹)** – Fachbegriffe ohne Zeitdruck, nur wo die Unit welche hat
+     ([Kapitel 25](25-wehrgang.md)).
 
    Hat eine Unit wenige Wörter, gibt es weniger Teile; bei nur einem Teil fehlt „Gesamt“.
    Im Lateinbuch hat jede Unit sechs Teile, einen je Lektion. Eine Lektion, deren Wörter

@@ -135,9 +135,9 @@ func _ready() -> void:
 	_outline_toggle.toggled.connect(func(on: bool): _canvas.ambience_layer().show_outline = on)
 	for kind in KIND_LABELS:
 		_kind_select.add_item(KIND_LABELS[kind])
-	for book in ContentRegistry.all_books():
+	for book in ContentRegistry.shelf_books():
 		_book_select.add_item(book)
-	var wanted := Array(ContentRegistry.all_books()).find(_arg("book"))
+	var wanted := Array(ContentRegistry.shelf_books()).find(_arg("book"))
 	if wanted >= 0:
 		_book_select.select(wanted)
 	_load_book()
@@ -166,6 +166,16 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Die Units des Buchs, auch die nur mit Begriffen.
+func _content_units() -> Array:
+	var out: Array = ContentRegistry.units_for(_book()).map(func(u): return int(u))
+	for unit in ContentRegistry.term_units(_book()):
+		if not int(unit) in out:
+			out.append(int(unit))
+	out.sort()
+	return out
+
+
 func _book() -> String:
 	return _book_select.get_item_text(_book_select.selected) if _book_select.selected >= 0 else ""
 
@@ -181,7 +191,7 @@ func _load_book() -> void:
 
 ## Die Units mit Inhalt oder mit Gebietsbild.
 func _map_units() -> Array:
-	var units: Array = ContentRegistry.units_for(_book()).map(func(u): return int(u))
+	var units: Array = _content_units()
 	for key in MapLayout.unit_points(_content):
 		if str(key).is_valid_int() and not int(key) in units \
 				and MapLayout.unit_texture(_book(), int(key)) != null:
@@ -194,8 +204,8 @@ func _pick_map() -> void:
 	_unit = _map_select.get_selected_id() if _map_select.selected >= 0 else 0
 	_point_select.clear()
 	if _unit == 0:
-		for unit in ContentRegistry.units_for(_book()):
-			_point_select.add_item(str(int(unit)))
+		for unit in _content_units():
+			_point_select.add_item(str(unit))
 	else:
 		for level in AreaMap.levels_of(_book(), _unit, _content):
 			_point_select.add_item(str(level["key"]))

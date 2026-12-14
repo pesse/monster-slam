@@ -1,0 +1,400 @@
+extends Control
+## Der Wehrgang (scenes/battle/rampart_fight.tscn, ADR 0035): Fachbegriffe als Multiple
+## Choice ohne Zeitdruck. Wellen aus TermQuiz.pick_wave; gebucht wird nur der erste Versuch
+## je Monster. Eine falsche Karte kostet die Mauer MISS_DAMAGE, das Monster bleibt stehen.
+## Tasten: 1–4 wählen eine Karte, ←/→ und Tab wechseln das Monster, Esc führt hinaus.
+
+## Monster je Welle; höchstens so viele, wie die Bühne Plätze hat.
+const WAVE_SIZE := 5
+const MAX_WAVES := 6
+## Lebenspunkte der Mauer und was ein Bolzen nimmt.
+const WALL_HP := 100
+const MISS_DAMAGE := 10
+const ASK_TERM := "Was bedeutet dieser Begriff?"
+const ASK_DEFINITION := "Welcher Begriff passt zu dieser Beschreibung?"
+const DEFINITION_PLATE := "Beschreibung …"
+const EMPTY_TEXT := "Diese Unit hat keine Fachbegriffe."
+const LOST_TITLE := "Die Mauer ist gefallen"
+const DONE_TITLE := "Alle Begriffe geschafft"
+const WAVE_TITLE := "Welle geschafft"
+
+## Die Vorlage für ein Schild über einem Monster.
+@export var plate_scene: PackedScene
+
+## Ob der Kampf beim Einhängen aus RunRequest startet; aus für Tests, die `begin` rufen.
+## Vor dem Einhängen setzen.
+var auto_start := true
+## Ob Antworten in PlayerProgress, Punkte in PlayerLevel und Gold ins Wallet gehen; aus für
+## Tests. Vor dem Einhängen setzen.
+var book_results := true
+## Was gebucht wurde: [{ learnable_id, correct }], für Tests.
+var booked: Array = []
+
+var hp := WALL_HP
+var wave := 0
+## Platz -> { question, tried: bool, locked: Array[int] }
+var _slots: Dictionary = {}
+var _selected := -1
+var _terms: Array = []
+var _pool: Array = []
+var _used: Dictionary = {}
+var _rng := RandomNumberGenerator.new()
+## Ein Schuss fliegt; solange zählt keine Karte.
+var _busy := false
+var _over := false
+var _wave_score := 0
+var _wave_correct := 0
+var _wave_missed := 0
+var _saved_on_exit := false
+var _plates: Dictionary = {}
+var _warming := false
+
+@onready var _stage: RampartStage = %Stage
+@onready var _scene_zoom: SceneZoom = $SceneZoom
+@onready var _flash: ColorRect = %Flash
+@onready var _plate_layer: Control = %Plates
+@onready var _back_button: Button = %BackButton
+@onready var _hp_label: Label = %HpLabel
+@onready var _hp_bar: ProgressBar = %HpBar
+@onready var _wave_label: Label = %WaveLabel
+@onready var _prompt_bubble: SpeechBubble = %PromptBubble
+@onready var _prompt_hint: Label = %PromptHint
+@onready var _prompt_text: Label = %PromptText
+@onready var _answers: GridContainer = %Answers
+@onready var _wave_end: Control = %WaveEnd
+@onready var _end_title: Label = %EndTitle
+@onready var _end_summary: Label = %EndSummary
+@onready var _chest_row: Control = %ChestRow
+@onready var _chest: TreasureChest = %Chest
+@onready var _reward_line: Label = %RewardLine
+@onready var _next_button: Button = %NextButton
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_back_button.pressed.connect(_leave)
+	_next_button.pressed.connect(_on_next)
+	_chest.opened.connect(_on_chest_opened)
+	for i in _answers.get_child_count():
+		(_answers.get_child(i) as Button).pressed.connect(choose.bind(i))
+	SaveCoordinator.hold()
+	_hp_bar.max_value = WALL_HP
+	_stage.setup(BattleTheme.for_level(RunRequest.theme_level()))
+	if auto_start:
+		var level := RunRequest.level()
+		begin(ContentRegistry.terms_of(str(level.get("book", "")), int(level.get("unit", 0))))
+		_scene_zoom.hold()
+		_warming = true
+		await _stage.warm_up()
+		_warming = false
+		if not is_inside_tree():
+			return
+		_scene_zoom.reveal(func(k: float) -> void: _scale_to(lerpf(SceneZoom.FROM, 1.0, k)))
+
+
+func _exit_tree() -> void:
+	if not _saved_on_exit:
+		SaveCoordinator.discard_uncommitted()
+	SaveCoordinator.release()
+
+
+## Startet den Kampf über diesen Begriffen (wie ContentRegistry.terms_of).
+func begin(terms: Array) -> void:
+	_terms = terms
+	_pool = TermQuiz.questions(terms)
+	_used.clear()
+	hp = WALL_HP
+	wave = 0
+	_over = false
+	_render_hp()
+	if _pool.is_empty():
+		_prompt_hint.text = ""
+		_prompt_text.text = EMPTY_TEXT
+		_show_cards([])
+		return
+	_start_wave()
+
+
+func _start_wave() -> void:
+	wave += 1
+	_wave_score = 0
+	_wave_correct = 0
+	_wave_missed = 0
+	_wave_label.text = "Welle %d" % wave
+	_wave_end.visible = false
+	var picks := TermQuiz.pick_wave(_pool, _used, mini(WAVE_SIZE, RampartStage.SLOTS.size()),
+			_confidence, _rng)
+	for i in picks.size():
+		var pick: Dictionary = picks[i]
+		_used[str(pick["learnable_id"])] = true
+		var question := TermQuiz.question(pick["term"], str(pick["direction"]), _terms, _rng)
+		_slots[i] = {"question": question, "tried": false, "locked": []}
+		_stage.spawn(i)
+		_add_plate(i, question)
+	_select(_next_slot(-1, 1))
+
+
+## Die Sicherheit 0..1 einer Frage, -1 für noch nie gesehen (TermQuiz.pick_wave).
+func _confidence(learnable_id: String) -> float:
+	return PlayerProgress.confidence(learnable_id) if PlayerProgress.has_seen(learnable_id) \
+			else -1.0
+
+
+func _add_plate(slot: int, question: Dictionary) -> void:
+	var plate := plate_scene.instantiate() as PanelContainer
+	(plate.get_node("Text") as Label).text = str(question["prompt"]) \
+			if question["direction"] == TermQuiz.TERM_TO_DEF else DEFINITION_PLATE
+	plate.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed \
+				and event.button_index == MOUSE_BUTTON_LEFT:
+			_select(slot))
+	_plate_layer.add_child(plate)
+	_plates[slot] = plate
+
+
+## Die Schilder folgen den Monstern; das gewählte ist hervorgehoben.
+func _process(_delta: float) -> void:
+	for slot: int in _plates:
+		var plate: Control = _plates[slot]
+		var at := _stage.plate_point(slot)
+		plate.visible = at != Vector2.INF
+		plate.position = at - Vector2(plate.size.x * 0.5, plate.size.y)
+		plate.modulate = Color.WHITE if slot == _selected else Color(1, 1, 1, 0.7)
+		if slot == _selected and plate.visible:
+			_prompt_bubble.point_at(plate.global_position + Vector2(plate.size.x * 0.5, plate.size.y))
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_leave()
+		return
+	if _wave_end.visible or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var key := (event as InputEventKey).keycode
+	if key >= KEY_1 and key <= KEY_4:
+		choose(key - KEY_1)
+	elif key == KEY_RIGHT or (key == KEY_TAB and not event.shift_pressed):
+		_select(_next_slot(_selected, 1))
+	elif key == KEY_LEFT or (key == KEY_TAB and event.shift_pressed):
+		_select(_next_slot(_selected, -1))
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## Der nächste besetzte Platz von `from` aus in Richtung `step`, -1 wenn keiner.
+func _next_slot(from: int, step: int) -> int:
+	var count := RampartStage.SLOTS.size()
+	for i in range(1, count + 1):
+		var slot := posmod(from + step * i, count)
+		if _slots.has(slot):
+			return slot
+	return -1
+
+
+func _select(slot: int) -> void:
+	_selected = slot
+	_stage.select(slot)
+	if not _slots.has(slot):
+		_prompt_hint.text = ""
+		_prompt_text.text = ""
+		_show_cards([])
+		return
+	var entry: Dictionary = _slots[slot]
+	var question: Dictionary = entry["question"]
+	_prompt_hint.text = ASK_TERM if question["direction"] == TermQuiz.TERM_TO_DEF \
+			else ASK_DEFINITION
+	_prompt_text.text = str(question["prompt"])
+	# Eine Beschreibung ist ein Satz, kein Wort: kleiner gesetzt, damit die Blase flach bleibt.
+	_prompt_text.theme_type_variation = &"BubbleTitle" \
+			if question["direction"] == TermQuiz.TERM_TO_DEF else &"BubbleText"
+	_show_cards(question["options"], entry["locked"])
+	_prompt_bubble.pop()
+
+
+func _show_cards(options: Array, locked: Array = []) -> void:
+	for i in _answers.get_child_count():
+		var card := _answers.get_child(i) as Button
+		card.visible = i < options.size()
+		if card.visible:
+			card.text = "%d   %s" % [i + 1, options[i]]
+			card.disabled = locked.has(i)
+
+
+## Wählt Karte `index` für das gewählte Monster.
+func choose(index: int) -> void:
+	if _busy or _over or not _slots.has(_selected):
+		return
+	var slot := _selected
+	var entry: Dictionary = _slots[slot]
+	var question: Dictionary = entry["question"]
+	var options: Array = question["options"]
+	if index < 0 or index >= options.size() or (entry["locked"] as Array).has(index):
+		return
+	var correct := index == int(question["answer"])
+	if not entry["tried"]:
+		entry["tried"] = true
+		_book(question, correct)
+	if correct:
+		await _hit(slot)
+	else:
+		(entry["locked"] as Array).append(index)
+		await _miss(slot)
+
+
+## Bucht den ersten Versuch: Lernstand, Punkte und Erfahrung aus t − c.
+func _book(question: Dictionary, correct: bool) -> void:
+	var id := str(question["learnable_id"])
+	booked.append({"learnable_id": id, "correct": correct})
+	if correct:
+		_wave_correct += 1
+	else:
+		_wave_missed += 1
+	if not book_results:
+		return
+	var mastered := PlayerProgress.is_mastered(id)
+	var net := WaveGenerator.difficulty_norm(int(TermQuiz.DIFFICULTY[question["direction"]])) \
+			- PlayerProgress.confidence(id)
+	PlayerProgress.record(id, correct)
+	if correct:
+		_wave_score += WaveGenerator.reward_of(net, mastered)
+		PlayerLevel.gain(Experience.for_monster(clampf(0.5 + 0.5 * net, 0.0, 1.0), mastered))
+
+
+func _hit(slot: int) -> void:
+	_busy = true
+	_slots.erase(slot)
+	if _plates.has(slot):
+		(_plates[slot] as Control).queue_free()
+		_plates.erase(slot)
+	_select(_next_slot(slot, 1))
+	await _stage.shoot(slot)
+	_busy = false
+	if _slots.is_empty() and is_inside_tree():
+		_end_wave()
+
+
+func _miss(slot: int) -> void:
+	_busy = true
+	hp = maxi(0, hp - MISS_DAMAGE)
+	_show_cards((_slots[slot]["question"] as Dictionary)["options"], _slots[slot]["locked"])
+	await _stage.fire_back(slot)
+	if not is_inside_tree():
+		return
+	_render_hp()
+	var tw := create_tween()
+	tw.tween_property(_flash, "modulate:a", 1.0, 0.05)
+	tw.tween_property(_flash, "modulate:a", 0.0, 0.35)
+	_busy = false
+	if hp <= 0:
+		_lose()
+	else:
+		var next := _next_slot(slot, 1)
+		_select(next if next >= 0 else slot)
+
+
+func _render_hp() -> void:
+	_hp_bar.value = hp
+	_hp_label.text = "%d/%d" % [hp, WALL_HP]
+
+
+func _remaining() -> int:
+	return _pool.filter(func(q): return not _used.has(str(q["learnable_id"]))).size()
+
+
+func _end_wave() -> void:
+	var last := wave >= MAX_WAVES or _remaining() == 0
+	_over = last
+	_commit("run_end" if last else "wave_end")
+	_end_title.text = DONE_TITLE if _remaining() == 0 else WAVE_TITLE
+	_end_summary.text = "%d von %d beim ersten Versuch richtig · %d Punkte" % [
+			_wave_correct, _wave_correct + _wave_missed, _wave_score]
+	_next_button.text = "Zurück zur Karte" if last else "Nächste Welle"
+	var reward := ChestReward.for_wave(_wave_score, _wave_correct, _wave_missed)
+	var gold := int(reward["gold"])
+	_chest_row.visible = gold > 0
+	_next_button.disabled = gold > 0
+	if gold > 0:
+		_chest.present(int(reward["tier"]), gold)
+		_reward_line.text = "%s · 2 Sekunden auf die Kiste drücken" % reward["name"]
+	else:
+		var consolation := int(reward["consolation"])
+		_reward_line.text = "Keine Kiste · %d Trostgold" % consolation
+		if book_results and consolation > 0:
+			Wallet.earn(consolation)
+			_commit("chest")
+	_show_cards([])
+	_wave_end.visible = true
+
+
+func _on_chest_opened(gold: int) -> void:
+	if book_results:
+		Wallet.earn(gold, true)
+		_commit("chest")
+	_reward_line.text = "+%d Gold" % gold
+	_next_button.disabled = false
+	_next_button.grab_focus()
+
+
+func _lose() -> void:
+	_over = true
+	_commit("run_end")
+	for slot: int in _plates:
+		(_plates[slot] as Control).queue_free()
+	_plates.clear()
+	_end_title.text = LOST_TITLE
+	_end_summary.text = "Welle %d · %d Begriffe noch offen" % [wave, _remaining() + _slots.size()]
+	_chest_row.visible = false
+	_reward_line.text = ""
+	_next_button.text = "Zurück zur Karte"
+	_next_button.disabled = false
+	_show_cards([])
+	_wave_end.visible = true
+
+
+func _commit(reason: String) -> void:
+	if book_results:
+		SaveCoordinator.commit(reason)
+	_saved_on_exit = true
+
+
+func _on_next() -> void:
+	if _over:
+		_leave()
+	else:
+		_saved_on_exit = false
+		_start_wave()
+
+
+func _scale_to(factor: float) -> void:
+	pivot_offset = size * 0.5
+	scale = Vector2(factor, factor)
+
+
+func _leave() -> void:
+	if _scene_zoom.is_running() or _warming:
+		return
+	MapSelection.zoom_out = RunRequest.is_level()
+	_scene_zoom.cover(func(k: float) -> void: _scale_to(lerpf(1.0, SceneZoom.FROM, k)))
+	await _scene_zoom.finished
+	get_tree().change_scene_to_file(RunRequest.return_scene())
+
+
+## Ist der Kampf vorbei? Für Tests.
+func over() -> bool:
+	return _over
+
+
+## Wie viele Monster stehen gerade? Für Tests.
+func standing() -> int:
+	return _slots.size()
+
+
+## Die Frage des gewählten Monsters, für Tests.
+func selected_question() -> Dictionary:
+	return (_slots[_selected] as Dictionary)["question"] if _slots.has(_selected) else {}
+
+
+func is_locked(index: int) -> bool:
+	return _slots.has(_selected) and (_slots[_selected]["locked"] as Array).has(index)

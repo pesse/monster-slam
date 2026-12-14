@@ -761,6 +761,24 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   zeichnet das Spiel höchstens 60 Bilder je Sekunde (`application/run/max_fps`), sonst folgt
   es der Bildwiederholrate des Monitors (bis 240 Hz); `--fps` hebt die Grenze zum Messen auf.
 
+### Wehrgang: Fachbegriffe als Multiple Choice (ADR 0035)
+
+Fachbegriffe sind eine eigene Kategorie `terms` (Themen mit Begriffen, nicht Lexeme) und
+zählen nicht zur Festungsstufe. Jede Unit mit Begriffen hat den Kartenort `rampart`
+(`MapLevel.KIND_RAMPART`), der `scenes/battle/rampart_fight.tscn` startet.
+
+- `TermQuiz` (learning) baut die Fragen: je Begriff zwei Lernziele
+  (`term:term_to_def:<id>`, `term:def_to_term:<id>`), falsche Karten aus den
+  `wrong_definitions`, dann aus dem Thema, dann aus der Unit, und die Wellen gewichtet nach
+  1 − c ohne Zurücklegen.
+- `RampartFight` (battle) bucht nur den ersten Versuch je Monster in `PlayerProgress`;
+  Punkte und Erfahrung aus t − c (`WaveGenerator.reward_of`, `Experience.for_monster`),
+  Gold aus `ChestReward.for_wave`. Gespeichert wird an der Wellengrenze.
+- `RampartStage` zeigt nur: Mauer, Gelände im `BattleTheme` der Unit, fünf Plätze in zwei
+  Reihen, Pfeil und Bolzen. Bilder prüft `scenes/dev/rampart_lab.tscn -- --shoot [--miss]`.
+- Ein Fach ohne Vokabeln steht über `ContentRegistry.term_books`/`term_units` und
+  `BookMap.with_term_units` auf Buchwahl und Buchkarte.
+
 ## Fähigkeitsbäume: wofür die Punkte da sind
 
 Die Skillpunkte aus den Levelups werden in Bäumen ausgegeben. Der Screen hängt am

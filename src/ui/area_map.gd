@@ -1,6 +1,7 @@
 class_name AreaMap
 extends Control
-## Gebietskarte: die Level einer Unit — T1 … T4, Gesamt, Boni, Boss (ADR 0006, MapLevel).
+## Gebietskarte: die Level einer Unit — T1 … T4, Gesamt, Boni, Wehrgang, Boss (ADR 0006,
+## ADR 0035, MapLevel).
 ## Ein Klick markiert Orte (MapLevel.toggle), „Spielen“ startet die Auswahl als ein Level
 ## (MapLevel.combine, RunRequest). Der begonnene Lauf der Unit (RunSave) ist beim Öffnen
 ## markiert; Fortsetzen, Erweitern und Verwerfen regelt ADR 0020, Nachtrag „Ein Platz je Unit“.
@@ -8,6 +9,10 @@ extends Control
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
 const WRITING_SCENE := "res://scenes/battle/writing_boss.tscn"
+const RAMPART_SCENE := "res://scenes/battle/rampart_fight.tscn"
+## Wo der Wehrgang steht, wenn map.json keinen Punkt für ihn hat: so weit (Anteil des Bilds)
+## neben dem Boss.
+const RAMPART_BESIDE_BOSS := Vector2(-0.09, 0.03)
 const BossFight := preload("res://src/battle/boss_fight.gd")
 
 @onready var _canvas: MapCanvas = %Canvas
@@ -123,12 +128,12 @@ func _setup_first_person_toggle() -> void:
 	_lock_first_person(false)
 
 
-## Sperrt den Schalter, solange der Boss markiert ist: der Bosskampf hat keine Ich-Sicht.
+## Sperrt den Schalter, solange Boss oder Wehrgang markiert sind: sie haben eine eigene Sicht.
 func _lock_first_person(locked: bool) -> void:
 	var toggle := %FirstPersonToggle as Button
 	toggle.disabled = locked
 	if locked:
-		Hints.attach(toggle, "Ich-Sicht", "Im Bosskampf gibt es keine Ich-Sicht.")
+		Hints.attach(toggle, "Ich-Sicht", "Bosskampf und Wehrgang haben ihre eigene Sicht.")
 	else:
 		Hints.attach(toggle, "Ich-Sicht",
 				"Du stehst selbst auf dem Feld: WASD zum Laufen, die Maus zum Umsehen, Enter öffnet die Eingabe.")
@@ -177,11 +182,13 @@ static func content_options(language: String) -> Array:
 	return out
 
 
-## Die Wahl steht nur, wo das Level mehr als eine Art Aufgaben hat; nicht beim Boss. Gesperrt
-## ist, was das Level nicht hat (Perfekt vor seiner Lektion), „Meistern“, wenn nichts fehlt.
+## Die Wahl steht nur, wo das Level mehr als eine Art Aufgaben hat; nicht bei Boss und
+## Wehrgang. Gesperrt ist, was das Level nicht hat (Perfekt vor seiner Lektion), „Meistern“,
+## wenn nichts fehlt.
 func _show_content_pick(level: Dictionary) -> void:
 	var present := {}
-	if not level.is_empty() and str(level["kind"]) != MapLevel.KIND_BOSS:
+	if not level.is_empty() \
+			and not str(level["kind"]) in [MapLevel.KIND_BOSS, MapLevel.KIND_RAMPART]:
 		present = _content_present(level)
 	_content.visible = present.size() > 1
 	var parts: Array = WaveGenerator.content_parts(ContentRegistry.book_language(MapSelection.book))
@@ -256,7 +263,8 @@ func _fill() -> void:
 	_golem_ready = has_boss_sentences(book, unit)
 	_rambler_ready = WritingBoss.can_start_with(ApiKeys.available(), ["%s/%d" % [book, unit]])
 	var nodes := nodes_for(_levels, units, parts, wins, _golem_ready or _rambler_ready,
-			MapLayout.area_points(layout, unit), bonus_counts(ContentRegistry.bonuses_of(book, unit)))
+			MapLayout.area_points(layout, unit), bonus_counts(ContentRegistry.bonuses_of(book, unit)),
+			term_counts(ContentRegistry.terms_of(book, unit), PlayerProgress.is_mastered))
 	for node: Dictionary in nodes:
 		if bool(node.get("boss", false)):
 			node["rambler"] = _rambler_ready
@@ -300,7 +308,19 @@ static func levels_of(book: String, unit: int, layout: Dictionary) -> Array:
 		var named: Dictionary = bonus.duplicate()
 		named["title"] = BonusLevel.title(bonus, layout)
 		bonuses.append(named)
-	return MapLevel.levels_for(book, unit, part_count(book, unit, layout), bonuses)
+	return MapLevel.levels_for(book, unit, part_count(book, unit, layout), bonuses,
+			ContentRegistry.term_units(book).has(unit))
+
+
+## Gemeistert / gesamt der Begriffe einer Unit: ein Begriff sitzt, wenn beide Richtungen
+## sitzen (ADR 0035). `is_mastered` ist (learnable_id) -> bool.
+static func term_counts(terms: Array, is_mastered: Callable) -> Dictionary:
+	var done := 0
+	for term: Dictionary in terms:
+		if TermQuiz.DIRECTIONS.all(func(d): return bool(is_mastered.call(
+				TermQuiz.learnable_id(d, str(term["id"]))))):
+			done += 1
+	return {"done": done, "total": terms.size()}
 
 
 ## Stand je Bonus: Scope-Schlüssel -> { done, total } (BonusLevel.counts) aus dem Lernstand.
@@ -321,9 +341,11 @@ static func part_count(book: String, unit: int, layout: Dictionary) -> int:
 	return maxi(parts, MapLayout.area_parts(layout, unit))
 
 
-## Die Orte der Gebietskarte, einer je Level; ein Teil ohne Wörter ist gesperrt.
+## Die Orte der Gebietskarte, einer je Level; ein Teil ohne Wörter ist gesperrt. `terms` ist
+## der Stand der Begriffe (term_counts) für den Wehrgang.
 static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins: int,
-		boss_ready: bool, points: Dictionary, bonuses: Dictionary = {}) -> Array:
+		boss_ready: bool, points: Dictionary, bonuses: Dictionary = {},
+		terms: Dictionary = {}) -> Array:
 	var out: Array = []
 	for level in levels:
 		var kind := str(level["kind"])
@@ -354,6 +376,13 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 				node["wins"] = wins
 				node["medal"] = BossRecord.medal(wins)
 				node["disabled"] = not boss_ready
+			MapLevel.KIND_RAMPART:
+				node["glyph"] = "🏹"
+				node["done"] = int(terms.get("done", 0))
+				node["total"] = int(terms.get("total", 0))
+				var boss_at: Vector2 = points.get("boss", Vector2.INF)
+				if node["pos"] == Vector2.INF and boss_at != Vector2.INF:
+					node["pos"] = boss_at + RAMPART_BESIDE_BOSS
 		out.append(node)
 	return out
 
@@ -408,6 +437,11 @@ static func hint_lines(node: Dictionary) -> Dictionary:
 		return {"title": title, "body": body}
 	var done := int(node.get("done", 0))
 	var total := int(node.get("total", 0))
+	if str(node.get("kind", "")) == MapLevel.KIND_RAMPART:
+		var body := "Fachbegriffe aus %s, ohne Zeitdruck: wähle die passende Karte.\n" % unit_label
+		body += "%d von %d Begriffen gemeistert" % [done, total]
+		body += "\nAlles gemeistert ✨" if done >= total else "\nZählt nicht zur Festung."
+		return {"title": title, "body": body}
 	if str(node.get("kind", "")) == MapLevel.KIND_BONUS:
 		var body := "%d von %d Aufgaben gemeistert" % [done, total]
 		body += "\nAlles gemeistert ✨" if done >= total else "\nZählt nicht zur Festung."
@@ -469,8 +503,9 @@ func _select(keys: Array) -> void:
 	_canvas.set_selected(keys)
 	var level := MapLevel.combine(_levels, keys)
 	var boss := not level.is_empty() and str(level["kind"]) == MapLevel.KIND_BOSS
+	var rampart := not level.is_empty() and str(level["kind"]) == MapLevel.KIND_RAMPART
 	_play.disabled = level.is_empty() or (boss and not (_golem_ready or _rambler_ready))
-	_lock_first_person(boss)
+	_lock_first_person(boss or rampart)
 	_show_examples_toggle(level)
 	_show_content_pick(level)
 	var nothing := _content_empty()
@@ -479,7 +514,8 @@ func _select(keys: Array) -> void:
 	_play.text = "Fortsetzen" if resumes else "Spielen"
 	_discard_run.visible = resumes
 	var note := ""
-	if (boss or not RunSave.keeps(level)) and not level.is_empty() and not _saved.is_empty():
+	if (boss or rampart or not RunSave.keeps(level)) and not level.is_empty() \
+			and not _saved.is_empty():
 		note = "Dein begonnener Lauf (%s) bleibt liegen." % saved_label(_saved)
 	elif not _saved.is_empty() and not resumes:
 		note = "Begonnener Lauf: %s" % saved_label(_saved)
@@ -582,6 +618,8 @@ func _start() -> void:
 		return
 	if str(level["kind"]) == MapLevel.KIND_BOSS:
 		_ask_boss(level)
+	elif str(level["kind"]) == MapLevel.KIND_RAMPART:
+		_launch(level, {}, RAMPART_SCENE)
 	elif not RunSave.keeps(level):
 		_launch(level)
 	elif _resumes(_selected):

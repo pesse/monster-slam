@@ -1,0 +1,26 @@
+{
+	"naming": {
+		"title": "Gemeinschaftskunde 10",
+		"color": "#3f7fb5",
+		"unit": "Kapitel"
+	},
+	"units": {
+		"1": {
+			"x": 0.3,
+			"y": 0.28
+		}
+	},
+	"areas": {
+		"1": {
+			"rampart": {
+				"x": 0.47,
+				"y": 0.58
+			}
+		}
+	},
+	"themes": {
+		"1": {
+			"default": "spring_grove"
+		}
+	}
+}

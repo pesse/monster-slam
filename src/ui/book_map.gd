@@ -23,7 +23,7 @@ func _ready() -> void:
 	_canvas.node_radius = MapCanvas.AREA_NODE_RADIUS
 	_canvas.hover_radius = MapCanvas.NODE_RADIUS
 	_canvas.show_captions = false
-	var books := ContentRegistry.all_books()
+	var books := ContentRegistry.shelf_books()
 	if not MapSelection.book in books and not books.is_empty():
 		MapSelection.book = books[0]
 	_title.text = ContentRegistry.book_label(MapSelection.book)
@@ -107,8 +107,9 @@ func _back_to_shelf() -> void:
 func _fill() -> void:
 	var book := MapSelection.book
 	var book_name := ContentRegistry.book_label(book)
-	var tiers := FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
-			PlayerProgress.mastered_lexemes(), FortressTier.drop_of(SkillBook.bonuses()))
+	var tiers := with_term_units(FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
+			PlayerProgress.mastered_lexemes(), FortressTier.drop_of(SkillBook.bonuses())),
+			ContentRegistry.term_books(), ContentRegistry.term_units)
 	var units: Array = book_units(tiers).get(book, [])
 	_empty_hint.visible = units.is_empty()
 	var layout := MapLayout.data(book)
@@ -120,6 +121,20 @@ func _fill() -> void:
 	MapLayout.preload_unit_textures(book, nodes.map(func(n): return int(n["unit"])))
 	_canvas.setup(MapLayout.book_texture(book), nodes, MapLayout.book_path(layout),
 			hint_lines.bind(book_name))
+
+
+## Nimmt die Units mit Begriffen, aber ohne Wörter (ADR 0035) zu FortressTier.unit_tiers
+## dazu, ohne Stufe: ein Fach ohne Vokabeln steht sonst nicht auf der Karte. `term_units`
+## ist (book) -> Units, wie ContentRegistry.term_units.
+static func with_term_units(tiers: Dictionary, books: PackedStringArray,
+		term_units: Callable) -> Dictionary:
+	var out := tiers.duplicate()
+	for book in books:
+		for unit in term_units.call(book):
+			var key := "%s/%d" % [book, int(unit)]
+			if not out.has(key):
+				out[key] = {"book": book, "unit": int(unit), "done": 0, "total": 0, "tier": 0}
+	return out
 
 
 ## Ordnet den Stand aus FortressTier.unit_tiers nach Büchern: book -> Units nach Nummer,

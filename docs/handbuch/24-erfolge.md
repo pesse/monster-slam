@@ -54,4 +54,4 @@ offenen: Ihr Bild ist grau, und ein Balken zeigt, wie weit du schon bist, zum Be
 
 ---
 
-← [23. Spielstand und Sicherungen](23-spielstand-und-sicherungen.md) · [Inhalt](README.md)
+← [23. Spielstand und Sicherungen](23-spielstand-und-sicherungen.md) · [Inhalt](README.md) · [25. Der Wehrgang](25-wehrgang.md) →

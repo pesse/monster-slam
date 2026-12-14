@@ -71,6 +71,7 @@ CATEGORIES = {
     "sentences",
     "sentence_lexemes",
     "writing",
+    "terms",
     "task_definitions",
     "monster_task_rules",
     "monsters",
@@ -247,13 +248,13 @@ def check_no_protected_books(cfg: dict, base: Path, pack_id: str, files: list[st
 
     Die Pfadregeln entscheiden ueber Dateien; diese Pruefung sieht in die Dateien hinein.
     Sie faengt den Fall ab, in dem Lehrbuchmaterial in eine Datei rutscht, die ein offener
-    Pack einsammelt — buchgebundene Lexeme tragen immer ein `book`.
+    Pack einsammelt — buchgebundene Lexeme und Begriffs-Themen tragen immer ein `book`.
     """
     protected = set(cfg.get("protected_books", []))
     if not protected:
         return
     for rel in files:
-        if not rel.startswith("lexemes/"):
+        if not rel.startswith(("lexemes/", "terms/")):
             continue
         data = json.loads((base / rel).read_text(encoding="utf-8"))
         for entry in data if isinstance(data, list) else [data]:

@@ -106,3 +106,16 @@ func test_a_single_mark_plays_its_own_level() -> void:
 	assert_array(boss["scope"]).is_equal(["b/1"])
 	assert_array(boss["keys"]).is_equal(["boss"])
 	assert_dict(MapLevel.combine(levels, [])).is_empty()
+
+
+## Der Wehrgang (ADR 0035) steht vor dem Boss, allein, und eine Unit nur mit Begriffen hat
+## nur ihn.
+func test_terms_add_the_rampart_before_the_boss() -> void:
+	var levels := MapLevel.levels_for("gk10", 1, 2, [], true)
+	assert_array(_keys(levels)).is_equal(["t1", "t2", "all", "rampart", "boss"])
+	assert_str(levels[3]["kind"]).is_equal(MapLevel.KIND_RAMPART)
+	assert_array(levels[3]["scope"]).is_equal(["gk10/1"])
+
+
+func test_terms_only_give_just_the_rampart() -> void:
+	assert_array(_keys(MapLevel.levels_for("gk10", 1, 0, [], true))).is_equal(["rampart"])

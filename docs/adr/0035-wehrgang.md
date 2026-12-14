@@ -1,0 +1,62 @@
+# ADR 0035 — Wehrgang: Fachbegriffe als Multiple Choice
+
+Status: **Angenommen** · Datum: 2026-12-13
+
+## Kontext
+
+Manche Inhalte sind keine Vokabeln, sondern Fachbegriffe mit einer Definition, etwa aus
+Sozialkunde („Solidaritätsprinzip“) oder Grammatikbegriffe im Sprachbuch. Eine Definition
+lässt sich nicht abtippen, und Zeitdruck hilft beim Verstehen nicht. Gefragt ist
+Wiedererkennen: Welche Definition gehört zu welchem Begriff?
+
+## Entscheidung
+
+1. **Eigene Kategorie `terms`.** Eine Datei je Unit enthält Themen, jedes Thema seine
+   Begriffe (Format: `docs/ADDING_CONTENT.md`, „Fachbegriff“). Begriffe sind keine Lexeme:
+   Sie erzeugen keine Tipp-Aufgaben und zählen nicht zur Festungsstufe der Unit. Sie liegen
+   wie alle Sprachdaten im Submodule und in den Packs. Ein Pack, der Begriffe trägt, hebt
+   sein `min_app_version` auf die App, die `terms/` kennt: Ein älterer Installer verwirft
+   die unbekannte Kategorie.
+2. **Zwei Aufgaben je Begriff:** `term:term_to_def:<id>` (Begriff am Monster, vier
+   Definitionen zur Wahl) und `term:def_to_term:<id>` (Definition am Monster, vier Begriffe
+   zur Wahl). Lernstand und Fälligkeit gehen durch `PlayerProgress.record` wie jede
+   Aufgabe, ohne eigene Regel.
+3. **Falsche Antworten.** Begriff → Definition nimmt zuerst die `wrong_definitions` des
+   Begriffs, dann die Definitionen anderer Begriffe desselben Themas, dann der übrigen
+   Unit. Definition → Begriff nimmt andere Begriffe in derselben Reihenfolge. Die vier
+   Karten werden einmal gemischt und bleiben am Monster, bis es fällt (`TermQuiz`).
+4. **Nur der erste Versuch zählt.** Eine falsche Wahl: Das Monster schießt mit der Armbrust,
+   die Burg verliert `MISS_DAMAGE`, und das Monster bleibt stehen. Die gewählte Karte ist
+   danach gesperrt, die Lösung wird nicht verraten. Der Spieler kann es später erneut
+   anwählen. Verbucht wird nur der erste Versuch je Monster: Ein Treffer beim zweiten
+   Anlauf erledigt das Monster, zählt für den Lernstand aber nichts. Sonst ließe sich
+   Meisterung erraten.
+5. **Wellen ohne Zeitdruck.** Eine Welle stellt bis zu `WAVE_SIZE` Monster auf, nie zwei zu
+   demselben Begriff (die eine Frage verriete die andere). Gewählt wird nach Bedarf wie im
+   Wellenkampf (ADR 0018): Gewicht 1 − c, mindestens 0,05, ein neuer Begriff 1, ohne
+   Zurücklegen im Lauf. Der Lauf endet, wenn jede Frage seines Pools einmal dran war,
+   spätestens nach `MAX_WAVES` Wellen, oder wenn die Burg fällt.
+6. **Ein Maß.** Punkte und Erfahrung je Treffer kommen aus `t - c` wie im Wellenkampf
+   (`WaveGenerator.reward_of`, `Experience.for_monster`); `t` ist die Grundschwierigkeit
+   der Richtung (`TermQuiz.DIFFICULTY`). Am Ende jeder Welle gibt es die Schatzkiste aus
+   `ChestReward.for_wave`, Fehlwürfe zählen dort als durchgelassen. Der Schaden eines
+   Fehlschusses ist fest: Er misst keine Schwierigkeit.
+7. **Ein Ort auf der Karte.** Jede Unit mit Begriffen bekommt den Ort `rampart`
+   (`MapLevel.KIND_RAMPART`). Er steht allein wie der Boss, wird nicht gerastet und hat
+   keine Zauber. Hat `map.json` keinen Punkt dafür, steht er neben dem Boss. Eine Unit nur
+   mit Begriffen (ein Fach ohne Vokabeln) hat nur diesen Ort.
+8. **Gespeichert wird an der Wellengrenze** (ADR 0024) wie im Wellenkampf.
+
+## Folgen
+
+- Spur, Sitzungslog, Erfolge und die Feier beim Meistern hören den Wehrgang noch nicht:
+  Er sendet keine Signale des Wellenkampfs. Kommt das dazu, bekommt der EventBus eigene
+  Signale und `TraceSanitizer` die Felder.
+- Die Statistik mit Sprachfilter zählt die Begriffe nicht mit
+  (`Lexeme.language_of_learnable` kennt sie nicht); ohne Filter sind sie dabei.
+- Ein Fach ohne Vokabeln braucht für die Buchwahl eine Karte (`assets/maps/<buch>/`) mit
+  `naming.title` und einen eigenen geschützten Pack; das erste ist `gk10`
+  (Gemeinschaftskunde 10). Buchwahl und Buchkarte nehmen seine Units über
+  `BookMap.with_term_units` dazu, ohne Stufe.
+- Die Ansicht von der Zinne ist fest: kein Umsehen, keine Ich-Sicht-Fähigkeiten. Fünf
+  Plätze in zwei Reihen tragen die Schilder auf Lücke.

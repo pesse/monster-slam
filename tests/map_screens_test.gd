@@ -1197,7 +1197,7 @@ func test_the_library_fills_the_tower_and_takes_no_book_out() -> void:
 	screen.enter()
 	await get_tree().process_frame
 	var books := backdrop.library_books()
-	assert_int(books.get_child_count()).is_equal(ContentRegistry.all_books().size())
+	assert_int(books.get_child_count()).is_equal(ContentRegistry.shelf_books().size())
 	for book: Book3D in books.get_children():
 		assert_bool(book.selected).is_false()
 	remove_child(screen)

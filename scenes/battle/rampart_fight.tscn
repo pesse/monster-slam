@@ -1,0 +1,259 @@
+[gd_scene format=3 uid="uid://iwdugumat78l"]
+
+[ext_resource type="Script" uid="uid://camndw0ux4gp4" path="res://src/battle/rampart_fight.gd" id="1_fight"]
+[ext_resource type="PackedScene" uid="uid://de7qljnrowsv0" path="res://scenes/battle/rampart_stage.tscn" id="2_stage"]
+[ext_resource type="Script" uid="uid://dkphjuyqlpubu" path="res://src/ui/speech_bubble.gd" id="3_bubble"]
+[ext_resource type="PackedScene" uid="uid://bov6uw7f5ifgt" path="res://scenes/ui/treasure_chest.tscn" id="4_chest"]
+[ext_resource type="PackedScene" uid="uid://dcyppdu6alcv4" path="res://scenes/battle/rampart_plate.tscn" id="5_plate"]
+[ext_resource type="PackedScene" uid="uid://cw22emvppdi21" path="res://scenes/ui/scene_zoom.tscn" id="20_zoom"]
+
+[node name="RampartFight" type="Control" unique_id=1328366243]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_fight")
+plate_scene = ExtResource("5_plate")
+
+[node name="Stage" parent="." unique_id=1498681950 instance=ExtResource("2_stage")]
+unique_name_in_owner = true
+
+[node name="Flash" type="ColorRect" parent="." unique_id=1146729185]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9, 0.15, 0.1, 0.35)
+
+[node name="Plates" type="Control" parent="." unique_id=2010500389]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=2046771848]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenMargin"
+
+[node name="Root" type="VBoxContainer" parent="Margin" unique_id=1071761398]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Header" type="HBoxContainer" parent="Margin/Root" unique_id=1699330534]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionStack"
+
+[node name="BackButton" type="Button" parent="Margin/Root/Header" unique_id=990450676]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"WindowButton"
+text = "← Zurück"
+
+[node name="LeftSpace" type="Control" parent="Margin/Root/Header" unique_id=1078505299]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WallPlate" type="PanelContainer" parent="Margin/Root/Header" unique_id=637657346]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_type_variation = &"HudPanel"
+
+[node name="WallStack" type="VBoxContainer" parent="Margin/Root/Header/WallPlate" unique_id=2037004199]
+layout_mode = 2
+theme_type_variation = &"Tight"
+
+[node name="WallTop" type="HBoxContainer" parent="Margin/Root/Header/WallPlate/WallStack" unique_id=651920067]
+layout_mode = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="WallName" type="Label" parent="Margin/Root/Header/WallPlate/WallStack/WallTop" unique_id=489307721]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionTitle"
+text = "Wehrgang"
+
+[node name="HpLabel" type="Label" parent="Margin/Root/Header/WallPlate/WallStack/WallTop" unique_id=664027886]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionTitle"
+text = "100/100"
+
+[node name="HpBar" type="ProgressBar" parent="Margin/Root/Header/WallPlate/WallStack" unique_id=126784036]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_type_variation = &"BossHp"
+value = 100.0
+show_percentage = false
+
+[node name="RightSpace" type="Control" parent="Margin/Root/Header" unique_id=173812079]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WavePlate" type="PanelContainer" parent="Margin/Root/Header" unique_id=816597010]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"HudPanel"
+
+[node name="WaveLabel" type="Label" parent="Margin/Root/Header/WavePlate" unique_id=92568647]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionTitle"
+text = "Welle 1"
+horizontal_alignment = 1
+
+[node name="Middle" type="Control" parent="Margin/Root" unique_id=973651619]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PromptBubble" type="PanelContainer" parent="Margin/Root" unique_id=870376650]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(880, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BossBubble"
+script = ExtResource("3_bubble")
+
+[node name="PromptStack" type="VBoxContainer" parent="Margin/Root/PromptBubble" unique_id=1377618253]
+layout_mode = 2
+theme_type_variation = &"Tight"
+
+[node name="PromptHint" type="Label" parent="Margin/Root/PromptBubble/PromptStack" unique_id=1671062384]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(840, 0)
+layout_mode = 2
+theme_type_variation = &"BubbleAccent"
+text = "Was bedeutet …"
+autowrap_mode = 3
+
+[node name="PromptText" type="Label" parent="Margin/Root/PromptBubble/PromptStack" unique_id=541019479]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(840, 0)
+layout_mode = 2
+theme_type_variation = &"BubbleTitle"
+text = "—"
+autowrap_mode = 3
+
+[node name="Answers" type="GridContainer" parent="Margin/Root" unique_id=250572095]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionStack"
+columns = 2
+
+[node name="Answer1" type="Button" parent="Margin/Root/Answers" unique_id=2022882789]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"IntroCard"
+autowrap_mode = 3
+
+[node name="Answer2" type="Button" parent="Margin/Root/Answers" unique_id=2066965155]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"IntroCard"
+autowrap_mode = 3
+
+[node name="Answer3" type="Button" parent="Margin/Root/Answers" unique_id=905723350]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"IntroCard"
+autowrap_mode = 3
+
+[node name="Answer4" type="Button" parent="Margin/Root/Answers" unique_id=2072114684]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"IntroCard"
+autowrap_mode = 3
+
+[node name="WaveEnd" type="CenterContainer" parent="." unique_id=2136087259]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="WaveEnd" unique_id=1930869645]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_type_variation = &"GameCard"
+
+[node name="Stack" type="VBoxContainer" parent="WaveEnd/Card" unique_id=1259291062]
+layout_mode = 2
+theme_type_variation = &"SectionStack"
+
+[node name="EndTitle" type="Label" parent="WaveEnd/Card/Stack" unique_id=1229820417]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatHeadline"
+text = "Welle geschafft"
+horizontal_alignment = 1
+
+[node name="EndSummary" type="Label" parent="WaveEnd/Card/Stack" unique_id=1317803587]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"StatSubline"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ChestRow" type="CenterContainer" parent="WaveEnd/Card/Stack" unique_id=1253502155]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Chest" parent="WaveEnd/Card/Stack/ChestRow" unique_id=959917803 instance=ExtResource("4_chest")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RewardLine" type="Label" parent="WaveEnd/Card/Stack" unique_id=1650892363]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"StatGoldNote"
+text = "2 Sekunden auf die Kiste drücken"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="WaveEnd/Card/Stack" unique_id=750233168]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"ActionButton"
+text = "Nächste Welle"
+
+[node name="SceneZoom" parent="." unique_id=908425469 instance=ExtResource("20_zoom")]

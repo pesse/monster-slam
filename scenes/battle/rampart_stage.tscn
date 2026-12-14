@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://de7qljnrowsv0"]
+
+[ext_resource type="Script" uid="uid://6xc563w87mpd" path="res://src/battle/rampart_stage.gd" id="1_stage"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.55, 0.7, 0.85, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.62, 0.7, 1)
+ambient_light_energy = 0.8
+glow_enabled = true
+glow_intensity = 0.6
+
+[sub_resource type="StandardMaterial3D" id="RingMat"]
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.3, 1)
+
+[sub_resource type="TorusMesh" id="RingMesh"]
+inner_radius = 0.75
+outer_radius = 0.95
+rings = 32
+ring_segments = 6
+
+[node name="RampartStage" type="Node3D" unique_id=2135403531]
+script = ExtResource("1_stage")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=995740735]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=451283410]
+transform = Transform3D(0.94, -0.26, 0.22, 0, 0.64, 0.77, -0.34, -0.72, 0.61, 0, 12, 0)
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="." unique_id=838972722]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.866, 0.5, 0, -0.5, 0.866, 0, 7.9, -0.4)
+current = true
+fov = 62.0
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1770744731]
+unique_name_in_owner = true
+
+[node name="Wall" type="Node3D" parent="." unique_id=776895382]
+unique_name_in_owner = true
+
+[node name="Decor" type="Node3D" parent="." unique_id=1400820787]
+unique_name_in_owner = true
+
+[node name="Monsters" type="Node3D" parent="." unique_id=1105782687]
+unique_name_in_owner = true
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=1756896333]
+unique_name_in_owner = true
+material_override = SubResource("RingMat")
+mesh = SubResource("RingMesh")

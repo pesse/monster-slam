@@ -1,6 +1,7 @@
 class_name MapLevel
 extends RefCounted
-## Die Level einer Unit auf der Gebietskarte (ADR 0006): T1 … Tn → Gesamt → Bonus → Boss.
+## Die Level einer Unit auf der Gebietskarte (ADR 0006): T1 … Tn → Gesamt → Bonus → Wehrgang
+## (ADR 0035) → Boss.
 ## Die Teilzahl (AreaMap.part_count) kommt als Argument; bei nur einem Teil entfällt Gesamt.
 ## Je Bonus der Unit gibt es ein eigenes Level (ADR 0012). Nichts wird gespeichert; die Stufe
 ## eines Levels kommt aus FortressTier.part_tiers / unit_tiers.
@@ -9,18 +10,26 @@ const KIND_PART := "part"
 const KIND_ALL := "all"
 const KIND_BOSS := "boss"
 const KIND_BONUS := "bonus"
+## Der Wehrgang: Fachbegriffe als Multiple Choice (ADR 0035).
+const KIND_RAMPART := "rampart"
 
 
 ## Die Level einer Unit in Spielreihenfolge: [{ key, kind, book, unit, part, scope, label }].
 ## `key` ist der Punkt in assets/maps/<book>/map.json („t1“, „all“, „boss“,
-## „bonus/5/la_perfect“), `scope` hat die Form von ContentRegistry.lexemes_scoped, `label`
-## kommt aus BookNaming. `bonuses` sind die Boni der Unit (ContentRegistry.bonuses_of) mit
-## `title`; ein Bonus-Level trägt dazu `bonus`, den Scope-Schlüssel des Bonus.
-static func levels_for(book: String, unit: int, part_count: int, bonuses: Array = []) -> Array:
+## „bonus/5/la_perfect“, „rampart“), `scope` hat die Form von ContentRegistry.lexemes_scoped,
+## `label` kommt aus BookNaming. `bonuses` sind die Boni der Unit (ContentRegistry.bonuses_of)
+## mit `title`; ein Bonus-Level trägt dazu `bonus`, den Scope-Schlüssel des Bonus. Mit
+## `has_terms` kommt der Wehrgang dazu; eine Unit ohne Wörter hat nur ihn.
+static func levels_for(book: String, unit: int, part_count: int, bonuses: Array = [],
+		has_terms := false) -> Array:
 	var out: Array = []
-	if part_count <= 0:
-		return out
 	var unit_scope := "%s/%d" % [book, unit]
+	var rampart := {
+		"key": "rampart", "kind": KIND_RAMPART, "book": book, "unit": unit, "part": 0,
+		"scope": [unit_scope], "label": "Wehrgang",
+	}
+	if part_count <= 0:
+		return [rampart] if has_terms else out
 	for part in range(1, part_count + 1):
 		out.append({
 			"key": "t%d" % part, "kind": KIND_PART, "book": book, "unit": unit, "part": part,
@@ -38,6 +47,8 @@ static func levels_for(book: String, unit: int, part_count: int, bonuses: Array 
 			"part": int(bonus["part"]), "scope": [str(bonus["key"])], "bonus": str(bonus["key"]),
 			"label": str(bonus.get("title", "Bonus")),
 		})
+	if has_terms:
+		out.append(rampart)
 	out.append({
 		"key": "boss", "kind": KIND_BOSS, "book": book, "unit": unit, "part": 0,
 		"scope": [unit_scope], "label": "Boss",
