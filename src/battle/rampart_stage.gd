@@ -5,8 +5,7 @@ extends Node3D
 ## Armbrust. Sie spielt nur vor und weiß nichts von Begriffen und Antworten; der Wehrgang sagt
 ## ihr, was geschieht.
 
-## Die Plätze der Monster (x, z) in m, in zwei Reihen auf Lücke, damit die Schilder nicht
-## übereinander liegen: vorn 0, 2, 4, hinten 1, 3.
+## Die Plätze der Monster (x, z) in m, in zwei Reihen auf Lücke: vorn 0, 2, 4, hinten 1, 3.
 const SLOTS: Array[Vector2] = [Vector2(-9.0, -16.0), Vector2(-6.5, -24.0), Vector2(0.0, -16.0),
 		Vector2(6.5, -24.0), Vector2(9.0, -16.0)]
 ## Monster, die im Wehrgang stehen (Ids aus data/monsters).
@@ -45,15 +44,19 @@ const FOG_END := 70.0
 const SKY_TOP := Color(0.36, 0.58, 0.88)
 const SKY_HORIZON := Color(0.82, 0.88, 0.94)
 const HORIZON_MIX := 0.8
-## Höhe der Zielmarke über dem Kopf (m) und Höhe des Schildes darüber.
+## Radius der Zielmarke (m).
 const RING_RADIUS := 0.9
-const PLATE_HEIGHT := 2.7
+## Höhe über dem Boden, an der die Fragenblase zeigt (m).
+const HEAD_HEIGHT := 2.4
+## Klickfläche eines Monsters: Breite im Verhältnis zur Höhe auf dem Bildschirm.
+const CLICK_ASPECT := 0.6
 ## Flugzeit der Geschosse (s) und Höhe ihres Bogens (Anteil der Strecke).
 const SHOT_TIME := 0.45
 const BOLT_TIME := 0.5
 const ARC := 0.06
-## Wo der Pfeil des Spielers losfliegt, von der Kamera aus: rechts unter dem Blick.
-const SHOT_FROM := Vector3(0.4, -0.6, -1.5)
+## Spannen vor dem Schuss: Schritte und Abstand (s).
+const DRAW_STEPS := 5
+const DRAW_STEP_TIME := 0.06
 ## Wohin ein Bolzen fliegt, von der Kamera aus: knapp unter den Blick.
 const BOLT_TARGET := Vector3(0.0, -0.3, -0.6)
 ## Kamerawackeln beim Einschlag: Stärke (m) und Dauer (s).
@@ -75,6 +78,7 @@ signal impact
 @onready var _decor: Node3D = %Decor
 @onready var _monsters: Node3D = %Monsters
 @onready var _ring: MeshInstance3D = %Ring
+var _bow: Bow
 
 var _theme: BattleTheme
 var _noise: FastNoiseLite
@@ -89,6 +93,8 @@ func _ready() -> void:
 	_rng.randomize()
 	_camera_home = _camera.position
 	_ring.visible = false
+	_bow = Bow.new()
+	_camera.add_child(_bow)
 
 
 ## Stellt das Gelände im Thema auf. Ohne Thema gilt die Vorgabe von BattleTheme.
@@ -302,22 +308,52 @@ func select(slot: int) -> void:
 		_ring.position = Vector3(at.x, 0.05, at.y)
 
 
-## Wo das Schild über dem Monster auf dem Bildschirm steht; INF, wenn hinter der Kamera.
-func plate_point(slot: int) -> Vector2:
-	var at := SLOTS[slot]
-	var world := Vector3(at.x, PLATE_HEIGHT, at.y)
+## Bildschirmpunkt über dem Kopf des Monsters; INF, wenn hinter der Kamera.
+func head_point(slot: int) -> Vector2:
+	return _screen(SLOTS[slot], HEAD_HEIGHT)
+
+
+## Das Monster unter `point` (Bildschirm), das vorderste bei Überdeckung; -1 für keins.
+func slot_at(point: Vector2) -> int:
+	var best := -1
+	var best_height := 0.0
+	for slot: int in _on_slot:
+		var feet := _screen(SLOTS[slot], 0.0)
+		var head := _screen(SLOTS[slot], HEAD_HEIGHT)
+		if feet == Vector2.INF or head == Vector2.INF:
+			continue
+		var height := feet.y - head.y
+		var box := Rect2(feet.x - height * CLICK_ASPECT * 0.5, head.y, height * CLICK_ASPECT, height)
+		if box.has_point(point) and height > best_height:
+			best = slot
+			best_height = height
+	return best
+
+
+func _screen(at: Vector2, height: float) -> Vector2:
+	var world := Vector3(at.x, height, at.y)
 	if _camera.is_position_behind(world):
 		return Vector2.INF
 	return _camera.unproject_position(world)
 
 
-## Der Spieler trifft: Pfeil von der Zinne, das Monster zuckt und fällt.
+## Der Spieler trifft: Bogen heben, spannen, Pfeil ab, das Monster fällt.
 func shoot(slot: int) -> void:
 	if not _on_slot.has(slot):
 		return
 	var at := SLOTS[slot]
 	var target := Vector3(at.x, 1.6, at.y)
-	await _fly(_camera_home + _camera.basis * SHOT_FROM, target, SHOT_TIME, true)
+	_bow.set_raised(true)
+	for _i in DRAW_STEPS:
+		await get_tree().create_timer(DRAW_STEP_TIME).timeout
+		_bow.pull()
+	_bow.swing_to(target)
+	await get_tree().create_timer(Bow.SWING_TIME).timeout
+	if not is_inside_tree():
+		return
+	var from := _bow.release().origin
+	_bow.set_raised(false)
+	await _fly(from, target, SHOT_TIME, true)
 	impact.emit()
 	var entry: Dictionary = _on_slot.get(slot, {})
 	if entry.is_empty():

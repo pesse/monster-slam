@@ -2,13 +2,17 @@ extends Control
 ## Werkbank des Wehrgangs (ADR 0035): der Kampf über den Begriffen eines Buchs, ohne Buchung.
 ##   -- --book=<buch> --unit=<n>   welche Begriffe (Vorgabe: das erste Buch mit Begriffen)
 ##   -- --tier=<0..4>              Festungsstufe (Vorgabe: aus dem Lernstand)
-##   -- --shoot [--miss]           Bild nach reports/rampart/, mit --miss nach einem Fehlschuss
+##   -- --shoot [--miss | --hit]   Bild nach reports/rampart/, nach einem Fehlschuss oder
+##                                 mitten im Schuss nach einer richtigen Wahl
 ## Der Knopf „Neu“ startet den Kampf neu, „Stufe“ mit der nächsten Festungsstufe.
 
 const FIGHT_SCENE := preload("res://scenes/battle/rampart_fight.tscn")
 const SHOT_DIR := "res://reports/rampart"
 ## Wie lange vor der Aufnahme gewartet wird (s): Monster steigen aus dem Boden.
 const SETTLE := 2.5
+
+## Wie lange (s) nach der richtigen Wahl das Bild bei --hit entsteht: Bogen gespannt.
+const HIT_SHOT_DELAY := 0.3
 
 var _fight: Control
 var _tier := -1
@@ -48,11 +52,13 @@ func _shoot() -> void:
 	await get_tree().create_timer(SETTLE).timeout
 	var name := "rampart" if _tier < 0 else "rampart_t%d" % _tier
 	if _has_arg("miss"):
-		var slot: int = _fight._selected
 		var q: Dictionary = _fight.selected_question()
 		await _fight.choose(0 if int(q["answer"]) != 0 else 1)
-		_fight._select(slot)
 		name += "_miss"
+	elif _has_arg("hit"):
+		_fight.choose(int(_fight.selected_question()["answer"]))
+		await get_tree().create_timer(HIT_SHOT_DELAY).timeout
+		name += "_hit"
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var dir := ProjectSettings.globalize_path(SHOT_DIR)

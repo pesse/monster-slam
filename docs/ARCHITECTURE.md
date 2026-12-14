@@ -775,9 +775,10 @@ zählen nicht zur Festungsstufe der Vokabeln. Jede Unit mit Begriffen hat den Ka
   Punkte und Erfahrung aus t − c (`WaveGenerator.reward_of`, `Experience.for_monster`),
   Gold aus `ChestReward.for_wave`. Gespeichert wird an der Wellengrenze.
 - `RampartStage` zeigt nur: `FortressModel` der Stufe aus `RampartFight.wall_tier`, Gelände
-  im `BattleTheme` der Unit, fünf Plätze in zwei Reihen, Pfeil und Bolzen. Die Kopfleiste
+  im `BattleTheme` der Unit, fünf Plätze in zwei Reihen, `Bow` an der Kamera, Pfeil und Bolzen.
+  Gewählt wird per Klick auf das Monster (`RampartStage.slot_at`). Die Kopfleiste
   ist `hud.tscn`, gespeist über `GameState`. Bilder prüft
-  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--miss]`.
+  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--miss | --hit]`.
 - Ein Fach ohne Vokabeln steht über `ContentRegistry.term_books`/`term_units` und
   `BookMap.with_term_units` auf Buchwahl und Buchkarte.
 

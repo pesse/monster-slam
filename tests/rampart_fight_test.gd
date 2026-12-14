@@ -55,9 +55,7 @@ func test_only_the_first_try_is_booked() -> void:
 	var q: Dictionary = _fight.selected_question()
 	var wrong := _wrong_index()
 	await _fight.choose(wrong)
-	# Nach dem Fehlschuss wandert die Auswahl weiter; zurück zum selben Monster.
-	while _fight.selected_question()["learnable_id"] != q["learnable_id"]:
-		_fight._select(_fight._next_slot(_fight._selected, 1))
+	assert_str(_fight.selected_question()["learnable_id"]).is_equal(q["learnable_id"])
 	assert_bool(_fight.is_locked(wrong)).is_true()
 	await _fight.choose(wrong)
 	assert_array(_fight.booked).has_size(1)
@@ -71,6 +69,7 @@ func test_a_right_card_fells_the_monster() -> void:
 	var q: Dictionary = _fight.selected_question()
 	await _fight.choose(int(q["answer"]))
 	assert_int(_fight.standing()).is_equal(4)
+	assert_int(_fight._selected).is_equal(-1)
 	assert_int(_fight.hp).is_equal(_fight.max_hp)
 	assert_int(GameState.monsters_defeated).is_equal(1)
 	assert_bool(_fight.booked[0]["correct"]).is_true()
@@ -94,7 +93,7 @@ func test_no_terms_no_monsters() -> void:
 
 
 ## Jede Festungsstufe trägt den Spieler: die Kamera steht über der Festung, jedes Monster ist
-## frei zu sehen (kein Teil der Festung zwischen Auge und Monster) und sein Schild im Bild.
+## frei zu sehen (kein Teil der Festung zwischen Auge und Monster) und sein Kopf im Bild.
 func test_every_fortress_tier_gives_a_clear_view() -> void:
 	for tier in FortressTier.MAX_TIER + 1:
 		_build(tier)
@@ -113,9 +112,9 @@ func test_every_fortress_tier_gives_a_clear_view() -> void:
 				assert_bool(box.intersects_segment(eye, body) != null)\
 						.override_failure_message("Stufe %d: %s verdeckt Platz %d" % [tier, mi.name, slot])\
 						.is_false()
-			var plate := stage.plate_point(slot)
-			assert_bool(screen.has_point(plate))\
-					.override_failure_message("Stufe %d: Schild %d bei %s" % [tier, slot, plate]).is_true()
+			var head := stage.head_point(slot)
+			assert_bool(screen.has_point(head))\
+					.override_failure_message("Stufe %d: Kopf %d bei %s" % [tier, slot, head]).is_true()
 		_fight.free()
 
 
@@ -127,3 +126,22 @@ func test_the_wall_grows_with_the_tier() -> void:
 	_build(FortressTier.MAX_TIER)
 	assert_int(_fight.max_hp).is_equal(base + FortressTier.health_bonus(FortressTier.MAX_TIER))
 	assert_int(GameState.fortress_max_health).is_equal(_fight.max_hp)
+
+
+## Ein Klick auf ein Monster wählt es, auch in der hinteren Reihe.
+func test_a_click_on_a_monster_selects_it() -> void:
+	_build()
+	var stage: RampartStage = _fight._stage
+	for slot in RampartStage.SLOTS.size():
+		var at: Vector2 = RampartStage.SLOTS[slot]
+		var camera: Camera3D = stage.get_node("%Camera")
+		var body: Vector2 = (stage.head_point(slot) + camera.unproject_position(
+				Vector3(at.x, 0.0, at.y))) * 0.5
+		assert_int(stage.slot_at(body)).is_equal(slot)
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = body
+		_fight._gui_input(click)
+		assert_int(_fight._selected).is_equal(slot)
+	assert_int(stage.slot_at(Vector2(2, 2))).is_equal(-1)

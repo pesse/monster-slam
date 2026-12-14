@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://de7qljnrowsv0" path="res://scenes/battle/rampart_stage.tscn" id="2_stage"]
 [ext_resource type="Script" uid="uid://dkphjuyqlpubu" path="res://src/ui/speech_bubble.gd" id="3_bubble"]
 [ext_resource type="PackedScene" uid="uid://bov6uw7f5ifgt" path="res://scenes/ui/treasure_chest.tscn" id="4_chest"]
-[ext_resource type="PackedScene" uid="uid://dcyppdu6alcv4" path="res://scenes/battle/rampart_plate.tscn" id="5_plate"]
 [ext_resource type="PackedScene" uid="uid://27myaowl2dtp" path="res://scenes/ui/hud.tscn" id="6_hud"]
 [ext_resource type="PackedScene" uid="uid://dg68lc8px8081" path="res://scenes/ui/pause_button.tscn" id="7_leave"]
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="8_confirm"]
@@ -18,7 +17,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_fight")
-plate_scene = ExtResource("5_plate")
 
 [node name="Stage" parent="." unique_id=1498681950 instance=ExtResource("2_stage")]
 unique_name_in_owner = true
@@ -34,16 +32,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.9, 0.15, 0.1, 0.35)
-
-[node name="Plates" type="Control" parent="." unique_id=2010500389]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=2046771848]
 layout_mode = 1

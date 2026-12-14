@@ -11,16 +11,15 @@ const MAX_WAVES := 6
 const MISS_DAMAGE := 10
 const ASK_TERM := "Was bedeutet dieser Begriff?"
 const ASK_DEFINITION := "Welcher Begriff passt zu dieser Beschreibung?"
-const DEFINITION_PLATE := "Beschreibung …"
 const EMPTY_TEXT := "Diese Unit hat keine Fachbegriffe."
 const LOST_TITLE := "Die Mauer ist gefallen"
 const DONE_TITLE := "Alle Begriffe geschafft"
 const WAVE_TITLE := "Welle geschafft"
+## Aufleuchten nach einer Wahl: richtig, falsch.
+const HIT_FLASH := Color(0.2, 0.85, 0.35, 0.3)
+const MISS_FLASH := Color(0.9, 0.15, 0.1, 0.35)
 const LEAVE_TITLE := "Wehrgang verlassen?"
 const LEAVE_BODY := "Diese Welle zählt dann nicht. Was du bis zur letzten Kiste geschafft hast, bleibt."
-
-## Die Vorlage für ein Schild über einem Monster.
-@export var plate_scene: PackedScene
 
 ## Ob der Kampf beim Einhängen aus RunRequest startet; aus für Tests, die `begin` rufen.
 ## Vor dem Einhängen setzen.
@@ -50,13 +49,11 @@ var _wave_score := 0
 var _wave_correct := 0
 var _wave_missed := 0
 var _saved_on_exit := false
-var _plates: Dictionary = {}
 var _warming := false
 
 @onready var _stage: RampartStage = %Stage
 @onready var _scene_zoom: SceneZoom = $SceneZoom
 @onready var _flash: ColorRect = %Flash
-@onready var _plate_layer: Control = %Plates
 @onready var _leave_button: Button = %LeaveButton
 @onready var _leave_confirm: ConfirmDialog = %LeaveConfirm
 @onready var _hud: Control = %HUD
@@ -152,7 +149,6 @@ func _start_wave() -> void:
 		var question := TermQuiz.question(pick["term"], str(pick["direction"]), _terms, _rng)
 		_slots[i] = {"question": question, "tried": false, "locked": []}
 		_stage.spawn(i)
-		_add_plate(i, question)
 	_select(_next_slot(-1, 1))
 
 
@@ -162,28 +158,24 @@ func _confidence(learnable_id: String) -> float:
 			else -1.0
 
 
-func _add_plate(slot: int, question: Dictionary) -> void:
-	var plate := plate_scene.instantiate() as PanelContainer
-	(plate.get_node("Text") as Label).text = str(question["prompt"]) \
-			if question["direction"] == TermQuiz.TERM_TO_DEF else DEFINITION_PLATE
-	plate.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed \
-				and event.button_index == MOUSE_BUTTON_LEFT:
-			_select(slot))
-	_plate_layer.add_child(plate)
-	_plates[slot] = plate
-
-
-## Die Schilder folgen den Monstern; das gewählte ist hervorgehoben.
 func _process(_delta: float) -> void:
-	for slot: int in _plates:
-		var plate: Control = _plates[slot]
-		var at := _stage.plate_point(slot)
-		plate.visible = at != Vector2.INF
-		plate.position = at - Vector2(plate.size.x * 0.5, plate.size.y)
-		plate.modulate = Color.WHITE if slot == _selected else Color(1, 1, 1, 0.7)
-		if slot == _selected and plate.visible:
-			_prompt_bubble.point_at(plate.global_position + Vector2(plate.size.x * 0.5, plate.size.y))
+	if _slots.has(_selected):
+		var head := _stage.head_point(_selected)
+		if head != Vector2.INF:
+			_prompt_bubble.point_at(head)
+
+
+## Ein Klick auf ein Monster wählt es.
+func _gui_input(event: InputEvent) -> void:
+	if _busy or _over or _wave_end.visible or not event is InputEventMouse:
+		return
+	var slot := _stage.slot_at((event as InputEventMouse).position)
+	if event is InputEventMouseMotion:
+		mouse_default_cursor_shape = CURSOR_POINTING_HAND if slot >= 0 else CURSOR_ARROW
+	elif event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT and slot >= 0:
+		_select(slot)
+		accept_event()
 
 
 func _input(event: InputEvent) -> void:
@@ -218,6 +210,7 @@ func _next_slot(from: int, step: int) -> int:
 func _select(slot: int) -> void:
 	_selected = slot
 	_stage.select(slot)
+	_prompt_bubble.visible = _slots.has(slot)
 	if not _slots.has(slot):
 		_prompt_hint.text = ""
 		_prompt_text.text = ""
@@ -290,10 +283,8 @@ func _hit(slot: int) -> void:
 	GameState.monsters_defeated += 1
 	GameState.wave_resolved += 1
 	_sync_hud()
-	if _plates.has(slot):
-		(_plates[slot] as Control).queue_free()
-		_plates.erase(slot)
-	_select(_next_slot(slot, 1))
+	_select(-1)
+	_flash_once(HIT_FLASH)
 	await _stage.shoot(slot)
 	_busy = false
 	if _slots.is_empty() and is_inside_tree():
@@ -308,15 +299,19 @@ func _miss(slot: int) -> void:
 	if not is_inside_tree():
 		return
 	_sync_hud()
-	var tw := create_tween()
-	tw.tween_property(_flash, "modulate:a", 1.0, 0.05)
-	tw.tween_property(_flash, "modulate:a", 0.0, 0.35)
+	_flash_once(MISS_FLASH)
 	_busy = false
 	if hp <= 0:
 		_lose()
 	else:
-		var next := _next_slot(slot, 1)
-		_select(next if next >= 0 else slot)
+		_select(slot)
+
+
+func _flash_once(color: Color) -> void:
+	_flash.color = color
+	var tw := create_tween()
+	tw.tween_property(_flash, "modulate:a", 1.0, 0.05)
+	tw.tween_property(_flash, "modulate:a", 0.0, 0.35)
 
 
 func _sync_hud() -> void:
@@ -365,9 +360,6 @@ func _on_chest_opened(gold: int) -> void:
 func _lose() -> void:
 	_over = true
 	_commit("run_end")
-	for slot: int in _plates:
-		(_plates[slot] as Control).queue_free()
-	_plates.clear()
 	_end_title.text = LOST_TITLE
 	_end_summary.text = "Welle %d · %d Begriffe noch offen" % [wave, _remaining() + _slots.size()]
 	_chest_row.visible = false

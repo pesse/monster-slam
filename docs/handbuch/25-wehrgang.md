@@ -4,8 +4,8 @@ Manche Bücher haben **Fachbegriffe**, zum Beispiel Gemeinschaftskunde. Die übs
 durch Tippen, sondern auf dem Wehrgang: Du stehst oben auf der Stadtmauer, vor dir auf dem
 Feld warten Skelette mit Armbrüsten. Es gibt keinen Zeitdruck.
 
-**So geht es.** Über jedem Skelett steht ein Schild, entweder ein Begriff oder
-„Beschreibung …“. Wähle ein Skelett aus, mit einem Klick auf sein Schild oder mit den
+**So geht es.** Jedes Skelett trägt eine Frage, entweder einen Begriff oder eine
+Beschreibung. Wähle ein Skelett aus, mit einem Klick darauf oder mit den
 Pfeiltasten (← →) bzw. Tab. Oben steht dann die Frage, unten vier Karten:
 
 - Trägt das Skelett einen **Begriff**, wählst du die passende **Beschreibung**.
@@ -13,10 +13,11 @@ Pfeiltasten (← →) bzw. Tab. Oben steht dann die Frage, unten vier Karten:
 
 Die Karte wählst du mit einem Klick.
 
-**Richtig:** Dein Pfeil trifft, das Skelett fällt um.
+**Richtig:** Das Bild leuchtet grün, du spannst den Bogen, der Pfeil trifft, das Skelett
+fällt um. Danach wählst du das nächste Skelett selbst.
 **Falsch:** Das Skelett schießt zurück, die Festung verliert 10 Lebenspunkte. Das Skelett
-bleibt stehen, die falsche Karte ist gesperrt. Du kannst es später noch einmal versuchen,
-die Auswahl springt erst zum nächsten Skelett.
+bleibt stehen und bleibt ausgewählt, die falsche Karte ist gesperrt. Du kannst gleich
+noch einmal wählen oder erst ein anderes Skelett nehmen.
 
 **Was zählt.** Für deinen Lernstand zählt nur der **erste Versuch** an jedem Skelett.
 Wer rät, bis es passt, lernt nichts dazu. Punkte und Erfahrung gibt es wie im Kampf,
