@@ -44,8 +44,14 @@ const BOLT_TARGET := Vector3(0.0, -0.3, -0.6)
 const SHAKE := 0.12
 const SHAKE_TIME := 0.35
 
-const IDLE := &"ranged/Ranged_1H_Aiming"
+const IDLE := &"ranged/Ranged_Bow_Idle"
 const AIM := &"ranged/Ranged_1H_Shoot"
+## Übergang zwischen zwei Animationen (s).
+const BLEND_TIME := 0.2
+## Ab dem Start von AIM bis zum Rückstoß, wenn der Bolzen die Armbrust verlässt (s).
+const RELEASE_TIME := 0.35
+## Mündung der Armbrust in deren Modell (m, vor der Skalierung des Monsters).
+const MUZZLE := Vector3(0.0, 0.05, 1.1)
 const HIT := &"general/Hit_A"
 const DEATH := &"general/Death_A"
 const SPAWN := &"general/Spawn_Ground"
@@ -174,9 +180,10 @@ func spawn(slot: int, monster_id := "") -> void:
 	root.add_child(model)
 	var skeleton := _skeleton(model)
 	_face_camera(root, SLOTS[slot])
-	_arm(model)
+	var crossbow := _arm(model)
 	var anim := RigAnimations.attach_player(model, {"general": RigAnimations.general(),
 			"ranged": RigAnimations.ranged()})
+	anim.playback_default_blend_time = BLEND_TIME
 	if anim.has_animation(IDLE):
 		anim.get_animation(IDLE).loop_mode = Animation.LOOP_LINEAR
 	anim.animation_finished.connect(func(name: StringName) -> void:
@@ -187,7 +194,7 @@ func spawn(slot: int, monster_id := "") -> void:
 		crown = _mesh_top(model) - _bone_top(skeleton)
 	_play(anim, SPAWN, IDLE)
 	_on_slot[slot] = {"root": root, "anim": anim, "model": model, "skeleton": skeleton,
-			"crown": crown}
+			"crown": crown, "crossbow": crossbow}
 
 
 func _ground_at(at: Vector2) -> Vector3:
@@ -229,11 +236,12 @@ func _face_camera(root: Node3D, at: Vector2) -> void:
 	root.rotation.y = atan2(to_camera.x, to_camera.y)
 
 
-## Die Armbrust des Skeletons-Packs in die rechte Hand (Knochen `handslot.r`).
-func _arm(model: Node3D) -> void:
+## Die Armbrust des Skeletons-Packs in die rechte Hand (Knochen `handslot.r`); null ohne
+## diesen Knochen.
+func _arm(model: Node3D) -> Node3D:
 	var skeleton := _skeleton(model)
 	if skeleton == null or skeleton.find_bone("handslot.r") < 0:
-		return
+		return null
 	var hold := BoneAttachment3D.new()
 	hold.bone_name = "handslot.r"
 	skeleton.add_child(hold)
@@ -241,6 +249,7 @@ func _arm(model: Node3D) -> void:
 	# Der Lauf liegt im Modell auf +z, in den Ranged-Posen zeigt +x des Knochens zum Ziel.
 	crossbow.rotation.y = PI / 2.0
 	hold.add_child(crossbow)
+	return crossbow
 
 
 func has_monster(slot: int) -> bool:
@@ -348,18 +357,25 @@ func shoot(slot: int) -> void:
 	tw.tween_callback(root.queue_free)
 
 
+## Wo der Bolzen des Monsters startet: die Mündung seiner Armbrust in der jetzigen Pose,
+## ohne Armbrust über seinem Platz.
+func muzzle(slot: int) -> Vector3:
+	var crossbow: Node3D = _on_slot[slot]["crossbow"] if _on_slot.has(slot) else null
+	if is_instance_valid(crossbow):
+		return crossbow.global_transform * MUZZLE
+	return _ground_at(SLOTS[slot]) + Vector3(0.0, 1.8, 0.5)
+
+
 ## Das Monster zielt und schießt einen Bolzen auf die Zinne.
 func fire_back(slot: int) -> void:
 	if not _on_slot.has(slot):
 		return
 	var entry: Dictionary = _on_slot[slot]
 	_play(entry["anim"], AIM, IDLE)
-	await get_tree().create_timer(0.35).timeout
+	await get_tree().create_timer(RELEASE_TIME).timeout
 	if not is_inside_tree():
 		return
-	await _fly(_ground_at(SLOTS[slot]) + Vector3(0.0, 1.8, 0.5),
-			_camera_home + _camera.basis * BOLT_TARGET,
-			BOLT_TIME, false)
+	await _fly(muzzle(slot), _camera_home + _camera.basis * BOLT_TARGET, BOLT_TIME, false)
 	_shake_left = SHAKE_TIME
 	impact.emit()
 

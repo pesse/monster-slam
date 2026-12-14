@@ -147,6 +147,20 @@ func test_a_click_on_a_monster_selects_it() -> void:
 	assert_int(stage.slot_at(Vector2(2, 2))).is_equal(-1)
 
 
+## Der Bolzen eines Monsters startet vorn an seiner Armbrust, nicht an der Hand.
+func test_the_bolt_leaves_from_the_crossbow_muzzle() -> void:
+	_build()
+	var stage: RampartStage = _fight._stage
+	for slot in RampartStage.SLOTS.size():
+		var crossbow: Node3D = stage._on_slot[slot]["crossbow"]
+		var mesh := crossbow.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var hull := (mesh.global_transform * mesh.mesh.get_aabb()).grow(0.1)
+		var at := stage.muzzle(slot)
+		assert_bool(hull.has_point(at)).override_failure_message("Platz %d" % slot).is_true()
+		var hand := crossbow.get_parent_node_3d().global_position
+		assert_float(at.distance_to(hand)).is_greater(hull.get_longest_axis_size() * 0.5)
+
+
 ## Der Umriss liegt auf dem Monster: neben ihm, auf Hüfthöhe, trifft ein Klick nichts.
 func test_a_click_beside_a_monster_misses() -> void:
 	_build()
@@ -154,7 +168,7 @@ func test_a_click_beside_a_monster_misses() -> void:
 	var camera: Camera3D = stage.get_node("%Camera")
 	for slot in RampartStage.SLOTS.size():
 		var anim: AnimationPlayer = stage._on_slot[slot]["anim"]
-		anim.play(RampartStage.IDLE)
+		anim.play(RampartStage.IDLE, 0.0)
 		anim.seek(0.5, true)
 		var at: Vector2 = RampartStage.SLOTS[slot]
 		assert_int(stage.slot_at(camera.unproject_position(Vector3(at.x, 1.0, at.y)))).is_equal(slot)

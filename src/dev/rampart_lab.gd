@@ -2,8 +2,9 @@ extends Control
 ## Werkbank des Wehrgangs (ADR 0035): der Kampf über den Begriffen eines Buchs, ohne Buchung.
 ##   -- --book=<buch> --unit=<n>   welche Begriffe (Vorgabe: das erste Buch mit Begriffen)
 ##   -- --tier=<0..4>              Festungsstufe (Vorgabe: aus dem Lernstand)
-##   -- --shoot [--miss | --hit]   Bild nach reports/rampart/, nach einem Fehlschuss oder
-##                                 mitten im Schuss nach einer richtigen Wahl
+##   -- --shoot [--miss | --hit | --bolt]   Bild nach reports/rampart/, nach einem Fehlschuss,
+##                                 mitten im Schuss nach einer richtigen Wahl oder mit dem
+##                                 Bolzen des Monsters kurz nach dem Abschuss
 ##   -- --outlines                 zeichnet die Klickflächen der Monster
 ## Der Knopf „Neu“ startet den Kampf neu, „Stufe“ mit der nächsten Festungsstufe.
 
@@ -14,6 +15,8 @@ const SETTLE := 2.5
 
 ## Wie lange (s) nach der richtigen Wahl das Bild bei --hit entsteht: Bogen gespannt.
 const HIT_SHOT_DELAY := 0.3
+## Wie lange (s) nach der falschen Wahl das Bild bei --bolt entsteht: Bolzen kurz nach dem Abschuss.
+const BOLT_SHOT_DELAY := RampartStage.RELEASE_TIME + 0.15
 
 var _fight: Control
 var _tier := -1
@@ -73,7 +76,12 @@ func _next_tier() -> void:
 func _shoot() -> void:
 	await get_tree().create_timer(SETTLE).timeout
 	var name := "rampart" if _tier < 0 else "rampart_t%d" % _tier
-	if _has_arg("miss"):
+	if _has_arg("bolt"):
+		var q: Dictionary = _fight.selected_question()
+		_fight.choose(0 if int(q["answer"]) != 0 else 1)
+		await get_tree().create_timer(BOLT_SHOT_DELAY).timeout
+		name += "_bolt"
+	elif _has_arg("miss"):
 		var q: Dictionary = _fight.selected_question()
 		await _fight.choose(0 if int(q["answer"]) != 0 else 1)
 		name += "_miss"
