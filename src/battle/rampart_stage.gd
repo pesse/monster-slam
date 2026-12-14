@@ -44,7 +44,7 @@ const BOLT_TARGET := Vector3(0.0, -0.3, -0.6)
 const SHAKE := 0.12
 const SHAKE_TIME := 0.35
 
-const IDLE := &"ranged/Ranged_Bow_Idle"
+const IDLE := &"general/Idle_A"
 const AIM := &"ranged/Ranged_1H_Shoot"
 ## Übergang zwischen zwei Animationen (s).
 const BLEND_TIME := 0.2
