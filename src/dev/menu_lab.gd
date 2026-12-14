@@ -217,7 +217,7 @@ func _shoot() -> void:
 	if _has_arg("prep") or not _arg("prep").is_empty():
 		what = "prep" + ("_end" if _arg("prep") == "end" else "")
 	if not _arg("select").is_empty():
-		what += "_" + _arg("select").replace(",", "+")
+		what += "_" + _arg("select").replace(",", "+").replace("/", "-")
 	if _has_arg("pick-content"):
 		what += "_pick"
 	if _has_arg("endings"):
