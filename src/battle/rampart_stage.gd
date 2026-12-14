@@ -44,12 +44,19 @@ const BOLT_TARGET := Vector3(0.0, -0.3, -0.6)
 const SHAKE := 0.12
 const SHAKE_TIME := 0.35
 
-const IDLE := &"general/Idle_A"
+## Ruhe: die Armbrust vor dem Bauch, Lauf nach vorn.
+const IDLE := &"tools/Holding_A"
 const AIM := &"ranged/Ranged_1H_Shoot"
 ## Übergang zwischen zwei Animationen (s).
 const BLEND_TIME := 0.2
-## Ab dem Start von AIM bis zum Rückstoß, wenn der Bolzen die Armbrust verlässt (s).
-const RELEASE_TIME := 0.35
+## Zeiten in AIM (s): der Clip beginnt und endet mit hängendem Arm, gespielt wird nur das
+## Stück mit erhobener Armbrust. Ab AIM_FROM ist sie fast oben, AIM_RELEASE ist der Rückstoß,
+## ab AIM_UNTIL geht es zurück in IDLE, bevor der Arm sinkt.
+const AIM_FROM := 0.2
+const AIM_RELEASE := 0.35
+const AIM_UNTIL := 0.75
+## Vom Beginn des Zielens bis der Bolzen die Armbrust verlässt (s).
+const RELEASE_TIME := AIM_RELEASE - AIM_FROM
 ## Mündung der Armbrust in deren Modell (m, vor der Skalierung des Monsters).
 const MUZZLE := Vector3(0.0, 0.05, 1.1)
 const HIT := &"general/Hit_A"
@@ -182,7 +189,7 @@ func spawn(slot: int, monster_id := "") -> void:
 	_face_camera(root, SLOTS[slot])
 	var crossbow := _arm(model)
 	var anim := RigAnimations.attach_player(model, {"general": RigAnimations.general(),
-			"ranged": RigAnimations.ranged()})
+			"ranged": RigAnimations.ranged(), "tools": RigAnimations.tools()})
 	anim.playback_default_blend_time = BLEND_TIME
 	if anim.has_animation(IDLE):
 		anim.get_animation(IDLE).loop_mode = Animation.LOOP_LINEAR
@@ -371,7 +378,13 @@ func fire_back(slot: int) -> void:
 	if not _on_slot.has(slot):
 		return
 	var entry: Dictionary = _on_slot[slot]
-	_play(entry["anim"], AIM, IDLE)
+	var anim: AnimationPlayer = entry["anim"]
+	_play(anim, AIM, IDLE)
+	if anim.current_animation == AIM:
+		anim.seek(AIM_FROM)
+		get_tree().create_timer(AIM_UNTIL - AIM_FROM).timeout.connect(func() -> void:
+			if is_instance_valid(anim) and anim.current_animation == AIM:
+				anim.play(IDLE))
 	await get_tree().create_timer(RELEASE_TIME).timeout
 	if not is_inside_tree():
 		return

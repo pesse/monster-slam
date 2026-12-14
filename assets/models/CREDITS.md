@@ -82,7 +82,7 @@ Sie hängt im Wehrgang am Knochen `handslot.r` (`RampartStage._arm`).
 | Datei | Quelle (URL) | Lizenz | Autor |
 | ----- | ------------ | ------ | ----- |
 | `Rig_Medium_General.glb`, `Rig_Medium_MovementBasic.glb` | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
-| `Rig_Medium_CombatRanged.glb` (1.1) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
+| `Rig_Medium_CombatRanged.glb`, `Rig_Medium_Tools.glb` (1.1) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
 
 Die Skelette werden nicht mit eigenen Animationen ausgeliefert, sondern über diese
 gemeinsame AnimationLibrary bewegt (dasselbe Rig „Medium"). Deshalb liegen die beiden

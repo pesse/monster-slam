@@ -7,6 +7,7 @@ extends RefCounted
 const GENERAL := "res://assets/models/animations/Rig_Medium_General.glb"
 const MOVEMENT := "res://assets/models/animations/Rig_Medium_MovementBasic.glb"
 const RANGED := "res://assets/models/animations/Rig_Medium_CombatRanged.glb"
+const TOOLS := "res://assets/models/animations/Rig_Medium_Tools.glb"
 
 static var _cache: Dictionary = {}
 
@@ -24,6 +25,11 @@ static func movement() -> AnimationLibrary:
 ## Zielen, Schießen, Nachladen: einhändig, zweihändig, Bogen, Magie.
 static func ranged() -> AnimationLibrary:
 	return _library(RANGED)
+
+
+## Werkzeug halten und benutzen: Holding, Chop, Dig, Fishing …
+static func tools() -> AnimationLibrary:
+	return _library(TOOLS)
 
 
 static func _library(path: String) -> AnimationLibrary:
