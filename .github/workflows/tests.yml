@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           BASE="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
           curl -fsSL -o godot.zip "${BASE}/Godot_v${GODOT_VERSION}_win64.exe.zip"
-          unzip -q godot.zip -d godot
+          7z x -y -ogodot godot.zip > /dev/null
 
       - name: Godot-Pfad setzen
         shell: bash
