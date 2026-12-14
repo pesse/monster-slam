@@ -60,7 +60,7 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
 - Die Statistik mit Sprachfilter zählt die Begriffe nicht mit
   (`Lexeme.language_of_learnable` kennt sie nicht); ohne Filter sind sie dabei.
 - Ein Fach ohne Vokabeln braucht für die Buchwahl eine Karte (`assets/maps/<buch>/`) mit
-  `naming.title` und einen eigenen geschützten Pack; das erste ist `gk10`
+  `naming.title` und einen eigenen offenen Pack; das erste ist `gk10`
   (Gemeinschaftskunde 10). Buchwahl und Buchkarte nehmen seine Units über
   `BookMap.with_term_units` dazu, ohne Stufe.
 - Die Ansicht von der Zinne ist fest: kein Umsehen, keine Ich-Sicht-Fähigkeiten. Die
