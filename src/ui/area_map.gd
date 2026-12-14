@@ -13,8 +13,6 @@ const RAMPART_SCENE := "res://scenes/battle/rampart_fight.tscn"
 ## Wo der Wehrgang steht, wenn map.json keinen Punkt für ihn hat: so weit (Anteil des Bilds)
 ## neben dem Boss.
 const RAMPART_BESIDE_BOSS := Vector2(-0.09, 0.03)
-## Abstand der Wehrgänge einzelner Themen ohne eigenen Punkt, nebeneinander vor dem über alle.
-const RAMPART_TOPIC_STEP := Vector2(-0.07, 0.0)
 const BossFight := preload("res://src/battle/boss_fight.gd")
 
 @onready var _canvas: MapCanvas = %Canvas
@@ -266,7 +264,7 @@ func _fill() -> void:
 	_rambler_ready = WritingBoss.can_start_with(ApiKeys.available(), ["%s/%d" % [book, unit]])
 	var nodes := nodes_for(_levels, units, parts, wins, _golem_ready or _rambler_ready,
 			MapLayout.area_points(layout, unit), bonus_counts(ContentRegistry.bonuses_of(book, unit)),
-			rampart_counts(_levels, ContentRegistry.terms_of(book, unit)))
+			TermQuiz.counts(ContentRegistry.terms_of(book, unit), PlayerProgress.is_mastered))
 	for node: Dictionary in nodes:
 		if bool(node.get("boss", false)):
 			node["rambler"] = _rambler_ready
@@ -311,17 +309,7 @@ static func levels_of(book: String, unit: int, layout: Dictionary) -> Array:
 		named["title"] = BonusLevel.title(bonus, layout)
 		bonuses.append(named)
 	return MapLevel.levels_for(book, unit, part_count(book, unit, layout), bonuses,
-			ContentRegistry.term_topics(book, unit))
-
-
-## Stand je Wehrgang: Schlüssel -> { done, total } (TermQuiz.counts) über seine Themen.
-static func rampart_counts(levels: Array, terms: Array) -> Dictionary:
-	var out := {}
-	for level: Dictionary in levels:
-		if str(level["kind"]) == MapLevel.KIND_RAMPART:
-			out[str(level["key"])] = TermQuiz.counts(
-					TermQuiz.of_topics(terms, level.get("topics", [])), PlayerProgress.is_mastered)
-	return out
+			ContentRegistry.term_units(book).has(unit))
 
 
 ## Stand je Bonus: Scope-Schlüssel -> { done, total } (BonusLevel.counts) aus dem Lernstand.
@@ -343,7 +331,7 @@ static func part_count(book: String, unit: int, layout: Dictionary) -> int:
 
 
 ## Die Orte der Gebietskarte, einer je Level; ein Teil ohne Wörter ist gesperrt. `terms` ist
-## der Stand der Begriffe je Wehrgang (rampart_counts).
+## der Stand der Begriffe (TermQuiz.counts) für den Wehrgang.
 static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins: int,
 		boss_ready: bool, points: Dictionary, bonuses: Dictionary = {},
 		terms: Dictionary = {}) -> Array:
@@ -379,31 +367,13 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 				node["disabled"] = not boss_ready
 			MapLevel.KIND_RAMPART:
 				node["glyph"] = "🏹"
-				var own: Dictionary = terms.get(str(level["key"]), {})
-				node["done"] = int(own.get("done", 0))
-				node["total"] = int(own.get("total", 0))
-				node["topic"] = not (level.get("topics", []) as Array).is_empty()
+				node["done"] = int(terms.get("done", 0))
+				node["total"] = int(terms.get("total", 0))
 				var boss_at: Vector2 = points.get("boss", Vector2.INF)
-				if node["pos"] == Vector2.INF and boss_at != Vector2.INF and not node["topic"]:
+				if node["pos"] == Vector2.INF and boss_at != Vector2.INF:
 					node["pos"] = boss_at + RAMPART_BESIDE_BOSS
 		out.append(node)
-	_place_topic_ramparts(out)
 	return out
-
-
-## Wehrgänge einzelner Themen ohne eigenen Punkt stehen in einer Reihe neben dem über alle.
-static func _place_topic_ramparts(nodes: Array) -> void:
-	var anchor := Vector2.INF
-	for node: Dictionary in nodes:
-		if str(node["key"]) == MapLevel.RAMPART_KEY:
-			anchor = node["pos"]
-	if anchor == Vector2.INF:
-		return
-	var step := 0
-	for node: Dictionary in nodes:
-		if bool(node.get("topic", false)) and node["pos"] == Vector2.INF:
-			step += 1
-			node["pos"] = (anchor + RAMPART_TOPIC_STEP * step).clamp(Vector2.ZERO, Vector2.ONE)
 
 
 ## Die Festung der ganzen Unit im Schild. `share` ist der Weg zur nächsten Stufe (0..1), auf
@@ -457,8 +427,7 @@ static func hint_lines(node: Dictionary) -> Dictionary:
 	var done := int(node.get("done", 0))
 	var total := int(node.get("total", 0))
 	if str(node.get("kind", "")) == MapLevel.KIND_RAMPART:
-		var body := "Fachbegriffe aus %s, ohne Zeitdruck: wähle die passende Karte.\n" % (
-				str(node.get("caption", "")) if bool(node.get("topic", false)) else unit_label)
+		var body := "Fachbegriffe aus %s, ohne Zeitdruck: wähle die passende Karte.\n" % unit_label
 		body += "%d von %d Begriffen gemeistert" % [done, total]
 		body += "\nAlles gemeistert ✨" if done >= total else "\nZählt nicht zur Festung."
 		return {"title": title, "body": body}

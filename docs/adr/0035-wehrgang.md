@@ -44,11 +44,7 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
 7. **Ein Ort auf der Karte.** Jede Unit mit Begriffen bekommt den Ort `rampart`
    (`MapLevel.KIND_RAMPART`). Er steht allein wie der Boss, wird nicht gerastet und hat
    keine Zauber. Hat `map.json` keinen Punkt dafür, steht er neben dem Boss. Eine Unit nur
-   mit Begriffen (ein Fach ohne Vokabeln) hat nur Wehrgänge.
-   Ab zwei Themen bekommt jedes Thema wie ein Teil einen eigenen Ort `rampart/<thema-id>`,
-   der nur seine Begriffe fragt; `rampart` fragt alle. Themen lassen sich zusammen wählen,
-   nicht mit Teilen oder Boni. Falsche Karten und die Festungsstufe kommen immer aus der
-   ganzen Unit. Ohne eigenen Punkt stehen die Themen in einer Reihe neben `rampart`.
+   mit Begriffen (ein Fach ohne Vokabeln) hat nur diesen Ort.
 8. **Gespeichert wird an der Wellengrenze** (ADR 0024) wie im Wellenkampf.
 9. **Die Festung des Wehrgangs.** Der Spieler steht auf dem `FortressModel` des Kampfs. Seine
    Stufe kommt aus den Begriffen der Unit: Anteil der in beiden Richtungen gemeisterten an

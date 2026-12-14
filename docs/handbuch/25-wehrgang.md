@@ -36,10 +36,6 @@ gemeistert hast, desto höher die Stufe und desto mehr Lebenspunkte
 ([Kapitel 10](10-festung.md)). Für die Festung der Vokabeln zählen Begriffe nicht. Auf der
 Gebietskarte zeigt der Wehrgang, wie viele Begriffe du gemeistert hast.
 
-**Ein Wehrgang je Thema.** Hat eine Unit mehrere Themen, steht für jedes ein eigener
-Wehrgang auf der Karte, wie die Teile im Kampf. Dort kommen nur die Begriffe dieses Themas.
-Mehrere Themen kannst du zusammen anklicken; der Wehrgang ohne Thema fragt alle.
-
 ---
 
 ← [24. Erfolge](24-erfolge.md) · [Inhalt](README.md)

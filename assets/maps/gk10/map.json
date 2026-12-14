@@ -15,26 +15,6 @@
 			"rampart": {
 				"x": 0.47,
 				"y": 0.58
-			},
-			"rampart/topic.gk10.armut": {
-				"x": 0.12,
-				"y": 0.58
-			},
-			"rampart/topic.gk10.aufbau": {
-				"x": 0.19,
-				"y": 0.58
-			},
-			"rampart/topic.gk10.gesetzgebung": {
-				"x": 0.26,
-				"y": 0.58
-			},
-			"rampart/topic.gk10.prinzipien": {
-				"x": 0.33,
-				"y": 0.58
-			},
-			"rampart/topic.gk10.rente": {
-				"x": 0.4,
-				"y": 0.58
 			}
 		}
 	},
