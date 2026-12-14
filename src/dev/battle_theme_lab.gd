@@ -110,11 +110,11 @@ var _view_z: float = WaveRunnerScript.VIEW_CENTER_Z
 var _lane_half: float = WaveRunnerScript.LANE_HALF_WIDTH
 var _fortress_scale: float = FortressModel.SCALE
 var _monster_speed: float = WaveGenerator.REFERENCE_SPEED
-## Ausschnitt (m) und Neigung (Grad) der Iso-Kamera, wie WaveRunner.setup_view.
+## Ausschnitt (m) und Neigung (Grad) der Iso-Kamera, wie BattleScenery.setup_view.
 var _cam_size := 32.0
 var _pitch := 30.0
-## Schattenkarte, wie WaveRunner.setup_view.
-var _shadow_distance: float = WaveRunnerScript.SHADOW_DISTANCE
+## Schattenkarte, wie BattleScenery.setup_view.
+var _shadow_distance: float = BattleScenery.SHADOW_DISTANCE
 var _shadow_bias := 0.1
 var _normal_bias := 1.0
 var _shadow_blur := 1.0
@@ -140,7 +140,7 @@ var _celebration: MasteryCelebration
 
 func _ready() -> void:
 	_scene_env = _battle_environment()
-	WaveRunnerScript.setup_view(_pivot, _camera, _sun)
+	BattleScenery.setup_view(_pivot, _camera, _sun)
 	_cam_size = _camera.size
 	_pitch = -_pivot.rotation_degrees.x
 	_shadow_bias = _sun.shadow_bias
@@ -563,7 +563,7 @@ func _shift() -> float:
 	return _spawn_z - WaveRunnerScript.SPAWN_Z
 
 
-## Wie WaveRunner.FORTRESS_GROW, für die eingestellte Festungsgröße.
+## Wie BattleScenery.FORTRESS_GROW, für die eingestellte Festungsgröße.
 func _grow() -> float:
 	return _fortress_scale / FortressModel.LAYOUT_SCALE
 
@@ -599,7 +599,7 @@ func _on_light_changed(_value: float) -> void:
 	_apply_light()
 
 
-## Sonne und Schattenkarte wie in WaveRunner.setup_view, mit den Werten der Regler. Die
+## Sonne und Schattenkarte wie in BattleScenery.setup_view, mit den Werten der Regler. Die
 ## Karte spannt sich über die Tiefe der Iso-Kamera bis `far`.
 func _apply_light() -> void:
 	_sun_cycle.apply()
@@ -666,7 +666,7 @@ func _set_first_person(on: bool) -> void:
 		_fp = null
 	if on:
 		_fp = (load("res://scenes/battle/first_person_view.tscn") as PackedScene).instantiate() as FirstPersonView
-		var area := WaveRunnerScript.visible_ground_area(_camera)
+		var area := BattleScenery.visible_ground_area(_camera)
 		_fp.bounds = Rect2(area.position, area.size)
 		_fp.position = Vector3(0.0, 0.0, _goal() - 22.0)
 		add_child(_fp)
@@ -720,20 +720,20 @@ func _show(index: int) -> void:
 	get_viewport().msaa_3d = GraphicsQuality.msaa(_quality)
 	_cover_density = GraphicsQuality.cover(_quality)
 	_sun_cycle.color = theme.sun_color
-	var noise := WaveRunnerScript.terrain_noise(SEED)
+	var noise := BattleScenery.terrain_noise(SEED)
 	# Für den weitesten Blick gebaut (SceneZoom), sonst ragt unten der Hintergrund hervor.
 	_pivot.position.z = _view_z - _shift()
 	_pivot.rotation_degrees.x = -_pitch
 	_camera.size = _cam_size
 	var view_size := _camera.size
 	_camera.size = view_size / SceneZoom.FROM
-	_ground.mesh = WaveRunnerScript.build_terrain(_camera, noise, theme)
+	_ground.mesh = BattleScenery.build_terrain(_camera, noise, theme)
 	_camera.size = view_size
 	var path_rng := RandomNumberGenerator.new()
 	# Je Thema ein anderer Verlauf, aber bei jedem Lauf derselbe — wie im Kampf gewürfelt.
 	path_rng.seed = SEED + index
 	_path = BattlePath.make(theme.path, _goal(), path_rng)
-	WaveRunnerScript.dress_ground(_ground, theme, _path, _quality)
+	BattleScenery.dress_ground(_ground, theme, _path, _quality)
 	_apply_light()
 	_wind_strength = theme.wind
 	_theme = theme
@@ -741,7 +741,7 @@ func _show(index: int) -> void:
 	_build_decor(noise, theme)
 	if _air != null:
 		_air.free()
-	_air = AmbientParticles.build(theme.particles, WaveRunnerScript.visible_ground_area(_camera), _leaf_crowns) \
+	_air = AmbientParticles.build(theme.particles, BattleScenery.visible_ground_area(_camera), _leaf_crowns) \
 			if GraphicsQuality.particles(_quality) else null
 	if _air != null:
 		add_child(_air)
@@ -754,11 +754,11 @@ func _show(index: int) -> void:
 	_weeds = null
 	if theme.tumbleweeds and GraphicsQuality.particles(_quality):
 		var half_x := 11.0 * _grow()
-		_weeds = Tumbleweeds.make(WaveRunnerScript.visible_ground_area(_camera),
-				func(x: float, z: float) -> float: return WaveRunnerScript.terrain_height(x, z, noise),
+		_weeds = Tumbleweeds.make(BattleScenery.visible_ground_area(_camera),
+				func(x: float, z: float) -> float: return BattleScenery.terrain_height(x, z, noise),
 				Rect2(-half_x, _goal() - 0.5, 2.0 * half_x, 11.0 * _grow() + 0.5), SEED + index)
 		_weeds.on_screen = func(x: float, z: float) -> bool:
-			return _fp != null or WaveRunnerScript.tile_on_screen(_camera, x, z)
+			return _fp != null or BattleScenery.tile_on_screen(_camera, x, z)
 		add_child(_weeds)
 		# In den Bildläufen steht einer mitten im Bild, sonst sähe man keinen.
 		if _has_arg("shoot"):
@@ -1534,12 +1534,12 @@ func _build_decor(noise: FastNoiseLite, theme: BattleTheme) -> void:
 	_tree_feet.clear()
 	_leaf_crowns.clear()
 	_blossom_crowns.clear()
-	var area := WaveRunnerScript.visible_ground_area(_camera)
-	var half_x := 11.0 * _grow()   # WaveRunner.FIELD_HALF_X
-	var z_front := _goal() + 11.0 * _grow()   # WaveRunner.FIELD_Z_FRONT
+	var area := BattleScenery.visible_ground_area(_camera)
+	var half_x := 11.0 * _grow()   # BattleScenery.FIELD_HALF_X
+	var z_front := _goal() + 11.0 * _grow()   # BattleScenery.FIELD_Z_FRONT
 	var outside := func(x: float, z: float) -> bool:
-		var on_field := absf(x) < half_x and z > WaveRunnerScript.FIELD_Z_BACK and z < z_front
-		return not on_field and WaveRunnerScript.tile_on_screen(_camera, x, z)
+		var on_field := absf(x) < half_x and z > BattleScenery.FIELD_Z_BACK and z < z_front
+		return not on_field and BattleScenery.tile_on_screen(_camera, x, z)
 	# Wie im Kampf (_decorate_outskirts): Bäume meist in Hainen, ein paar einzeln.
 	for i in 60:
 		var x := rng.randf_range(area.position.x, area.end.x)
@@ -1555,7 +1555,7 @@ func _build_decor(noise: FastNoiseLite, theme: BattleTheme) -> void:
 		else:
 			for k in rng.randi_range(3, 6):
 				var p := Vector2(x, z) + Vector2.from_angle(rng.randf_range(0.0, TAU)) \
-						* rng.randf_range(0.0, WaveRunnerScript.GROVE_RADIUS)
+						* rng.randf_range(0.0, BattleScenery.GROVE_RADIUS)
 				if outside.call(p.x, p.y):
 					_place_from(theme, "trees", p.x, p.y, noise, rng)
 	for i in 28:
@@ -1570,12 +1570,12 @@ func _build_decor(noise: FastNoiseLite, theme: BattleTheme) -> void:
 		_place_from(theme, "landmarks" if i == 5 else "props" if i % 4 == 0 else "trees", x, z, noise, rng)
 	# Die Festung, wie sie im Kampf steht (FortressModel), in der gewählten Stufe.
 	FortressModel.build(_decor, _tier, _goal(),
-			func(x: float, z: float) -> float: return WaveRunnerScript.terrain_height(x, z, noise),
+			func(x: float, z: float) -> float: return BattleScenery.terrain_height(x, z, noise),
 			_fortress_scale, theme.fortress_wear)
 	var site := GroundCover.Site.new()
 	site.area = area
-	site.on_screen = func(x: float, z: float) -> bool: return WaveRunnerScript.tile_on_screen(_camera, x, z)
-	site.height = func(x: float, z: float) -> float: return WaveRunnerScript.terrain_height(x, z, noise)
+	site.on_screen = func(x: float, z: float) -> bool: return BattleScenery.tile_on_screen(_camera, x, z)
+	site.height = func(x: float, z: float) -> float: return BattleScenery.terrain_height(x, z, noise)
 	site.t_at = func(x: float, z: float) -> float: return BattleTheme.ground_t(noise, x, z)
 	site.path = _path
 	site.keep_out = Rect2(-half_x, _goal() - 0.5, 2.0 * half_x, z_front - _goal() + 0.5)
@@ -1609,7 +1609,7 @@ func _place_from(theme: BattleTheme, slot: String, x: float, z: float, noise: Fa
 	var span: Array = SLOT_SCALE[slot]
 	var inst := _place(model, x, z, noise, rng.randf_range(0.0, 360.0), rng.randf_range(span[0], span[1]))
 	if slot == "trees":
-		_tree_feet.append(Vector3(x, WaveRunnerScript.terrain_height(x, z, noise), z))
+		_tree_feet.append(Vector3(x, BattleScenery.terrain_height(x, z, noise), z))
 		if inst != null and AmbientParticles.LEAF_TREES.has(model.get_file().get_basename()):
 			_leaf_crowns.append(AmbientParticles.crown_of(inst))
 		elif inst != null and AmbientParticles.BLOSSOM_TREES.has(model.get_file().get_basename()):
@@ -1638,7 +1638,7 @@ func _shoot_specimens() -> void:
 		var right := _camera.global_transform.basis.x
 		right = Vector3(right.x, 0.0, right.z).normalized()
 		var spacing := 3.4
-		var noise := WaveRunnerScript.terrain_noise(SEED)
+		var noise := BattleScenery.terrain_noise(SEED)
 		for k in row.size():
 			var p := center + right * (spacing * (k - (row.size() - 1) * 0.5))
 			var span: Array = SLOT_SCALE[row[k][1]]
@@ -1667,7 +1667,7 @@ func _place(model: String, x: float, z: float, noise: FastNoiseLite, yaw: float,
 	if not ResourceLoader.exists(path):
 		return null
 	var inst := (load(path) as PackedScene).instantiate() as Node3D
-	inst.position = Vector3(x, WaveRunnerScript.terrain_height(x, z, noise), z)
+	inst.position = Vector3(x, BattleScenery.terrain_height(x, z, noise), z)
 	inst.rotation_degrees.y = yaw
 	inst.scale = Vector3.ONE * scale
 	_decor.add_child(inst)
@@ -1719,7 +1719,7 @@ func _cast_spell(spell: Dictionary, short_frost := false) -> void:
 	_spell_fx.front_z = _goal()
 	_spell_fx.back_z = _spawn_z
 	_spell_fx.half_width = _lane_half
-	_spell_fx.fortress = Vector3(0.0, 0.0, _goal() + 2.0 * WaveRunnerScript.FORTRESS_GROW)
+	_spell_fx.fortress = Vector3(0.0, 0.0, _goal() + 2.0 * BattleScenery.FORTRESS_GROW)
 	_caster.start_z = _spawn_z
 	_caster.back_speed = _spell_fx.sweep_speed()
 	var field := _field()

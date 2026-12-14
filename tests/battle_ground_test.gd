@@ -3,10 +3,10 @@ extends GdUnitTestSuite
 ##
 ## Das Spielfeld sah aus, als schwebte es: der Boden war ein festes Rechteck von 22×45
 ## Einheiten, der Ausschnitt der Orthogonal-Kamera ist größer, und daneben stand die
-## Hintergrundfarbe der Umgebung. Jetzt rechnet `WaveRunner.visible_ground_area()` den
+## Hintergrundfarbe der Umgebung. Jetzt rechnet `BattleScenery.visible_ground_area()` den
 ## Boden aus der KAMERA, und diese Suite hält, dass er wirklich reicht.
 ##
-## Geprüft wird an einer eigenen Kamera, die `WaveRunner.setup_view()` einrichtet — also
+## Geprüft wird an einer eigenen Kamera, die `BattleScenery.setup_view()` einrichtet — also
 ## an derselben Kamera wie im Kampf, aber ohne die Kampfszene: eine Welle zu fahren, um
 ## den Boden zu messen, hieße Autoloads, Inhalte und den Fortschritt des Spielers
 ## anzufassen.
@@ -16,7 +16,7 @@ const WaveRunnerScript := preload("res://src/battle/wave_runner.gd")
 ## Seitenverhältnisse, unter denen das Bild stehen kann: das Vollbild auf 16:9 ist der
 ## SCHMALSTE Fall (siehe docs/CONVENTIONS.md), ein maximiertes Fenster ist breiter, und bis
 ## `VIEW_MAX_ASPECT` soll der Boden reichen.
-const ASPECTS := [16.0 / 9.0, 1196.0 / 648.0, 2.0, WaveRunnerScript.VIEW_MAX_ASPECT]
+const ASPECTS := [16.0 / 9.0, 1196.0 / 648.0, 2.0, BattleScenery.VIEW_MAX_ASPECT]
 
 var _camera: Camera3D
 
@@ -28,13 +28,13 @@ func before_test() -> void:
 	pivot.add_child(_camera)
 	add_child(auto_free(pivot))
 	add_child(auto_free(sun))
-	WaveRunnerScript.setup_view(pivot, _camera, sun)
+	BattleScenery.setup_view(pivot, _camera, sun)
 
 
 ## Alle Kachel-Ecken des gebauten Meshes, als x/z-Schlüssel auf dem Kachelraster.
 func _tiles(mesh: ArrayMesh) -> Dictionary:
 	var out := {}
-	var step: float = WaveRunnerScript.TERRAIN_STEP
+	var step: float = BattleScenery.TERRAIN_STEP
 	for v: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		out[Vector2i(int(floor(v.x / step)), int(floor(v.z / step)))] = true
 	return out
@@ -51,10 +51,10 @@ func _ground_at(u: float, v: float) -> Vector3:
 ## y=0: trifft der Strahl sie innerhalb einer gebauten Kachel, dann trifft er unterwegs
 ## auch das Gelände — die Fläche ist zusammenhängend und steigt nirgends unter null.
 func test_the_ground_covers_the_whole_view() -> void:
-	var noise: FastNoiseLite = WaveRunnerScript.terrain_noise(4711)
-	var mesh: ArrayMesh = WaveRunnerScript.build_terrain(_camera, noise)
+	var noise: FastNoiseLite = BattleScenery.terrain_noise(4711)
+	var mesh: ArrayMesh = BattleScenery.build_terrain(_camera, noise)
 	var tiles := _tiles(mesh)
-	var step: float = WaveRunnerScript.TERRAIN_STEP
+	var step: float = BattleScenery.TERRAIN_STEP
 	var half_h: float = _camera.size * 0.5
 	for aspect: float in ASPECTS:
 		var half_w := half_h * aspect
@@ -73,25 +73,25 @@ func test_the_ground_covers_the_whole_view() -> void:
 ## würde sie in den Boden oder darüber setzen. Das ist die Grenze der Erweiterung —
 ## gewachsen ist die Kulisse, nicht das Spielfeld.
 func test_the_playfield_stays_flat() -> void:
-	var noise: FastNoiseLite = WaveRunnerScript.terrain_noise(4711)
+	var noise: FastNoiseLite = BattleScenery.terrain_noise(4711)
 	var lane: float = WaveRunnerScript.LANE_HALF_WIDTH
 	for i in 60:
 		var x := lerpf(-lane, lane, i / 59.0)
 		for j in 60:
 			var z := lerpf(WaveRunnerScript.SPAWN_Z, WaveRunnerScript.GOAL_Z, j / 59.0)
-			assert_float(WaveRunnerScript.terrain_height(x, z, noise)).is_equal(0.0)
+			assert_float(BattleScenery.terrain_height(x, z, noise)).is_equal(0.0)
 
 
 ## Der Hügelfuß ist keine Gerade: an der Seite des Felds fängt der Hang an manchen Stellen
 ## gleich an, an anderen erst weiter draußen — sonst stünde das Feld als Rechteck da.
 func test_the_hill_foot_is_not_a_straight_line() -> void:
-	var noise: FastNoiseLite = WaveRunnerScript.terrain_noise(4711)
-	var x: float = WaveRunnerScript.FLAT_HALF_X + 1.0
+	var noise: FastNoiseLite = BattleScenery.terrain_noise(4711)
+	var x: float = BattleScenery.FLAT_HALF_X + 1.0
 	var flat := 0
 	var hill := 0
 	for j in 80:
 		var z := lerpf(WaveRunnerScript.SPAWN_Z, WaveRunnerScript.GOAL_Z, j / 79.0)
-		if WaveRunnerScript.terrain_height(x, z, noise) == 0.0:
+		if BattleScenery.terrain_height(x, z, noise) == 0.0:
 			flat += 1
 		else:
 			hill += 1
@@ -104,10 +104,10 @@ func test_the_hill_foot_is_not_a_straight_line() -> void:
 ## Raute im x/z-Raster (45° Gierwinkel), ein gutes Drittel des umschließenden Rechtecks
 ## wird also aussortiert (gemessen: 1138 von 1980 Kacheln gebaut).
 func test_the_ground_only_builds_what_can_be_seen() -> void:
-	var noise: FastNoiseLite = WaveRunnerScript.terrain_noise(4711)
-	var mesh: ArrayMesh = WaveRunnerScript.build_terrain(_camera, noise)
-	var area: Rect2 = WaveRunnerScript.visible_ground_area(_camera)
-	var step: float = WaveRunnerScript.TERRAIN_STEP
+	var noise: FastNoiseLite = BattleScenery.terrain_noise(4711)
+	var mesh: ArrayMesh = BattleScenery.build_terrain(_camera, noise)
+	var area: Rect2 = BattleScenery.visible_ground_area(_camera)
+	var step: float = BattleScenery.TERRAIN_STEP
 	var possible := int(area.size.x / step) * int(area.size.y / step)
 	assert_int(_tiles(mesh).size()).is_less(possible * 2 / 3)
 
@@ -116,9 +116,9 @@ func test_the_ground_only_builds_what_can_be_seen() -> void:
 ## soll nicht auch noch eine Terrain-Grenze nachziehen müssen — genau das Nachziehen
 ## war vergessen worden, und das Spielfeld schwebte.
 func test_the_ground_follows_the_camera() -> void:
-	var before: Rect2 = WaveRunnerScript.visible_ground_area(_camera)
+	var before: Rect2 = BattleScenery.visible_ground_area(_camera)
 	_camera.size *= 2.0
-	var after: Rect2 = WaveRunnerScript.visible_ground_area(_camera)
+	var after: Rect2 = BattleScenery.visible_ground_area(_camera)
 	assert_float(after.size.x).is_greater(before.size.x)
 	assert_float(after.size.y).is_greater(before.size.y)
 
@@ -129,10 +129,10 @@ func test_the_ground_follows_the_camera() -> void:
 ## den der Boden gebaut wird, und an jeder gebauten Kachel in voller Hügelhöhe.
 func test_no_hill_reaches_in_front_of_the_camera() -> void:
 	_camera.size = _camera.size / SceneZoom.FROM
-	var mesh: ArrayMesh = WaveRunnerScript.build_terrain(_camera, WaveRunnerScript.terrain_noise(4711))
+	var mesh: ArrayMesh = BattleScenery.build_terrain(_camera, BattleScenery.terrain_noise(4711))
 	var basis := _camera.global_transform.basis
 	var origin := _camera.global_position
-	var top: float = WaveRunnerScript.TERRAIN_HEIGHT_MAX
+	var top: float = BattleScenery.TERRAIN_HEIGHT_MAX
 	var nearest := INF
 	for v: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		nearest = minf(nearest, (Vector3(v.x, top, v.z) - origin).dot(-basis.z))
@@ -143,7 +143,7 @@ func test_no_hill_reaches_in_front_of_the_camera() -> void:
 ## sondern SHADOW_DISTANCE (setup_view) — reicht sie nicht, fehlt oben im Bild der Boden.
 func test_no_ground_lies_beyond_the_far_plane() -> void:
 	_camera.size = _camera.size / SceneZoom.FROM
-	var mesh: ArrayMesh = WaveRunnerScript.build_terrain(_camera, WaveRunnerScript.terrain_noise(4711))
+	var mesh: ArrayMesh = BattleScenery.build_terrain(_camera, BattleScenery.terrain_noise(4711))
 	var basis := _camera.global_transform.basis
 	var origin := _camera.global_position
 	var farthest := 0.0
@@ -156,7 +156,7 @@ func test_no_ground_lies_beyond_the_far_plane() -> void:
 ## dreht cull_disabled die Normale nach unten: der Boden bekäme kein Sonnenlicht und
 ## zeigte keine Schatten — so war es, bis die Schatten kamen.
 func test_the_ground_faces_the_sky() -> void:
-	var mesh: ArrayMesh = WaveRunnerScript.build_terrain(_camera, WaveRunnerScript.terrain_noise(4711))
+	var mesh: ArrayMesh = BattleScenery.build_terrain(_camera, BattleScenery.terrain_noise(4711))
 	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var upside_down := 0
 	for i in range(0, verts.size(), 3):
@@ -168,5 +168,5 @@ func test_the_ground_faces_the_sky() -> void:
 
 func test_the_ground_casts_no_shadow() -> void:
 	var ground := auto_free(MeshInstance3D.new()) as MeshInstance3D
-	WaveRunnerScript.dress_ground(ground, BattleTheme.new())
+	BattleScenery.dress_ground(ground, BattleTheme.new())
 	assert_int(ground.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)

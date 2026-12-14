@@ -145,3 +145,20 @@ func test_a_click_on_a_monster_selects_it() -> void:
 		_fight._gui_input(click)
 		assert_int(_fight._selected).is_equal(slot)
 	assert_int(stage.slot_at(Vector2(2, 2))).is_equal(-1)
+
+
+## Der Umriss liegt auf dem Monster: neben ihm, auf Hüfthöhe, trifft ein Klick nichts.
+func test_a_click_beside_a_monster_misses() -> void:
+	_build()
+	var stage: RampartStage = _fight._stage
+	var camera: Camera3D = stage.get_node("%Camera")
+	for slot in RampartStage.SLOTS.size():
+		var anim: AnimationPlayer = stage._on_slot[slot]["anim"]
+		anim.play(RampartStage.IDLE)
+		anim.seek(0.5, true)
+		var at: Vector2 = RampartStage.SLOTS[slot]
+		assert_int(stage.slot_at(camera.unproject_position(Vector3(at.x, 1.0, at.y)))).is_equal(slot)
+		for side: float in [-1.0, 1.0]:
+			var beside := camera.unproject_position(Vector3(at.x, 1.0, at.y) + camera.global_basis.x * side * 1.6)
+			assert_int(stage.slot_at(beside))\
+					.override_failure_message("Platz %d, Seite %d" % [slot, side]).is_equal(-1)

@@ -58,7 +58,7 @@ class Tuning:
 
 
 ## Wo der Bewuchs wächst. `height(x, z)` und `t_at(x, z)` sind die des Bodens
-## (WaveRunner.terrain_height, BattleTheme.ground_t), `on_screen(x, z)` sagt, ob die Stelle
+## (BattleScenery.terrain_height, BattleTheme.ground_t), `on_screen(x, z)` sagt, ob die Stelle
 ## im Bild liegt.
 class Site:
 	var area: Rect2

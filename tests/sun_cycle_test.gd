@@ -2,7 +2,6 @@ extends GdUnitTestSuite
 ## Der Tag der Sonne: tief am Morgen, hoch am Mittag, dann der Sprung zurück — aber nicht,
 ## solange `hold` gesetzt ist (im Kampf: während einer Welle).
 
-const WAVE_RUNNER := preload("res://src/battle/wave_runner.gd")
 
 
 func _cycle() -> SunCycle:
@@ -39,7 +38,7 @@ func test_apply_turns_the_sun() -> void:
 
 
 ## Das eigentliche Versprechen: aus der Iso-Sicht fallen die Schatten morgens nach rechts
-## und abends nach links. Geprüft an der Kamera des Kampfs (WaveRunner.setup_view).
+## und abends nach links. Geprüft an der Kamera des Kampfs (BattleScenery.setup_view).
 func test_shadows_fall_right_in_the_morning_and_left_in_the_evening() -> void:
 	var pivot: Node3D = auto_free(Node3D.new())
 	var camera: Camera3D = auto_free(Camera3D.new())
@@ -47,7 +46,7 @@ func test_shadows_fall_right_in_the_morning_and_left_in_the_evening() -> void:
 	pivot.add_child(camera)
 	add_child(pivot)
 	add_child(sun)
-	WAVE_RUNNER.setup_view(pivot, camera, sun)
+	BattleScenery.setup_view(pivot, camera, sun)
 	var cycle := _cycle()
 	cycle.sun = sun
 	cycle.noon_yaw = SunCycle.yaw_of(pivot)

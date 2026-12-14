@@ -1,55 +1,36 @@
 class_name RampartStage
 extends Node3D
 ## Die Bühne des Wehrgangs (scenes/battle/rampart_stage.tscn, ADR 0035): Blick von der
-## Festung der Stufe (FortressModel) über das Gelände der Unit (BattleTheme) auf Skelette mit
-## Armbrust. Sie spielt nur vor und weiß nichts von Begriffen und Antworten; der Wehrgang sagt
-## ihr, was geschieht.
+## Festung der Stufe (FortressModel) über die Landschaft des Kampfs (BattleScenery) auf
+## Skelette mit Armbrust. Sie spielt nur vor und weiß nichts von Begriffen und Antworten;
+## der Wehrgang sagt ihr, was geschieht.
 
+## Mauerfront der Festung (z, m), wie im Kampf.
+const FORT_FRONT_Z := BattleScenery.GOAL_Z
 ## Die Plätze der Monster (x, z) in m, in zwei Reihen auf Lücke: vorn 0, 2, 4, hinten 1, 3.
-const SLOTS: Array[Vector2] = [Vector2(-9.0, -16.0), Vector2(-6.5, -24.0), Vector2(0.0, -16.0),
-		Vector2(6.5, -24.0), Vector2(9.0, -16.0)]
+const SLOTS: Array[Vector2] = [Vector2(-9.0, FORT_FRONT_Z - 16.0),
+		Vector2(-6.5, FORT_FRONT_Z - 24.0), Vector2(0.0, FORT_FRONT_Z - 16.0),
+		Vector2(6.5, FORT_FRONT_Z - 24.0), Vector2(9.0, FORT_FRONT_Z - 16.0)]
+## Um jeden Platz steht keine Deko (m).
+const SLOT_CLEARANCE := 4.0
 ## Monster, die im Wehrgang stehen (Ids aus data/monsters).
 const MONSTER_IDS := ["monster.skeleton_minion", "monster.skeleton_rogue",
 		"monster.skeleton_warrior"]
-const MODEL_DIR := "res://assets/models/"
-## Mauerfront der Festung (z, m).
-const FORT_FRONT_Z := 0.0
 ## Standpunkt je Stufe in Mauersegmenten (2 · FortressModel.SCALE): Verschiebung der Festung
 ## in x, Abstand der Standspalte von der Front in z.
 const STAND_SHIFT_X := {0: 0.0, 1: 0.0, 2: 1.0, 3: 1.0, 4: 1.0}
 const STAND_Z := {0: 0.58, 1: 0.5, 2: 0.08, 3: 0.08, 4: 0.08}
 ## Augenhöhe über der Standspalte (m) und Blickziel.
 const EYE_HEIGHT := 1.6
-const LOOK_AT := Vector3(0.0, 0.0, -15.0)
+const LOOK_AT := Vector3(0.0, 0.0, FORT_FRONT_Z - 15.0)
 ## Halbe Breite der Standspalte (m).
 const STAND_RADIUS := 0.6
-## Ausdehnung des Geländes (m) und Kantenlänge seiner Kacheln.
-const GROUND_HALF := 60.0
-const GROUND_STEP := 2.0
-## Höhe der Hügel am Rand (m) und ab welchem Abstand von der Mitte sie ansteigen.
-const HILL_HEIGHT := 7.0
-const HILL_FROM := 18.0
-## Frequenz des Geländerauschens (1/m), wie im Wellenkampf.
-const NOISE_FREQUENCY := 0.06
-## Wie viele Deko-Modelle des Themas gestreut werden. Das Feld vor der Mauer bis hinter die
-## hintere Reihe bleibt frei (halbe Breite und hinterer Rand in m), sonst verdeckt ein Baum
-## ein Monster.
-const DECOR_COUNT := 40
-const FIELD_HALF_X := 13.0
-const FIELD_BACK_Z := -29.0
-## Nebel von bis (m), in der Hintergrundfarbe des Themas.
-const FOG_BEGIN := 30.0
-const FOG_END := 70.0
-## Himmel oben und am Horizont, und wie viel vom Hintergrund des Themas der Horizont nimmt.
-const SKY_TOP := Color(0.36, 0.58, 0.88)
-const SKY_HORIZON := Color(0.82, 0.88, 0.94)
-const HORIZON_MIX := 0.8
 ## Radius der Zielmarke (m).
 const RING_RADIUS := 0.9
-## Höhe über dem Boden, an der die Fragenblase zeigt (m).
-const HEAD_HEIGHT := 2.4
-## Klickfläche eines Monsters: Breite im Verhältnis zur Höhe auf dem Bildschirm.
-const CLICK_ASPECT := 0.6
+## Zugabe um den Umriss eines Monsters beim Anklicken (m).
+const CLICK_PAD := 0.25
+## Halbe Schädelbreite, als Anteil der Schädelhöhe über dem höchsten Knochen.
+const HEAD_HALF_WIDTH := 0.6
 ## Flugzeit der Geschosse (s) und Höhe ihres Bogens (Anteil der Strecke).
 const SHOT_TIME := 0.45
 const BOLT_TIME := 0.5
@@ -75,15 +56,16 @@ signal impact
 @onready var _camera: Camera3D = %Camera
 @onready var _ground: MeshInstance3D = %Ground
 @onready var _fortress: Node3D = %Fortress
-@onready var _decor: Node3D = %Decor
+@onready var _pivot: Node3D = %CameraPivot
+@onready var _iso_camera: Camera3D = %IsoCamera
 @onready var _monsters: Node3D = %Monsters
 @onready var _ring: MeshInstance3D = %Ring
 var _bow: Bow
 
 var _theme: BattleTheme
-var _noise: FastNoiseLite
+var _scenery: BattleScenery
 var _rng := RandomNumberGenerator.new()
-## Platz -> { root, anim, model }
+## Platz -> { root, anim, model, skeleton, crown: Schädel über dem höchsten Knochen (m) }
 var _on_slot: Dictionary = {}
 var _camera_home: Vector3
 var _shake_left := 0.0
@@ -97,45 +79,32 @@ func _ready() -> void:
 	_camera.add_child(_bow)
 
 
-## Stellt das Gelände im Thema auf. Ohne Thema gilt die Vorgabe von BattleTheme.
+## Stellt die Landschaft des Kampfs im Thema auf, so weit wie im Kampf (SceneZoom.FROM),
+## mit dem Nebel der Ich-Sicht. Ohne Thema gilt die Vorgabe von BattleTheme.
 func setup(theme: BattleTheme) -> void:
 	_theme = theme if theme != null else BattleTheme.new()
 	var world := $WorldEnvironment as WorldEnvironment
 	var sun := $Sun as DirectionalLight3D
-	GraphicsQuality.apply_environment(world)
+	BattleScenery.setup_view(_pivot, _iso_camera, sun)
+	var air_area := BattleScenery.visible_ground_area(_iso_camera)
+	_iso_camera.size /= SceneZoom.FROM
+	world.environment = world.environment.duplicate() as Environment
 	_theme.apply(world, sun)
+	GraphicsQuality.apply_environment(world)
 	var env := world.environment
-	# Die Themen färben den Rand der Draufsicht, nicht einen Himmel: der Horizont nimmt
-	# davon nur einen Hauch, damit Gelände und Dunst in der Ferne zusammenpassen.
-	var horizon := _theme.background.lerp(SKY_HORIZON, HORIZON_MIX)
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = SKY_TOP
-	sky_mat.sky_horizon_color = horizon
-	sky_mat.ground_horizon_color = horizon
-	sky_mat.ground_bottom_color = horizon
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = FOG_BEGIN
-	env.fog_depth_end = FOG_END
-	env.fog_light_color = horizon
-	RenderingServer.global_shader_parameter_set("sun_sin", sin(-sun.rotation.x))
-	var noise := FastNoiseLite.new()
-	noise.seed = _rng.randi()
-	noise.frequency = NOISE_FREQUENCY
-	_noise = noise
-	_ground.mesh = build_ground(noise, _theme)
-	var mat := _theme.ground_material() as ShaderMaterial
-	if not GraphicsQuality.clouds():
-		mat.set_shader_parameter("clouds", 0.0)
-	if not GraphicsQuality.patches():
-		mat.set_shader_parameter("patch_amount", 0.0)
-	_ground.material_override = mat
-	_ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_scatter_decor(noise)
+	env.fog_light_color = env.background_color
+	env.fog_depth_begin = FirstPersonView.FOG_BEGIN
+	env.fog_depth_end = FirstPersonView.FOG_END
+	_scenery = BattleScenery.new(self, _ground, _iso_camera, _theme, _rng)
+	for at in SLOTS:
+		_scenery.clear_spots.append(Vector3(at.x, at.y, SLOT_CLEARANCE))
+	_scenery.fortress_shift = float(STAND_SHIFT_X.values().max()) * 2.0 * FortressModel.SCALE
+	_scenery.build()
+	_scenery.scale_grass(BattleScenery.GRASS_SCALE_FIRST_PERSON)
+	_scenery.add_air(air_area, func() -> bool: return true)
+	SunCycle.attach(self, sun, _pivot)
 	raise_fortress(0)
 
 
@@ -147,11 +116,11 @@ func raise_fortress(tier: int) -> void:
 		child.queue_free()
 	var seg := 2.0 * FortressModel.SCALE
 	_fortress.position = Vector3(float(STAND_SHIFT_X[tier]) * seg, 0.0, 0.0)
-	var noise := _noise
+	var scenery := _scenery
 	var shift := _fortress.position.x
 	FortressModel.build(_fortress, tier, FORT_FRONT_Z,
 			func(x: float, z: float) -> float:
-				return ground_height(x + shift, z, noise) if noise != null else 0.0,
+				return scenery.ground_y(x + shift, z) if scenery != null else 0.0,
 			FortressModel.SCALE, _theme.fortress_wear if _theme != null else 0.0)
 	var stand := Vector3(0.0, 0.0, FORT_FRONT_Z + float(STAND_Z[tier]) * seg)
 	stand.y = top_at(_fortress, stand.x, stand.z, STAND_RADIUS)
@@ -186,62 +155,6 @@ func _process(delta: float) -> void:
 		_camera.position = _camera_home
 
 
-## Höhe des Geländes: flach vor der Mauer, zum Rand hin Hügel.
-static func ground_height(x: float, z: float, noise: FastNoiseLite) -> float:
-	var r := Vector2(x, z * 0.8 + 6.0).length()
-	if r <= HILL_FROM:
-		return 0.0
-	var n := noise.get_noise_2d(x, z) * 0.5 + 0.5
-	return smoothstep(HILL_FROM, GROUND_HALF, r) * HILL_HEIGHT * (0.4 + 0.6 * n) * 2.0
-
-
-static func build_ground(noise: FastNoiseLite, theme: BattleTheme) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var x := -GROUND_HALF
-	while x < GROUND_HALF - 0.001:
-		var z := -GROUND_HALF
-		while z < GROUND_HALF * 0.5:
-			var a := _point(x, z, noise)
-			var b := _point(x, z + GROUND_STEP, noise)
-			var c := _point(x + GROUND_STEP, z + GROUND_STEP, noise)
-			var d := _point(x + GROUND_STEP, z, noise)
-			for v: Vector3 in [a, c, b, a, d, c]:
-				st.set_color(theme.ground_color(BattleTheme.ground_t(noise, v.x, v.z), v.y))
-				st.add_vertex(v)
-			z += GROUND_STEP
-		x += GROUND_STEP
-	st.generate_normals()
-	return st.commit()
-
-
-static func _point(x: float, z: float, noise: FastNoiseLite) -> Vector3:
-	return Vector3(x, ground_height(x, z, noise), z)
-
-
-func _scatter_decor(noise: FastNoiseLite) -> void:
-	var models: Array[String] = []
-	models.append_array(_theme.trees)
-	models.append_array(_theme.rocks)
-	models.append_array(_theme.trees)
-	if models.is_empty():
-		return
-	for _i in DECOR_COUNT:
-		var x := _rng.randf_range(-GROUND_HALF * 0.7, GROUND_HALF * 0.7)
-		var z := _rng.randf_range(-GROUND_HALF * 0.8, -8.0)
-		if absf(x) < FIELD_HALF_X and z > FIELD_BACK_Z:
-			continue
-		var path := MODEL_DIR + models[_rng.randi() % models.size()]
-		if not ResourceLoader.exists(path):
-			continue
-		var inst := (load(path) as PackedScene).instantiate() as Node3D
-		inst.position = Vector3(x, ground_height(x, z, noise), z)
-		inst.rotation_degrees.y = _rng.randf_range(0.0, 360.0)
-		inst.scale = Vector3.ONE * _rng.randf_range(0.9, 1.4)
-		_decor.add_child(inst)
-		Wind.sway(inst, path, _theme.wind)
-
-
 ## Stellt ein Monster auf den Platz `slot` (0..SLOTS.size()-1), es steigt aus dem Boden.
 func spawn(slot: int, monster_id := "") -> void:
 	clear(slot)
@@ -252,13 +165,13 @@ func spawn(slot: int, monster_id := "") -> void:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return
 	var root := Node3D.new()
-	var at := SLOTS[slot]
-	root.position = Vector3(at.x, 0.0, at.y)
+	root.position = _ground_at(SLOTS[slot])
 	_monsters.add_child(root)
 	var model := (load(path) as PackedScene).instantiate() as Node3D
 	model.scale = Vector3.ONE * float(def.get("model_scale", 2.4))
 	root.add_child(model)
-	_face_camera(root, at)
+	var skeleton := _skeleton(model)
+	_face_camera(root, SLOTS[slot])
 	_arm(model)
 	var anim := RigAnimations.attach_player(model, {"general": RigAnimations.general()})
 	if anim.has_animation(IDLE):
@@ -266,8 +179,45 @@ func spawn(slot: int, monster_id := "") -> void:
 	anim.animation_finished.connect(func(name: StringName) -> void:
 		if name in [SPAWN, AIM, HIT] and anim.has_animation(IDLE):
 			anim.play(IDLE))
+	var crown := 0.0
+	if skeleton != null:
+		crown = _mesh_top(model) - _bone_top(skeleton)
 	_play(anim, SPAWN, IDLE)
-	_on_slot[slot] = {"root": root, "anim": anim, "model": model}
+	_on_slot[slot] = {"root": root, "anim": anim, "model": model, "skeleton": skeleton,
+			"crown": crown}
+
+
+func _ground_at(at: Vector2) -> Vector3:
+	return Vector3(at.x, _scenery.ground_y(at.x, at.y) if _scenery != null else 0.0, at.y)
+
+
+static func _skeleton(model: Node3D) -> Skeleton3D:
+	var found := model.find_children("*", "Skeleton3D", true, false)
+	return found[0] as Skeleton3D if not found.is_empty() else null
+
+
+## Höchster Punkt aller Meshes in Ruhehaltung (y, m).
+static func _mesh_top(model: Node3D) -> float:
+	var top := -INF
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh != null:
+			top = maxf(top, (mi.global_transform * mi.mesh.get_aabb()).end.y)
+	return top
+
+
+## Höchster Knochen (y, m).
+static func _bone_top(skeleton: Skeleton3D) -> float:
+	var top := -INF
+	for p in _bone_points(skeleton):
+		top = maxf(top, p.y)
+	return top
+
+
+static func _bone_points(skeleton: Skeleton3D) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for i in skeleton.get_bone_count():
+		points.append(skeleton.global_transform * skeleton.get_bone_global_pose(i).origin)
+	return points
 
 
 ## Zur Kamera gedreht; das Modell schaut nach +z.
@@ -278,11 +228,8 @@ func _face_camera(root: Node3D, at: Vector2) -> void:
 
 ## Die Armbrust in die rechte Hand (Knochen `handslot.r`).
 func _arm(model: Node3D) -> void:
-	var skeletons := model.find_children("*", "Skeleton3D", true, false)
-	if skeletons.is_empty():
-		return
-	var skeleton := skeletons[0] as Skeleton3D
-	if skeleton.find_bone("handslot.r") < 0:
+	var skeleton := _skeleton(model)
+	if skeleton == null or skeleton.find_bone("handslot.r") < 0:
 		return
 	var hold := BoneAttachment3D.new()
 	hold.bone_name = "handslot.r"
@@ -304,45 +251,72 @@ func clear(slot: int) -> void:
 func select(slot: int) -> void:
 	_ring.visible = _on_slot.has(slot)
 	if _ring.visible:
-		var at := SLOTS[slot]
-		_ring.position = Vector3(at.x, 0.05, at.y)
+		_ring.position = _ground_at(SLOTS[slot]) + Vector3(0.0, 0.05, 0.0)
 
 
-## Bildschirmpunkt über dem Kopf des Monsters; INF, wenn hinter der Kamera.
+## Bildschirmpunkt über dem Kopf des Monsters; INF ohne Monster oder hinter der Kamera.
 func head_point(slot: int) -> Vector2:
-	return _screen(SLOTS[slot], HEAD_HEIGHT)
+	var shape := outline(slot)
+	if shape.is_empty():
+		return Vector2.INF
+	var top := shape[0]
+	for p in shape:
+		if p.y < top.y:
+			top = p
+	var feet := _camera.unproject_position(_ground_at(SLOTS[slot]))
+	return Vector2(feet.x, top.y)
 
 
 ## Das Monster unter `point` (Bildschirm), das vorderste bei Überdeckung; -1 für keins.
 func slot_at(point: Vector2) -> int:
 	var best := -1
-	var best_height := 0.0
+	var best_depth := INF
 	for slot: int in _on_slot:
-		var feet := _screen(SLOTS[slot], 0.0)
-		var head := _screen(SLOTS[slot], HEAD_HEIGHT)
-		if feet == Vector2.INF or head == Vector2.INF:
+		var shape := outline(slot)
+		if shape.is_empty() or not Geometry2D.is_point_in_polygon(point, shape):
 			continue
-		var height := feet.y - head.y
-		var box := Rect2(feet.x - height * CLICK_ASPECT * 0.5, head.y, height * CLICK_ASPECT, height)
-		if box.has_point(point) and height > best_height:
+		var depth := _camera.global_position.distance_to(_ground_at(SLOTS[slot]))
+		if depth < best_depth:
 			best = slot
-			best_height = height
+			best_depth = depth
 	return best
 
 
-func _screen(at: Vector2, height: float) -> Vector2:
-	var world := Vector3(at.x, height, at.y)
-	if _camera.is_position_behind(world):
-		return Vector2.INF
-	return _camera.unproject_position(world)
+## Umriss des Monsters im Bild: Hülle seiner Knochen in der aktuellen Haltung und des
+## Schädels darüber, und um CLICK_PAD erweitert; leer ohne Monster oder hinter der Kamera.
+func outline(slot: int) -> PackedVector2Array:
+	var entry: Dictionary = _on_slot.get(slot, {})
+	var skeleton: Skeleton3D = entry.get("skeleton")
+	if skeleton == null or not is_instance_valid(skeleton):
+		return PackedVector2Array()
+	var points := _bone_points(skeleton)
+	var top := points[0]
+	for p in points:
+		if p.y > top.y:
+			top = p
+	var crown := float(entry["crown"])
+	var centre := top + Vector3(0.0, crown * 0.5, 0.0)
+	var side := _camera.global_basis.x * crown * HEAD_HALF_WIDTH
+	for up: float in [-0.5, 0.5]:
+		points.append(centre + side + Vector3(0.0, crown * up, 0.0))
+		points.append(centre - side + Vector3(0.0, crown * up, 0.0))
+	var screen := PackedVector2Array()
+	for p in points:
+		if _camera.is_position_behind(p):
+			return PackedVector2Array()
+		screen.append(_camera.unproject_position(p))
+	var base := _ground_at(SLOTS[slot])
+	var pad := CLICK_PAD * _camera.unproject_position(base).distance_to(
+			_camera.unproject_position(base + Vector3.UP))
+	var grown := Geometry2D.offset_polygon(Geometry2D.convex_hull(screen), pad)
+	return grown[0] if not grown.is_empty() else PackedVector2Array()
 
 
 ## Der Spieler trifft: Bogen heben, spannen, Pfeil ab, das Monster fällt.
 func shoot(slot: int) -> void:
 	if not _on_slot.has(slot):
 		return
-	var at := SLOTS[slot]
-	var target := Vector3(at.x, 1.6, at.y)
+	var target := _ground_at(SLOTS[slot]) + Vector3(0.0, 1.6, 0.0)
 	_bow.set_raised(true)
 	for _i in DRAW_STEPS:
 		await get_tree().create_timer(DRAW_STEP_TIME).timeout
@@ -377,8 +351,8 @@ func fire_back(slot: int) -> void:
 	await get_tree().create_timer(0.35).timeout
 	if not is_inside_tree():
 		return
-	var at := SLOTS[slot]
-	await _fly(Vector3(at.x, 1.8, at.y + 0.5), _camera_home + _camera.basis * BOLT_TARGET,
+	await _fly(_ground_at(SLOTS[slot]) + Vector3(0.0, 1.8, 0.5),
+			_camera_home + _camera.basis * BOLT_TARGET,
 			BOLT_TIME, false)
 	_shake_left = SHAKE_TIME
 	impact.emit()

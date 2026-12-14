@@ -63,8 +63,9 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
   `naming.title` und einen eigenen geschützten Pack; das erste ist `gk10`
   (Gemeinschaftskunde 10). Buchwahl und Buchkarte nehmen seine Units über
   `BookMap.with_term_units` dazu, ohne Stufe.
-- Die Ansicht von der Zinne ist fest: kein Umsehen, keine Ich-Sicht-Fähigkeiten. Fünf
-  Plätze in zwei Reihen auf Lücke. Die Monster tragen kein Schild: gewählt wird per Klick
+- Die Ansicht von der Zinne ist fest: kein Umsehen, keine Ich-Sicht-Fähigkeiten. Die
+  Landschaft ist die des Kampfs im Thema der Unit (`BattleScenery`), die Monster stehen
+  still auf fünf Plätzen in zwei Reihen auf Lücke. Die Monster tragen kein Schild: gewählt wird per Klick
   auf das Monster, die Frage steht in der Blase. Nach einem Fehlschuss bleibt die Auswahl
   auf dem Monster, nach einem Treffer ist keins gewählt. Geschossen wird mit dem `Bow` der
   Ich-Sicht.

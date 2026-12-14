@@ -5,7 +5,6 @@ extends GdUnitTestSuite
 ## geteilten Ressourcen der Kampfszene nicht anfasst. Die Kampfszene selbst wird nicht
 ## gestartet — dafür braucht es Autoloads, Inhalte und den Fortschritt des Spielers.
 
-const WaveRunnerScript := preload("res://src/battle/wave_runner.gd")
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const EIGHT_BIT := 1.0 / 255.0
 
@@ -179,11 +178,11 @@ func test_the_flat_field_uses_the_theme_ground_colors() -> void:
 	pivot.add_child(camera)
 	add_child(auto_free(pivot))
 	add_child(auto_free(sun))
-	WaveRunnerScript.setup_view(pivot, camera, sun)
+	BattleScenery.setup_view(pivot, camera, sun)
 	var theme := BattleTheme.new()
 	theme.ground_low = Color(0.9, 0.1, 0.1)
 	theme.ground_high = Color(0.9, 0.3, 0.1)
-	var mesh: ArrayMesh = WaveRunnerScript.build_terrain(camera, WaveRunnerScript.terrain_noise(4711), theme)
+	var mesh: ArrayMesh = BattleScenery.build_terrain(camera, BattleScenery.terrain_noise(4711), theme)
 	var arrays := mesh.surface_get_arrays(0)
 	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

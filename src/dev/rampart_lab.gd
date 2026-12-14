@@ -4,6 +4,7 @@ extends Control
 ##   -- --tier=<0..4>              Festungsstufe (Vorgabe: aus dem Lernstand)
 ##   -- --shoot [--miss | --hit]   Bild nach reports/rampart/, nach einem Fehlschuss oder
 ##                                 mitten im Schuss nach einer richtigen Wahl
+##   -- --outlines                 zeichnet die Klickflächen der Monster
 ## Der Knopf „Neu“ startet den Kampf neu, „Stufe“ mit der nächsten Festungsstufe.
 
 const FIGHT_SCENE := preload("res://scenes/battle/rampart_fight.tscn")
@@ -16,6 +17,7 @@ const HIT_SHOT_DELAY := 0.3
 
 var _fight: Control
 var _tier := -1
+var _outlines: Control
 
 
 func _ready() -> void:
@@ -23,6 +25,12 @@ func _ready() -> void:
 	(%NextTier as Button).pressed.connect(_next_tier)
 	_tier = int(_arg("tier", "-1"))
 	_restart()
+	if _has_arg("outlines"):
+		_outlines = Control.new()
+		_outlines.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_outlines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_outlines)
+		_outlines.draw.connect(_draw_outlines)
 	if _has_arg("shoot"):
 		_shoot.call_deferred()
 
@@ -43,6 +51,20 @@ func _restart() -> void:
 	(%NextTier as Button).text = "Stufe %d" % _fight.tier
 
 
+func _process(_delta: float) -> void:
+	if _outlines != null:
+		_outlines.queue_redraw()
+
+
+func _draw_outlines() -> void:
+	var stage := _fight.get_node("%Stage") as RampartStage
+	for slot in RampartStage.SLOTS.size():
+		var shape := stage.outline(slot)
+		if shape.size() > 2:
+			shape.append(shape[0])
+			_outlines.draw_polyline(shape, Color.YELLOW, 2.0)
+
+
 func _next_tier() -> void:
 	_tier = (maxi(_tier, _fight.tier) + 1) % (FortressTier.MAX_TIER + 1)
 	_restart()
@@ -59,6 +81,8 @@ func _shoot() -> void:
 		_fight.choose(int(_fight.selected_question()["answer"]))
 		await get_tree().create_timer(HIT_SHOT_DELAY).timeout
 		name += "_hit"
+	if _outlines != null:
+		name += "_outlines"
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var dir := ProjectSettings.globalize_path(SHOT_DIR)

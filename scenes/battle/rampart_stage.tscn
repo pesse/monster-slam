@@ -4,12 +4,21 @@
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
-background_color = Color(0.55, 0.7, 0.85, 1)
+background_color = Color(0.09, 0.08, 0.13, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.6, 0.62, 0.7, 1)
-ambient_light_energy = 0.8
+ambient_light_color = Color(0.5, 0.52, 0.62, 1)
+tonemap_mode = 2
+tonemap_exposure = 1.25
+tonemap_white = 6.0
 glow_enabled = true
-glow_intensity = 0.6
+glow_intensity = 1.5
+glow_strength = 1.2
+glow_bloom = 0.15
+glow_blend_mode = 0
+glow_hdr_threshold = 0.7
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.08
 
 [sub_resource type="StandardMaterial3D" id="RingMat"]
 shading_mode = 0
@@ -28,8 +37,13 @@ script = ExtResource("1_stage")
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=451283410]
-transform = Transform3D(0.94, -0.26, 0.22, 0, 0.64, 0.77, -0.34, -0.72, 0.61, 0, 12, 0)
 shadow_enabled = true
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1305119042]
+unique_name_in_owner = true
+
+[node name="IsoCamera" type="Camera3D" parent="CameraPivot" unique_id=1764019333]
+unique_name_in_owner = true
 
 [node name="Camera" type="Camera3D" parent="." unique_id=838972722]
 unique_name_in_owner = true
@@ -41,9 +55,6 @@ fov = 62.0
 unique_name_in_owner = true
 
 [node name="Fortress" type="Node3D" parent="." unique_id=776895382]
-unique_name_in_owner = true
-
-[node name="Decor" type="Node3D" parent="." unique_id=1400820787]
 unique_name_in_owner = true
 
 [node name="Monsters" type="Node3D" parent="." unique_id=1105782687]

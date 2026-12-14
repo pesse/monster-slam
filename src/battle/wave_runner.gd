@@ -4,17 +4,16 @@ extends Node3D
 
 const MONSTER_SCENE := preload("res://scenes/entities/monster.tscn")
 const FIRST_PERSON_SCENE := preload("res://scenes/battle/first_person_view.tscn")
-const GOAL_Z := 16.5          # Festungsfront (Monster-Ziel)
-const SPAWN_Z := -24.0        # Spawn am hinteren Ende der Bahn (längerer Anmarsch)
+const GOAL_Z := BattleScenery.GOAL_Z
+const SPAWN_Z := BattleScenery.SPAWN_Z
 const LANE_HALF_WIDTH := 8.0
 ## Hinweis in der Pause, die ein Stocken des Spiels auslöst (FreezeWatch).
 const STALL_NOTE := "Das Spiel hat gestockt – weiter, wenn du bereit bist."
 const TYPING_POLL := 0.1       # s, so oft prüft der Spawn, ob die lange Antwort erledigt ist
-## Bildmitte auf der Bahn (z); der Boden richtet sich danach. Eingestellt in battle_theme_lab.
-const VIEW_CENTER_Z := -3.5
+const VIEW_CENTER_Z := BattleScenery.VIEW_CENTER_Z
 
 const SHAKE_DURATION := 0.35
-const SHAKE_MAGNITUDE := 0.35 # in 3D-Einheiten
+const SHAKE_MAGNITUDE := BattleScenery.SHAKE_MAGNITUDE
 ## Heranfahrt im Standbild (SpellingFreeze): Bildwinkel bzw. Bildgröße als Faktor und
 ## Anteil der Drehung bzw. des Wegs zum Ziel.
 const SPELLING_FOV := 0.6
@@ -86,8 +85,12 @@ var _view_selectable := false
 var _skill_bonuses: Dictionary = {}
 ## Das Environment der Iso-Sicht; die Ich-Sicht nebelt eine Kopie.
 var _iso_env: Environment = null
-## Die Grasbüschel der Streudeko: aus Augenhöhe stehen sie kleiner (GRASS_SCALE_FIRST_PERSON).
-var _grass: Array[Node3D] = []
+## Boden, Deko und Wind des Kampfs.
+var _scenery: BattleScenery
+## Farben von Boden und Licht für die Unit des Laufs.
+var _theme: BattleTheme
+## Stellt die Sonne nach der Uhr; hält während einer Welle den Sprung auf den Morgen an.
+var _sun_cycle: SunCycle
 ## Laufende Sturmangriffe, fliegende Pfeile und Steine: so lange wartet das Wellenende.
 var _underway := 0
 ## Explosionen, die noch zu sehen sind: auch darauf wartet das Wellenende (`_settle`).
@@ -187,29 +190,16 @@ func _ready() -> void:
 	_setup_view()
 	# Gelände für den weitesten Blick (SceneZoom), Teilchen nur für den Kampfblick.
 	var view_size := _camera.size
-	var air_area := visible_ground_area(_camera)
+	var air_area := BattleScenery.visible_ground_area(_camera)
 	_camera.size = view_size / SceneZoom.FROM
 	# Das Thema vor Boden und Ich-Sicht: beide nehmen seine Farben.
 	_theme = BattleTheme.for_level(RunRequest.theme_level())
 	_theme.apply($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
 	GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment)
-	_setup_ground()
-	_decorate()
-	add_child(Wind.new())
+	_scenery = BattleScenery.new(self, $Ground as MeshInstance3D, _camera, _theme, _rng)
+	_scenery.build()
 	_sun_cycle = SunCycle.attach(self, $Sun as DirectionalLight3D, $CameraPivot as Node3D)
-	var air := AmbientParticles.build(_theme.particles, air_area, _leaf_crowns) \
-			if GraphicsQuality.particles() else null
-	if air != null:
-		add_child(air)
-	var petals := AmbientParticles.blossoms(_blossom_crowns) if GraphicsQuality.particles() else null
-	if petals != null:
-		add_child(petals)
-	if _theme.tumbleweeds and GraphicsQuality.particles():
-		var weeds := Tumbleweeds.make(air_area, _ground_y, _cover_site().keep_out, _rng.randi())
-		# Nur in der Iso-Sicht sagt der Ausschnitt etwas; in der Ich-Sicht gilt die Fläche.
-		weeds.on_screen = func(x: float, z: float) -> bool:
-			return _fp != null or tile_on_screen(_camera, x, z)
-		add_child(weeds)
+	_scenery.add_air(air_area, func() -> bool: return _fp != null)
 	# Den Speicherstand schon hier: eine gerastete Welle steht mit ihrer alten Festung da.
 	var resume := RunRequest.take_resume()
 	_build_fortress(int(RunSave.open_wave(resume).get("fortress_tier", -1)))
@@ -287,7 +277,7 @@ func _ready() -> void:
 	_spell_fx.back_z = SPAWN_Z
 	_spell_fx.half_width = LANE_HALF_WIDTH
 	_spells.back_speed = _spell_fx.sweep_speed()
-	_spell_fx.fortress = Vector3(0.0, 0.0, GOAL_Z + 2.0 * FORTRESS_GROW)
+	_spell_fx.fortress = Vector3(0.0, 0.0, GOAL_Z + 2.0 * BattleScenery.FORTRESS_GROW)
 	add_child(_spell_fx)
 	_difficulty = UserSettings.default_difficulty()
 	_resume_run(resume)
@@ -362,346 +352,6 @@ func _leave_battle() -> void:
 	get_tree().change_scene_to_file(RunRequest.return_scene())
 
 
-# Terrain: flaches Innenfeld, Hügel am Rand, bis an den Bildrand (`visible_ground_area`).
-
-## Rasterweite (m).
-const TERRAIN_STEP := 1.5
-## Abstand vom Innenfeld (m), ab dem die Hügel nicht weiter wachsen, und ihr Höhenfaktor.
-const TERRAIN_EDGE_MAX := 8.0
-const TERRAIN_HEIGHT_SCALE := 0.6
-const TERRAIN_HEIGHT_MAX := TERRAIN_EDGE_MAX * TERRAIN_HEIGHT_SCALE
-## Breitestes Seitenverhältnis, für das der Boden reicht (`keep_aspect` hält die Höhe).
-const VIEW_MAX_ASPECT := 2.4
-## Zugabe in Bildeinheiten beim Aussortieren unsichtbarer Kacheln, für Hügelhöhe und
-## Wackeln (SHAKE_MAGNITUDE).
-const VIEW_MARGIN := TERRAIN_HEIGHT_MAX + SHAKE_MAGNITUDE
-
-var _terrain_noise: FastNoiseLite
-## Farben von Boden und Licht für die Unit des Laufs.
-var _theme: BattleTheme
-## Stellt die Sonne nach der Uhr; hält während einer Welle den Sprung auf den Morgen an.
-var _sun_cycle: SunCycle
-## Der Weg zum Tor; die Streudeko hält ihn frei.
-var _path: BattlePath
-## Fußpunkte der gestreuten Bäume, für die Sträucher darum (GroundCover).
-var _tree_feet: Array[Vector3] = []
-## Wie viele Feuer der Deko noch ein Licht bekommen.
-var _fire_lights := GraphicsQuality.fire_lights()
-## Kronen der Laubbäume darunter, aus denen das Laub fällt (AmbientParticles).
-var _leaf_crowns: Array[AABB] = []
-var _blossom_crowns: Array[AABB] = []
-
-func _setup_ground() -> void:
-	_terrain_noise = terrain_noise(_rng.randi())
-	_path = BattlePath.make(_theme.path, GOAL_Z, _rng)
-	var ground := $Ground as MeshInstance3D
-	ground.mesh = build_terrain(_camera, _terrain_noise, _theme)
-	dress_ground(ground, _theme, _path)
-
-
-## Material und Schatten des Bodens. Er wirft keinen Schatten, so reicht ein kleiner Bias.
-static func dress_ground(ground: MeshInstance3D, theme: BattleTheme, path: BattlePath = null,
-		quality := GraphicsQuality.level()) -> void:
-	ground.material_override = theme.ground_material(path)
-	if not GraphicsQuality.clouds(quality):
-		(ground.material_override as ShaderMaterial).set_shader_parameter("clouds", 0.0)
-	if not GraphicsQuality.patches(quality):
-		(ground.material_override as ShaderMaterial).set_shader_parameter("patch_amount", 0.0)
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-## Das Rauschen des Terrains, für Boden, Streudeko und Tests dasselbe.
-static func terrain_noise(seed_value: int) -> FastNoiseLite:
-	var noise := FastNoiseLite.new()
-	noise.seed = seed_value
-	noise.frequency = 0.06
-	return noise
-
-
-## Baut den sichtbaren Boden für diese Kamera. Ohne Thema gilt die Vorgabe von BattleTheme.
-static func build_terrain(camera: Camera3D, noise: FastNoiseLite, theme: BattleTheme = null) -> ArrayMesh:
-	if theme == null:
-		theme = BattleTheme.new()
-	var area := visible_ground_area(camera)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var x := area.position.x
-	while x < area.end.x - 0.001:
-		var z := area.position.y
-		while z < area.end.y - 0.001:
-			# Das Sichtfeld ist eine Raute im x/z-Raster (45° Gierwinkel).
-			if tile_on_screen(camera, x, z):
-				var a := _terrain_point(x, z, noise)
-				var b := _terrain_point(x, z + TERRAIN_STEP, noise)
-				var c := _terrain_point(x + TERRAIN_STEP, z + TERRAIN_STEP, noise)
-				var d := _terrain_point(x + TERRAIN_STEP, z, noise)
-				# Im Uhrzeigersinn von oben, Godots Vorderseite; sonst zeigte die Normale nach unten.
-				_add_terrain_tri(st, noise, theme, a, c, b)
-				_add_terrain_tri(st, noise, theme, a, d, c)
-			z += TERRAIN_STEP
-		x += TERRAIN_STEP
-	return st.commit()
-
-
-## x/z-Bereich, in dem der Boden im Bild liegen kann: Bildecken auf y=0 geschnitten, aufs
-## Kachelraster gerundet. Braucht eine eingerichtete Kamera (`setup_view`).
-static func visible_ground_area(camera: Camera3D) -> Rect2:
-	var basis := camera.global_transform.basis
-	var origin := camera.global_position
-	var forward := -basis.z
-	var half_h := camera.size * 0.5 + VIEW_MARGIN
-	var half_w := half_h * VIEW_MAX_ASPECT
-	var lo := Vector2.INF
-	var hi := -Vector2.INF
-	for su: float in [-1.0, 1.0]:
-		for sv: float in [-1.0, 1.0]:
-			var corner := origin + basis.x * (su * half_w) + basis.y * (sv * half_h)
-			# Die Kamera blickt nach unten (forward.y < 0), also trifft jede Ecke die Ebene.
-			var hit := corner + forward * (corner.y / -forward.y)
-			lo = lo.min(Vector2(hit.x, hit.z))
-			hi = hi.max(Vector2(hit.x, hit.z))
-	lo = (lo / TERRAIN_STEP).floor() * TERRAIN_STEP
-	hi = (hi / TERRAIN_STEP).ceil() * TERRAIN_STEP
-	return Rect2(lo, hi - lo)
-
-
-## Liegt die Kachel mit der Ecke (x,z) im Bild? Nicht über `unproject_position`, das rechnet
-## die Fenstergröße ein.
-static func tile_on_screen(camera: Camera3D, x: float, z: float) -> bool:
-	var basis := camera.global_transform.basis
-	var origin := camera.global_position
-	var half_h := camera.size * 0.5 + VIEW_MARGIN
-	var half_w := half_h * VIEW_MAX_ASPECT
-	var lo := Vector2.INF
-	var hi := -Vector2.INF
-	for cx: float in [x, x + TERRAIN_STEP]:
-		for cz: float in [z, z + TERRAIN_STEP]:
-			var r := Vector3(cx, 0.0, cz) - origin
-			lo = lo.min(Vector2(r.dot(basis.x), r.dot(basis.y)))
-			hi = hi.max(Vector2(r.dot(basis.x), r.dot(basis.y)))
-	return hi.x >= -half_w and lo.x <= half_w and hi.y >= -half_h and lo.y <= half_h
-
-
-static func _terrain_point(x: float, z: float, noise: FastNoiseLite) -> Vector3:
-	return Vector3(x, terrain_height(x, z, noise), z)
-
-
-## Halbe Breite des flachen Bodens (m).
-const FLAT_HALF_X := 9.0 * FORTRESS_GROW
-
-
-## Rückweichen des Hügelfußes (m, höchstens) und Frequenz seiner Bögen (1/m).
-const TERRAIN_FOOT_SHIFT := 6.0
-const TERRAIN_FOOT_WAVE := 0.045
-
-
-static func terrain_height(x: float, z: float, noise: FastNoiseLite) -> float:
-	# Innenfeld flach (so breit wie die Festung, bis hinter den Spawn), außen Hügel. Der Fuß
-	# weicht nur nach außen zurück; hinter dem Spawn zählt der Abstand zur Ecke (rund).
-	# Die Versätze 200/400 entkoppeln die Rauschproben der Kanten.
-	var ex := absf(x) - FLAT_HALF_X - _foot_shift(z * signf(x) + 200.0, noise)
-	var ez := -z + SPAWN_Z - _foot_shift(x + 400.0, noise)
-	var edge := Vector2(maxf(ex, 0.0), maxf(ez, 0.0)).length() if ex > 0.0 and ez > 0.0 \
-			else maxf(ex, ez)
-	if edge <= 0.0:
-		return 0.0
-	var n := noise.get_noise_2d(x, z) * 0.5 + 0.5
-	return clampf(edge, 0.0, TERRAIN_EDGE_MAX) * (0.3 + 0.7 * n) * TERRAIN_HEIGHT_SCALE
-
-
-## Rückweichen des Hügelfußes an der Stelle `t` längs seiner Kante, 0 bis TERRAIN_FOOT_SHIFT.
-static func _foot_shift(t: float, noise: FastNoiseLite) -> float:
-	var n := noise.get_noise_2d(t * TERRAIN_FOOT_WAVE / noise.frequency, 777.0) * 0.5 + 0.5
-	return TERRAIN_FOOT_SHIFT * smoothstep(0.2, 0.8, n)
-
-
-static func _add_terrain_tri(st: SurfaceTool, noise: FastNoiseLite, theme: BattleTheme, a: Vector3, b: Vector3, c: Vector3) -> void:
-	# Farbe und Normale je Ecke aus der Funktion, damit Nachbardreiecke sie teilen.
-	for v: Vector3 in [a, b, c]:
-		st.set_color(_terrain_color(v, noise, theme))
-		st.set_normal(terrain_normal(v.x, v.z, noise))
-		st.add_vertex(v)
-
-
-static func _terrain_color(p: Vector3, noise: FastNoiseLite, theme: BattleTheme) -> Color:
-	return theme.ground_color(BattleTheme.ground_t(noise, p.x, p.z), p.y)
-
-
-## Normale der Höhenfunktion bei (x,z), über zentrale Differenzen.
-static func terrain_normal(x: float, z: float, noise: FastNoiseLite) -> Vector3:
-	var e := TERRAIN_STEP * 0.5
-	var dx := terrain_height(x + e, z, noise) - terrain_height(x - e, z, noise)
-	var dz := terrain_height(x, z + e, noise) - terrain_height(x, z - e, noise)
-	return Vector3(-dx, 2.0 * e, -dz).normalized()
-
-
-## Bodenhöhe des Terrains an (x,z).
-func _ground_y(x: float, z: float) -> float:
-	return terrain_height(x, z, _terrain_noise) if _terrain_noise != null else 0.0
-
-
-## Platziert eines der Modelle eines Deko-Platzes (`BattleTheme.trees` …) auf Terrain-Höhe
-## mit zufälliger Drehung; nicht auf dem Weg. Bäume merken sich ihren Fuß (`_tree_feet`).
-func _scatter(parent: Node3D, slot: Array[String], x: float, z: float, scale: float) -> Node3D:
-	# 0.4 m Radius je Einheit der Skalierung hält den Weg frei.
-	if slot.is_empty() or (_path != null and _path.blocks(x, z, 0.4 * scale)):
-		return null
-	var model := slot[_rng.randi() % slot.size()]
-	var at := Vector3(x, _ground_y(x, z), z)
-	var inst := _place_model(parent, model.get_file(), at,
-			_rng.randf_range(0.0, 360.0), Vector3.ONE * scale, model.get_base_dir())
-	Wind.sway(inst, model, _theme.wind)
-	_fire_lights -= Fire.kindle(inst, _fire_lights)
-	if slot == _theme.trees:
-		_tree_feet.append(at)
-		if AmbientParticles.LEAF_TREES.has(model.get_file().get_basename()):
-			_leaf_crowns.append(AmbientParticles.crown_of(inst))
-		elif AmbientParticles.BLOSSOM_TREES.has(model.get_file().get_basename()):
-			_blossom_crowns.append(AmbientParticles.crown_of(inst))
-	return inst
-
-
-const GRASS_SCALE_FIRST_PERSON := 0.4
-
-## Zufällige Streudeko vor der Festung. Welche Modelle, sagt das Thema; wo und wie groß (m),
-## steht hier.
-func _decorate() -> void:
-	var d := Node3D.new()
-	d.name = "Decor"
-	add_child(d)
-
-	var z_back := SPAWN_Z - 2.0    # bis knapp hinter den Spawn
-	# Bis kurz vor die Festung; ihre Ecktürme ragen mit ihrer Größe weiter vor.
-	var z_front := GOAL_Z - 3.0 * FORTRESS_GROW
-
-	for i in _rng.randi_range(8, 14):
-		var sx := (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(9.5, 12.5)
-		_scatter(d, _theme.trees, sx, _rng.randf_range(z_back, z_front), _rng.randf_range(0.85, 1.2))
-
-	for i in _rng.randi_range(5, 10):
-		_scatter(d, _theme.rocks, _rng.randf_range(-10.0, 10.0), _rng.randf_range(z_back, z_front), _rng.randf_range(1.6, 2.6))
-
-	# Grasbüschel, für die Draufsicht bemessen; die Ich-Sicht macht sie kleiner (_scale_grass).
-	for i in _rng.randi_range(22, 34):
-		var tuft := _scatter(d, _theme.grass, _rng.randf_range(-11.0, 11.0), _rng.randf_range(z_back, z_front + 0.5), _rng.randf_range(1.2, 2.0))
-		if tuft != null:
-			_grass.append(tuft)
-
-	for i in _rng.randi_range(3, 6):
-		var bx := (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(8.5, 10.5)
-		_scatter(d, _theme.props, bx, _rng.randf_range(SPAWN_Z + 4.0, GOAL_Z - 3.0), 1.0)
-
-	for i in _rng.randi_range(1, 2):
-		var lx := (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(10.0, 12.5)
-		_scatter(d, _theme.landmarks, lx, _rng.randf_range(z_back, z_front), _rng.randf_range(0.8, 1.0))
-
-	for side: float in [-1.0, 1.0]:
-		var px := side * _rng.randf_range(9.5, 11.5)
-		var pz := _rng.randf_range(SPAWN_Z + 1.0, SPAWN_Z + 5.0)
-		var gy := _ground_y(px, pz)
-		_place_model(d, "pillar.gltf", Vector3(px, gy, pz), 0.0, Vector3.ONE)
-		_place_model(d, "torch_lit.gltf", Vector3(px, gy + 4.0, pz), 0.0, Vector3.ONE)
-
-	_decorate_outskirts(d)
-	GroundCover.grow(d, _theme, _cover_site(), GraphicsQuality.cover(), _rng)
-
-
-## Wo der Bewuchs wächst: der sichtbare Boden ohne Weg und ohne die Burg hinter der Mauer.
-func _cover_site() -> GroundCover.Site:
-	var site := GroundCover.Site.new()
-	site.area = visible_ground_area(_camera)
-	site.on_screen = func(x: float, z: float) -> bool: return tile_on_screen(_camera, x, z)
-	site.height = _ground_y
-	site.t_at = func(x: float, z: float) -> float: return BattleTheme.ground_t(_terrain_noise, x, z)
-	site.path = _path
-	site.keep_out = Rect2(-FIELD_HALF_X, GOAL_Z - 0.5, 2.0 * FIELD_HALF_X, FIELD_Z_FRONT - GOAL_Z + 0.5)
-	site.trees = _tree_feet
-	return site
-
-
-## Das Innenfeld ohne Streudeko: Bahn plus Festung im Vollausbau (m).
-const FORTRESS_GROW := FortressModel.SCALE / FortressModel.LAYOUT_SCALE
-const FIELD_HALF_X := 11.0 * FORTRESS_GROW
-const FIELD_Z_BACK := SPAWN_Z - 3.0
-const FIELD_Z_FRONT := GOAL_Z + 11.0 * FORTRESS_GROW
-## Zugabe in Bildeinheiten um den Bildstreifen des Innenfelds, für die Breite der Modelle.
-const FIELD_CLEARANCE := 4.0
-
-
-## Radius eines Hains im Umland (m).
-const GROVE_RADIUS := 5.0
-
-
-## Das Umland bis zum Bildrand, ohne Gras (ein Büschel wäre dort ein Knoten für ein Pixel).
-func _decorate_outskirts(d: Node3D) -> void:
-	var area := visible_ground_area(_camera)
-	var field := _field_span()
-	for i in _rng.randi_range(10, 15):
-		var centre := _outskirts_point(area, field)
-		if centre == Vector2.INF:
-			continue
-		for k in _rng.randi_range(3, 6):
-			var p := centre + Vector2.from_angle(_rng.randf_range(0.0, TAU)) * _rng.randf_range(0.0, GROVE_RADIUS)
-			if not _blocks_field(p.x, p.y, field) and tile_on_screen(_camera, p.x, p.y):
-				_scatter(d, _theme.trees, p.x, p.y, _rng.randf_range(0.8, 1.4))
-	for i in _rng.randi_range(12, 20):
-		var p := _outskirts_point(area, field)
-		if p != Vector2.INF:
-			_scatter(d, _theme.trees, p.x, p.y, _rng.randf_range(0.8, 1.4))
-	for i in _rng.randi_range(18, 30):
-		var p := _outskirts_point(area, field)
-		if p != Vector2.INF:
-			_scatter(d, _theme.rocks, p.x, p.y, _rng.randf_range(1.8, 3.2))
-	for i in _rng.randi_range(3, 6):
-		var p := _outskirts_point(area, field)
-		if p != Vector2.INF:
-			_scatter(d, _theme.landmarks, p.x, p.y, _rng.randf_range(0.8, 1.2))
-
-
-## Zufälliger Punkt im Umland (Verwerfungsverfahren, 16 Versuche), oder Vector2.INF.
-func _outskirts_point(area: Rect2, field: Dictionary) -> Vector2:
-	for attempt in 16:
-		var x := _rng.randf_range(area.position.x, area.end.x)
-		var z := _rng.randf_range(area.position.y, area.end.y)
-		if _blocks_field(x, z, field) or not tile_on_screen(_camera, x, z):
-			continue
-		return Vector2(x, z)
-	return Vector2.INF
-
-
-## Bildstreifen (`u_min`/`u_max`) und kleinste Tiefe (`depth`) des Innenfelds.
-func _field_span() -> Dictionary:
-	var u_min := INF
-	var u_max := -INF
-	var depth := INF
-	for x: float in [-FIELD_HALF_X, FIELD_HALF_X]:
-		for z: float in [FIELD_Z_BACK, FIELD_Z_FRONT]:
-			u_min = minf(u_min, _screen_u(x, z))
-			u_max = maxf(u_max, _screen_u(x, z))
-			depth = minf(depth, _view_depth(x, z))
-	return {"u_min": u_min, "u_max": u_max, "depth": depth}
-
-
-## Waagerechte Bildkoordinate eines Bodenpunkts; `basis.x` liegt waagerecht.
-func _screen_u(x: float, z: float) -> float:
-	return (Vector3(x, 0.0, z) - _camera.global_position).dot(_camera.global_transform.basis.x)
-
-
-## Abstand eines Bodenpunkts längs der Blickrichtung. Kleiner heißt näher an der Kamera.
-func _view_depth(x: float, z: float) -> float:
-	return (Vector3(x, 0.0, z) - _camera.global_position).dot(-_camera.global_transform.basis.z)
-
-
-## Würde etwas bei (x,z) das Innenfeld verstellen? Auf ihm oder im Bild davor.
-func _blocks_field(x: float, z: float, field: Dictionary) -> bool:
-	if absf(x) <= FIELD_HALF_X and z >= FIELD_Z_BACK and z <= FIELD_Z_FRONT:
-		return true
-	var u := _screen_u(x, z)
-	if u < field["u_min"] - FIELD_CLEARANCE or u > field["u_max"] + FIELD_CLEARANCE:
-		return false
-	return _view_depth(x, z) < field["depth"] + FIELD_CLEARANCE
-
-
 ## Festung aus dem KayKit Medieval Hexagon Pack (CC0, Kay Lousberg), siehe FortressModel.
 const FORTRESS_SCALE := FortressModel.SCALE
 const WALL_YAW := FortressModel.WALL_YAW   # für battle_theme_lab
@@ -734,7 +384,8 @@ func _spawn_fortress(tier: int) -> void:
 	add_child(fort)
 	_fortress = fort
 	print("[FORTRESS] Stufe %d (+%d HP)" % [tier, FortressTier.health_bonus(tier)])
-	FortressModel.build(fort, tier, GOAL_Z, _ground_y, FortressModel.SCALE, _theme.fortress_wear)
+	FortressModel.build(fort, tier, GOAL_Z, _scenery.ground_y, FortressModel.SCALE,
+			_theme.fortress_wear)
 	_catapults = FortressModel.catapults(fort)
 
 
@@ -743,7 +394,7 @@ func _rebuild_fortress(tier: int) -> void:
 	if is_instance_valid(_fortress):
 		_fortress.queue_free()
 	_spawn_fortress(tier)
-	_spawn_explosion(Vector3(0.0, 1.5, GOAL_Z + 2.0 * FORTRESS_GROW), Color(1.0, 0.9, 0.4), 2.0)
+	_spawn_explosion(Vector3(0.0, 1.5, GOAL_Z + 2.0 * BattleScenery.FORTRESS_GROW), Color(1.0, 0.9, 0.4), 2.0)
 
 
 ## Cutscene beim Festungsausbau: Zoom, Blitz, Banner, zurück. Ohne Kamera-Wackeln.
@@ -757,7 +408,7 @@ func _play_upgrade_cutscene(tier: int, bonus: int) -> void:
 	if _fp != null:
 		# Ich-Sicht: keine Fahrt, Blitz und Banner stehen so lange wie die Fahrt der Iso-Kamera.
 		_fp.shake(Vector2.ZERO)
-		_spawn_explosion(Vector3(0.0, 2.0, GOAL_Z + 2.0 * FORTRESS_GROW), Color(1.0, 0.85, 0.3), 3.0)
+		_spawn_explosion(Vector3(0.0, 2.0, GOAL_Z + 2.0 * BattleScenery.FORTRESS_GROW), Color(1.0, 0.85, 0.3), 3.0)
 		_show_upgrade_banner(tier, bonus)
 		await get_tree().create_timer(2.4).timeout
 		_cutscene = false
@@ -767,15 +418,15 @@ func _play_upgrade_cutscene(tier: int, bonus: int) -> void:
 	var pivot_base := pivot.position
 	var size_base := _camera.size
 	# Ziel: Festungsmitte im Bild, deutlich herangezoomt (kleinere ortho-Größe = näher).
-	var focus := Vector3(0.0, pivot_base.y, GOAL_Z + 3.0 * FORTRESS_GROW)
+	var focus := Vector3(0.0, pivot_base.y, GOAL_Z + 3.0 * BattleScenery.FORTRESS_GROW)
 
-	_spawn_explosion(Vector3(0.0, 2.0, GOAL_Z + 2.0 * FORTRESS_GROW), Color(1.0, 0.85, 0.3), 3.0)
+	_spawn_explosion(Vector3(0.0, 2.0, GOAL_Z + 2.0 * BattleScenery.FORTRESS_GROW), Color(1.0, 0.85, 0.3), 3.0)
 	_show_upgrade_banner(tier, bonus)
 
 	var tw_in := create_tween()
 	tw_in.set_parallel(true)
 	tw_in.tween_property(pivot, "position", focus, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw_in.tween_property(_camera, "size", size_base * minf(0.42 * FORTRESS_GROW, 1.0), 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw_in.tween_property(_camera, "size", size_base * minf(0.42 * BattleScenery.FORTRESS_GROW, 1.0), 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await tw_in.finished
 	await get_tree().create_timer(1.1).timeout
 
@@ -822,53 +473,13 @@ func _on_debug_tier_selected(tier: int) -> void:
 
 
 func _place_prop(parent: Node3D, name: String, pos: Vector3, yaw_deg: float, scale := Vector3.ONE) -> void:
-	_place_model(parent, "%s.gltf" % name, pos, yaw_deg, scale)
+	BattleScenery.place_model(parent, "%s.gltf" % name, pos, yaw_deg, scale)
 
 
-func _place_model(parent: Node3D, filename: String, pos: Vector3, yaw_deg: float, scale := Vector3.ONE, subdir := "props") -> Node3D:
-	var path := "res://assets/models/%s/%s" % [subdir, filename]
-	if not ResourceLoader.exists(path):
-		return null
-	var inst := (load(path) as PackedScene).instantiate() as Node3D
-	inst.position = pos
-	inst.rotation_degrees.y = yaw_deg
-	inst.scale = scale
-	parent.add_child(inst)
-	return inst
-
-
-## Abstand der Iso-Kamera vom Drehpunkt (m). Ändert das Bild nicht (orthografisch), muss
-## aber groß genug sein, dass kein Hügel vor die Nahebene ragt (`tests/battle_ground_test.gd`).
-const CAMERA_DISTANCE := 64.0
-## Tiefe der Schattenkarte ab Kamera (m), zugleich `far`. Muss hinter den Boden reichen
-## (etwa 110 m); größer heißt weichere Schatten.
-const SHADOW_DISTANCE := 400.0
 
 
 func _setup_view() -> void:
-	setup_view($CameraPivot as Node3D, _camera, $Sun as DirectionalLight3D)
-
-
-## Orthografische Iso-Kamera und Sonne; statisch, damit ein Test dieselbe Kamera aufbaut.
-static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
-	pivot.rotation_degrees = Vector3(-30.0, 45.0, 0.0)
-	# Auf die Bahn zentriert; die Festung steht am Rand.
-	pivot.position = Vector3(0.0, 0.0, VIEW_CENTER_Z)
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 34.0
-	camera.position = Vector3(0.0, 0.0, CAMERA_DISTANCE)
-	# Mittags, hinter der Kamera; danach stellt sie SunCycle.
-	sun.rotation_degrees = Vector3(-SunCycle.HIGH, pivot.rotation_degrees.y, 0.0)
-	# Eine Schattenkarte statt PSSM: die Staffelung liefert mit dieser Orthogonal-Kamera gar
-	# keinen Schatten.
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = SHADOW_DISTANCE
-	# Die Karte spannt sich über die ganze Tiefe bis `far`; beim Standard (4000 m) ist sie
-	# zu grob für Schatten.
-	camera.far = SHADOW_DISTANCE
-	# Klein, weil der Boden keinen Schatten wirft (dress_ground).
-	sun.shadow_bias = 0.1
-	sun.shadow_normal_bias = 1.0
+	BattleScenery.setup_view($CameraPivot as Node3D, _camera, $Sun as DirectionalLight3D)
 
 
 ## Knochenhaufen: wer hineinläuft, bleibt stehen.
@@ -1664,8 +1275,8 @@ func _setup_first_person() -> void:
 	_fp.speed = FirstPersonView.speed_for(_skill_bonuses)
 	_fp.weapons = FirstPersonView.weapons_for(_skill_bonuses)
 	_fp.explosive = FirstPersonView.explodes_for(_skill_bonuses)
-	_fp.bounds = Rect2(-FIELD_HALF_X + 1.0, SPAWN_Z - 1.0,
-			2.0 * (FIELD_HALF_X - 1.0), GOAL_Z - 1.5 - (SPAWN_Z - 1.0))
+	_fp.bounds = Rect2(-BattleScenery.FIELD_HALF_X + 1.0, SPAWN_Z - 1.0,
+			2.0 * (BattleScenery.FIELD_HALF_X - 1.0), GOAL_Z - 1.5 - (SPAWN_Z - 1.0))
 	_fp.position = Vector3(0.0, 0.0, GOAL_Z - 2.0)
 	_fp.answer_input = _answer_input
 	add_child(_fp)
@@ -1683,7 +1294,7 @@ func _setup_first_person() -> void:
 	world.environment = env
 	_answer_input.first_person = true
 	_answer_input.weapon_switch = _fp.weapons.size() > 1
-	_scale_grass(GRASS_SCALE_FIRST_PERSON)
+	_scenery.scale_grass(BattleScenery.GRASS_SCALE_FIRST_PERSON)
 
 
 ## Zurück auf die Iso-Kamera; die Maus gibt die Ich-Sicht beim Verlassen selbst frei.
@@ -1695,13 +1306,7 @@ func _teardown_first_person() -> void:
 	($WorldEnvironment as WorldEnvironment).environment = _iso_env
 	_answer_input.first_person = false
 	_answer_input.weapon_switch = false
-	_scale_grass(1.0 / GRASS_SCALE_FIRST_PERSON)
-
-
-func _scale_grass(factor: float) -> void:
-	for tuft in _grass:
-		if is_instance_valid(tuft):
-			tuft.scale *= factor
+	_scenery.scale_grass(1.0 / BattleScenery.GRASS_SCALE_FIRST_PERSON)
 
 
 ## Wechselt zwischen Iso- und Ich-Sicht; false, wenn gerade nicht gewechselt werden darf.
