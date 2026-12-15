@@ -441,7 +441,8 @@ static func fortress_image(tier: int) -> Texture2D:
 
 static func hint_lines(node: Dictionary) -> Dictionary:
 	var unit_label := str(node.get("unit_label", ""))
-	var title := "%s · %s" % [unit_label, str(node.get("caption", ""))]
+	# Auf der Gebietskarte ist die Unit klar, der Titel nennt nur den Ort.
+	var title := str(node.get("caption", ""))
 	if bool(node.get("boss", false)):
 		if bool(node.get("disabled", false)):
 			return {"title": title, "body": "Für %s gibt es noch keine Sätze." % unit_label}
@@ -461,15 +462,16 @@ static func hint_lines(node: Dictionary) -> Dictionary:
 	var done := int(node.get("done", 0))
 	var total := int(node.get("total", 0))
 	if str(node.get("kind", "")) == MapLevel.KIND_RAMPART:
-		var body := "Fachbegriffe aus %s, ohne Zeitdruck: wähle die passende Karte.\n" % (
-				str(node.get("caption", "")) if bool(node.get("topic", false)) else unit_label)
+		var body := ("Fachbegriffe aus %s" % str(node.get("caption", ""))) \
+				if bool(node.get("topic", false)) else "Alle Fachbegriffe"
+		body += ", ohne Zeitdruck: wähle die passende Karte.\n"
 		body += "%d von %d Begriffen gemeistert" % [done, total]
 		body += "\nAlles gemeistert ✨" if done >= total else "\nZählt nicht zur Festung."
 		return {"title": title, "body": body}
 	if str(node.get("kind", "")) == MapLevel.KIND_BONUS:
 		var body := "%d von %d Aufgaben gemeistert" % [done, total]
 		body += "\nAlles gemeistert ✨" if done >= total else "\nZählt nicht zur Festung."
-		return {"title": "%s · Bonus: %s" % [unit_label, str(node.get("title", ""))], "body": body}
+		return {"title": "Bonus: %s" % str(node.get("title", "")), "body": body}
 	if bool(node.get("disabled", false)):
 		return {"title": title, "body": "Für %s gibt es noch keine Wörter." % str(node.get("caption", ""))}
 	var body := ""
@@ -557,9 +559,7 @@ func _select(keys: Array) -> void:
 		Hints.attach(_play, "Fortsetzen", "Der begonnene Lauf geht weiter: %s." % saved_label(_saved),
 				"" if added.is_empty() else "Neu dabei: %s" % ", ".join(added))
 	else:
-		Hints.attach(_play, "Spielen", "%s · %s" % [
-				BookNaming.unit_label(MapSelection.book, MapSelection.unit), str(level["label"])],
-				note)
+		Hints.attach(_play, "Spielen", str(level["label"]), note)
 
 
 ## Setzt diese Auswahl den begonnenen Lauf fort, auch erweitert?

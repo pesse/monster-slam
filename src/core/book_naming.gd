@@ -3,7 +3,8 @@ extends RefCounted
 ## Wie ein Buch sich und seine Ebenen nennt („Dossier 2 · Partie A“), aus `naming` in
 ## der map.json des Buchs (MapLayout.data, ADR 0008). Alle Felder optional: `title`, `unit`, `part`,
 ## `part_glyph` ("letter" zählt A, B, C), `parts_per_unit` (> 0 zählt die Teile über das
-## Buch durch), `color` (Einband, "#rrggbb"). Nur die Anzeige; intern bleiben Unit und Teil
+## Buch durch), `color` (Einband, "#rrggbb"), `unit_names` (Unit-Nummer -> eigener Name statt
+## „<unit> <n>“). Nur die Anzeige; intern bleiben Unit und Teil
 ## Zahlen.
 
 const UNIT_WORD := "Unit"
@@ -56,6 +57,9 @@ static func part_glyph(book: String, unit: int, part: int) -> String:
 
 
 static func unit_label_in(naming: Dictionary, unit: int) -> String:
+	var names: Variant = naming.get("unit_names", {})
+	if names is Dictionary and (names as Dictionary).has(str(unit)):
+		return str(names[str(unit)])
 	return "%s %d" % [str(naming.get("unit", UNIT_WORD)), unit]
 
 

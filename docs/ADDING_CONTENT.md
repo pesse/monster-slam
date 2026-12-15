@@ -340,7 +340,7 @@ Ein Fach ohne Vokabeln (z. B. `gk10`, `istqb`) braucht dazu:
   `protected_books` und ein eigener Zugangscode als GitHub-Secret im Content-Repo,
   eingetragen in `.github/workflows/packs.yml`,
 - `assets/maps/<buch>/` mit `book.webp`, je Unit `unit<n>.webp` und einer `map.json` mit
-  `naming` (`title`, `unit`, `color`), `units`, `areas.<n>.rampart` (und je Thema
+  `naming` (`title`, `unit`, `color`, bei Bedarf `unit_names` wie `{"1": "CTFL"}`), `units`, `areas.<n>.rampart` (und je Thema
   `areas.<n>.rampart/<thema-id>`) und `themes`, dazu
   den Pack `maps-<buch>`.
 

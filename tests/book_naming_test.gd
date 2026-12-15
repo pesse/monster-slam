@@ -14,6 +14,10 @@ func test_without_naming_it_is_unit_and_part() -> void:
 
 func test_a_plus_counts_parts_with_letters() -> void:
 	assert_str(BookNaming.unit_label_in(APLUS, 2)).is_equal("Dossier 2")
+	assert_str(BookNaming.unit_label_in({"unit": "Stufe", "unit_names": {"1": "CTFL"}}, 1)) \
+			.is_equal("CTFL")
+	assert_str(BookNaming.unit_label_in({"unit": "Stufe", "unit_names": {"1": "CTFL"}}, 2)) \
+			.is_equal("Stufe 2")
 	assert_str(BookNaming.part_label_in(APLUS, 2, 3)).is_equal("Partie C")
 	assert_str(BookNaming.parts_label_in(APLUS, 2, [1, 2])).is_equal("Partie A + B")
 

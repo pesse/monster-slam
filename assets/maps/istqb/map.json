@@ -2,7 +2,10 @@
 	"naming": {
 		"title": "ISTQB Certified Tester",
 		"color": "#b5652f",
-		"unit": "Stufe"
+		"unit": "Level",
+		"unit_names": {
+			"1": "CTFL"
+		}
 	},
 	"units": {
 		"1": {
