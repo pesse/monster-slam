@@ -297,7 +297,7 @@ gelten für alle seine Begriffe.
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
 | `id` | ja | `term.<buch>.<kürzel>`, eindeutig über alle Bücher |
-| `term` | ja | der Begriff, wie er auf dem Schild steht (höchstens ~40 Zeichen) |
+| `term` | ja | der Begriff, wie er auf dem Schild steht (höchstens ~45 Zeichen) |
 | `definition` | ja | die richtige Definition (höchstens ~220 Zeichen, sonst passen vier Karten nicht ins Bild) |
 | `wrong_definitions` | empfohlen | eigens geschriebene falsche Definitionen, die plausibel klingen, am besten drei. Sie werden in der Richtung Begriff → Definition gezeigt |
 | `notes` | nein | Freitext für Zweifelsfälle, das Spiel liest ihn nicht |

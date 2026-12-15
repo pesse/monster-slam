@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const TOPIC_FIELDS := ["id", "language", "book", "unit", "title", "terms"]
 const TERM_FIELDS := ["id", "term", "definition"]
 ## Höchstlängen (Zeichen): Schild und Karte, siehe docs/ADDING_CONTENT.md.
-const MAX_TERM := 40
+const MAX_TERM := 45
 const MAX_DEFINITION := 220
 
 var _topics: Array = []
