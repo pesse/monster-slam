@@ -1,0 +1,52 @@
+{
+	"naming": {
+		"title": "ISTQB Certified Tester",
+		"color": "#b5652f",
+		"unit": "Stufe"
+	},
+	"units": {
+		"1": {
+			"x": 0.2,
+			"y": 0.62
+		}
+	},
+	"areas": {
+		"1": {
+			"rampart": {
+				"x": 0.24,
+				"y": 0.73
+			},
+			"ramparts": {
+				"topic.istqb.grundlagen": {
+					"x": 0.24,
+					"y": 0.73
+				},
+				"topic.istqb.lebenszyklus": {
+					"x": 0.47,
+					"y": 0.76
+				},
+				"topic.istqb.statisch": {
+					"x": 0.76,
+					"y": 0.75
+				},
+				"topic.istqb.testverfahren": {
+					"x": 0.52,
+					"y": 0.47
+				},
+				"topic.istqb.management": {
+					"x": 0.42,
+					"y": 0.25
+				},
+				"topic.istqb.werkzeuge": {
+					"x": 0.75,
+					"y": 0.27
+				}
+			}
+		}
+	},
+	"themes": {
+		"1": {
+			"default": "autumn_forest"
+		}
+	}
+}
