@@ -11,6 +11,11 @@ automatisch. Jedes Objekt braucht eine eindeutige `id`.
 > Zauber, Fähigkeitsbäume, Aufgaben-Regeln) liegt direkt unter `data/` im öffentlichen Repo.
 > Änderungen an Sprachdaten werden im Submodule committet und gepusht.
 >
+> **Geschützt oder offen?** Das entscheidet die Quelle, nicht das Fach. Was aus
+> Schulbüchern abgeschrieben oder abfotografiert ist, kommt in einen geschützten Pack.
+> Was selbst erstellt ist oder aus frei zugänglichen Quellen stammt (z. B. Lehrplan und
+> Glossar des ISTQB), kommt in einen offenen Pack.
+>
 > **Achtung:** eine Datei im Repo ist noch nicht beim Spieler — die verteilte EXE
 > enthält keine Sprachdaten. Siehe „Wie kommt neuer Stoff zum Spieler?" unten.
 
@@ -325,11 +330,12 @@ wörtlichen Begriff in der Definition):
 
 **Ins Spiel.** Jede Unit mit Begriffen bekommt auf ihrer Gebietskarte den Ort „Wehrgang“
 (`rampart` unter `areas` in `map.json`; ohne Punkt steht er neben dem Boss). Ein Fach ohne
-Vokabeln (z. B. `gk10`) braucht dazu:
-- einen Eintrag in `protected_books` und einen Pack `language-<buch>` mit
-  `include: "terms/<sprache>_<buch>_*.json"` in `packs.yaml` (geschützt: eigener
-  Zugangscode als GitHub-Secret im Content-Repo, in `.github/workflows/packs.yml`
-  eintragen),
+Vokabeln (z. B. `gk10`, `istqb`) braucht dazu:
+- einen Pack `language-<buch>` mit `include: "terms/<sprache>_<buch>_*.json"` in
+  `packs.yaml`. Offen oder geschützt richtet sich nach der Quelle (siehe oben). Offen:
+  `distribution: open` und eine Lizenz aus `open_licenses`. Geschützt: das Buch in
+  `protected_books` und ein eigener Zugangscode als GitHub-Secret im Content-Repo,
+  eingetragen in `.github/workflows/packs.yml`,
 - `assets/maps/<buch>/` mit `book.webp`, je Unit `unit<n>.webp` und einer `map.json` mit
   `naming` (`title`, `unit`, `color`), `units`, `areas.<n>.rampart` und `themes`, dazu
   den Pack `maps-<buch>`.
@@ -557,8 +563,10 @@ Der Weg einer neuen Datei:
 2. **Zuordnen.** Jede Datei muss von genau einem Pack in `packs.yaml` (im Content-Repo)
    beansprucht werden. Passt kein Muster oder passen zwei, **bricht der Build ab** —
    Absicht: eine unklare Datei darf nicht versehentlich im offen verteilten Pack landen.
-   Neues Buch = neuer Pack-Eintrag (`protected: true`, `password_env`, `key_version`) und
-   das Buch-Kürzel zusätzlich in `protected_books`.
+   Neues Buch = neuer Pack-Eintrag. Stammt der Stoff aus einem Schulbuch, ist er geschützt
+   (`distribution: protected`, `password_env`, `key_version`, das Buch-Kürzel zusätzlich in
+   `protected_books`). Ist er selbst erstellt oder frei zugänglich, ist er offen
+   (`distribution: open`, Lizenz aus `open_licenses`).
 3. **Bauen** — der Workflow im Content-Repo baut die Packs und hängt sie an das Release
    mit dem festen Tag `packs` im Transport-Repo. Eine Änderung unter `data/` im Hauptrepo
    stößt denselben Workflow per `repository_dispatch` an; lokal prüfen:
