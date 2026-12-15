@@ -170,8 +170,10 @@ Einheit, einen Vertrag, eine Engine-Falle.
   ADR 0031), die EXE trägt keine; Quelle ist `assets/maps/<book>/` (`map.json` und die
   WebPs). Gezeichnet wird nur in `MapCanvas`, Punkte setzt `scenes/dev/map_lab.tscn`.
   Ein neues Buch mit Karte bekommt einen `maps-<book>`-Eintrag in `packs.yaml`. Bilder ohne
-  Schrift und ohne Vokabeln; Low-Poly-Hex-Brett wie die Kampfmodelle, je Buch ein eigenes
-  Thema. Die Bilder entstehen außerhalb dieses Repos.
+  Schrift und ohne Vokabeln, je Buch ein eigenes Thema. Die Buchkarte ist ein Luftbild
+  eines Kontinents oder Archipels mit einer eigenen Biomzone je Unit; die Gebietskarte
+  zeigt eine Zone aus der Nähe als Low-Poly-Brett wie die Kampfmodelle. Die Bilder
+  entstehen außerhalb dieses Repos.
 - Es gibt keinen Grundwortschatz mehr: jedes Lexem trägt `book` und `unit`.
 - Jede Unit mit Gebietsbild nennt unter `themes` in `map.json` ein `BattleTheme`
   (`assets/battle_themes/`) — der Kampf steht in der Landschaft der Karte. Ein Stop mit
