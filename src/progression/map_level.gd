@@ -12,24 +12,25 @@ const KIND_BOSS := "boss"
 const KIND_BONUS := "bonus"
 ## Der Wehrgang: Fachbegriffe als Multiple Choice (ADR 0035).
 const KIND_RAMPART := "rampart"
+## Schlüssel des Wehrgangs über alle Themen; ein Thema hängt seine Id an („rampart/<id>“).
+const RAMPART_KEY := "rampart"
 
 
 ## Die Level einer Unit in Spielreihenfolge: [{ key, kind, book, unit, part, scope, label }].
 ## `key` ist der Punkt in assets/maps/<book>/map.json („t1“, „all“, „boss“,
-## „bonus/5/la_perfect“, „rampart“), `scope` hat die Form von ContentRegistry.lexemes_scoped,
-## `label` kommt aus BookNaming. `bonuses` sind die Boni der Unit (ContentRegistry.bonuses_of)
-## mit `title`; ein Bonus-Level trägt dazu `bonus`, den Scope-Schlüssel des Bonus. Mit
-## `has_terms` kommt der Wehrgang dazu; eine Unit ohne Wörter hat nur ihn.
+## „bonus/5/la_perfect“, „rampart“, „rampart/<thema>“), `scope` hat die Form von
+## ContentRegistry.lexemes_scoped, `label` kommt aus BookNaming. `bonuses` sind die Boni der
+## Unit (ContentRegistry.bonuses_of) mit `title`; ein Bonus-Level trägt dazu `bonus`, den
+## Scope-Schlüssel des Bonus. `topics` sind die Themen der Begriffe (ContentRegistry.term_topics):
+## mit `split_topics` ab zweien je Thema ein Wehrgang, dazu immer einer über alle. Ein Wehrgang
+## trägt `topics`, die Ids seiner Themen, leer für alle. Eine Unit ohne Wörter hat nur Wehrgänge.
 static func levels_for(book: String, unit: int, part_count: int, bonuses: Array = [],
-		has_terms := false) -> Array:
+		topics: Array = [], split_topics := true) -> Array:
 	var out: Array = []
 	var unit_scope := "%s/%d" % [book, unit]
-	var rampart := {
-		"key": "rampart", "kind": KIND_RAMPART, "book": book, "unit": unit, "part": 0,
-		"scope": [unit_scope], "label": "Wehrgang",
-	}
+	var ramparts := _ramparts(book, unit, topics, split_topics)
 	if part_count <= 0:
-		return [rampart] if has_terms else out
+		return ramparts
 	for part in range(1, part_count + 1):
 		out.append({
 			"key": "t%d" % part, "kind": KIND_PART, "book": book, "unit": unit, "part": part,
@@ -47,12 +48,30 @@ static func levels_for(book: String, unit: int, part_count: int, bonuses: Array 
 			"part": int(bonus["part"]), "scope": [str(bonus["key"])], "bonus": str(bonus["key"]),
 			"label": str(bonus.get("title", "Bonus")),
 		})
-	if has_terms:
-		out.append(rampart)
+	out.append_array(ramparts)
 	out.append({
 		"key": "boss", "kind": KIND_BOSS, "book": book, "unit": unit, "part": 0,
 		"scope": [unit_scope], "label": "Boss",
 	})
+	return out
+
+
+static func _ramparts(book: String, unit: int, topics: Array, split_topics: bool) -> Array:
+	var out: Array = []
+	if topics.is_empty():
+		return out
+	var base := {
+		"key": RAMPART_KEY, "kind": KIND_RAMPART, "book": book, "unit": unit, "part": 0,
+		"scope": ["%s/%d" % [book, unit]], "label": "Wehrgang", "topics": [],
+	}
+	if split_topics and topics.size() > 1:
+		for topic: Dictionary in topics:
+			var one := base.duplicate(true)
+			one["key"] = "%s/%s" % [RAMPART_KEY, topic["id"]]
+			one["label"] = str(topic.get("title", topic["id"]))
+			one["topics"] = [str(topic["id"])]
+			out.append(one)
+	out.append(base)
 	return out
 
 
@@ -85,8 +104,9 @@ static func counts_of(level: Dictionary, units: Dictionary, parts: Dictionary,
 
 
 ## Die Auswahl nach einem Klick auf den Ort `key`, in Spielreihenfolge. Teile und Boni lassen
-## sich zusammen wählen und nehmen Gesamt und Boss heraus; Gesamt und Boss stehen allein, ein
-## zweiter Klick leert die Auswahl.
+## sich zusammen wählen, Wehrgänge einzelner Themen untereinander; das nimmt alles andere
+## heraus. Gesamt, Boss und der Wehrgang über alle stehen allein, ein zweiter Klick leert
+## die Auswahl.
 static func toggle(levels: Array, selected: Array, key: String) -> Array:
 	var level := _find(levels, key)
 	if level.is_empty():
@@ -95,7 +115,8 @@ static func toggle(levels: Array, selected: Array, key: String) -> Array:
 		return [] if selected == [key] else [key]
 	var chosen := {}
 	for other in selected:
-		if _multi(_find(levels, str(other))):
+		var each := _find(levels, str(other))
+		if _multi(each) and _is_rampart(each) == _is_rampart(level):
 			chosen[str(other)] = true
 	if chosen.has(key):
 		chosen.erase(key)
@@ -119,6 +140,17 @@ static func combine(levels: Array, keys: Array) -> Dictionary:
 		var one := first.duplicate(true)
 		one["keys"] = [str(first["key"])]
 		return one
+	if _is_rampart(first):
+		var topics: Array = []
+		var names: Array = []
+		for level in chosen:
+			topics.append_array(level["topics"])
+			names.append(str(level["label"]))
+		var joined := first.duplicate(true)
+		joined["keys"] = chosen.map(func(l): return str(l["key"]))
+		joined["topics"] = topics
+		joined["label"] = " + ".join(names)
+		return joined
 	var scope: Array = []
 	var parts: Array = []
 	var titles: Array = []
@@ -142,9 +174,14 @@ static func combine(levels: Array, keys: Array) -> Dictionary:
 	}
 
 
-## Lässt sich der Ort mit anderen zusammen wählen? Teile und Boni ja, Gesamt und Boss nicht.
+## Lässt sich der Ort mit anderen zusammen wählen? Teile, Boni und Wehrgänge eines Themas ja.
 static func _multi(level: Dictionary) -> bool:
-	return str(level.get("kind", "")) in [KIND_PART, KIND_BONUS]
+	return str(level.get("kind", "")) in [KIND_PART, KIND_BONUS] \
+			or (_is_rampart(level) and not (level.get("topics", []) as Array).is_empty())
+
+
+static func _is_rampart(level: Dictionary) -> bool:
+	return str(level.get("kind", "")) == KIND_RAMPART
 
 
 static func _find(levels: Array, key: String) -> Dictionary:

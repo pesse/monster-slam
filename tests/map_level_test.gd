@@ -108,14 +108,48 @@ func test_a_single_mark_plays_its_own_level() -> void:
 	assert_dict(MapLevel.combine(levels, [])).is_empty()
 
 
+const ONE_TOPIC := [{"id": "topic.a", "title": "A"}]
+const TOPICS := [{"id": "topic.a", "title": "A"}, {"id": "topic.b", "title": "B"},
+		{"id": "topic.c", "title": "C"}]
+
+
 ## Der Wehrgang (ADR 0035) steht vor dem Boss, allein, und eine Unit nur mit Begriffen hat
 ## nur ihn.
 func test_terms_add_the_rampart_before_the_boss() -> void:
-	var levels := MapLevel.levels_for("gk10", 1, 2, [], true)
+	var levels := MapLevel.levels_for("gk10", 1, 2, [], ONE_TOPIC)
 	assert_array(_keys(levels)).is_equal(["t1", "t2", "all", "rampart", "boss"])
 	assert_str(levels[3]["kind"]).is_equal(MapLevel.KIND_RAMPART)
 	assert_array(levels[3]["scope"]).is_equal(["gk10/1"])
+	assert_array(levels[3]["topics"]).is_empty()
 
 
 func test_terms_only_give_just_the_rampart() -> void:
-	assert_array(_keys(MapLevel.levels_for("gk10", 1, 0, [], true))).is_equal(["rampart"])
+	assert_array(_keys(MapLevel.levels_for("gk10", 1, 0, [], ONE_TOPIC))).is_equal(["rampart"])
+
+
+## Ab zwei Themen hat jedes seinen Wehrgang, wie die Teile, und einer fragt alle.
+func test_each_topic_gets_its_own_rampart() -> void:
+	var levels := MapLevel.levels_for("gk10", 1, 0, [], TOPICS)
+	assert_array(_keys(levels)).is_equal(["rampart/topic.a", "rampart/topic.b",
+			"rampart/topic.c", "rampart"])
+	assert_array(levels[1]["topics"]).is_equal(["topic.b"])
+	assert_str(levels[1]["label"]).is_equal("B")
+
+
+## Ohne Themenpunkte auf der Karte (`split_topics` aus) bleibt es bei dem einen Wehrgang.
+func test_unsplit_topics_keep_one_rampart() -> void:
+	assert_array(_keys(MapLevel.levels_for("gk10", 1, 0, [], TOPICS, false))).is_equal(["rampart"])
+
+
+## Themen lassen sich zusammen wählen, nicht mit Teilen; der über alle steht allein.
+func test_topic_ramparts_combine_among_themselves() -> void:
+	var levels := MapLevel.levels_for("gk10", 1, 2, [], TOPICS)
+	var picked := MapLevel.toggle(levels, ["rampart/topic.a"], "rampart/topic.c")
+	assert_array(picked).is_equal(["rampart/topic.a", "rampart/topic.c"])
+	var level := MapLevel.combine(levels, picked)
+	assert_str(str(level["kind"])).is_equal(MapLevel.KIND_RAMPART)
+	assert_array(level["topics"]).is_equal(["topic.a", "topic.c"])
+	assert_str(str(level["label"])).is_equal("A + C")
+	assert_array(MapLevel.toggle(levels, picked, "t1")).is_equal(["t1"])
+	assert_array(MapLevel.toggle(levels, ["t1"], "rampart/topic.b")).is_equal(["rampart/topic.b"])
+	assert_array(MapLevel.toggle(levels, picked, "rampart")).is_equal(["rampart"])

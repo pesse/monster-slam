@@ -765,7 +765,9 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
 
 Fachbegriffe sind eine eigene Kategorie `terms` (Themen mit Begriffen, nicht Lexeme) und
 zählen nicht zur Festungsstufe der Vokabeln. Jede Unit mit Begriffen hat den Kartenort `rampart`
-(`MapLevel.KIND_RAMPART`), der `scenes/battle/rampart_fight.tscn` startet.
+(`MapLevel.KIND_RAMPART`), der `scenes/battle/rampart_fight.tscn` startet. Hat die Karte für
+eines von mehreren Themen einen Punkt, kommt je Thema `rampart/<thema-id>` dazu. Das Level trägt `topics` (leer für alle), der Wehrgang
+fragt nur deren Begriffe (`TermQuiz.of_topics`).
 
 - `TermQuiz` (learning) baut die Fragen: je Begriff zwei Lernziele
   (`term:term_to_def:<id>`, `term:def_to_term:<id>`), falsche Karten aus den

@@ -13,34 +13,32 @@
 	"areas": {
 		"1": {
 			"rampart": {
+				"x": 0.11,
+				"y": 0.82
+			},
+			"rampart/topic.istqb.grundlagen": {
 				"x": 0.24,
 				"y": 0.73
 			},
-			"ramparts": {
-				"topic.istqb.grundlagen": {
-					"x": 0.24,
-					"y": 0.73
-				},
-				"topic.istqb.lebenszyklus": {
-					"x": 0.47,
-					"y": 0.76
-				},
-				"topic.istqb.statisch": {
-					"x": 0.76,
-					"y": 0.75
-				},
-				"topic.istqb.testverfahren": {
-					"x": 0.52,
-					"y": 0.47
-				},
-				"topic.istqb.management": {
-					"x": 0.42,
-					"y": 0.25
-				},
-				"topic.istqb.werkzeuge": {
-					"x": 0.75,
-					"y": 0.27
-				}
+			"rampart/topic.istqb.lebenszyklus": {
+				"x": 0.47,
+				"y": 0.76
+			},
+			"rampart/topic.istqb.statisch": {
+				"x": 0.76,
+				"y": 0.75
+			},
+			"rampart/topic.istqb.testverfahren": {
+				"x": 0.52,
+				"y": 0.47
+			},
+			"rampart/topic.istqb.management": {
+				"x": 0.42,
+				"y": 0.25
+			},
+			"rampart/topic.istqb.werkzeuge": {
+				"x": 0.75,
+				"y": 0.27
 			}
 		}
 	},

@@ -1205,6 +1205,17 @@ func test_the_library_fills_the_tower_and_takes_no_book_out() -> void:
 
 
 ## Mit Sprachdaten zeigt eine echte Unit ihre Level.
+## Themenpunkte auf der Karte teilen den Wehrgang (ISTQB), ohne sie bleibt er einer (GK10).
+func test_topic_points_split_the_rampart(do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	var istqb := AreaMap.levels_of("istqb", 1, MapLayout.data("istqb")).map(
+			func(l): return str(l["key"]))
+	assert_array(istqb).contains(["rampart", "rampart/topic.istqb.statisch"])
+	assert_int(istqb.size()).is_equal(7)
+	var gk10 := AreaMap.levels_of("gk10", 1, MapLayout.data("gk10")).map(
+			func(l): return str(l["key"]))
+	assert_array(gk10).is_equal(["rampart"])
+
+
 func test_a_real_unit_has_its_levels(do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
 	var book := ContentRegistry.all_books()[0]
 	var unit := int(ContentRegistry.units_for(book)[0])

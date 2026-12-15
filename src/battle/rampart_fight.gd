@@ -82,7 +82,8 @@ func _ready() -> void:
 	_stage.setup(BattleTheme.for_level(RunRequest.theme_level()))
 	if auto_start:
 		var level := RunRequest.level()
-		begin(ContentRegistry.terms_of(str(level.get("book", "")), int(level.get("unit", 0))))
+		begin(ContentRegistry.terms_of(str(level.get("book", "")), int(level.get("unit", 0))),
+				-1, level.get("topics", []))
 		_scene_zoom.hold()
 		_warming = true
 		await _stage.warm_up()
@@ -98,11 +99,12 @@ func _exit_tree() -> void:
 	SaveCoordinator.release()
 
 
-## Startet den Kampf über diesen Begriffen (wie ContentRegistry.terms_of); `fortress_tier`
-## unter 0 nimmt die Stufe aus dem Lernstand (wall_tier).
-func begin(terms: Array, fortress_tier := -1) -> void:
+## Startet den Kampf über den Begriffen einer Unit (wie ContentRegistry.terms_of); gefragt
+## werden die der Themen `topics`, leer alle. Falsche Karten kommen aus der ganzen Unit, die
+## Stufe auch; `fortress_tier` unter 0 nimmt sie aus dem Lernstand (wall_tier).
+func begin(terms: Array, fortress_tier := -1, topics: Array = []) -> void:
 	_terms = terms
-	_pool = TermQuiz.questions(terms)
+	_pool = TermQuiz.questions(TermQuiz.of_topics(terms, topics))
 	_used.clear()
 	tier = fortress_tier if fortress_tier >= 0 else wall_tier(terms)
 	_stage.raise_fortress(tier)
