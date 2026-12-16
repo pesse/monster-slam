@@ -81,7 +81,10 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
   `naming.title` und einen eigenen offenen Pack; das erste ist `gk10`
   (Gemeinschaftskunde 10). Buchwahl und Buchkarte nehmen seine Units über
   `FortressTier.with_term_units` dazu. `FortressTier.unit_tiers` bleibt bei den Wörtern:
-  Kampf, Statistik und Erfolge rechnen damit.
+  Kampf und Erfolge rechnen damit.
+- Die Statistik zeigt je Unit mit Begriffen einen eigenen Balken aus derselben
+  `FortressTier.term_group` wie der Wehrgang. Eine Unit ohne Wörter steht dort unabhängig
+  von „Bücher & Units“, weil der Expertenmodus sie nicht zur Wahl stellt.
 - Der Spieler steht fest auf der Zinne, ohne Ich-Sicht-Fähigkeiten. Ziehen mit der Maus
   schwenkt die Kamera in Grenzen (`PAN_YAW`, `PAN_PITCH`), die Wahl eines Monsters stellt es
   in die Bildmitte, eine neue Welle blickt wieder geradeaus. Die

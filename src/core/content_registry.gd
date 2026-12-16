@@ -73,6 +73,10 @@ var _source_files: Dictionary = {}
 var _forms_by_lexeme: Dictionary = {}
 var _forms_generation := -1
 
+## Begriffs-Id -> Begriff wie aus `terms_of` (term), gebaut für `_term_index_generation`.
+var _term_index: Dictionary = {}
+var _term_index_generation := -1
+
 ## "<kategorie>/<name>" -> Ordner im zuletzt sortierten Pack, der ihn trägt (ASSET_CATEGORIES).
 var _asset_dirs: Dictionary = {}
 
@@ -498,6 +502,17 @@ func terms_of(book: String, unit: int) -> Array:
 			entry["language"] = str(topic.get("language", ""))
 			out.append(entry)
 	return out
+
+
+## Ein Begriff nach seiner Id, wie aus terms_of; leer, wenn er nicht installiert ist.
+func term(id: String) -> Dictionary:
+	if _term_index_generation != generation:
+		_term_index.clear()
+		for unit_terms: Array in terms_by_unit().values():
+			for entry: Dictionary in unit_terms:
+				_term_index[str(entry["id"])] = entry
+		_term_index_generation = generation
+	return _term_index.get(id, {})
 
 
 ## Die Themen der Begriffe einer Unit: [{ id, title }], nach Id wie terms_of.

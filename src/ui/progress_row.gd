@@ -7,13 +7,23 @@ extends VBoxContainer
 
 const ROW_SCENE := preload("res://scenes/ui/stat_row.tscn")
 
+## Was eine Zeile zählt: Wörter, die Aufgaben eines Bonus (BonusLevel) oder Fachbegriffe.
+enum Counted { WORDS, TASKS, TERMS }
+## Je Zählart der Plural im Nominativ und im Dativ.
+const NOUNS := {
+	Counted.WORDS: ["Wörter", "Wörtern"],
+	Counted.TASKS: ["Aufgaben", "Aufgaben"],
+	Counted.TERMS: ["Begriffe", "Begriffen"],
+}
+
 ## Breite der Markierungsspalte in der Wortliste (px): „✓" plus ein Sternchen je weiterer
 ## Aufgabe, höchstens sechs Zeichen.
 const MARK_WIDTH := 78
 
-## Liefert beim Aufklappen die Zeilen dieser Gruppe als { label, value, mark }.
+## Liefert beim Aufklappen die Zeilen dieser Gruppe als { label, value, mark, hint, hint_list, note }.
 var _words := Callable()
 var _title := ""
+var _empty_text := ""
 var _filled := false
 
 
@@ -25,8 +35,9 @@ func _ready() -> void:
 
 
 ## `words` ist optional: ohne sie bleibt die Zeile ein reiner Balken (und der Pfeil weg).
-## `tasks` zählt Aufgaben statt Wörter — die Zeile eines Bonus (BonusLevel).
-func setup(name_text: String, done: int, total: int, words := Callable(), tasks := false) -> void:
+## `counted` sagt, was gezählt ist (NOUNS).
+func setup(name_text: String, done: int, total: int, words := Callable(),
+		counted := Counted.WORDS) -> void:
 	_title = name_text
 	_words = words
 	var bar := $Row/Bar as ProgressBar
@@ -36,9 +47,10 @@ func setup(name_text: String, done: int, total: int, words := Callable(), tasks 
 	($Row/Count as Label).text = "%d von %d" % [done, total]
 	_update_header()
 	# Ein Hinweis an der Zeile gilt auch für Knopf und Balken (`Hints` sucht nach oben).
-	Hints.attach(self, name_text, "%d von %d %s gemeistert" % [done, total,
-			"Aufgaben" if tasks else "Wörtern"],
-			("Klick zeigt die %s." % ("Aufgaben" if tasks else "Wörter")) if _words.is_valid() else "")
+	var nouns: Array = NOUNS[counted]
+	_empty_text = "Keine %s." % nouns[0]
+	Hints.attach(self, name_text, "%d von %d %s gemeistert" % [done, total, nouns[1]],
+			("Klick zeigt die %s." % nouns[0]) if _words.is_valid() else "")
 
 
 func is_expanded() -> bool:
@@ -75,7 +87,7 @@ func _fill() -> void:
 	var rows: Array = _words.call()
 	if rows.is_empty():
 		var label := Label.new()
-		label.text = "Keine Wörter."
+		label.text = _empty_text
 		list.add_child(label)
 		return
 	for row in rows:
@@ -83,7 +95,8 @@ func _fill() -> void:
 		list.add_child(entry)
 		entry.set_mark_width(MARK_WIDTH)
 		entry.setup(str(row["label"]), str(row["value"]), str(row.get("mark", "")),
-				str(row.get("hint", "")), row.get("hint_list", []))
+				str(row.get("hint", "")), row.get("hint_list", []),
+				str(row.get("note", "")))
 
 
 func _update_header() -> void:

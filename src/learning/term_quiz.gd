@@ -14,6 +14,9 @@ const DEF_TO_TERM := "def_to_term"
 const SCENARIO_TO_TERM := "scenario_to_term"
 ## Die Richtungen, die jeder Begriff hat.
 const DIRECTIONS := [TERM_TO_DEF, DEF_TO_TERM]
+## Was in der Statistik an der Stelle der langen Texte steht.
+const DEFINITION_WORD := "Beschreibung"
+const SCENARIO_WORD := "Situation"
 ## Grundschwierigkeit je Richtung auf der Skala der task_definitions (1..DIFFICULTY_MAX):
 ## einen Begriff aus der Definition zu nennen ist schwerer, als die Definition zu erkennen;
 ## ihn in einer Situation wiederzuerkennen, am schwersten.
@@ -26,6 +29,19 @@ const MIN_WEIGHT := 0.05
 
 static func learnable_id(direction: String, term_id: String) -> String:
 	return "%s:%s:%s" % [TASK_TYPE, direction, term_id]
+
+
+## Eine Aufgabe als Text: „Regressionstest → Beschreibung“, „Situation → Regressionstest“;
+## "" für eine unbekannte Richtung.
+static func task_label(direction: String, term_name: String) -> String:
+	match direction:
+		TERM_TO_DEF:
+			return "%s → %s" % [term_name, DEFINITION_WORD]
+		DEF_TO_TERM:
+			return "%s → %s" % [DEFINITION_WORD, term_name]
+		SCENARIO_TO_TERM:
+			return "%s → %s" % [SCENARIO_WORD, term_name]
+	return ""
 
 
 ## Die Begriffe der Themen `topics` (Ids); leer heißt alle.

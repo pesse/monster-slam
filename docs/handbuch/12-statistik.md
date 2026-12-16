@@ -58,6 +58,10 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
   Diese Genauigkeit sinkt, wenn du schwere Wörter übst. Das ist gewollt und kein
   Rückschritt.
 
+In „Frisch gemeistert“, „Comeback“, „Fahndungsliste“ und im Reiter „Aufgaben“ stehen auch die
+Fachbegriffe aus dem [Wehrgang](25-wehrgang.md). Zeigt die Maus auf so eine Zeile, stehen die
+Beschreibung und das Thema da.
+
 ## Reiter „Fortschritt“: gezählt werden Wörter
 
 Hier steht je Unit ein Balken: „… von … Wörtern gemeistert“. Hinter dem Namen
@@ -85,6 +89,21 @@ Welche Units und Themen hier stehen, richtet sich nach der Auswahl bei „Büche
 aus „Runde vorbereiten“. Die Themen-Auswahl wird dabei bewusst nicht mitgerechnet: bei
 „Unit 6: 8 von 12“ sollen alle Wörter der Unit gezählt sein, nicht nur ein Teil davon.
 
+### Fachbegriffe
+
+Hat eine Unit Fachbegriffe, bekommt sie dafür einen eigenen Balken: „… von … Begriffen
+gemeistert“, mit der Festungsstufe ihres [Wehrgangs](25-wehrgang.md). Auf der Karte stehen
+am Wehrgang dieselben Zahlen. Ein Begriff ist gemeistert, wenn er in beide Richtungen sitzt
+und, falls es Situationen zu ihm gibt, auch dort. Hat die Unit auch Vokabeln, stehen zwei
+Balken untereinander; die Stufe der Vokabeln ändert sich durch die Begriffe nicht.
+
+Ein Klick zeigt die Begriffe mit ihrem Stand, in derselben Reihenfolge wie die Wörter. Der
+Prozentwert ist die schwächste Aufgabe des Begriffs; die einzelnen stehen da, wenn die Maus
+auf ihn zeigt.
+
+Units, die nur Fachbegriffe haben, stehen immer hier, denn bei „Bücher & Units“ gibt es sie
+nicht zur Auswahl. Ist nicht jede Sprache gewählt, fehlen die Balken der Begriffe.
+
 ### Endungen
 
 Bei Latein stehen unter den Units zwei Tabellen, **Deklination** und **Konjugation**: Zeilen
@@ -107,6 +126,13 @@ zählen nicht zur Festung. Dieselben Tabellen öffnet auf der Buchkarte der Knop
 Hier steht jede einzelne Aufgabe in einer eigenen Zeile: beide Übersetzungsrichtungen
 getrennt, dazu Formen, Gegenteile, Synonyme und Verwechslungen. Ein Wort steht hier also
 mehrfach.
+
+Fachbegriffe heißen hier „Regressionstest → Beschreibung“, „Beschreibung → Regressionstest“
+und „Situation → Regressionstest“: links steht, was das Monster zeigt, rechts, was du wählst.
+
+Hast du Inhalte entfernt, steht am Ende nur noch, wie viele Aufgaben daraus fehlen („12
+Aufgaben aus nicht installierten Inhalten“). Dein Lernstand dazu bleibt gespeichert und ist
+wieder da, sobald du sie neu installierst.
 
 **Warum zwei Reiter?** Sie zählen Verschiedenes. „Gemeisterte Aufgaben“ im Überblick
 kann steigen, während ein Wort im Reiter „Fortschritt“ noch nicht zählt, weil erst eine

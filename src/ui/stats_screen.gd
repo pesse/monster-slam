@@ -1,7 +1,7 @@
 extends Control
 ## Statistik-Fenster über dem Hauptmenü (geöffnet von `ProfileBadge`); das Layout liegt in
 ## stats_screen.tscn, hier wird nur befüllt. Fünf Reiter, siehe Handbuch Kapitel 12:
-## „Fortschritt“ zählt Wörter (mastered_lexemes), „Aufgaben“ learnable_ids (mastered_count).
+## „Fortschritt“ zählt Wörter (mastered_lexemes) und Fachbegriffe (TermQuiz.counts), „Aufgaben“ learnable_ids (mastered_count).
 ## Die Sprachwahl filtert alles, was an Wörtern hängt; Profilwerte und die Sitzung
 ## (SessionLog kennt keine Sprache) zählen immer alle Sprachen.
 
@@ -597,6 +597,18 @@ static func short_date(unix: int) -> String:
 	return "%d.%d." % [int(d["day"]), int(d["month"])]
 
 
+## Die Zeilen aus records_for_display, deren Inhalt installiert ist.
+static func installed_rows(rows: Array) -> Array:
+	return rows.filter(func(row): return not str(row["label"]).is_empty())
+
+
+## Schlusszeile der Aufgabenliste für `count` Aufgaben ohne installierten Inhalt, "" bei 0.
+static func missing_line(count: int) -> String:
+	if count <= 0:
+		return ""
+	return "%d Aufgabe%s aus nicht installierten Inhalten" % [count, "" if count == 1 else "n"]
+
+
 ## „Frisch gemeistert“: Aufgaben mit erster Meisterung ab `since` (unix), jüngste zuerst,
 ## gekappt auf `limit`. Records ohne Zeitstempel (mastered_at = 0) bleiben außen vor, wie
 ## in PlayerProgress.mastered_since.
@@ -625,7 +637,7 @@ static func comeback_rows(rows: Array, limit := LIST_COUNT, min_misses := COMEBA
 
 
 func _refresh_lists() -> void:
-	var rows := PlayerProgress.records_for_display(_filter)
+	var rows := installed_rows(PlayerProgress.records_for_display(_filter))
 	var since := int(Time.get_unix_time_from_system()) - FRESH_DAYS * 86400
 
 	_clear(_fresh_list)
@@ -633,14 +645,14 @@ func _refresh_lists() -> void:
 	if fresh.is_empty():
 		_add_line(_fresh_list, "Diese Woche noch keins — das nächste sitzt bald.")
 	for row in fresh:
-		_add_row(_fresh_list, str(row["label"]), _when(int(row["mastered_at"])), "✓")
+		_add_task_row(_fresh_list, row, _when(int(row["mastered_at"])), "✓")
 
 	_clear(_comeback_list)
 	var comeback := comeback_rows(rows)
 	if comeback.is_empty():
 		_add_line(_comeback_list, "Noch keins — dafür muss ein Wort erst dreimal entwischen.")
 	for row in comeback:
-		_add_row(_comeback_list, str(row["label"]), "%d× entwischt" % misses(row), "✓")
+		_add_task_row(_comeback_list, row, "%d× entwischt" % misses(row), "✓")
 
 
 ## „heute“ / „gestern“ / „vor 3 Tagen“, nach lokalen Tagen wie die Tages-Serie
@@ -670,13 +682,12 @@ static func wanted_rows(rows: Array, limit := WANTED_COUNT) -> Array:
 
 func _refresh_wanted() -> void:
 	_clear(_wanted_list)
-	var wanted := wanted_rows(PlayerProgress.records_for_display(_filter))
+	var wanted := wanted_rows(installed_rows(PlayerProgress.records_for_display(_filter)))
 	if wanted.is_empty():
 		_add_line(_wanted_list, "Noch ist dir kein Wort entwischt. 👏")
 		return
 	for row in wanted:
-		_add_row(_wanted_list, str(row["label"]),
-				"%d× entwischt" % misses(row), _percent(row))
+		_add_task_row(_wanted_list, row, "%d× entwischt" % misses(row), _percent(row))
 
 
 ## Fortschrittsbalken je Unit im Curriculum-Scope aus dem Session-Setup (ohne Auswahl der
@@ -689,12 +700,15 @@ func _refresh_progress() -> void:
 					or _book_languages.get(str(e.get("book", "")), "") in _filter)
 	var mastered := PlayerProgress.mastered_lexemes()
 	# Die Festungsstufe wertet die ganze Unit (FortressTier.run_tier), daher der Katalog.
-	var tiers := FortressTier.unit_tiers(ContentRegistry.lexemes.values(), mastered,
-			FortressTier.drop_of(SkillBook.bonuses()))
+	var drop := FortressTier.drop_of(SkillBook.bonuses())
+	var tiers := FortressTier.unit_tiers(ContentRegistry.lexemes.values(), mastered, drop)
 	var units := unit_rows(pool, mastered, ContentRegistry.book_label)
 	for row in units:
 		var tier := int((tiers.get(str(row["key"]), {}) as Dictionary).get("tier", 0))
-		row["label"] = "%s  · 🏰 Stufe %d" % [row["label"], tier]
+		row["label"] = tier_label(str(row["label"]), tier)
+	if _filter.is_empty():
+		units = with_term_rows(units, term_rows(ContentRegistry.terms_by_unit(),
+				PlayerProgress.is_mastered, drop, ContentRegistry.book_label), tiers)
 	units = with_bonus_rows(units, ContentRegistry.bonuses_of, Learnables.bonus_task_ids,
 			PlayerProgress.is_mastered,
 			func(book): return MapLayout.data(str(book)))
@@ -740,6 +754,80 @@ static func unit_rows(lexemes: Array, mastered: Dictionary, book_label: Callable
 	return rows
 
 
+## „Access 2, Unit 1  · 🏰 Stufe 2“
+static func tier_label(label: String, tier: int) -> String:
+	return "%s  · 🏰 Stufe %d" % [label, tier]
+
+
+## Je Unit mit Fachbegriffen eine Zeile: { key, label, done, total, tier, terms }, gezählt wie
+## ihr Wehrgang (FortressTier.term_group). `terms_by_unit` ist ContentRegistry.terms_by_unit.
+static func term_rows(terms_by_unit: Dictionary, is_mastered: Callable, drop: int,
+		book_label: Callable) -> Array:
+	var rows: Array = []
+	for key: String in terms_by_unit:
+		var terms: Array = terms_by_unit[key]
+		if terms.is_empty():
+			continue
+		var book := key.get_slice("/", 0)
+		var group := FortressTier.term_group(terms, is_mastered, drop)
+		rows.append({
+			"key": key,
+			"label": "%s, %s" % [book_label.call(book),
+					BookNaming.unit_label(book, int(key.get_slice("/", 1)))],
+			"done": int(group["done"]), "total": int(group["total"]), "tier": int(group["tier"]),
+			"terms": terms,
+		})
+	return rows
+
+
+## Setzt die Zeilen aus term_rows zu denen der Wörter. Hat eine Unit Wörter (`word_units`,
+## FortressTier.unit_tiers über den ganzen Katalog), steht ihre Begriffszeile unter der
+## Wortzeile und nur mit ihr. Ohne Wörter steht sie immer da, weil „Bücher & Units“ sie nicht
+## zur Wahl stellt, hinter den Wort-Units wie im Regal.
+static func with_term_rows(units: Array, term_units: Array, word_units: Dictionary) -> Array:
+	var beside := {}
+	var alone: Array = []
+	for row: Dictionary in term_units:
+		var named := row.duplicate()
+		if word_units.has(str(row["key"])):
+			named["label"] = tier_label("Fachbegriffe", int(row["tier"]))
+			beside[str(row["key"])] = named
+		else:
+			named["label"] = tier_label(str(row["label"]), int(row["tier"]))
+			alone.append(named)
+	var out: Array = []
+	for row: Dictionary in units:
+		out.append(row)
+		if beside.has(str(row["key"])):
+			out.append(beside[str(row["key"])])
+	return out + alone
+
+
+## Die Begriffe einer Unit für StatRow: { label, value, mark, hint, hint_list, note }, sortiert
+## nach `sort`. Der Stand ist die schwächste Aufgabe des Begriffs, wie TermQuiz.counts zählt.
+static func term_lines(terms: Array, conf: Callable, sort := SortMode.BEST_FIRST) -> Array:
+	var rows: Array = []
+	for term: Dictionary in terms:
+		var weakest := 1.0
+		var seen := false
+		var tasks: Array = []
+		for direction: String in TermQuiz.directions_of(term):
+			var value := float(conf.call(TermQuiz.learnable_id(direction, str(term["id"]))))
+			seen = seen or value >= 0.0
+			weakest = minf(weakest, maxf(0.0, value))
+			tasks.append(["✓" if value >= PROGRESS.MASTERY_CONFIDENCE else "",
+					TermQuiz.task_label(direction, "Begriff"), percent_label(value)])
+		rows.append({"label": str(term.get("term", "")), "confidence": weakest if seen else -1.0,
+				"tasks": tasks, "hint": TaskResolver.term_hint(term)})
+	return sort_rows(rows, sort).map(func(row): return {
+		"label": row["label"],
+		"value": percent_label(float(row["confidence"])),
+		"mark": "✓" if float(row["confidence"]) >= PROGRESS.MASTERY_CONFIDENCE else "",
+		"hint": str(row["hint"]["body"]), "note": str(row["hint"]["note"]),
+		"hint_list": row["tasks"],
+	})
+
+
 ## Je Bonus der Unit eine Zeile darunter (ADR 0012): { key, label, done, total, bonus },
 ## gezählt in Aufgaben (BonusLevel.counts). Callables: ContentRegistry.bonuses_of,
 ## Learnables.bonus_task_ids, MapLayout.data.
@@ -748,6 +836,8 @@ static func with_bonus_rows(units: Array, bonuses_of: Callable, task_ids: Callab
 	var out: Array = []
 	for row in units:
 		out.append(row)
+		if row.has("terms"):
+			continue
 		var key := str(row.get("key", ""))
 		var book := key.get_slice("/", 0)
 		for bonus in bonuses_of.call(book, int(key.get_slice("/", 1))):
@@ -880,6 +970,8 @@ static func word_hint(row: Dictionary, describe := Callable()) -> Array:
 		var name_text := str(extra["id"])
 		if describe.is_valid():
 			name_text = str(describe.call(str(extra["id"])))
+			if name_text.is_empty():
+				continue
 		lines.append(["★" if bool(extra["mastered"]) else "☆", name_text,
 				percent_label(float(extra["confidence"]))])
 	return lines
@@ -913,7 +1005,13 @@ func _fill_progress(box: VBoxContainer, rows: Array, empty_text: String) -> void
 			var bonus: Dictionary = row["bonus"]
 			bar.setup(str(row["label"]), int(row["done"]), int(row["total"]),
 					func(): return bonus_lines(bonus, PlayerProgress.confidence.bind(-1.0),
-							_resolver.describe_learnable), true)
+							_resolver.describe_learnable), ProgressRow.Counted.TASKS)
+			continue
+		if row.has("terms"):
+			var terms: Array = row["terms"]
+			bar.setup(str(row["label"]), int(row["done"]), int(row["total"]),
+					func(): return term_lines(terms, PlayerProgress.confidence.bind(-1.0), _sort_mode),
+					ProgressRow.Counted.TERMS)
 			continue
 		var lexemes: Array = row.get("lexemes", [])
 		# Erst beim Aufklappen gerufen (ProgressRow).
@@ -926,13 +1024,16 @@ func _fill_progress(box: VBoxContainer, rows: Array, empty_text: String) -> void
 ## Alle geübten Aufgaben, eine Zeile je learnable_id, sortiert nach `sort_rows`.
 func _refresh_tasks() -> void:
 	_clear(_task_list)
-	var rows := sort_rows(PlayerProgress.records_for_display(_filter), _sort_mode)
-	if rows.is_empty():
+	var all := PlayerProgress.records_for_display(_filter)
+	var rows := sort_rows(installed_rows(all), _sort_mode)
+	if all.is_empty():
 		_add_line(_task_list, "Noch keine Aufgabe geübt.")
 		return
 	for row in rows:
-		_add_row(_task_list, str(row["label"]), _percent(row),
-				"✓" if bool(row["mastered"]) else "")
+		_add_task_row(_task_list, row, _percent(row), "✓" if bool(row["mastered"]) else "")
+	var missing := missing_line(all.size() - rows.size())
+	if not missing.is_empty():
+		_add_line(_task_list, missing)
 
 
 static func misses(row: Dictionary) -> int:
@@ -963,8 +1064,10 @@ func _attach_hint(label: Label, title: String, body: String, note := "") -> void
 	Hints.attach(label, title, body, note)
 
 
-func _add_row(box: VBoxContainer, name_text: String, value_text: String, mark_text := "",
-		hint := "") -> void:
+## Eine Aufgabe aus records_for_display mit ihrer Karte (TaskResolver.learnable_hint).
+func _add_task_row(box: VBoxContainer, task: Dictionary, value_text: String, mark_text := "") -> void:
 	var row := ROW_SCENE.instantiate() as StatRow
 	box.add_child(row)
-	row.setup(name_text, value_text, mark_text, hint)
+	var hint := TaskResolver.learnable_hint(str(task["id"]))
+	row.setup(str(task["label"]), value_text, mark_text, str(hint.get("body", "")), [],
+			str(hint.get("note", "")))

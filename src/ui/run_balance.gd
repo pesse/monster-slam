@@ -27,9 +27,11 @@ static func build(session: Dictionary, rows: Array, wave_reached := 0) -> Dictio
 	var words: Array = []
 	for row in comeback:
 		comeback_ids[row["id"]] = true
+		if str(row["label"]).is_empty():
+			continue
 		words.append({"label": str(row["label"]), "misses": STATS_SCREEN.misses(row), "comeback": true})
 	for row in fresh:
-		if not comeback_ids.has(row["id"]):
+		if not comeback_ids.has(row["id"]) and not str(row["label"]).is_empty():
 			words.append({"label": str(row["label"]), "misses": STATS_SCREEN.misses(row), "comeback": false})
 	return {
 		"waves_cleared": int(session.get("waves_cleared", 0)),

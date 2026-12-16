@@ -88,7 +88,8 @@ static func term_group(terms: Array, is_mastered: Callable, drop: int = 0) -> Di
 
 ## `tiers` (unit_tiers), ergänzt um die Units, die nur Begriffe haben (ADR 0035): je Unit
 ## eine term_group mit `book` und `unit`. Hat eine Unit Wörter, bleibt ihr Stand. Nur für
-## Karten und Buchwahl; Kampf, Statistik und Erfolge rechnen mit unit_tiers.
+## Karten und Buchwahl; Kampf und Erfolge rechnen mit unit_tiers, die Statistik zählt
+## Begriffe daneben mit term_group.
 ## `terms_by_unit` ist ContentRegistry.terms_by_unit.
 static func with_term_units(tiers: Dictionary, terms_by_unit: Dictionary, is_mastered: Callable,
 		drop: int = 0) -> Dictionary:

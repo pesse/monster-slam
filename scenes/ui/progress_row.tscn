@@ -10,7 +10,7 @@ script = ExtResource("1_progress_row")
 layout_mode = 2
 
 [node name="Header" type="Button" parent="Row" unique_id=1555468369]
-custom_minimum_size = Vector2(360, 0)
+custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 theme_type_variation = &"RowButton"
 text = "Bezeichnung"

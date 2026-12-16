@@ -301,6 +301,7 @@ Der Fortschrittsbalken je Unit (Statistik, Reiter „Fortschritt") zählt WÖRTE
 UND `translate:en_to_de:<id>` über der Schwelle liegen — allgemein beide Richtungen seiner
 Sprache (`Lexeme.mastery_directions`: `de_to_<sprache>`/`<sprache>_to_de`, ADR 0007). Der
 Reiter „Aufgaben" daneben zählt learnable_ids — zwei Maße, zwei Reiter, mit Absicht.
+Fachbegriffe haben dort je Unit einen eigenen Balken aus `FortressTier.term_group` (ADR 0035).
 
 Ein Verb mit `irregular: true` braucht dazu seine Formaufgaben (ADR 0009): die
 learnable_ids, die es braucht, rechnet `Learnables.form_requirements()` aus dem Katalog

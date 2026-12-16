@@ -422,7 +422,8 @@ static func masterable(lexeme: Dictionary) -> bool:
 
 
 ## Sortierte Liste für die Wort-Tabelle im Menü (schwächste Confidence zuerst).
-## Rückgabe: Array von { id, label, confidence, mastered, attempts, correct, mastered_at }.
+## Rückgabe: Array von { id, label, confidence, mastered, attempts, correct, mastered_at };
+## `label` ist leer, wenn der Inhalt der Aufgabe nicht installiert ist.
 func records_for_display(languages: Array = []) -> Array:
 	var resolver := TaskResolver.new()
 	var rows: Array = []

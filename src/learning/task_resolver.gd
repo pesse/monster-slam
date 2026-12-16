@@ -135,16 +135,16 @@ static func learnable_id(task_type: String, direction: String, source_id: String
 
 
 ## Wandelt einen learnable_id in ein lesbares Label (Umkehrung von learnable_id()).
-## Nicht auflösbare ids bleiben roh stehen.
+## "" für eine Aufgabe, deren Inhalt nicht installiert ist.
 func describe_learnable(id: String) -> String:
 	var parts := id.split(":")
 	if parts.size() < 3:
-		return id
+		return ""
 	match parts[0]:
 		"translate":
 			var lex := _lexeme(parts[2])
 			if lex.is_empty():
-				return id
+				return ""
 			var de := str(lex.get("lemma_de", ""))
 			var foreign := Lexeme.foreign(lex)
 			return "%s → %s" % [foreign, de] if _asks_foreign(parts[1], lex) else "%s → %s" % [de, foreign]
@@ -152,7 +152,7 @@ func describe_learnable(id: String) -> String:
 			var src := _lexeme(parts[1])
 			var tgt := _lexeme(parts[2])
 			if src.is_empty() or tgt.is_empty():
-				return id
+				return ""
 			var label := str({
 				"opposite": "Gegenteil", "synonym": "Synonym", "confusables": "Verwechslung",
 			}.get(parts[0], parts[0]))
@@ -160,18 +160,37 @@ func describe_learnable(id: String) -> String:
 		"conjugation", "tense", "forms":
 			var lex := _lexeme(parts[1])
 			if lex.is_empty():
-				return id
+				return ""
 			return "%s (%s)" % [Lexeme.foreign(lex), FORM_LABELS.get(parts[2], parts[2])]
 		"example":
 			var lex := _lexeme(parts[1])
 			if lex.is_empty():
-				return id
+				return ""
 			return "%s (Buchsatz %s)" % [Lexeme.foreign(lex), parts[2]]
 		Endings.TASK_TYPE:
 			var morph := Endings.morphology(parts[1])
-			return id if morph == null else "Endung " + morph.unit_label(parts[2])
+			return "" if morph == null else "Endung " + morph.unit_label(parts[2])
+		TermQuiz.TASK_TYPE:
+			var term := ContentRegistry.term(parts[2])
+			return "" if term.is_empty() else TermQuiz.task_label(parts[1], str(term.get("term", "")))
 		_:
-			return id
+			return ""
+
+
+## Karte zu einer Aufgabe: { body, note }, bei Fachbegriffen Beschreibung und Thema, sonst leer.
+static func learnable_hint(id: String) -> Dictionary:
+	var parts := id.split(":")
+	if parts.size() < 3 or parts[0] != TermQuiz.TASK_TYPE:
+		return {}
+	var term := ContentRegistry.term(parts[2])
+	return {} if term.is_empty() else term_hint(term)
+
+
+## Die Karte eines Fachbegriffs (ContentRegistry.terms_of): { body, note }.
+static func term_hint(term: Dictionary) -> Dictionary:
+	var topic := str(term.get("topic_title", ""))
+	return {"body": str(term.get("definition", "")),
+			"note": "" if topic.is_empty() else "Thema: " + topic}
 
 
 func _resolve_translate(definition: Dictionary, source: Dictionary, extra: Dictionary) -> Dictionary:
