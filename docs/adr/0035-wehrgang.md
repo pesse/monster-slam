@@ -21,9 +21,13 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    Definitionen zur Wahl) und `term:def_to_term:<id>` (Definition am Monster, vier Begriffe
    zur Wahl). Lernstand und Fälligkeit gehen durch `PlayerProgress.record` wie jede
    Aufgabe, ohne eigene Regel.
+   Trägt ein Begriff `scenarios`, kommt `term:scenario_to_term:<id>` dazu: ein zufälliges
+   Fallbeispiel am Monster, vier Begriffe zur Wahl (K2-Fragen der ISTQB-Prüfung). Diese
+   Richtung zählt nicht für die Meisterung (Punkt 9), weil sie nicht jeder Begriff hat.
 3. **Falsche Antworten.** Begriff → Definition nimmt zuerst die `wrong_definitions` des
    Begriffs, dann die Definitionen anderer Begriffe desselben Themas, dann der übrigen
-   Unit. Definition → Begriff nimmt andere Begriffe in derselben Reihenfolge. Die vier
+   Unit. Definition → Begriff und Fallbeispiel → Begriff nehmen andere Begriffe in derselben
+   Reihenfolge, vorneweg die aus `confused_with`. Die vier
    Karten werden einmal gemischt und bleiben am Monster, bis es fällt (`TermQuiz`).
 4. **Nur der erste Versuch zählt.** Eine falsche Wahl: Das Monster schießt mit der Armbrust,
    die Burg verliert `MISS_DAMAGE`, und das Monster bleibt stehen. Die gewählte Karte ist

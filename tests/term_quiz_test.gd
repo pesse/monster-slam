@@ -89,6 +89,48 @@ func test_used_questions_are_not_asked_again() -> void:
 					TermQuiz.DEF_TO_TERM, TermQuiz.DEF_TO_TERM])
 
 
+func test_scenarios_add_a_third_question() -> void:
+	var terms := _terms()
+	terms[0]["scenarios"] = ["Fall eins", " ", "Fall zwei"]
+	var ids := TermQuiz.questions(terms).map(func(q): return q["learnable_id"])
+	assert_int(ids.size()).is_equal(11)
+	assert_array(ids).contains(["term:scenario_to_term:term.zz.a"])
+	assert_array(ids).not_contains(["term:scenario_to_term:term.zz.b"])
+
+
+func test_scenario_question_shows_one_case_and_asks_the_term() -> void:
+	var terms := _terms()
+	terms[0]["scenarios"] = ["Fall eins", "Fall zwei"]
+	var seen := {}
+	for seed_value in 20:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var q := TermQuiz.question(terms[0], TermQuiz.SCENARIO_TO_TERM, terms, rng)
+		seen[q["prompt"]] = true
+		assert_str(str(q["options"][int(q["answer"])])).is_equal("Begriff a")
+		assert_array(q["options"]).not_contains(["Falsch a1"])
+	assert_array(seen.keys()).contains_exactly_in_any_order(["Fall eins", "Fall zwei"])
+
+
+## Fallbeispiele zählen nicht zur Meisterung: sie kommen nur bei manchen Begriffen.
+func test_counts_ignore_scenarios() -> void:
+	var terms := _terms()
+	terms[0]["scenarios"] = ["Fall eins"]
+	var mastered := func(id: String) -> bool: return not id.begins_with("term:scenario")
+	assert_dict(TermQuiz.counts(terms, mastered)).is_equal({"done": 5, "total": 5})
+
+
+func test_confused_terms_come_first_when_asking_the_term() -> void:
+	var terms := _terms()
+	terms[0]["confused_with"] = ["term.zz.d", "term.zz.e", "term.zz.fehlt"]
+	for direction in [TermQuiz.DEF_TO_TERM, TermQuiz.SCENARIO_TO_TERM]:
+		var out := TermQuiz.distractors(terms[0], direction, terms, _rng())
+		assert_array(out.slice(0, 2)).contains_exactly_in_any_order(["Begriff d", "Begriff e"])
+	var defs := TermQuiz.distractors(terms[0], TermQuiz.TERM_TO_DEF, terms, _rng())
+	assert_array(defs.slice(0, 3)).contains_exactly_in_any_order(
+			["Falsch a1", "Falsch a2", "Falsch a3"])
+
+
 func test_weight_follows_need() -> void:
 	assert_float(TermQuiz.weight(-1.0)).is_equal(1.0)
 	assert_float(TermQuiz.weight(0.3)).is_equal_approx(0.7, 0.0001)

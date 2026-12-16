@@ -69,6 +69,44 @@ func test_texts_fit_plate_and_card(
 					"'%s': Beschreibung zu lang: %s" % [id, text]).is_less_equal(MAX_DEFINITION)
 
 
+func test_scenarios_fit_and_do_not_name_their_term(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	for term: Dictionary in _terms():
+		var id := str(term.get("id", "?"))
+		var label := str(term.get("term", "")).to_lower()
+		for text in term.get("scenarios", []):
+			assert_int(str(text).length()).override_failure_message(
+					"'%s': Fallbeispiel zu lang: %s" % [id, text]).is_less_equal(MAX_DEFINITION)
+			assert_bool(str(text).to_lower().contains(label)).override_failure_message(
+					"'%s': Begriff steht im Fallbeispiel: %s" % [id, text]).is_false()
+
+
+## `confused_with` nennt andere Begriffe derselben Unit; die falschen Karten kommen nur
+## aus ihr (TermQuiz.distractors).
+func test_confused_with_names_terms_of_the_same_unit(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	var unit_of := {}
+	for topic: Dictionary in _topics:
+		for term in topic.get("terms", []):
+			unit_of[str(term.get("id", ""))] = "%s/%d" % [topic.get("book", ""),
+					int(topic.get("unit", 0))]
+	for id: String in unit_of:
+		var term := _term_by_id(id)
+		for other in term.get("confused_with", []):
+			assert_str(str(unit_of.get(str(other), ""))).override_failure_message(
+					"'%s': confused_with '%s' nicht in derselben Unit" % [id, other])\
+					.is_equal(str(unit_of[id]))
+			assert_str(str(other)).override_failure_message(
+					"'%s': verwechselt mit sich selbst" % id).is_not_equal(id)
+
+
+func _term_by_id(id: String) -> Dictionary:
+	for term: Dictionary in _terms():
+		if str(term.get("id", "")) == id:
+			return term
+	return {}
+
+
 ## Steht der Begriff wörtlich in seiner Beschreibung, ist die Frage geschenkt; eine falsche
 ## Beschreibung gleich der richtigen machte zwei Karten richtig.
 func test_no_card_gives_itself_away(

@@ -1,7 +1,8 @@
 class_name TermQuiz
 extends RefCounted
-## Die Fragen des Wehrgangs (ADR 0035): zwei Richtungen je Fachbegriff, vier Karten mit
-## einer richtigen, und welche Fragen eine Welle stellt. Reine Rechnung ohne Zustand; die
+## Die Fragen des Wehrgangs (ADR 0035): zwei Richtungen je Fachbegriff, dazu Fallbeispiel →
+## Begriff, wo der Begriff `scenarios` trägt; vier Karten mit einer richtigen, und welche
+## Fragen eine Welle stellt. Reine Rechnung ohne Zustand; die
 ## Begriffe kommen aus ContentRegistry.terms_of.
 
 const TASK_TYPE := "term"
@@ -9,10 +10,14 @@ const TASK_TYPE := "term"
 const TERM_TO_DEF := "term_to_def"
 ## Definition am Monster, Begriffe zur Wahl.
 const DEF_TO_TERM := "def_to_term"
+## Fallbeispiel am Monster (eines aus `scenarios`), Begriffe zur Wahl.
+const SCENARIO_TO_TERM := "scenario_to_term"
+## Die Richtungen, die jeder Begriff hat; nur sie zählen für die Meisterung (counts).
 const DIRECTIONS := [TERM_TO_DEF, DEF_TO_TERM]
 ## Grundschwierigkeit je Richtung auf der Skala der task_definitions (1..DIFFICULTY_MAX):
-## einen Begriff aus der Definition zu nennen ist schwerer, als die Definition zu erkennen.
-const DIFFICULTY := {TERM_TO_DEF: 2, DEF_TO_TERM: 3}
+## einen Begriff aus der Definition zu nennen ist schwerer, als die Definition zu erkennen;
+## ihn in einer Situation wiederzuerkennen, am schwersten.
+const DIFFICULTY := {TERM_TO_DEF: 2, DEF_TO_TERM: 3, SCENARIO_TO_TERM: 4}
 ## Karten je Frage.
 const CHOICES := 4
 ## Kleinstes Ziehgewicht einer Frage; ein Gemeistertes kommt selten, aber nicht nie.
@@ -30,7 +35,6 @@ static func of_topics(terms: Array, topics: Array) -> Array:
 	return terms.filter(func(t: Dictionary) -> bool: return str(t.get("topic", "")) in topics)
 
 
-## Alle Fragen zu `terms`: { learnable_id, direction, term }, je Begriff beide Richtungen.
 ## Wie viele Begriffe in beiden Richtungen gemeistert sind: { done, total }.
 ## `is_mastered(learnable_id) -> bool`, im Spiel PlayerProgress.is_mastered.
 static func counts(terms: Array, is_mastered: Callable) -> Dictionary:
@@ -41,37 +45,58 @@ static func counts(terms: Array, is_mastered: Callable) -> Dictionary:
 	return {"done": done, "total": terms.size()}
 
 
+## Alle Fragen zu `terms`: { learnable_id, direction, term }, je Begriff beide Richtungen,
+## dazu SCENARIO_TO_TERM, wenn er Fallbeispiele hat.
 static func questions(terms: Array) -> Array:
 	var out: Array = []
 	for term: Dictionary in terms:
-		for direction in DIRECTIONS:
+		var directions: Array = DIRECTIONS.duplicate()
+		if not scenarios_of(term).is_empty():
+			directions.append(SCENARIO_TO_TERM)
+		for direction in directions:
 			out.append({"learnable_id": learnable_id(direction, str(term["id"])),
 					"direction": direction, "term": term})
 	return out
 
 
-## Was am Monster steht, und die richtige Antwort.
+## Die nicht leeren Fallbeispiele eines Begriffs.
+static func scenarios_of(term: Dictionary) -> Array:
+	return Array(term.get("scenarios", [])).map(func(s): return str(s).strip_edges()) \
+			.filter(func(s: String) -> bool: return not s.is_empty())
+
+
+## Was am Monster steht; bei SCENARIO_TO_TERM das erste Fallbeispiel (question würfelt).
 static func prompt_of(term: Dictionary, direction: String) -> String:
-	return str(term.get("term" if direction == TERM_TO_DEF else "definition", ""))
+	match direction:
+		TERM_TO_DEF:
+			return str(term.get("term", ""))
+		SCENARIO_TO_TERM:
+			var scenarios := scenarios_of(term)
+			return str(scenarios[0]) if not scenarios.is_empty() else ""
+	return str(term.get("definition", ""))
 
 
 static func answer_of(term: Dictionary, direction: String) -> String:
 	return str(term.get("definition" if direction == TERM_TO_DEF else "term", ""))
 
 
-## Die falschen Antworten in Vorrangfolge: eigene `wrong_definitions` (nur Begriff →
-## Definition), dann andere Begriffe desselben Themas, dann der übrigen Unit. Jede Stufe
-## gemischt, keine doppelt, keine gleich der richtigen.
+## Die falschen Antworten in Vorrangfolge: eigene `wrong_definitions` (Begriff → Definition)
+## bzw. die Begriffe aus `confused_with` (Richtung zum Begriff), dann andere Begriffe
+## desselben Themas, dann der übrigen Unit. Jede Stufe gemischt, keine doppelt, keine gleich
+## der richtigen.
 static func distractors(term: Dictionary, direction: String, terms: Array,
 		rng: RandomNumberGenerator) -> Array:
 	var tiers: Array = [[], [], []]
+	var confused: Array = Array(term.get("confused_with", [])).map(func(id): return str(id))
 	if direction == TERM_TO_DEF:
 		tiers[0] = Array(term.get("wrong_definitions", [])).map(func(d): return str(d))
 	for other: Dictionary in terms:
 		if str(other["id"]) == str(term["id"]):
 			continue
-		var same_topic := str(other.get("topic", "")) == str(term.get("topic", ""))
-		(tiers[1 if same_topic else 2] as Array).append(answer_of(other, direction))
+		var tier := 1 if str(other.get("topic", "")) == str(term.get("topic", "")) else 2
+		if direction != TERM_TO_DEF and str(other["id"]) in confused:
+			tier = 0
+		(tiers[tier] as Array).append(answer_of(other, direction))
 	var seen := {_key(answer_of(term, direction)): true}
 	var out: Array = []
 	for tier: Array in tiers:
@@ -92,10 +117,14 @@ static func question(term: Dictionary, direction: String, terms: Array,
 	var options: Array = distractors(term, direction, terms, rng).slice(0, CHOICES - 1)
 	var answer := rng.randi_range(0, options.size())
 	options.insert(answer, answer_of(term, direction))
+	var prompt := prompt_of(term, direction)
+	if direction == SCENARIO_TO_TERM:
+		var scenarios := scenarios_of(term)
+		prompt = str(scenarios[rng.randi_range(0, scenarios.size() - 1)])
 	return {
 		"learnable_id": learnable_id(direction, str(term["id"])),
 		"direction": direction, "term_id": str(term["id"]),
-		"prompt": prompt_of(term, direction), "options": options, "answer": answer,
+		"prompt": prompt, "options": options, "answer": answer,
 	}
 
 

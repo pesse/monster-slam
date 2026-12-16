@@ -300,6 +300,8 @@ gelten für alle seine Begriffe.
 | `term` | ja | der Begriff, wie er auf dem Schild steht (höchstens ~45 Zeichen) |
 | `definition` | ja | die richtige Definition (höchstens ~220 Zeichen, sonst passen vier Karten nicht ins Bild) |
 | `wrong_definitions` | empfohlen | eigens geschriebene falsche Definitionen, die plausibel klingen, am besten drei. Sie werden in der Richtung Begriff → Definition gezeigt |
+| `scenarios` | nein | Fallbeispiele: kurze, konkrete Situationen (höchstens ~220 Zeichen), zu denen genau dieser Begriff passt. Mit mindestens einem gibt es die dritte Richtung Fallbeispiel → Begriff; das Spiel zeigt je Frage eines davon |
+| `confused_with` | nein | Ids anderer Begriffe derselben Unit, die man mit diesem verwechselt. Sie kommen als erste falsche Karten, wenn der Begriff gesucht ist |
 | `notes` | nein | Freitext für Zweifelsfälle, das Spiel liest ihn nicht |
 
 **Falsche Antworten.** Die wichtigste Zutat sind die `wrong_definitions`: Sie prüfen, ob
@@ -309,14 +311,21 @@ aber ein entscheidendes Merkmal (Richtung oder Jahreszeit vertauscht).
 Fehlen welche, füllt das Spiel mit den Definitionen anderer Begriffe auf, zuerst aus
 demselben Thema, dann aus der übrigen Unit.
 
-In der Richtung Definition → Begriff sind die falschen Antworten immer andere Begriffe,
-zuerst aus demselben Thema, dann aus der übrigen Unit. Dafür braucht es nichts Eigenes.
+In den Richtungen Definition → Begriff und Fallbeispiel → Begriff sind die falschen
+Antworten andere Begriffe: zuerst die aus `confused_with`, dann aus demselben Thema, dann
+aus der übrigen Unit.
+
+**Fallbeispiele** fragen, ob man den Begriff in einer Lage wiedererkennt („Ein Kunde kann
+im Webshop nicht bezahlen, weil der Knopf ‚Kaufen‘ nichts tut.“ → Fehlerwirkung). Die
+Situation nennt weder den Begriff noch seinen Wortstamm und passt zu keinem anderen
+Begriff der Unit ebenso gut, auch nicht zu einem Ober- oder Unterbegriff. Die Richtung
+zählt nicht zur Meisterung eines Begriffs, weil nicht jeder Begriff Fallbeispiele hat.
 
 Stehen mehr als drei `wrong_definitions` da, zieht das Spiel bei jeder Frage drei davon
 zufällig. Mehr sind also gut: Die Karten wechseln von Lauf zu Lauf.
 
-**Regeln** (`tests/term_data_test.gd` prüft Felder, Ids, Längen, die Mindestzahl und den
-wörtlichen Begriff in der Definition):
+**Regeln** (`tests/term_data_test.gd` prüft Felder, Ids, Längen, die Mindestzahl, den
+wörtlichen Begriff in Definition und Fallbeispiel und die Ids in `confused_with`):
 - Eine Unit hat mindestens vier Begriffe, sonst fehlen in der Richtung
   Definition → Begriff die falschen Antworten. Ein Thema darf kleiner sein.
 - Die Definition nennt den Begriff nicht wörtlich, sonst ist die Frage geschenkt.

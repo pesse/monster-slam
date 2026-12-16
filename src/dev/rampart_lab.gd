@@ -6,6 +6,7 @@ extends Control
 ##                                 mitten im Schuss nach einer richtigen Wahl oder mit dem
 ##                                 Bolzen des Monsters kurz nach dem Abschuss
 ##   -- --slot=<0..4>              welches Monster dabei gewählt ist (Vorgabe 0)
+##   -- --scenario                 wählt ein Monster mit Fallbeispiel (startet neu, bis eins da ist)
 ##   -- --outlines                 zeichnet die Klickflächen der Monster
 ## Der Knopf „Neu“ startet den Kampf neu, „Stufe“ mit der nächsten Festungsstufe.
 
@@ -18,6 +19,8 @@ const SETTLE := 2.5
 const HIT_SHOT_DELAY := 0.3
 ## Wie lange (s) nach der falschen Wahl das Bild bei --bolt entsteht: Bolzen kurz nach dem Abschuss.
 const BOLT_SHOT_DELAY := RampartStage.RELEASE_TIME + 0.15
+## Neustarts, bis eine Welle ein Fallbeispiel stellt.
+const SCENARIO_TRIES := 10
 
 var _fight: Control
 var _tier := -1
@@ -77,6 +80,9 @@ func _next_tier() -> void:
 func _shoot() -> void:
 	await get_tree().create_timer(SETTLE).timeout
 	var name := "rampart" if _tier < 0 else "rampart_t%d" % _tier
+	if _has_arg("scenario"):
+		name += "_scenario"
+		_fight._select(await _scenario_slot())
 	if _has_arg("miss") or _has_arg("hit") or _has_arg("bolt"):
 		_fight._select(int(_arg("slot", "0")))
 	if _has_arg("bolt"):
@@ -102,6 +108,18 @@ func _shoot() -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	print("rampart_lab: ", path)
 	get_tree().quit()
+
+
+## Ein Platz, dessen Frage ein Fallbeispiel zeigt; startet die Welle neu, bis einer da ist.
+func _scenario_slot() -> int:
+	for attempt in SCENARIO_TRIES:
+		for slot: int in _fight._slots:
+			var q: Dictionary = _fight._slots[slot]["question"]
+			if q["direction"] == TermQuiz.SCENARIO_TO_TERM:
+				return slot
+		_restart()
+		await get_tree().create_timer(SETTLE).timeout
+	return 0
 
 
 func _has_arg(name: String) -> bool:

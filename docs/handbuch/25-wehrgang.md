@@ -4,12 +4,14 @@ Manche Bücher haben **Fachbegriffe**, zum Beispiel Gemeinschaftskunde. Die übs
 durch Tippen, sondern auf dem Wehrgang: Du stehst oben auf der Stadtmauer, vor dir auf dem
 Feld warten Skelette mit Armbrüsten. Es gibt keinen Zeitdruck.
 
-**So geht es.** Jedes Skelett trägt eine Frage, entweder einen Begriff oder eine
-Beschreibung. Wähle ein Skelett aus, mit einem Klick darauf oder mit den
+**So geht es.** Jedes Skelett trägt eine Frage: einen Begriff, eine Beschreibung oder
+eine kleine Geschichte. Wähle ein Skelett aus, mit einem Klick darauf oder mit den
 Pfeiltasten (← →) bzw. Tab. Oben steht dann die Frage, unten vier Karten:
 
 - Trägt das Skelett einen **Begriff**, wählst du die passende **Beschreibung**.
 - Trägt es eine **Beschreibung**, wählst du den passenden **Begriff**.
+- Trägt es eine **Situation** („Ein Kunde kann im Webshop nicht bezahlen …“), wählst du
+  den **Begriff**, der dazu passt. Solche Situationen gibt es nicht in jedem Fach.
 
 Die Karte wählst du mit einem Klick.
 

@@ -11,6 +11,10 @@ const MAX_WAVES := 6
 const MISS_DAMAGE := 10
 const ASK_TERM := "Was bedeutet dieser Begriff?"
 const ASK_DEFINITION := "Welcher Begriff passt zu dieser Beschreibung?"
+const ASK_SCENARIO := "Welcher Begriff passt zu dieser Situation?"
+## Frage über der Blase je Richtung.
+const ASK := {TermQuiz.TERM_TO_DEF: ASK_TERM, TermQuiz.DEF_TO_TERM: ASK_DEFINITION,
+		TermQuiz.SCENARIO_TO_TERM: ASK_SCENARIO}
 const EMPTY_TEXT := "Diese Unit hat keine Fachbegriffe."
 const LOST_TITLE := "Die Mauer ist gefallen"
 const DONE_TITLE := "Alle Begriffe geschafft"
@@ -220,10 +224,10 @@ func _select(slot: int) -> void:
 		return
 	var entry: Dictionary = _slots[slot]
 	var question: Dictionary = entry["question"]
-	_prompt_hint.text = ASK_TERM if question["direction"] == TermQuiz.TERM_TO_DEF \
-			else ASK_DEFINITION
+	_prompt_hint.text = str(ASK.get(question["direction"], ASK_DEFINITION))
 	_prompt_text.text = str(question["prompt"])
-	# Eine Beschreibung ist ein Satz, kein Wort: kleiner gesetzt, damit die Blase flach bleibt.
+	# Beschreibung und Fallbeispiel sind Sätze, kein Wort: kleiner gesetzt, damit die Blase
+	# flach bleibt.
 	_prompt_text.theme_type_variation = &"BubbleTitle" \
 			if question["direction"] == TermQuiz.TERM_TO_DEF else &"BubbleText"
 	_show_cards(question["options"], entry["locked"])
