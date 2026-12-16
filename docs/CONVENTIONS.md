@@ -81,6 +81,9 @@ urheberrechtlich geschütztem Lehrbuchmaterial und liegen im privaten Submodule
 - Was der Statistik-Kanal aus `user://progress/` sendet, steht in
   `StatsUploader.SNAPSHOT_FILES` (Allowlist je Datei). Nie: Profilname, player_id,
   getippter Text. Die Auswertung (`stats-data/`, `tools/stats/report.py`) bleibt lokal.
+- Der Spielstand-Kanal der Browser-Fassung (`RemoteSave`, ADR 0036) sendet die
+  Profildateien einer Sicherung ganz, aber ohne player_id. Er gehört nur zum
+  Spielstand-Code, nie zu einem Namen.
 
 ## Geheimnisse
 
@@ -136,7 +139,9 @@ Einheit, einen Vertrag, eine Engine-Falle.
   wann, entscheidet `SaveCoordinator` (Wellengrenze, nie mitten in der Welle). Ein Speicher
   ruft `mark_dirty`, nie selbst `FileAccess.WRITE`. Unlesbar ist nie „neu“ und wird nie
   überschrieben. Eine neue Profildatei kommt in `PROFILE_SUFFIXES`, ein Wert, der nur
-  wächst, in `SaveGuard.MONOTONIC`. Der Statistik-Kanal liest nur Sicherungen.
+  wächst, in `SaveGuard.MONOTONIC`, und in `MS_SAVE_SUFFIXES` von
+  `server/spielstand/spielstand.php` (ADR 0036). Statistik- und Spielstand-Kanal lesen nur
+  Sicherungen.
 - Schwierigkeit hat **ein** Maß: `t - c` in `WaveGenerator._build_plan`. Tempo, Punkte und
   Erfahrung sind Projektionen davon; kein eigenes Maß daneben bauen.
 - `TraceLog` wird nur vom EventBus ausgelöst und wirkt nie zurück: es liest Zustand

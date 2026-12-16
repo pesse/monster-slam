@@ -6,6 +6,14 @@ Kachel wählt sie aus, **„Weiter“** (oder Enter) spielt damit: die Profilwah
 nach links aus dem Bild, das Hauptmenü kommt von rechts, und der Blick wandert durch
 dasselbe Lager mit ([Kapitel 2](02-profile.md)).
 
+**Im Browser** heißt die Seite **„Dein Spielstand“**, und ein Profil ist ein
+**Spielstand-Code** wie `K7M2-Q9XH-4TRW`. **„+ Neuer Spielstand“** holt einen neuen Code
+vom Server und zeigt ihn einmal groß an. Schreib ihn dir auf: Mit ihm spielst du auf jedem
+Rechner und in jedem Browser weiter, wenn du ihn ins Feld tippst und **„Weiterspielen“**
+drückst. Das Spiel speichert nach jeder Welle auf dem Server. Kacheln gibt es nur für
+Codes, mit denen in diesem Browser schon gespielt wurde. Wer den Code kennt, kann mit
+deinem Spielstand spielen.
+
 Hinter dem Menü steht ein Lager am Waldrand mit einem Skelett in roter Kapuze – das Bild
 bewegt sich leise, und ab und zu geht das Skelett hinüber zum Marktstand, schaut sich um
 und kommt zurück (manchmal bis ins Bild von „Wer spielt?“). Spielen kann man dort nichts.

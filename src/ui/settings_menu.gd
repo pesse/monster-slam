@@ -155,6 +155,20 @@ func _refresh() -> void:
 
 func _refresh_name() -> void:
 	_rename_input.text = UserSettings.display_name()
+	if not SaveCode.of_profile(UserSettings.active_profile()).is_empty():
+		_show_save_code()
+
+
+## Ein Code-Profil (ADR 0036) heißt wie sein Code und speichert auf dem Server; einen
+## Namen und das Sichern als Datei gibt es dort nicht.
+func _show_save_code() -> void:
+	var profile := "Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile/"
+	(get_node(profile + "NameLabel") as Label).text = "Spielstand-Code"
+	(get_node(profile + "NameNote") as Label).text = "Mit diesem Code spielst du auf jedem " \
+			+ "Rechner weiter. Das Spiel speichert nach jeder Welle auf dem Server."
+	_rename_input.editable = false
+	for node in ["RenameRow/RenameButton", "SaveLabel", "SaveRow", "SaveNote", "SaveStatus"]:
+		(get_node(profile + node) as Control).visible = false
 
 
 func _refresh_difficulty() -> void:

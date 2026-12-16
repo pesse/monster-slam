@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dtiug6ulh6t1v" path="res://src/ui/profile_pick.gd" id="1_pick"]
 [ext_resource type="Texture2D" uid="uid://dtre3fqhb2u4" path="res://assets/ui/main_menu/logo.webp" id="2_logo"]
 [ext_resource type="Texture2D" uid="uid://c23n78atueopp" path="res://assets/ui/main_menu/icons/play.webp" id="3_play"]
+[ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="4_confirm"]
 
 [sub_resource type="Gradient" id="VignetteGradient"]
 colors = PackedColorArray(0.03, 0.04, 0.08, 0.55, 0.03, 0.04, 0.08, 0)
@@ -59,6 +60,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Question" type="Label" parent="Margin/Root" unique_id=1086919652]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"IntroHeading"
 text = "Wer spielt?"
@@ -99,7 +101,28 @@ theme_type_variation = &"IntroSmallButton"
 text = "+ Neues Profil"
 
 [node name="Help" type="Label" parent="Margin/Root" unique_id=764921266]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MenuNote"
 text = "Profil wählen und ins Abenteuer starten"
 horizontal_alignment = 1
+
+[node name="NewCodeButton" type="Button" parent="Margin/Root" unique_id=1873301462]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"IntroSmallButton"
+text = "+ Neuer Spielstand"
+
+[node name="Status" type="Label" parent="Margin/Root" unique_id=1397706159]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"MenuNote"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CodeDialog" parent="." unique_id=1520884437 instance=ExtResource("4_confirm")]
+unique_name_in_owner = true

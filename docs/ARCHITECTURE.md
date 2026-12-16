@@ -1352,6 +1352,25 @@ Entscheidung und Begründung: `docs/adr/0021-statistik-rueckkanal.md`.
   Versuch gegen einen lokalen Endpunkt in einem Debug-Lauf: `MONSTER_SLAM_STATS_URL` und
   `MONSTER_SLAM_STATS_KEY` (unter WSL über `WSLENV` an Godot durchreichen).
 
+## Der Spielstand-Kanal: Spielstand-Code im Browser
+
+Entscheidung und Begründung: `docs/adr/0036-spielstand-code.md`.
+
+| | Spielstand-Kanal |
+|---|---|
+| Was | je Commit die Profildateien der neuesten Sicherung (ADR 0024), ohne player_id, gzip-gepackt |
+| Autoload | `RemoteSave` (`src/core/remote_save.gd`), Codeform `SaveCode` |
+| Ziel | `server/spielstand/spielstand.php` auf der Domain des Spiels; Ablage `ms-saves/<HMAC des Codes>/` **über** dem Docroot |
+| Berechtigung | der Code selbst; Tagesgrenzen je IP gegen Raten |
+| Zuordnung | player_id = Code (`k7m2-q9xh-4trw`); aktiv nur im Browser |
+
+- **Öffnen gleicht ab**: `RemoteSave.open` lädt den Serverstand, macht das Profil aktiv und
+  entscheidet mit `decide`: einspielen (`SaveCoordinator.import_files`), senden oder
+  überschreiben. `user://remote_save.cfg` hält je Profil den zuletzt abgeglichenen Stand und
+  ob seither gespeichert wurde.
+- **Konflikt nach Erfahrung**: Jede Sendung nennt ihren `base`. Bei `conflict` gewinnt mehr
+  `total_xp`, der Server behält die überschriebene Fassung.
+
 ## Auskunft am Zeiger (`Hints`, `src/ui/hints.gd`)
 
 | | |

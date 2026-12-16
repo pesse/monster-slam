@@ -1,0 +1,23 @@
+# .htaccess für die Browser-Fassung auf Apache (Strato). tools/web/deploy_strato.sh legt
+# sie als .htaccess in den Spielordner.
+
+# Godot lädt index.wasm per Streaming und braucht dafür den richtigen Typ.
+AddType application/wasm .wasm
+AddType application/octet-stream .pck
+
+Options -Indexes
+
+# Der Browser fragt bei jedem Laden nach, ob sich etwas geändert hat. Unverändert kommt
+# nur „304“ zurück, der Pack wird nicht neu geladen. Nach einem Update bekommt jeder sofort
+# die neue Fassung, ohne alte und neue Dateien zu mischen.
+<IfModule mod_headers.c>
+	<FilesMatch "\.(html|js|wasm|pck|png)$">
+		Header set Cache-Control "no-cache"
+	</FilesMatch>
+</IfModule>
+
+# Packt Programmcode beim Ausliefern: index.wasm schrumpft von 40 auf etwa 10 MB. Den Pack
+# nicht, er besteht fast nur aus schon gepackten Bildern und Tönen.
+<IfModule mod_deflate.c>
+	AddOutputFilterByType DEFLATE text/html application/javascript application/wasm
+</IfModule>
