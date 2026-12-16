@@ -8,6 +8,7 @@ extends Control
 ##   -- --shoot --xp               Bild mit dem „+N XP“ nach einem Treffer
 ##   -- --shoot --end | --lost     Bild des Abschlusses in seiner höchsten Form (Aufstieg,
 ##                                 Kiste) oder nach der Niederlage
+##   -- --shoot --reveal           Bild der Auflösung mit der längsten Karte des Buchs
 ##   -- --wave=<n>                 beginnt mit Welle n (mehr Monster ab 3 und 5)
 ##   -- --slot=<0..6>              wählt das Monster auf diesem Platz (Vorgabe bei --miss,
 ##                                 --hit und --bolt: 3, sonst keins)
@@ -135,6 +136,11 @@ func _shoot() -> void:
 			_fight._lose()
 		await get_tree().create_timer(XP_SHOT_DELAY).timeout
 		name += "_end" if _has_arg("end") else "_lost"
+	elif _has_arg("reveal"):
+		_fight._played.assign([_longest_card()])
+		_fight._end_wave()
+		await get_tree().create_timer(XP_SHOT_DELAY).timeout
+		name += "_reveal_%dx%d" % [get_window().size.x, get_window().size.y]
 	if _outlines != null:
 		name += "_outlines"
 	await RenderingServer.frame_post_draw
@@ -145,6 +151,25 @@ func _shoot() -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	print("rampart_lab: ", path)
 	get_tree().quit()
+
+
+## Die Karte mit dem längsten Text aus Frage, Antwort und Lernziel.
+func _longest_card() -> Dictionary:
+	var best := {}
+	var longest := -1
+	for term: Dictionary in _fight._terms:
+		for direction: String in TermQuiz.directions_of(term):
+			var prompts: Array = TermQuiz.scenarios_of(term) \
+					if direction == TermQuiz.SCENARIO_TO_TERM else [TermQuiz.prompt_of(term, direction)]
+			for prompt in prompts:
+				var answer := TermQuiz.answer_of(term, direction)
+				var source := TermQuiz.objective_line(term)
+				var length := str(prompt).length() + answer.length() + source.length()
+				if length > longest:
+					longest = length
+					best = {"ask": _fight.ASK[direction], "prompt": prompt, "answers": [answer],
+							"source": source, "leaked": false}
+	return best
 
 
 ## Ein Platz, dessen Frage ein Fallbeispiel zeigt; startet die Welle neu, bis einer da ist.

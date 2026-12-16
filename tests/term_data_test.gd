@@ -120,3 +120,48 @@ func test_no_card_gives_itself_away(
 			assert_str(str(wrong).strip_edges().to_lower()).override_failure_message(
 					"'%s': falsche Beschreibung gleich der richtigen" % id)\
 					.is_not_equal(definition.strip_edges())
+
+
+## Nennt ein Thema Lernziele, trägt jeder seiner Begriffe genau eines aus dieser Tabelle;
+## ohne Tabelle trägt keiner eines.
+func test_every_term_has_an_objective_from_its_topic(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	for topic: Dictionary in _topics:
+		var known: Array = Array(topic.get("objectives", [])).map(
+				func(o: Dictionary) -> String: return str(o.get("id", "")))
+		for term: Dictionary in topic.get("terms", []):
+			if known.is_empty():
+				assert_bool(term.has("objective")).override_failure_message(
+						"'%s': Lernziel ohne Tabelle am Thema" % term["id"]).is_false()
+			else:
+				assert_array(known).override_failure_message("'%s': Lernziel '%s' unbekannt" % [
+						term["id"], term.get("objective", "")]).contains([term.get("objective", "")])
+
+
+func test_objectives_are_complete_and_unique(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	var seen := {}
+	for topic: Dictionary in _topics:
+		var objectives: Array = topic.get("objectives", [])
+		if objectives.is_empty():
+			continue
+		var source: Dictionary = topic.get("source", {})
+		assert_str(str(source.get("title", ""))).is_not_empty()
+		assert_str(str(source.get("version", ""))).is_not_empty()
+		for objective: Dictionary in objectives:
+			var id := str(objective.get("id", ""))
+			assert_bool(seen.has(id)).override_failure_message("'%s' doppelt" % id).is_false()
+			seen[id] = true
+			assert_str(id).contains(":")
+			assert_array(["K1", "K2", "K3"]).contains([objective.get("level", "")])
+			assert_str(str(objective.get("title", ""))).is_not_empty()
+
+
+## Der CTFL-Lehrplan 4.0.2 hat 64 Lernziele, auch die ohne Begriff stehen in der Tabelle.
+func test_the_ctfl_table_is_complete(
+		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
+	var count := 0
+	for topic: Dictionary in _topics:
+		if str(topic.get("book", "")) == "istqb" and int(topic.get("unit", 0)) == 1:
+			count += Array(topic.get("objectives", [])).size()
+	assert_int(count).is_equal(64)

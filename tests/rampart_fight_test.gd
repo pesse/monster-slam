@@ -449,3 +449,127 @@ func test_an_empty_rampart_measures_nothing() -> void:
 	add_child(_fight)
 	_fight.begin([])
 	assert_bool((_fight._battle_clock as BattleClock).is_running()).is_false()
+
+
+# --- Auflösung nach der Welle -----------------------------------------------------
+
+func _reveal() -> Control:
+	return _fight.get_node("%LeakReveal")
+
+
+func _card() -> RevealCard:
+	var cards := (_reveal().get_node("%Stage") as Control).get_children().filter(
+			func(c: Node) -> bool: return not c.is_queued_for_deletion())
+	return cards.back() as RevealCard
+
+
+func _text(label: String) -> String:
+	return (_card().get_node("%" + label) as Label).text
+
+
+## Beantwortet alle Monster im ersten Versuch richtig, das letzte ohne zu warten.
+func _clear_wave() -> void:
+	while _fight.standing() > 0:
+		_fight._select(_fight._next_slot(-1, 1))
+		var answer := int(_fight.selected_question()["answer"])
+		if _fight.standing() == 1:
+			_fight.choose(answer)
+			await get_tree().create_timer(_fight.LAST_XP_TIME + 3.0).timeout
+		else:
+			await _fight.choose(answer)
+
+
+func test_a_flawless_wave_shows_every_card_before_the_chest() -> void:
+	_build()
+	await _clear_wave()
+	assert_bool(_reveal().visible).is_true()
+	assert_bool((_fight.get_node("%WaveEnd") as Control).visible).is_false()
+	assert_str((_reveal().get_node("%Progress") as Label).text).is_equal("Karte 1 / 5")
+	assert_bool((_reveal().get_node("%NextBtn") as Button).disabled).is_false()
+	assert_bool((_reveal().get_node("%FlagBtn") as Button).visible).is_false()
+	(_reveal().get_node("%ContinueBtn") as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_bool(_reveal().visible).is_false()
+	assert_bool((_fight.get_node("%WaveEnd") as Control).visible).is_true()
+
+
+## Die Karte zeigt die gestellte Frage und die richtige Antwort, nicht die gewählte.
+func test_the_card_shows_the_asked_question_and_the_right_answer() -> void:
+	_build()
+	var q: Dictionary = _fight.selected_question()
+	_fight.hp = _fight.MISS_DAMAGE
+	await _fight.choose(_wrong_index())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_str(_text("Type")).is_equal(str(_fight.ASK[q["direction"]]))
+	assert_str(_text("Prompt")).is_equal(str(q["prompt"]))
+	assert_str(_text("Primary")).is_equal(str(q["options"][q["answer"]]))
+	assert_bool((_card().get_node("%Source") as Label).visible).is_false()
+
+
+## Fällt die Mauer, kommt nur, was einen Versuch hatte; der Rest bleibt verborgen.
+func test_a_fallen_wall_reveals_only_tried_questions() -> void:
+	_build()
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	_fight._select(_fight._next_slot(-1, 1))
+	_fight.hp = _fight.MISS_DAMAGE
+	await _fight.choose(_wrong_index())
+	assert_bool(_reveal().visible).is_true()
+	assert_bool((_fight.get_node("%WaveEnd") as Control).visible).is_false()
+	assert_array(_fight._played).has_size(2)
+	assert_array(_fight._played.map(func(i): return i["leaked"])).contains_exactly([false, true])
+
+
+## Ein zweiter Versuch macht aus einer falschen Frage keine richtige.
+func test_a_miss_stays_a_miss_in_the_reveal() -> void:
+	_build()
+	var answer := int(_fight.selected_question()["answer"])
+	await _fight.choose(_wrong_index())
+	await _fight.choose(answer)
+	assert_array(_fight._played).has_size(1)
+	assert_bool(_fight._played[0]["leaked"]).is_true()
+
+
+func test_a_new_wave_starts_with_no_cards() -> void:
+	_build()
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	_fight._slots.clear()
+	_fight._start_wave()
+	assert_array(_fight._played).is_empty()
+
+
+## Während der Frage steht das Lernziel nirgends, auf der Karte danach schon.
+func test_the_objective_shows_only_with_the_solution() -> void:
+	_fight = auto_free(load(SCENE).instantiate())
+	_fight.auto_start = false
+	_fight.book_results = false
+	add_child(_fight)
+	var terms := _terms()
+	for term: Dictionary in terms:
+		term["objective_entry"] = {"id": "zz4:FL-9.9.9", "level": "K3", "title": "Beispielabschnitt"}
+		term["source"] = {"title": "Musterlehrplan", "version": "1.0"}
+	_fight.begin(terms, 0)
+	_fight._select(MIDDLE)
+	for label: Label in _fight.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree():
+			assert_str(label.text).not_contains("FL-9.9.9")
+	_fight.hp = _fight.MISS_DAMAGE
+	await _fight.choose(_wrong_index())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var source := _card().get_node("%Source") as Label
+	assert_str(source.text).is_equal(
+			"Lernziel FL-9.9.9 (K3) · Beispielabschnitt · Musterlehrplan 1.0")
+	assert_bool(_card().solution().is_ancestor_of(source)).is_true()
+	assert_float(_card().solution().modulate.a).is_equal(0.0)
+
+
+## Die Pfeiltasten wählen während der Auflösung kein Monster.
+func test_keys_do_not_reach_the_field_during_the_reveal() -> void:
+	_build()
+	_fight.hp = _fight.MISS_DAMAGE
+	await _fight.choose(_wrong_index())
+	var before: int = _fight._selected
+	_fight._over = false
+	_fight._step(1)
+	assert_int(_fight._selected).is_equal(before)

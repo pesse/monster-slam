@@ -1,6 +1,7 @@
 class_name RevealCard
 extends PanelContainer
-## Auflösungs-Karte im Leak-Reveal-Karussell: Wortart, Aufgabe mit Alternativen, Lösung.
+## Auflösungs-Karte im Leak-Reveal-Karussell: Wortart oder Frage, Aufgabe mit Alternativen,
+## Lösung, dazu im Lösungsteil Bedeutung und Quelle.
 ## Der Hintergrund zeigt je Karte den Ausgang: rötlich durchgelassen, grünlich richtig.
 
 # Panelfarben des Themes, dezent ins Rote bzw. Grüne verschoben.
@@ -16,13 +17,14 @@ const CORRECT_BORDER := Color(0.38, 0.8, 0.48)
 @onready var _primary: Label = %Primary
 @onready var _alt: Label = %Alt
 @onready var _meaning: Label = %Meaning
+@onready var _source: Label = %Source
 
 
 ## Stellt die Karte vor dem Setzen der Größe auf ihre Breite (px) ein. Umbrechende Labels
 ## brauchen die Breite vor dem Messen (docs/CONVENTIONS.md „Fallen").
 func set_width(width: float) -> void:
 	var inner := width - get_theme_stylebox("panel").get_minimum_size().x
-	for label in [_prompt, _prompt_alt, _primary, _alt, _meaning]:
+	for label in [_prompt, _prompt_alt, _primary, _alt, _meaning, _source]:
 		label.custom_minimum_size.x = inner
 		label.size.x = inner          # löst das Umbrechen jetzt aus, nicht erst im Layout
 	custom_minimum_size.x = width
@@ -33,12 +35,15 @@ func solution() -> CanvasItem:
 	return _solution
 
 
-## Füllt die Karte aus { prompt, prompt_alt, answers, lexeme_type, meaning, leaked, task_type }.
+## Füllt die Karte aus { prompt, prompt_alt, answers, lexeme_type, meaning, leaked, task_type },
+## beim Fachbegriff mit `ask` (die gestellte Frage, statt der Wortart) und `source` (Lernziel).
 ## `revealed` = false hält den Lösungsteil unsichtbar.
 func setup(item: Dictionary, revealed: bool) -> void:
 	var type_key := String(item.get("lexeme_type", ""))
-	_type.visible = not type_key.is_empty()
-	if _type.visible:
+	var ask := String(item.get("ask", ""))
+	_type.visible = not type_key.is_empty() or not ask.is_empty()
+	_type.text = ask
+	if not type_key.is_empty():
 		_type.text = String(WordTypePalette.LABELS.get(type_key, type_key))
 		_type.add_theme_color_override("font_color", WordTypePalette.color_for(type_key))
 
@@ -63,6 +68,10 @@ func setup(item: Dictionary, revealed: bool) -> void:
 	var meaning := String(item.get("meaning", ""))
 	_meaning.visible = not meaning.is_empty()
 	_meaning.text = meaning
+
+	var source := String(item.get("source", ""))
+	_source.visible = not source.is_empty()
+	_source.text = source
 
 	_solution.modulate.a = 1.0 if revealed else 0.0
 

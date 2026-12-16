@@ -44,6 +44,23 @@ static func task_label(direction: String, term_name: String) -> String:
 	return ""
 
 
+## Das Lernziel eines Begriffs (ContentRegistry.terms_of) mit Stufe, Überschrift und Quelle:
+## „Lernziel FL-4.2.2 (K3) · Grenzwertanalyse · CTFL-Lehrplan 4.0.2“; "" ohne Lernziel.
+## Die Nummer ist der Teil der Id nach dem Doppelpunkt.
+static func objective_line(term: Dictionary) -> String:
+	var objective: Dictionary = term.get("objective_entry", {})
+	if objective.is_empty():
+		return ""
+	var head := "Lernziel " + str(objective.get("id", "")).get_slice(":", 1)
+	var level := str(objective.get("level", ""))
+	if not level.is_empty():
+		head += " (%s)" % level
+	var source: Dictionary = term.get("source", {})
+	var origin := ("%s %s" % [source.get("title", ""), source.get("version", "")]).strip_edges()
+	return " · ".join([head, str(objective.get("title", "")), origin].filter(
+			func(part: String) -> bool: return not part.is_empty()))
+
+
 ## Die Begriffe der Themen `topics` (Ids); leer heißt alle.
 static func of_topics(terms: Array, topics: Array) -> Array:
 	if topics.is_empty():
@@ -147,6 +164,7 @@ static func question(term: Dictionary, direction: String, terms: Array,
 		"learnable_id": learnable_id(direction, str(term["id"])),
 		"direction": direction, "term_id": str(term["id"]),
 		"prompt": prompt, "options": options, "answer": answer,
+		"objective_line": objective_line(term),
 	}
 
 

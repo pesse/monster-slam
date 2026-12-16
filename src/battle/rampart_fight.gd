@@ -2,6 +2,7 @@ extends Control
 ## Der Wehrgang (scenes/battle/rampart_fight.tscn, ADR 0035): Fachbegriffe als Multiple
 ## Choice ohne Zeitdruck. Wellen aus TermQuiz.pick_wave; gebucht wird nur der erste Versuch
 ## je Monster. Eine falsche Karte kostet die Mauer MISS_DAMAGE, das Monster bleibt stehen.
+## Nach der Welle löst LeakReveal die Fragen mit Versuch auf, vor dem Abschluss.
 ## Karten per Maus, Ziehen schwenkt die Kamera; ←/→ und Tab wechseln das Monster, Esc führt
 ## hinaus.
 
@@ -65,6 +66,8 @@ var _over := false
 var _wave_score := 0
 var _wave_correct := 0
 var _wave_missed := 0
+## Die Fragen dieser Welle mit einem Versuch, als Karten der Auflösung (LeakReveal.play).
+var _played: Array = []
 ## Verdiente Erfahrung dieser Welle und das Level an ihrem Anfang, für den Abschluss.
 var _wave_xp := 0
 var _level_at_start := 1
@@ -83,6 +86,7 @@ var _battle_clock := BattleClock.new()
 @onready var _prompt_text: Label = %PromptText
 @onready var _next_monster: Button = %NextMonster
 @onready var _answers: GridContainer = %Answers
+@onready var _leak_reveal: Control = %LeakReveal
 @onready var _wave_end: Control = %WaveEnd
 @onready var _end_title: Label = %EndTitle
 @onready var _end_summary: Label = %EndSummary
@@ -176,6 +180,7 @@ func _start_wave() -> void:
 	_wave_score = 0
 	_wave_correct = 0
 	_wave_missed = 0
+	_played.clear()
 	_wave_xp = 0
 	_level_at_start = PlayerLevel.level
 	_wave_end.visible = false
@@ -213,9 +218,9 @@ func _process(_delta: float) -> void:
 		_prompt_bubble.point_at(head)
 
 
-## Ein Schuss, das Ende der Welle oder des Laufs: kein Monster wählbar, die Kamera steht.
+## Ein Schuss, die Auflösung, das Ende der Welle oder des Laufs: kein Monster wählbar, die Kamera steht.
 func _blocked() -> bool:
-	return _busy or _over or _wave_end.visible
+	return _busy or _over or _leak_reveal.visible or _wave_end.visible
 
 
 ## Ein Klick auf ein Monster wählt es, Ziehen schwenkt die Kamera.
@@ -256,7 +261,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_ask_leave()
 		return
-	if _wave_end.visible or not event is InputEventKey or not event.pressed or event.echo:
+	if _leak_reveal.visible or _wave_end.visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key := (event as InputEventKey).keycode
 	if key == KEY_RIGHT or (key == KEY_TAB and not event.shift_pressed):
@@ -353,6 +358,9 @@ func choose(index: int) -> void:
 func _book(question: Dictionary, correct: bool) -> int:
 	var id := str(question["learnable_id"])
 	booked.append({"learnable_id": id, "correct": correct})
+	_played.append({"ask": ASK.get(question["direction"], ASK_DEFINITION),
+			"prompt": question["prompt"], "answers": [question["options"][question["answer"]]],
+			"source": question["objective_line"], "learnable_id": id, "leaked": not correct})
 	if correct:
 		_wave_correct += 1
 	else:
@@ -428,6 +436,7 @@ func _remaining() -> int:
 	return _pool.filter(func(q): return not _used.has(str(q["learnable_id"]))).size()
 
 
+## Gespeichert wird vor der Auflösung: wer darin hinausgeht, behält die Welle.
 func _end_wave() -> void:
 	var last := wave >= MAX_WAVES or _remaining() == 0
 	_over = last
@@ -444,7 +453,6 @@ func _end_wave() -> void:
 	_chest_row.visible = gold > 0
 	_next_button.disabled = gold > 0
 	if gold > 0:
-		_chest.present(int(reward["tier"]), gold)
 		_reward_line.text = "%s · 2 Sekunden auf die Kiste drücken" % reward["name"]
 	else:
 		var consolation := int(reward["consolation"])
@@ -453,6 +461,9 @@ func _end_wave() -> void:
 			Wallet.earn(consolation)
 			_commit("chest")
 	_show_cards([])
+	await _leak_reveal.play(_played)
+	if gold > 0:
+		_chest.present(int(reward["tier"]), gold)
 	_wave_end.visible = true
 
 
@@ -478,6 +489,8 @@ func _lose() -> void:
 	_next_button.text = "Zurück zur Karte"
 	_next_button.disabled = false
 	_show_cards([])
+	_prompt_bubble.visible = false
+	await _leak_reveal.play(_played)
 	_wave_end.visible = true
 
 

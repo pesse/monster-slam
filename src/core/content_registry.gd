@@ -484,13 +484,17 @@ func book_language(book: String) -> String:
 
 
 ## Die Begriffe einer Unit (ADR 0035) in Buchreihenfolge, Themen nach Id. Jeder Begriff trägt
-## dazu `topic` (Id), `topic_title`, `book`, `unit` und `language` seines Themas.
+## dazu `topic` (Id), `topic_title`, `book`, `unit` und `language` seines Themas, mit einem
+## Lernziel auch dessen Zeile aus `objectives` (`objective_entry`) und die `source`.
 func terms_of(book: String, unit: int) -> Array:
 	var topics: Array = terms.values().filter(func(t: Dictionary) -> bool:
 		return str(t.get("book", "")) == book and int(t.get("unit", 0)) == unit)
 	topics.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
 	var out: Array = []
 	for topic: Dictionary in topics:
+		var objectives := {}
+		for objective: Dictionary in topic.get("objectives", []):
+			objectives[str(objective.get("id", ""))] = objective
 		for term in topic.get("terms", []):
 			if not term is Dictionary or str(term.get("id", "")).is_empty():
 				continue
@@ -500,6 +504,9 @@ func terms_of(book: String, unit: int) -> Array:
 			entry["book"] = book
 			entry["unit"] = unit
 			entry["language"] = str(topic.get("language", ""))
+			if objectives.has(str(entry.get("objective", ""))):
+				entry["objective_entry"] = objectives[str(entry["objective"])]
+				entry["source"] = topic.get("source", {})
 			out.append(entry)
 	return out
 

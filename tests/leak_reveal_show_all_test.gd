@@ -59,3 +59,17 @@ func test_show_all_during_the_autoplay_appends_without_interrupting() -> void:
 	# Der Durchlauf endet bei der durchgelassenen, danach geht es zur richtigen weiter.
 	assert_bool((reveal.get_node("%ContinueBtn") as Button).disabled).is_false()
 	assert_bool(next.disabled).is_false()
+
+
+## `max_hold_time` kürzt die Standzeit: ohne Grenze stünde die Karte mindestens HOLD_TIME.
+func test_a_hold_limit_shortens_the_autoplay() -> void:
+	var layer: CanvasLayer = auto_free(CanvasLayer.new())
+	add_child(layer)
+	var reveal := auto_free(REVEAL_SCENE.instantiate()) as PanelContainer
+	reveal.max_hold_time = 0.1
+	layer.add_child(reveal)
+	var start := Time.get_ticks_msec()
+	reveal.play([_item("a", true)])
+	await get_tree().process_frame
+	await _await_autoplay(reveal)
+	assert_int(Time.get_ticks_msec() - start).is_less(int(reveal.HOLD_TIME * 1000.0))

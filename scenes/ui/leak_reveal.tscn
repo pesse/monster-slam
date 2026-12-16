@@ -34,6 +34,7 @@ script = ExtResource("2_chrome")
 part = 1
 
 [node name="Title" type="Label" parent="Layout/TitleBar" unique_id=1384615304]
+unique_name_in_owner = true
 material = ExtResource("title_metal")
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2

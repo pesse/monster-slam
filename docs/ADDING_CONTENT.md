@@ -291,6 +291,8 @@ gelten für alle seine Begriffe.
 | `book`, `unit` | ja | wie beim Lexem |
 | `title` | ja | Überschrift des Themas, wie sie im Spiel steht |
 | `terms` | ja | die Begriffe, in der Reihenfolge des Buchs |
+| `objectives` | nein | Lernziele des Lehrplans zu diesem Thema, je `{ "id", "level", "title" }`: Id mit Lehrplanfassung vor dem Doppelpunkt (`ctfl4:FL-4.2.2`), Stufe (`K1`–`K3`) und Überschrift des Abschnitts. Alle, auch die ohne Begriff |
+| `source` | mit `objectives` | der Lehrplan als `{ "title", "version" }`, steht auf den Karten hinter dem Lernziel |
 
 **Begriff**
 
@@ -302,6 +304,7 @@ gelten für alle seine Begriffe.
 | `wrong_definitions` | empfohlen | eigens geschriebene falsche Definitionen, die plausibel klingen, am besten drei. Sie werden in der Richtung Begriff → Definition gezeigt |
 | `scenarios` | nein | Fallbeispiele: kurze, konkrete Situationen (höchstens ~220 Zeichen), zu denen genau dieser Begriff passt. Mit mindestens einem gibt es die dritte Richtung Fallbeispiel → Begriff; das Spiel zeigt je Frage eines davon |
 | `confused_with` | nein | Ids anderer Begriffe derselben Unit, die man mit diesem verwechselt. Sie kommen als erste falsche Karten, wenn der Begriff gesucht ist |
+| `objective` | mit `objectives` am Thema | Id des einen Lernziels, zu dem der Begriff gehört. Passen mehrere, das, dessen Abschnitt ihn erklärt. Erscheint erst mit der Lösung und in der Statistik |
 | `notes` | nein | Freitext für Zweifelsfälle, das Spiel liest ihn nicht |
 
 **Falsche Antworten.** Die wichtigste Zutat sind die `wrong_definitions`: Sie prüfen, ob
@@ -318,14 +321,19 @@ aus der übrigen Unit.
 **Fallbeispiele** fragen, ob man den Begriff in einer Lage wiedererkennt („Ein Kunde kann
 im Webshop nicht bezahlen, weil der Knopf ‚Kaufen‘ nichts tut.“ → Fehlerwirkung). Die
 Situation nennt weder den Begriff noch seinen Wortstamm und passt zu keinem anderen
-Begriff der Unit ebenso gut, auch nicht zu einem Ober- oder Unterbegriff. Die Richtung
-zählt nicht zur Meisterung eines Begriffs, weil nicht jeder Begriff Fallbeispiele hat.
+Begriff der Unit ebenso gut, auch nicht zu einem Ober- oder Unterbegriff. Hat ein Begriff
+Fallbeispiele, gehört die Richtung zu seiner Meisterung (ADR 0035).
+
+**Lernziele** stammen aus einem Lehrplan, nicht aus eigener Feder. Vor dem Übernehmen von
+Nummern und Überschriften dessen Nutzungsbedingungen prüfen und die Rechteinhaber im
+Handbuch nennen (Kapitel 25, „Quellen“). Den Wortlaut der Lernziele nicht übernehmen.
 
 Stehen mehr als drei `wrong_definitions` da, zieht das Spiel bei jeder Frage drei davon
 zufällig. Mehr sind also gut: Die Karten wechseln von Lauf zu Lauf.
 
 **Regeln** (`tests/term_data_test.gd` prüft Felder, Ids, Längen, die Mindestzahl, den
-wörtlichen Begriff in Definition und Fallbeispiel und die Ids in `confused_with`):
+wörtlichen Begriff in Definition und Fallbeispiel, die Ids in `confused_with` und die
+Lernziele):
 - Eine Unit hat mindestens vier Begriffe, sonst fehlen in der Richtung
   Definition → Begriff die falschen Antworten. Ein Thema darf kleiner sein.
 - Die Definition nennt den Begriff nicht wörtlich, sonst ist die Frage geschenkt.

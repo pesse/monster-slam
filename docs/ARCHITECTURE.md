@@ -769,13 +769,16 @@ zählen nicht zur Festungsstufe der Vokabeln. Jede Unit mit Begriffen hat den Ka
 eines von mehreren Themen einen Punkt, kommt je Thema `rampart/<thema-id>` dazu. Das Level trägt `topics` (leer für alle), der Wehrgang
 fragt nur deren Begriffe (`TermQuiz.of_topics`).
 
-- `TermQuiz` (learning) baut die Fragen: je Begriff zwei Lernziele
-  (`term:term_to_def:<id>`, `term:def_to_term:<id>`), falsche Karten aus den
+- `TermQuiz` (learning) baut die Fragen: je Begriff zwei Aufgaben
+  (`term:term_to_def:<id>`, `term:def_to_term:<id>`), mit Fallbeispielen drei, falsche Karten aus den
   `wrong_definitions`, dann aus dem Thema, dann aus der Unit, und die Wellen gewichtet nach
   1 − c ohne Zurücklegen.
 - `RampartFight` (battle) bucht nur den ersten Versuch je Monster in `PlayerProgress`;
   Punkte und Erfahrung aus t − c (`WaveGenerator.reward_of`, `Experience.for_monster`),
   Gold aus `ChestReward.for_wave`. Gespeichert wird an der Wellengrenze.
+- Nach der Welle zeigt `LeakReveal` (dieselbe Szene wie im Kampf, `title`, `reportable` und
+  `max_hold_time` in `rampart_fight.tscn` gesetzt) die Fragen mit einem Versuch. Das Lernziel
+  kommt aus `TermQuiz.objective_line`, auch für die Hinweiskarten der Statistik.
 - `RampartStage` zeigt nur: `FortressModel` der Stufe aus `RampartFight.wall_tier`, die
   Landschaft des Kampfs (`BattleScenery`, dieselbe wie im `WaveRunner`, Ausschnitt einer
   unsichtbaren Iso-Kamera, Nebel der Ich-Sicht), sieben Plätze im Bogen vor der Front ohne Deko,
@@ -783,7 +786,7 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
   (`RampartStage.slot_at`): Umriss aus den Knochen in der aktuellen Haltung. Ziehen schwenkt die
   Kamera (`pan`), die Wahl zentriert sie (`center_on`). Die Kopfleiste
   ist `hud.tscn`, gespeist über `GameState`. Bilder prüft
-  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--wave=N] [--slot=N] [--miss | --hit] [--outlines]`.
+  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--wave=N] [--slot=N] [--miss | --hit | --reveal] [--outlines]`.
 - Die Stufe aus Begriffen rechnet nur `FortressTier.term_group`. Eine Unit ohne Wörter
   bekommt sie über `ContentRegistry.terms_by_unit` und `FortressTier.with_term_units` auch in
   Buchwahl, Buchkarte und Gebietskarte.

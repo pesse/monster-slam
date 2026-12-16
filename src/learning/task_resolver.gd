@@ -177,7 +177,7 @@ func describe_learnable(id: String) -> String:
 			return ""
 
 
-## Karte zu einer Aufgabe: { body, note }, bei Fachbegriffen Beschreibung und Thema, sonst leer.
+## Karte zu einer Aufgabe: { body, note }, bei Fachbegriffen wie term_hint, sonst leer.
 static func learnable_hint(id: String) -> Dictionary:
 	var parts := id.split(":")
 	if parts.size() < 3 or parts[0] != TermQuiz.TASK_TYPE:
@@ -186,11 +186,17 @@ static func learnable_hint(id: String) -> Dictionary:
 	return {} if term.is_empty() else term_hint(term)
 
 
-## Die Karte eines Fachbegriffs (ContentRegistry.terms_of): { body, note }.
+## Die Karte eines Fachbegriffs (ContentRegistry.terms_of): { body, note } mit Beschreibung,
+## Thema und, wo es eines gibt, Lernziel.
 static func term_hint(term: Dictionary) -> Dictionary:
 	var topic := str(term.get("topic_title", ""))
-	return {"body": str(term.get("definition", "")),
-			"note": "" if topic.is_empty() else "Thema: " + topic}
+	var notes := PackedStringArray()
+	if not topic.is_empty():
+		notes.append("Thema: " + topic)
+	var objective := TermQuiz.objective_line(term)
+	if not objective.is_empty():
+		notes.append(objective)
+	return {"body": str(term.get("definition", "")), "note": "\n".join(notes)}
 
 
 func _resolve_translate(definition: Dictionary, source: Dictionary, extra: Dictionary) -> Dictionary:

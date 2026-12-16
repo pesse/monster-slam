@@ -32,6 +32,18 @@ am Skelett „+12 XP“ auf. Nach jeder Welle steht da, wie viel Erfahrung sie g
 wie weit es bis zum nächsten Level ist, auch wenn die Festung gefallen ist
 ([Kapitel 9](09-gold-erfahrung-level.md)).
 
+**Die Auflösung.** Nach der Welle siehst du deine Fragen noch einmal als Karten, jede mit der
+richtigen Antwort. Zuerst laufen die durch, bei denen dein erster Versuch falsch war. Danach
+blätterst du mit den Pfeilen (◀ ▶ oder ← →), **Alle anzeigen** holt die richtigen dazu, und
+mit **Weiter** oder Enter geht es zur Kiste. War alles richtig, kannst du gleich durch alle
+blättern. Fällt die Festung, siehst du die Fragen, die du schon versucht hast.
+
+Beim ISTQB steht unter der Antwort klein das **Lernziel**, zum Beispiel „Lernziel FL-4.2.2 (K3) ·
+Grenzwertanalyse · CTFL-Lehrplan 4.0.2“. So findest du die Stelle zum Nachlesen: Die Nummer ist
+der Abschnitt im Lehrplan (4.2.2). Hat ein Abschnitt keine Unterabschnitte, heißt sein
+Lernziel zum Beispiel FL-2.3.1 und steht in 2.3. K1 bis K3 sagt, wie gut du das Lernziel für die
+Prüfung können musst: kennen, verstehen oder anwenden. Über die Frage im Spiel sagt es nichts.
+
 **Wellen und Kiste.** Die ersten beiden Wellen haben fünf Skelette, nach je zwei Wellen
 kommt eines dazu, am Ende sind es sieben. Nach jeder Welle gibt es eine
 Schatzkiste ([Kapitel 8](08-wellenabschluss.md)), die du wie gewohnt öffnest, und mit
@@ -51,6 +63,22 @@ der Wehrgang, wie viele Begriffe du gemeistert hast.
 **Ein Wehrgang je Thema.** In manchen Fächern steht für jedes Thema ein eigener
 Wehrgang auf der Karte, wie die Teile im Kampf. Dort kommen nur die Begriffe dieses Themas.
 Mehrere Themen kannst du zusammen anklicken; der Wehrgang ohne Thema fragt alle.
+
+## Quellen
+
+Begriffe, Nummern und Abschnittsüberschriften zum ISTQB stammen aus dem Lehrplan „ISTQB®
+Certified Tester Foundation Level“, deutschsprachige Ausgabe, Version 4.0.2 (01.03.2025).
+Inhaber der ausschließlichen Nutzungsrechte sind das German Testing Board e. V. (GTB), das
+Austrian Testing Board (ATB) und das Swiss Testing Board (STB).
+
+Autoren der englischen Originalausgabe: Renzo Cerquozzi, Wim Decoutere, Jean-François
+Riverin, Arnika Hryszko, Martin Klonk, Meile Posthuma, Eric Riou du Cosquer, Adam Roman,
+Lucjan Stapp, Stephanie Ulrich, Eshraka Zakaria, Michaël Pilaeten, Klaudia Dussa-Zieger,
+Stuart Reid.
+
+Übersetzung ins Deutsche: Stephanie Ulrich, Sabine Gschwandtner, Jörn Münzel, Arne Becher,
+Armin Born, Martin Klonk, Helmut Pichler, Horst Pohlmann, Dr. Erhardt Wunderlich, Ralf
+Bongard, Renzo Cerquozzi, Dr. Seyed Mohsen Ekssir Monafred, Richie Seidl, Dr. Matthias Hamburg.
 
 ---
 

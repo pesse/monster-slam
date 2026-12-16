@@ -111,3 +111,32 @@ func test_the_card_gets_the_larger_half_of_the_screen() -> void:
 	var reveal := parts[0] as PanelContainer
 	var stage := reveal.get_node("%Stage") as Control
 	assert_float(stage.size.y).is_greater_equal(reveal.size.y * 0.55)
+
+
+## Fachbegriffe (ADR 0035): Beschreibung oder Situation mit 220 Zeichen, Begriff mit 45 und
+## das Lernziel mit der längsten Überschrift, in beiden Richtungen.
+@warning_ignore("unused_parameter")
+func test_the_longest_term_card_stays_inside_the_stage(long_prompt: bool,
+		test_parameters := [[true], [false]]) -> void:
+	var text := "Lorem ipsum dolor sit amet consetetur ".repeat(6).left(220)
+	var name := "Loremipsumdolor sitametconsetetur sadipscinge"
+	var parts := await _show_card({
+		"ask": "Welcher Begriff passt zu dieser Beschreibung?",
+		"prompt": text if long_prompt else name, "answers": [name if long_prompt else text],
+		"source": "Lernziel FL-9.9.9 (K2) · %s · CTFL-Lehrplan 4.0.2" % text.left(75),
+		"leaked": false,
+	})
+	var stage := (parts[0] as PanelContainer).get_node("%Stage") as Control
+	var card := parts[1] as Control
+	assert_float(card.size.x).is_less_equal(stage.size.x)
+	assert_float(card.size.y).is_less_equal(stage.size.y)
+	var box := card.get_node("Box") as VBoxContainer
+	var last := box.get_child(box.get_child_count() - 1) as Control
+	assert_float((box.get_child(0) as Control).position.y).is_greater_equal(0.0)
+	assert_float(last.position.y + last.size.y).is_less_equal(box.size.y)
+
+
+## Eine Vokabelkarte hat keine Quellenzeile.
+func test_a_word_card_has_no_source_line() -> void:
+	var parts := await _show_card(_worst_case_item())
+	assert_bool(((parts[1] as Control).get_node("%Source") as Label).visible).is_false()

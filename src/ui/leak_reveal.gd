@@ -1,9 +1,16 @@
 extends PanelContainer
-## Löst nach dem Wellenende die gespielten Vokabeln als Karten-Karussell auf. Erst ein
+## Löst nach dem Wellenende die gespielten Aufgaben als Karten-Karussell auf. Erst ein
 ## automatischer Durchlauf über die durchgelassenen, dann freies Blättern; „Alle anzeigen“
 ## hängt die richtigen an, „⚑ Melden“ nur mit Rückkanal (ADR 0022). Ohne Durchgelassene oder
 ## auf dem Rückweg aus dem Ergebnis (Issue #52) ohne Durchlauf. Die Knöpfe haben keinen Fokus;
 ## Enter drückt „Weiter“, ←/→ blättern.
+
+## Überschrift des Fensters; leer behält die der Szene.
+@export var title := ""
+## Ob „Melden“ erscheinen darf; aus, wo es kein Lexem zu melden gibt.
+@export var reportable := true
+## Längste Standzeit einer Karte im Durchlauf (s); 0 heißt ohne Grenze.
+@export var max_hold_time := 0.0
 
 const CARD_SCENE := preload("res://scenes/ui/reveal_card.tscn")
 ## Zeiten im Durchlauf (s): Karte stehen lassen, Frage lesen, wischen, aufdecken.
@@ -27,6 +34,7 @@ var _autoplaying: bool = false  # läuft der Auto-Durchlauf über die durchgelas
 var _index: int = 0
 var _continue_since_ms: int = 0
 
+@onready var _title: Label = %Title
 @onready var _stage: Control = %Stage
 @onready var _progress: Label = %Progress
 @onready var _prev_btn: Button = %PrevBtn
@@ -42,6 +50,8 @@ var _current_card: Control = null
 
 
 func _ready() -> void:
+	if not title.is_empty():
+		_title.text = title
 	_prev_btn.pressed.connect(func(): _goto(_index - 1))
 	_next_btn.pressed.connect(func(): _goto(_index + 1))
 	_show_all_btn.pressed.connect(_on_show_all)
@@ -51,7 +61,8 @@ func _ready() -> void:
 
 
 ## Awaitbar: zeigt das Karussell und kehrt zurück, wenn der Spieler „Weiter“ klickt. Je Eintrag:
-## {"prompt", "answers", "lexeme_type", "task_type", "source_id", "learnable_id", "leaked"}.
+## {"prompt", "answers", "lexeme_type", "task_type", "source_id", "learnable_id", "leaked"},
+## beim Fachbegriff statt der Wortart "ask" und "source" (RevealCard.setup).
 ## `again`: der Rückweg aus dem Ergebnis, ohne Durchlauf.
 func play(played: Array, again := false) -> void:
 	if played.is_empty():
@@ -135,7 +146,10 @@ func _autoplay() -> void:
 		await _swipe_in()
 		await get_tree().create_timer(READ_QUESTION_TIME).timeout
 		await _reveal_solution()
-		await get_tree().create_timer(hold_time(_leaked[i])).timeout
+		var hold := hold_time(_leaked[i])
+		if max_hold_time > 0.0:
+			hold = minf(hold, max_hold_time)
+		await get_tree().create_timer(hold).timeout
 		if i < _leaked.size() - 1:
 			await _swipe_out()
 
@@ -229,9 +243,9 @@ func _update_progress() -> void:
 
 # --- Flaggen -----------------------------------------------------------------
 
-## Ohne Rückkanal erscheint „Melden“ nicht.
+## Ohne Rückkanal oder ohne Meldbares erscheint „Melden“ nicht.
 func _apply_report_gate() -> void:
-	_flag_btn.visible = ReportService.can_report()
+	_flag_btn.visible = reportable and ReportService.can_report()
 
 
 func _current_item_source_id() -> String:

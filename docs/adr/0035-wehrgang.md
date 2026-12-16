@@ -38,6 +38,11 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    anwählen. Verbucht wird nur der erste Versuch je Monster: Ein Treffer beim zweiten
    Anlauf erledigt das Monster, zählt für den Lernstand aber nichts. Sonst ließe sich
    Meisterung erraten.
+   Aufgelöst wird nach der Welle, auch wenn die Mauer fällt: `LeakReveal` aus dem
+   Wellenkampf zeigt jede Frage mit einem Versuch samt richtiger Antwort, die mit falschem
+   ersten Versuch zuerst. Nicht angewählte bleiben verborgen. Gespeichert ist die Welle schon
+   davor. Eine Karte steht im Durchlauf höchstens `max_hold_time`: Der Spieler hat die Frage
+   gerade gelesen und kann danach frei blättern.
 5. **Wellen ohne Zeitdruck.** Die erste Welle stellt `WAVE_SIZE` Monster auf, nach je
    `WAVES_PER_EXTRA` Wellen kommt eines dazu (5, 5, 6, 6, 7, 7), nie zwei zu
    demselben Begriff (die eine Frage verriete die andere). Gewählt wird nach Bedarf wie im
@@ -68,6 +73,14 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    (`FortressTier.with_term_units`); hat sie welche, zählen dort die Wörter. Die Mauer hat
    `max_health` aus `SkillBook.bonuses()` plus `FortressTier.health_bonus`, ohne Rüstung.
    Die Kopfleiste ist die des Kampfs (`hud.tscn`), sie liest den Stand aus `GameState`.
+
+10. **Lernziele.** Ein Thema kann die Lernziele seines Lehrplans führen (`objectives` mit
+   Stufe und Überschrift, `source` mit Fassung), jeder Begriff nennt dann eines davon
+   (`objective`). Die Tabelle enthält alle, auch die ohne Begriff, damit sich Abdeckung
+   rechnen lässt. Die Fassung steht in der Id (`ctfl4:…`), eine neue Lehrplanfassung
+   bekommt eigene Ids. Das Lernziel steht nur auf der Auflösungskarte und in der Statistik,
+   nie während der Frage: Es verriete das Thema. Die K-Stufe gehört zum Lernziel und ist kein
+   Maß der Frage. Den Text baut nur `TermQuiz.objective_line`.
 
 ## Folgen
 

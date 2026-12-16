@@ -186,3 +186,27 @@ func test_the_tier_fits_behind_the_book_name() -> void:
 	header.clip_text = false
 	assert_float(header.get_minimum_size().x).is_less_equal(header.custom_minimum_size.x)
 	remove_child(row)
+
+
+# --- Lernziel ----------------------------------------------------------------------
+
+func _give_objective(id: String) -> void:
+	var topic: Dictionary = ContentRegistry.terms[TOPIC]
+	topic["source"] = {"title": "Musterlehrplan", "version": "1.0"}
+	topic["objectives"] = [{"id": "zz4:FL-9.9.9", "level": "K2", "title": "Beispielabschnitt"}]
+	(topic["terms"][0] as Dictionary)["objective"] = id
+	ContentRegistry.generation += 1
+
+
+func test_the_hint_names_the_objective() -> void:
+	_give_objective("zz4:FL-9.9.9")
+	assert_str(TaskResolver.learnable_hint("term:term_to_def:zz-term.a")["note"]).is_equal(
+			"Thema: Testarten\nLernziel FL-9.9.9 (K2) · Beispielabschnitt · Musterlehrplan 1.0")
+	assert_str(TaskResolver.learnable_hint("term:term_to_def:zz-term.b")["note"]).is_equal(
+			"Thema: Testarten")
+
+
+func test_an_unknown_objective_shows_nothing() -> void:
+	_give_objective("zz4:FL-0.0.0")
+	assert_str(TaskResolver.learnable_hint("term:term_to_def:zz-term.a")["note"]).is_equal(
+			"Thema: Testarten")

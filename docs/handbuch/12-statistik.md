@@ -60,7 +60,7 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
 
 In „Frisch gemeistert“, „Comeback“, „Fahndungsliste“ und im Reiter „Aufgaben“ stehen auch die
 Fachbegriffe aus dem [Wehrgang](25-wehrgang.md). Zeigt die Maus auf so eine Zeile, stehen die
-Beschreibung und das Thema da.
+Beschreibung und das Thema da, beim ISTQB auch das Lernziel und wo es im Lehrplan steht.
 
 ## Reiter „Fortschritt“: gezählt werden Wörter
 
