@@ -81,6 +81,8 @@ func _ready() -> void:
 	_refresh_update_badge()
 	_refresh_content_badge()
 	_refresh_play_gate()
+	if OS.has_feature("web"):
+		_hide_desktop_only()
 	# Still prüfen, Fehler nur in der Konsole; UpdateService prüft beim Start selbst.
 	ContentService.refresh()
 	if MapSelection.to_shelf:
@@ -175,6 +177,9 @@ func _back_to_intro() -> void:
 
 
 func _open_library() -> void:
+	if not MapSelection.only_unit().is_empty():
+		MapSelection.to_only_unit(self)
+		return
 	_library.enter()
 	_badge.refresh()
 	_slide_to(LIBRARY)
@@ -251,6 +256,14 @@ func _unveil() -> void:
 	if not is_inside_tree():
 		return
 	create_tween().tween_property(veil, "modulate:a", 0.0, VEIL_FADE)
+
+
+## Im Browser gibt es kein Beenden, keine Updates und keine Packs; der Web-Build trägt
+## nur Fachbegriffe, also weder Wellenkampf mit Filtern noch Zauber.
+func _hide_desktop_only() -> void:
+	for node: Control in [%ExpertButton, %SpellButton, %QuitButton, _update_check,
+			_update_button, _content_button, _content_update_button]:
+		node.visible = false
 
 
 ## Das Abzeichen erscheint nur, wenn es etwas zu tun gibt, nie bei einem Fehlschlag.

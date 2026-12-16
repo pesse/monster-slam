@@ -68,6 +68,8 @@ var _rambler_ready := false
 
 func _ready() -> void:
 	(%BackButton as Button).pressed.connect(_back)
+	if not MapSelection.only_unit().is_empty():
+		(%BackButton as Button).text = "Menü"
 	var badge := %ProfileBadge as ProfileBadge
 	badge.switch_pressed.connect(MapSelection.to_profile_pick.bind(self))
 	# Im Fähigkeitsbaum kann der Späherblick dazugekommen (oder verlernt) sein.
@@ -509,6 +511,10 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Zurück zur Buchkarte, als Zoom heraus — die Umkehrung des Wegs herein.
 func _back() -> void:
 	if _canvas.is_zooming():
+		return
+	# Ohne Buchwahl (MapSelection.only_unit) geht es zurück ins Menü.
+	if not MapSelection.only_unit().is_empty():
+		get_tree().change_scene_to_file(MapSelection.BOOKS_SCENE)
 		return
 	_canvas.zoom_out()
 	await _canvas.zoom_finished

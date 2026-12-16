@@ -62,7 +62,8 @@ func gate_version() -> String:
 ## Holt das Verzeichnis und verschneidet es mit dem lokalen Stand. Ohne `loud` endet ein
 ## Netzfehler still in IDLE, mit `loud` in ERROR mit Text.
 func refresh(loud := false) -> void:
-	if _busy:
+	# Im Browser bringt der Server die Inhalte mit; GitHub liefert ohne CORS-Header nicht aus.
+	if _busy or OS.has_feature("web"):
 		return
 	_busy = true
 	activity = ""

@@ -33,8 +33,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # auch in der Pause schlägt das Herz
 	# Vor allen Spielknoten, damit eine Pause auf frame_stalled diesen Takt schon anhält.
 	process_physics_priority = -1000
-	# Kopflos (Tests, Werkzeuge) läuft die Physik nach Wanduhr und stockt ständig.
-	if DisplayServer.get_name() == "headless":
+	# Kopflos (Tests, Werkzeuge) läuft die Physik nach Wanduhr und stockt ständig; der
+	# Web-Export ohne Threads kann den Wachthread nicht starten.
+	if DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		set_process(false)
 		set_physics_process(false)
 		return

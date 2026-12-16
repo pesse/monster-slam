@@ -81,6 +81,8 @@ func _ready() -> void:
 	Hints.attach(%SkillsButton as Control, "Fähigkeiten")
 	Hints.attach(%StatsButton as Control, "Statistik")
 	Hints.attach(%SpellButton as Control, "Zauber", "kaufen mit Gold")
+	# Der Web-Build trägt nur den Wehrgang, und der hat keine Zauber (ADR 0035).
+	(%SpellButton as Control).visible = not OS.has_feature("web")
 	_show_compact()
 	PlayerLevel.changed.connect(func(_total_xp, _level): refresh())
 	Wallet.changed.connect(func(_gold): refresh())

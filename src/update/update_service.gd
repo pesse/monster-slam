@@ -80,6 +80,9 @@ func check(loud := false) -> void:
 		return
 	if not loud and OS.has_feature("editor"):
 		return
+	# Im Browser liefert der Server die neue Fassung aus.
+	if OS.has_feature("web"):
+		return
 	_loud = loud
 	_set_state(State.CHECKING)
 	var err := _http.request(MANIFEST_URL)

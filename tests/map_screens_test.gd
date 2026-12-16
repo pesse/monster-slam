@@ -1349,3 +1349,19 @@ func test_the_last_run_comes_back_marked() -> void:
 	assert_array(AreaMap.played_keys()).is_equal(["t2", "t3"])
 	RunRequest.start_level({"book": "b", "unit": 1, "key": "t1"})
 	assert_array(AreaMap.played_keys()).is_equal(["t1"])
+
+
+# --- Ohne Buchwahl ------------------------------------------------------------
+
+## Ein Buch mit einer Unit: „Spielen“ führt gleich auf deren Gebietskarte.
+func test_only_unit_with_one_book_and_one_unit() -> void:
+	var units := func(_b: String) -> Array: return [1, 1]
+	assert_str(MapSelection.only_unit_of(PackedStringArray(["istqb"]), units)).is_equal("istqb/1")
+
+
+func test_only_unit_is_empty_with_choice() -> void:
+	var one := func(_b: String) -> Array: return [1]
+	var two := func(_b: String) -> Array: return [1, 2]
+	assert_str(MapSelection.only_unit_of(PackedStringArray(["a", "b"]), one)).is_empty()
+	assert_str(MapSelection.only_unit_of(PackedStringArray(["a"]), two)).is_empty()
+	assert_str(MapSelection.only_unit_of(PackedStringArray(), one)).is_empty()
