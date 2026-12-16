@@ -130,10 +130,9 @@ func _on_new_code() -> void:
 	_new_code = str(result["code"])
 	_new_id = str(result["id"])
 	(%CodeDialog as ConfirmDialog).inform("Dein Spielstand-Code", _new_code
-			+ "\n\nSchreib dir den Code auf. Mit ihm spielst du auf jedem Rechner und in "
+			+ "\n\nSchreib dir den Code auf, Groß- und Kleinschreibung zählt. Mit ihm spielst du auf jedem Rechner und in "
 			+ "jedem Browser weiter. Wer den Code kennt, kann mit deinem Spielstand spielen.",
 			"Kopieren und los")
-
 
 
 ## Der Knopf ist ein Klick des Spielers; nur dann darf der Browser in die Zwischenablage.

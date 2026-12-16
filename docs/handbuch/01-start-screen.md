@@ -7,8 +7,8 @@ nach links aus dem Bild, das Hauptmenü kommt von rechts, und der Blick wandert 
 dasselbe Lager mit ([Kapitel 2](02-profile.md)).
 
 **Im Browser** heißt die Seite **„Dein Spielstand“**, und ein Profil ist ein
-**Spielstand-Code** wie `K7M2-Q9XH-4TRW`. **„+ Neuer Spielstand“** holt einen neuen Code
-vom Server und zeigt ihn einmal groß an. Schreib ihn dir auf: Mit ihm spielst du auf jedem
+**Spielstand-Code** wie `y82Kb-Q9xHm`. **„+ Neuer Spielstand“** holt einen neuen Code
+vom Server und zeigt ihn einmal groß an. Schreib ihn dir auf, Groß- und Kleinschreibung zählt: Mit ihm spielst du auf jedem
 Rechner und in jedem Browser weiter, wenn du ihn ins Feld tippst und **„Weiterspielen“**
 drückst. Das Spiel speichert nach jeder Welle auf dem Server. Kacheln gibt es nur für
 Codes, mit denen in diesem Browser schon gespielt wurde. Wer den Code kennt, kann mit

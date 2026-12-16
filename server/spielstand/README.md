@@ -78,10 +78,10 @@ Fassungen und die Zahl der Codes.
 
 ## Einen Stand von Hand zurückholen
 
-Der Ordner eines Codes ist der HMAC des Codes (ohne Striche, großgeschrieben):
+Der Ordner eines Codes ist der HMAC des Codes (ohne Striche, alte Codes mit 12 Zeichen großgeschrieben):
 
 ```bash
-php -r 'require "ms-secret.php"; echo substr(hash_hmac("sha256", "K7M2Q9XH4TRW", MS_SECRET_HEX), 0, 32), "\n";'
+php -r 'require "ms-secret.php"; echo substr(hash_hmac("sha256", "y82KbQ9xHm", MS_SECRET_HEX), 0, 32), "\n";'
 ```
 
 Eine ältere Fassung `v<n>.json.gz` wird zur aktuellen, wenn man sie als neue höchste

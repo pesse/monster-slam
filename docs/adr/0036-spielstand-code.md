@@ -14,12 +14,13 @@ Server. Ein Firmen-Login (SSO) ist auf einfachem Webspace nicht machbar.
 
 ## Entscheidung
 
-1. **Der Code ist das Profil.** Ein Spielstand-Code hat 12 Zeichen aus
-   `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (ohne 0, 1, I, L, O), angezeigt als `K7M2-Q9XH-4TRW`,
-   gut 59 Bit. Die player_id ist die Anzeige in Kleinbuchstaben, der Anzeigename die Anzeige
-   selbst (`SaveCode`). Ein Code-Profil hat keinen eigenen Namen, und es gibt dort kein
-   Sichern als Datei. „Wer spielt?“ zeigt Kacheln nur für Codes, die der Browser kennt,
-   darunter „Code eingeben“ und „Neuer Spielstand“.
+1. **Der Code ist das Profil.** Ein Spielstand-Code hat 10 Zeichen aus Ziffern,
+   Groß- und Kleinbuchstaben (ohne 0, O, o, 1, I, l), angezeigt als `y82Kb-Q9xHm`, gut
+   58 Bit. player_id und Anzeigename sind die Anzeige (`SaveCode`). Ein Großbuchstabe ist
+   immer dabei, damit kein Desktop-Profil wie `hanna-petra` als Code gilt. Ein Code-Profil
+   hat keinen eigenen Namen, und es gibt dort kein Sichern als Datei. „Wer spielt?“ zeigt
+   Kacheln nur für Codes, die der Browser kennt, darunter „Code eingeben“ und „Neuer
+   Spielstand“.
 2. **Der Server vergibt Codes.** `server/spielstand/spielstand.php` kennt drei Aktionen:
    `create`, `load` und `save`. Abgelegt wird unter einem HMAC des Codes mit dem Geheimnis
    aus `ms-secret.php`, also verrät die Ablage selbst keine Codes. Wer den Code kennt, darf
@@ -46,6 +47,12 @@ Server. Ein Firmen-Login (SSO) ist auf einfachem Webspace nicht machbar.
    `/spielstand/spielstand.php` wird gegen die Adresse der Spielseite aufgelöst (Projekt-
    einstellung `monster_slam/remote_save/path`). Der Endpunkt liegt also auf derselben
    Domain, und CORS entfällt. Debug-Builds nehmen `MONSTER_SLAM_SAVE_URL`.
+
+## Änderung 2026-12-16: 10 statt 12 Zeichen
+
+Die ersten Codes hatten 12 Zeichen ohne Kleinbuchstaben (`K7M2-Q9XH-4TRW`, 59 Bit). Mit
+Groß- und Kleinschreibung reichen 10 für praktisch dieselbe Zahl an Codes. Dafür zählt beim
+Abtippen die Schreibweise. Alte Codes gelten weiter, ihre player_id bleibt kleingeschrieben.
 
 ## Folgen
 

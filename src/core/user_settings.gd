@@ -72,9 +72,11 @@ func profiles() -> PackedStringArray:
 	return PackedStringArray(_config.get_value("profiles", "roster", PackedStringArray([DEFAULT_PROFILE])))
 
 
-## Legt aus einem Anzeigenamen ein Profil an (idempotent); gibt die player_id oder "" zurück.
-func create_profile(name: String) -> String:
-	var id := _sanitize(name)
+## Legt ein Profil an (idempotent); gibt die player_id oder "" zurück. Ohne `id` entsteht sie
+## aus dem Anzeigenamen.
+func create_profile(name: String, id := "") -> String:
+	if id.is_empty():
+		id = _sanitize(name)
 	if id.is_empty():
 		return ""
 	var roster := profiles()

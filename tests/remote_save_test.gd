@@ -34,7 +34,13 @@ func _cleanup() -> void:
 
 # --- Code ---------------------------------------------------------------------
 
-func test_code_accepts_groups_case_and_spaces() -> void:
+func test_code_accepts_groups_and_spaces() -> void:
+	assert_str(SaveCode.normalize(" y82Kb-Q9xHm ")).is_equal("y82KbQ9xHm")
+	assert_str(SaveCode.pretty("y82KbQ9xHm")).is_equal("y82Kb-Q9xHm")
+	assert_str(SaveCode.profile_id("y82KbQ9xHm")).is_equal("y82Kb-Q9xHm")
+
+
+func test_old_codes_stay_valid() -> void:
 	assert_str(SaveCode.normalize("k7m2-q9xh 4trw")).is_equal("K7M2Q9XH4TRW")
 	assert_str(SaveCode.pretty("K7M2Q9XH4TRW")).is_equal("K7M2-Q9XH-4TRW")
 	assert_str(SaveCode.profile_id(" K7M2-Q9XH-4TRW ")).is_equal(PROFILE)
@@ -43,7 +49,10 @@ func test_code_accepts_groups_case_and_spaces() -> void:
 func test_code_rejects_wrong_length_and_confusable_letters() -> void:
 	assert_str(SaveCode.normalize("K7M2Q9XH4TR")).is_empty()
 	assert_str(SaveCode.normalize("K7M2Q9XH4TRWX")).is_empty()
-	# 0, 1, I, L und O kommen in Codes nicht vor.
+	for bad in ["y82KbQ9xH", "y82KbQ9xH0", "y82KbQ9xHO", "y82KbQ9xHo", "y82KbQ9xH1", "y82KbQ9xHI",
+			"y82KbQ9xHl"]:
+		assert_str(SaveCode.normalize(bad)).is_empty()
+	# In alten Codes fehlt auch das L.
 	for bad in ["K7M2Q9XH4TR0", "K7M2Q9XH4TR1", "K7M2Q9XH4TRI", "K7M2Q9XH4TRL", "K7M2Q9XH4TRO"]:
 		assert_str(SaveCode.normalize(bad)).is_empty()
 
@@ -53,11 +62,19 @@ func test_only_code_shaped_profiles_are_code_profiles() -> void:
 	assert_str(SaveCode.of_profile("default")).is_empty()
 	# Ein Desktop-Profil, das zufällig wie ein Code ohne Striche heißt, bleibt eines.
 	assert_str(SaveCode.of_profile("k7m2q9xh4trw")).is_empty()
+	assert_str(SaveCode.of_profile("y82Kb-Q9xHm")).is_equal("y82KbQ9xHm")
+	# Namen wie „Hanna-Petra“ ergeben eine kleingeschriebene player_id.
+	assert_str(SaveCode.of_profile("hanna-petra")).is_empty()
 
 
-func test_profile_from_code_matches_user_settings_id() -> void:
-	# UserSettings.create_profile macht aus dem Anzeigenamen die player_id.
-	assert_str(UserSettings._sanitize(SaveCode.pretty("K7M2Q9XH4TRW"))).is_equal(PROFILE)
+func test_code_profile_keeps_upper_and_lower_case() -> void:
+	var settings := auto_free(load("res://src/core/user_settings.gd").new()) as Node
+	settings.config_path = SETTINGS
+	for code: String in ["y82KbQ9xHm", "K7M2Q9XH4TRW"]:
+		var id: String = settings.create_profile(SaveCode.pretty(code), SaveCode.profile_id(code))
+		assert_str(SaveCode.of_profile(id)).is_equal(code)
+		assert_str(settings.display_name(id)).is_equal(SaveCode.pretty(code))
+		assert_bool(id in settings.profiles()).is_true()
 
 
 # --- Abgleich -----------------------------------------------------------------

@@ -121,6 +121,7 @@ function scenario(string $name, array $config, callable $body): void
         'base' => "http://127.0.0.1:$port",
         'url' => "http://127.0.0.1:$port/spielstand/spielstand.php",
         'saves' => "$root/ms-saves",
+        'secret' => $secret,
     ];
     try {
         $body($context);
@@ -151,7 +152,7 @@ const FILES = ['' => '{"_save":{"format":1,"sha256":"aa"},"records":{}}', '_leve
 scenario('Anlegen, Speichern, Laden', [], function (array $ctx): void {
     [$status, $data] = post($ctx['url'], ['action' => 'create']);
     $code = (string) ($data['code'] ?? '');
-    check('neuer Code', $status === 200 && preg_match('/^[2-9A-HJKMNP-Z]{12}$/', $code) === 1,
+    check('neuer Code', $status === 200 && preg_match('/^(?=.*[A-Z])[2-9A-HJ-NP-Za-km-np-z]{10}$/', $code) === 1,
         "Status $status, Code '$code'");
     check('beginnt bei Stand 0', ($data['generation'] ?? null) === 0);
     check('Ablage nennt den Code nicht',
@@ -164,9 +165,9 @@ scenario('Anlegen, Speichern, Laden', [], function (array $ctx): void {
     [$status, $data] = save($ctx, $code, 0, FILES);
     check('erstes Speichern', $status === 200 && ($data['generation'] ?? null) === 1, "Status $status");
 
-    $pretty = substr($code, 0, 4) . '-' . strtolower(substr($code, 4, 4)) . ' ' . substr($code, 8);
+    $pretty = substr($code, 0, 5) . '-' . substr($code, 5, 3) . ' ' . substr($code, 8);
     [$status, $data] = post($ctx['url'], ['action' => 'load', 'code' => $pretty]);
-    check('Laden auch mit Trennern und Kleinbuchstaben', $status === 200, "Status $status");
+    check('Laden auch mit Trennern', $status === 200, "Status $status");
     check('Dateien kommen unverändert zurück', ($data['files'] ?? null) === FILES);
     check('Stand 1', ($data['generation'] ?? null) === 1);
 
@@ -192,6 +193,18 @@ scenario('Codes und Inhalte prüfen', [], function (array $ctx): void {
     check('unbekannter Code', $status === 404 && ($data['error'] ?? '') === 'unknown', "Status $status");
     [$status, $data] = post($ctx['url'], ['action' => 'load', 'code' => 'K7M2Q9XH4TR0']);
     check('Zeichen außerhalb des Alphabets', $status === 400 && ($data['error'] ?? '') === 'bad_code');
+    foreach (['y82KbQ9xH0', 'y82KbQ9xHl', 'y82kbq9xhm', 'y82KbQ9xH'] as $bad) {
+        [$status, $data] = post($ctx['url'], ['action' => 'load', 'code' => $bad]);
+        check("kein Code: $bad", $status === 400 && ($data['error'] ?? '') === 'bad_code');
+    }
+    $old = $ctx['saves'] . '/' . substr(hash_hmac('sha256', 'K7M2Q9XH4TRX', $ctx['secret']), 0, 32);
+    mkdir($old, 0700, true);
+    file_put_contents("$old/head.json", '{"generation":0}');
+    [$status] = post($ctx['url'], ['action' => 'load', 'code' => 'k7m2-q9xh-4trx']);
+    check('alter Code mit 12 Zeichen gilt weiter', $status === 200, "Status $status");
+    $own = create($ctx);
+    [$status] = post($ctx['url'], ['action' => 'load', 'code' => strtolower($own)]);
+    check('Groß und klein zählt', $status === 400, "Status $status");
     [$status] = post($ctx['url'], ['action' => 'load', 'code' => '../../etc']);
     check('Pfad statt Code', $status === 400);
     [$status] = post($ctx['url'], ['action' => 'delete', 'code' => 'K7M2Q9XH4TRW']);

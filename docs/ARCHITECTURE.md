@@ -1362,7 +1362,7 @@ Entscheidung und Begründung: `docs/adr/0036-spielstand-code.md`.
 | Autoload | `RemoteSave` (`src/core/remote_save.gd`), Codeform `SaveCode` |
 | Ziel | `server/spielstand/spielstand.php` auf der Domain des Spiels; Ablage `ms-saves/<HMAC des Codes>/` **über** dem Docroot |
 | Berechtigung | der Code selbst; Tagesgrenzen je IP gegen Raten |
-| Zuordnung | player_id = Code (`k7m2-q9xh-4trw`); aktiv nur im Browser |
+| Zuordnung | player_id = Code (`y82Kb-Q9xHm`); aktiv nur im Browser |
 
 - **Öffnen gleicht ab**: `RemoteSave.open` lädt den Serverstand, macht das Profil aktiv und
   entscheidet mit `decide`: einspielen (`SaveCoordinator.import_files`), senden oder

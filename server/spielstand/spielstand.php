@@ -4,13 +4,13 @@ declare(strict_types=1);
  * Spielstand-Endpunkt (siehe docs/adr/0036-spielstand-code.md).
  *
  * Bewahrt den Spielstand der Browser-Fassung auf. Ein Spielstand gehört zu einem
- * Spielstand-Code (12 Zeichen); wer den Code kennt, darf lesen und schreiben. Einen
+ * Spielstand-Code (10 Zeichen); wer den Code kennt, darf lesen und schreiben. Einen
  * Namen kennt der Server nicht. Abgelegt wird unter einem HMAC des Codes, sodass die
  * Ablage selbst keine Codes verrät.
  *
  * Drei Aktionen, Body JSON, wahlweise gzip-gepackt:
  *   {"action":"create"}
- *       -> {"ok":true,"code":"K7M2Q9XH4TRW","generation":0}
+ *       -> {"ok":true,"code":"y82KbQ9xHm","generation":0}
  *   {"action":"load","code":"…"}
  *       -> {"ok":true,"generation":n,"files":{suffix: Dateitext}}   (n = 0: noch leer)
  *   {"action":"save","code":"…","base":n,"files":{…}[,"force":true]}
@@ -42,9 +42,13 @@ const MS_SAVE_DEPTH = 8;
 const MS_SAVE_SUFFIXES = ['', '_sessions', '_wallet', '_level', '_skills', '_inventory',
     '_bosses', '_badges', '_achievements', '_test_lists', '_writing'];
 
-/** Wie SaveCode.ALPHABET in der App: ohne 0, 1, I, L, O. */
-const MS_SAVE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-const MS_SAVE_CODE_LENGTH = 12;
+/** Wie SaveCode.ALPHABET in der App: ohne 0, O, o, 1, I, l. Groß und klein zählt. */
+const MS_SAVE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz';
+const MS_SAVE_CODE_LENGTH = 10;
+
+/** Codes der ersten Form gelten weiter, neue gibt es davon nicht. Wie SaveCode.OLD_ALPHABET. */
+const MS_SAVE_OLD_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const MS_SAVE_OLD_CODE_LENGTH = 12;
 
 /** Ältere Fassungen je Code, die liegen bleiben. */
 const MS_SAVE_KEEP = 20;
@@ -129,26 +133,34 @@ function ms_write_atomic(string $path, string $bytes): bool
     return true;
 }
 
-/** Großschreibung, ohne Trenner; null, wenn es kein Code sein kann. */
+/** Ohne Trenner, alte Codes großgeschrieben; null, wenn es kein Code sein kann. */
 function ms_normalize_code($value): ?string
 {
     if (!is_string($value)) {
         return null;
     }
-    $code = strtoupper(preg_replace('/[\s\-]+/', '', $value) ?? '');
-    if (strlen($code) !== MS_SAVE_CODE_LENGTH || strspn($code, MS_SAVE_ALPHABET) !== MS_SAVE_CODE_LENGTH) {
+    $code = preg_replace('/[\s\-]+/', '', $value) ?? '';
+    if (strlen($code) === MS_SAVE_OLD_CODE_LENGTH) {
+        $code = strtoupper($code);
+        return strspn($code, MS_SAVE_OLD_ALPHABET) === MS_SAVE_OLD_CODE_LENGTH ? $code : null;
+    }
+    if (strlen($code) !== MS_SAVE_CODE_LENGTH || strspn($code, MS_SAVE_ALPHABET) !== MS_SAVE_CODE_LENGTH
+        || $code === strtolower($code)) {
         return null;
     }
     return $code;
 }
 
+/** Enthält immer einen Großbuchstaben (siehe SaveCode.normalize). */
 function ms_new_code(): string
 {
-    $out = '';
     $last = strlen(MS_SAVE_ALPHABET) - 1;
-    for ($i = 0; $i < MS_SAVE_CODE_LENGTH; $i++) {
-        $out .= MS_SAVE_ALPHABET[random_int(0, $last)];
-    }
+    do {
+        $out = '';
+        for ($i = 0; $i < MS_SAVE_CODE_LENGTH; $i++) {
+            $out .= MS_SAVE_ALPHABET[random_int(0, $last)];
+        }
+    } while ($out === strtolower($out));
     return $out;
 }
 
@@ -248,7 +260,7 @@ if ($action === 'create') {
     if ($known >= $max_codes) {
         ms_fail('quota', 507);
     }
-    // Eine Kollision ist bei 31^12 Codes praktisch ausgeschlossen; mkdir entscheidet.
+    // Eine Kollision ist bei 56^10 Codes praktisch ausgeschlossen; mkdir entscheidet.
     for ($try = 0; $try < 5; $try++) {
         $code = ms_new_code();
         $dir = "$saves_dir/" . substr(hash_hmac('sha256', $code, MS_SECRET_HEX), 0, 32);

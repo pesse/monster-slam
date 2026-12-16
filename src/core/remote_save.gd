@@ -19,8 +19,8 @@ const RETRY_DELAY := 30.0
 
 const MESSAGES := {
 	"network": "Der Server ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.",
-	"unknown": "Diesen Code kennt der Server nicht. Vertippt?",
-	"bad_code": "Ein Spielstand-Code hat 12 Zeichen, etwa K7M2-Q9XH-4TRW.",
+	"unknown": "Diesen Code kennt der Server nicht. Groß- und Kleinschreibung zählt.",
+	"bad_code": "Ein Spielstand-Code hat 10 Zeichen, etwa y82Kb-Q9xHm. Groß- und Kleinschreibung zählt.",
 	"rate_limited": "Zu viele Versuche aus diesem Netz. Bitte später noch einmal.",
 	"quota": "Der Server nimmt gerade keine neuen Spielstände an.",
 	"damaged": "Der Spielstand auf dem Server ist beschädigt.",
@@ -57,7 +57,7 @@ func enabled() -> bool:
 
 
 ## Legt beim Server einen neuen Code an und macht ihn zum aktiven Profil.
-## {"ok": bool, "id": player_id, "code": "K7M2-Q9XH-4TRW", "error": Satz}
+## {"ok": bool, "id": player_id, "code": "y82Kb-Q9xHm", "error": Satz}
 func create() -> Dictionary:
 	var answer := await _call({"action": "create"})
 	if not bool(answer.get("ok", false)):
@@ -174,7 +174,7 @@ func _resolve_endpoint() -> String:
 
 ## Das Profil zum Code anlegen (idempotent) und aktiv machen.
 func _adopt(code: String) -> String:
-	var id := UserSettings.create_profile(SaveCode.pretty(code))
+	var id := UserSettings.create_profile(SaveCode.pretty(code), SaveCode.profile_id(code))
 	UserSettings.set_active_profile(id)
 	return id
 
