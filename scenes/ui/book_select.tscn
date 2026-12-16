@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://3etmo0mb64ej" path="res://assets/ui/library/back.webp" id="3_back"]
 [ext_resource type="Texture2D" uid="uid://c23n78atueopp" path="res://assets/ui/main_menu/icons/play.webp" id="4_next"]
 [ext_resource type="Texture2D" uid="uid://xau5tim8lwbf" path="res://assets/ui/library/title.webp" id="5_title"]
+[ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
 
 [node name="BookSelect" type="Control" unique_id=564969898]
 layout_mode = 3
@@ -45,6 +46,13 @@ focus_mode = 0
 theme_type_variation = &"IntroSmallButton"
 text = "Zurück"
 icon = ExtResource("3_back")
+
+[node name="SettingsLink" parent="Ui" unique_id=461311644 instance=ExtResource("settings_link")]
+layout_mode = 0
+offset_left = 208.0
+offset_top = 28.0
+offset_right = 248.0
+offset_bottom = 68.0
 
 [node name="Heading" type="VBoxContainer" parent="Ui" unique_id=336598728]
 layout_mode = 1

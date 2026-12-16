@@ -85,6 +85,21 @@ static func grow(parent: Node3D, theme: BattleTheme, site: Site, density: float,
 	_add(parent, "Bushes", _mesh("bush"), plan.bushes, BUSH_SWAY, true)
 
 
+## Ersetzt Büschel und Blüten unter `parent` durch solche der Dichte `density`; die
+## Sträucher hängen nicht an der Grafikstufe und bleiben.
+static func regrow_tufts(parent: Node3D, theme: BattleTheme, site: Site, density: float,
+		rng: RandomNumberGenerator) -> void:
+	for kind in ["Tufts", "Flowers"]:
+		var old := parent.get_node_or_null(kind)
+		if old != null:
+			parent.remove_child(old)
+			old.queue_free()
+	var out := {"tufts": [], "flowers": []}
+	_plan_tufts(out, theme, site, density, rng, Tuning.new())
+	_add(parent, "Tufts", _mesh("tuft"), out.tufts, TUFT_SWAY, false)
+	_add(parent, "Flowers", _mesh("flower"), out.flowers, TUFT_SWAY, false)
+
+
 ## Was wo wächst, ohne es zu bauen: je Art (`tufts`, `flowers`, `bushes`) eine Liste aus
 ## [Transform3D, Color]. Getrennt von `grow`, weil ein MultiMesh seine Lagen kopflos nicht
 ## zurückgibt.

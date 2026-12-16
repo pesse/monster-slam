@@ -147,6 +147,8 @@ var _battle_clock := BattleClock.new()
 @onready var _pause_button: Button = $UI/PauseButton
 @onready var _view_button: Button = $UI/ViewButton
 @onready var _word_plates: WordPlates = $UI/WordPlates
+## Fing die Ich-Sicht die Maus, als die Einstellungen aufgingen?
+var _view_was_active := false
 ## Seit wann der Spieler pausiert hat (Echtzeit, ms); -1 ohne Spielerpause.
 var _paused_since_ms := -1
 @onready var _celebration: MasteryCelebration = $UI/MasteryCelebration
@@ -186,6 +188,9 @@ var _debug_badge := 0
 
 func _ready() -> void:
 	_rng.randomize()
+	SettingsOverlay.attach(self, _may_open_settings, true)
+	SettingsOverlay.opened.connect(_on_settings_opened)
+	SettingsOverlay.closed.connect(_on_settings_closed)
 	_view_selectable = RunRequest.first_person_selectable()
 	_setup_view()
 	# Gelände für den weitesten Blick (SceneZoom), Teilchen nur für den Kampfblick.
@@ -196,6 +201,8 @@ func _ready() -> void:
 	_theme = BattleTheme.for_level(RunRequest.theme_level())
 	_theme.apply($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
 	GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment)
+	EventBus.graphics_quality_changed.connect(func() -> void:
+			GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment))
 	_scenery = BattleScenery.new(self, $Ground as MeshInstance3D, _camera, _theme, _rng)
 	_scenery.build()
 	_sun_cycle = SunCycle.attach(self, $Sun as DirectionalLight3D, $CameraPivot as Node3D)
@@ -210,13 +217,11 @@ func _ready() -> void:
 	skill_bonuses["max_health"] = int(skill_bonuses.get("max_health", 0)) \
 			+ FortressTier.health_bonus(_fortress_tier)
 	GameState.apply_skills(skill_bonuses)
-	_slow_motion.apply_skills(skill_bonuses)
-	if UserSettings.typing_standstill():
-		_slow_motion.stand_still()
 	_catapult = float(skill_bonuses.get("auto_catapult", 0.0)) > 0.0
 	_monster_pace = SkillTree.monster_pace(skill_bonuses)
 	_spawn_gap_scale = SkillTree.spawn_gap_scale(skill_bonuses)
 	_skill_bonuses = skill_bonuses
+	_apply_typing_speed()
 	if RunRequest.first_person():
 		_setup_first_person()
 	# Gespeichert wird ab hier nur an der Wellengrenze (ADR 0024).
@@ -411,7 +416,7 @@ func _play_upgrade_cutscene(tier: int, bonus: int) -> void:
 		_fp.shake(Vector2.ZERO)
 		_spawn_explosion(Vector3(0.0, 2.0, GOAL_Z + 2.0 * BattleScenery.FORTRESS_GROW), Color(1.0, 0.85, 0.3), 3.0)
 		_show_upgrade_banner(tier, bonus)
-		await get_tree().create_timer(2.4).timeout
+		await get_tree().create_timer(2.4, false).timeout
 		_cutscene = false
 		return
 
@@ -429,7 +434,7 @@ func _play_upgrade_cutscene(tier: int, bonus: int) -> void:
 	tw_in.tween_property(pivot, "position", focus, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw_in.tween_property(_camera, "size", size_base * minf(0.42 * BattleScenery.FORTRESS_GROW, 1.0), 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await tw_in.finished
-	await get_tree().create_timer(1.1).timeout
+	await get_tree().create_timer(1.1, false).timeout
 
 	var tw_out := create_tween()
 	tw_out.set_parallel(true)
@@ -706,6 +711,34 @@ func _on_frame_stalled(ms: int) -> void:
 		return
 	_paused_since_ms -= ms
 	_battle_clock.forget(ms)
+
+
+## Nicht, solange etwas läuft, das den Baum selbst wieder freigibt, und nicht in Überblendungen.
+func _may_open_settings() -> bool:
+	return not (_warming or _leaving or _cutscene or _scene_zoom.is_running()
+			or _celebration.is_busy() or _celebration.is_playing() or _spelling.is_busy())
+
+
+func _on_settings_opened() -> void:
+	_view_was_active = _fp != null and _fp.is_active()
+	_set_view_active(false)
+
+
+## Die Zeit in den Einstellungen zählt nicht als Bedenkzeit; in der Pause des Spielers
+## rechnet `_toggle_pause` sie ab.
+func _on_settings_closed(duration_ms: int) -> void:
+	if _paused_since_ms < 0:
+		for monster in _active:
+			monster.spawned_at_ms += duration_ms
+	_set_view_active(_view_was_active)
+	_apply_typing_speed()
+
+
+## Zeitlupe beim Tippen: aus den Skills oder Stillstand.
+func _apply_typing_speed() -> void:
+	_slow_motion.apply_skills(_skill_bonuses)
+	if UserSettings.typing_standstill():
+		_slow_motion.stand_still()
 
 
 ## Pausiert oder setzt fort; false, wenn gerade keine Pause möglich ist. Die Pausenzeit
@@ -1305,6 +1338,7 @@ func _teardown_first_person() -> void:
 	_fp.queue_free()
 	_fp = null
 	($WorldEnvironment as WorldEnvironment).environment = _iso_env
+	GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment)
 	_answer_input.first_person = false
 	_answer_input.weapon_switch = false
 	_scenery.scale_grass(1.0 / BattleScenery.GRASS_SCALE_FIRST_PERSON)

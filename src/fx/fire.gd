@@ -43,6 +43,28 @@ static func kindle(model: Node3D, lights: int) -> int:
 	return used
 
 
+## Gibt den ersten `lights` Feuern unter `root` ein Licht und nimmt es den übrigen.
+static func relight(root: Node3D, lights: int) -> void:
+	for node in root.find_children("*", "Node3D", true, false):
+		var fire := node as Fire
+		if fire == null:
+			continue
+		fire._set_lit(lights > 0)
+		lights -= 1
+
+
+func _set_lit(on: bool) -> void:
+	if on == (_light != null):
+		return
+	if on:
+		_add_light()
+		_energy = 0.0
+		set_process(true)
+	else:
+		_light.queue_free()
+		_light = null
+
+
 func _ready() -> void:
 	var flame := MeshInstance3D.new()
 	flame.name = "FlameQuad"

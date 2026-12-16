@@ -50,6 +50,8 @@ var _round_label := ""
 
 
 func _ready() -> void:
+	SettingsOverlay.attach(self)
+	SettingsOverlay.progress_replaced.connect(func() -> void: get_tree().reload_current_scene())
 	_book = MapSelection.book
 	var books := ContentRegistry.all_books()
 	if not _book in books and not books.is_empty():

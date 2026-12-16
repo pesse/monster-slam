@@ -144,12 +144,12 @@ func _autoplay() -> void:
 		_update_progress()
 		_place_card(i, false, true)         # Frage sichtbar, Lösung verdeckt, off-screen rechts
 		await _swipe_in()
-		await get_tree().create_timer(READ_QUESTION_TIME).timeout
+		await get_tree().create_timer(READ_QUESTION_TIME, false).timeout
 		await _reveal_solution()
 		var hold := hold_time(_leaked[i])
 		if max_hold_time > 0.0:
 			hold = minf(hold, max_hold_time)
-		await get_tree().create_timer(hold).timeout
+		await get_tree().create_timer(hold, false).timeout
 		if i < _leaked.size() - 1:
 			await _swipe_out()
 

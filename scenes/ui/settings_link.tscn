@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c4h4iuqumtpl1"]
+
+[ext_resource type="Script" uid="uid://cgsigd8im3itf" path="res://src/ui/settings_link.gd" id="1_link"]
+[ext_resource type="Texture2D" uid="uid://c6bla1olobelu" path="res://assets/ui/main_menu/icons/settings.webp" id="2_icon"]
+
+[node name="SettingsLink" type="Button" unique_id=772020993]
+texture_filter = 4
+custom_minimum_size = Vector2(40, 40)
+size_flags_horizontal = 0
+size_flags_vertical = 4
+focus_mode = 0
+accessibility_name = "Einstellungen"
+theme_type_variation = &"HudRound"
+icon = ExtResource("2_icon")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("1_link")

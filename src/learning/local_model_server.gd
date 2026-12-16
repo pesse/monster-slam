@@ -41,6 +41,7 @@ var _http: HTTPRequest
 
 func _ready() -> void:
 	_http = HTTPRequest.new()
+	_http.process_mode = Node.PROCESS_MODE_ALWAYS   # das Zeitlimit läuft auch in der Pause
 	_http.timeout = HEALTH_TIMEOUT
 	add_child(_http)
 

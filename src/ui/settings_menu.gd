@@ -1,11 +1,10 @@
 extends Control
 ## Einstellungs-Fenster mit den Reitern „Profil" (Name, Schwierigkeit, Tempo, Grafik,
 ## Menügröße, Spielstand, Reset), „Audio" (Lautstärken, Musik-Set), „Melden" (Rückkanal, ADR 0022) und „Protokoll"
-## (TraceLog). Öffnet über `ProfileBadge.open_window`; die Reiter sind Knöpfe über
+## (TraceLog). Öffnet über `SettingsOverlay`; die Reiter sind Knöpfe über
 ## gestapelten Seiten, damit das Fenster seine Größe behält. Hier wird nur bedient und
 ## angezeigt; das aktive Profil wird nur umbenannt, nicht gewechselt.
 
-const MENU_SCENE := "res://scenes/ui/profile_menu.tscn"
 ## Aufblenden des Fensters (s).
 const FADE_IN := 0.15
 const TRACE_ROW_SCENE := preload("res://scenes/ui/trace_row.tscn")
@@ -16,8 +15,16 @@ const TRACE_SHOWN := 200
 ## Ein gelesenes Archiv, das auf die Rückfrage „Laden?" wartet.
 var _import_pending := {}
 
-## Das Fenster will zu. Hängt niemand daran, geht `close` selbst ins Startmenü.
+## Das Fenster will zu; wer es geöffnet hat, nimmt es weg.
 signal closed()
+## Der Lernstand ist zurückgesetzt oder ein Spielstand geladen.
+signal progress_replaced()
+
+## Warum der Spielstand in einem Lauf gesperrt ist.
+const RUN_LOCK := "Gesperrt, solange ein Kampf läuft – beende ihn zuerst."
+
+## Läuft dahinter ein Kampf? Vor dem Einhängen setzen.
+var in_run := false
 
 @onready var _rename_input: LineEdit = %RenameInput
 @onready var _diff_buttons: Array = %DiffRow.get_children()
@@ -114,18 +121,30 @@ func _ready() -> void:
 			"bleibt auf diesem Rechner")
 	Hints.attach(_trace_open, "Ordner öffnen", "zeigt die Protokolldatei im Dateimanager")
 	Hints.attach(_trace_clear, "Protokoll leeren", "löscht beide Dateien; das laufende Spiel schreibt danach neu")
+	if in_run:
+		_lock_savegame()
 	_refresh()
 	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, FADE_IN)
+	# Die Zeitlupe dahinter kann time_scale auf 0 halten.
+	create_tween().set_ignore_time_scale().tween_property(self, "modulate:a", 1.0, FADE_IN)
 	(%ProfileTab as Control).grab_focus.call_deferred()
 
 
-## Meldet `closed` oder geht, wenn niemand daran hängt, ins Startmenü.
 func close() -> void:
-	if closed.get_connections().is_empty():
-		get_tree().change_scene_to_file(MENU_SCENE)
-		return
 	closed.emit()
+
+
+## Steht eine Rückfrage offen?
+func is_asking() -> bool:
+	return _reset_confirm.visible or _import_confirm.visible
+
+
+func _lock_savegame() -> void:
+	(%ResetButton as Button).disabled = true
+	(%SaveImport as Button).disabled = true
+	(%ResetNote as Label).text = RUN_LOCK
+	(%SaveNote as Label).text = "„Laden…“: %s „Sichern…“ legt den Stand der letzten " % RUN_LOCK \
+			+ "geschafften Welle als Datei ab."
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -341,15 +360,17 @@ func _on_reset_confirmed() -> void:
 	PlayerProgress.reset()
 	# Die einzige Stelle, an der der Lernstand schrumpfen darf (SaveGuard).
 	SaveCoordinator.commit("progress_reset", [""])
+	progress_replaced.emit()
 	_refresh()
 
 
 # --- Spielstand sichern und laden (ADR 0024) ---------------------------------
 
-## Speichert und schreibt die neueste Sicherung als Datei; ein gesperrtes Profil speichert
-## nicht, dann geht die letzte gute hinaus.
+## Speichert und schreibt die neueste Sicherung als Datei. Ein gesperrtes Profil speichert
+## nicht und ein laufender Kampf nur an seiner Wellengrenze; dann geht die letzte gute hinaus.
 func _on_save_export() -> void:
-	SaveCoordinator.commit("export")
+	if not in_run:
+		SaveCoordinator.commit("export")
 	var generation := SaveCoordinator.latest_generation(UserSettings.active_profile())
 	if generation.is_empty():
 		_save_status.text = "Noch nichts zu sichern – erst eine Welle spielen."
@@ -429,6 +450,7 @@ func _on_import_confirmed() -> void:
 	_import_pending = {}
 	_save_status.text = "Spielstand geladen." if SaveCoordinator.import_files(files) \
 			else "Laden hat nicht geklappt – der bisherige Stand liegt in den Sicherungen."
+	progress_replaced.emit()
 	_refresh()
 
 

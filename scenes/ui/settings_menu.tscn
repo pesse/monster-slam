@@ -299,7 +299,7 @@ text = "5"
 [node name="DiffNote" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1522661658]
 layout_mode = 2
 theme_type_variation = &"Caption"
-text = "Damit beginnt die erste Welle jedes Laufs. Danach wählst du nach jeder Welle selbst."
+text = "Damit beginnt die erste Welle jedes Laufs, eine Änderung gilt also ab dem nächsten Lauf. Nach jeder Welle wählst du selbst."
 autowrap_mode = 3
 
 [node name="DiffRule" type="HSeparator" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1544144623]
@@ -332,7 +332,7 @@ value = 1.0
 [node name="SpeedNote" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=18733433]
 layout_mode = 2
 theme_type_variation = &"Caption"
-text = "Macht alle Monster langsamer oder schneller, unabhängig von der Schwierigkeit — gut für alle, die noch langsam tippen."
+text = "Macht alle Monster langsamer oder schneller, unabhängig von der Schwierigkeit — gut für alle, die noch langsam tippen. Gilt ab der nächsten Welle."
 autowrap_mode = 3
 
 [node name="StandstillToggle" type="CheckBox" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=5465440]
@@ -480,6 +480,7 @@ theme_type_variation = &"WindowButton"
 text = "Fortschritt zurücksetzen"
 
 [node name="ResetNote" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=424535175]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
 text = "Löscht nach einer Rückfrage den Lernstand der Wörter dieses Profils. Gold, Erfahrung und Fähigkeiten bleiben."
@@ -512,6 +513,7 @@ theme_type_variation = &"WindowButton"
 text = "Laden…"
 
 [node name="SaveNote" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1137013824]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
 text = "Das Spiel sichert nach jeder Welle von selbst. „Sichern…“ legt den Spielstand dieses Profils zusätzlich als Datei ab — etwa auf einem USB-Stick oder für einen neuen Rechner. „Laden…“ spielt so eine Datei in dieses Profil ein; der bisherige Stand bleibt in den Sicherungen."

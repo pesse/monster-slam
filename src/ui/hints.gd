@@ -25,6 +25,8 @@ var _last_at := Vector2.INF
 
 func _ready() -> void:
 	layer = LAYER
+	# Auch über den Einstellungen mitten im Kampf.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_card.hide()
 
 

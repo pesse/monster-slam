@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://u1ox5aaff65i" path="res://scenes/ui/profile_badge.tscn" id="4_badge"]
 [ext_resource type="Texture2D" uid="uid://c23n78atueopp" path="res://assets/ui/main_menu/icons/play.webp" id="5_play"]
 [ext_resource type="PackedScene" uid="uid://badeio0oospuy" path="res://scenes/ui/handbook_link.tscn" id="handbook_link"]
+[ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
 
 [sub_resource type="Gradient" id="shade_g"]
 colors = PackedColorArray(0, 0, 0, 0.6, 0, 0, 0, 0)
@@ -115,6 +116,9 @@ custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 chapter = "10-festung.md"
 section = "Die Landkarte"
+
+[node name="SettingsLink" parent="Hud/Corners/Header" unique_id=63632669 instance=ExtResource("settings_link")]
+layout_mode = 2
 
 [node name="EmptyHint" type="Label" parent="Hud/Corners" unique_id=327095430]
 unique_name_in_owner = true

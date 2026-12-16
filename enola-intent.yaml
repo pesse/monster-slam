@@ -93,6 +93,9 @@ components:
   - src/ui/run_balance.gd
   - src/ui/scene_zoom.gd
   - scenes/ui/scene_zoom.tscn
+  - src/ui/settings_link.gd
+  - scenes/ui/settings_link.tscn
+  - src/ui/settings_overlay.gd
   - src/ui/slow_mo_vignette.gd
   - scenes/ui/slow_mo_vignette.tscn
   - src/ui/speech_bubble.gd

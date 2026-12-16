@@ -469,12 +469,19 @@ Erspielte.
   `WindowButton` (die Rahmen der Hauptmenü-Knöpfe, klein), eine Auswahl wie die
   Standard-Schwierigkeit `ToolChoice` (Werkzeugrahmen, gedrückt golden) in einer
   `ButtonGroup`. Abschnitte trennt `StatRule`, eine Pack-Zeile ist kein Kasten mehr. Die
-  Rückfrage zum Zurücksetzen ist ein `ConfirmDialog` im Fenster. Geöffnet wird jedes über
+  Rückfrage zum Zurücksetzen ist ein `ConfirmDialog` im Fenster. Die Einstellungen öffnet
+  `SettingsOverlay` (nächster Punkt), die übrigen
   `ProfileBadge.open_window` — auch aus Bibliothek und Karten, wo die kompakte Plakette
   Fähigkeiten und Statistik anbietet; solange eines offen ist, fängt sie die Tasten ab, die
   das Fenster nicht nimmt. Nach dem Schließen liest die Plakette sich neu, das Menü die
   Spielbarkeit (`window_closed`) — Umbenennen und Installieren melden kein Signal.
   Werkbank: `menu_lab -- --shoot --content | --settings[=1..3]`.
+- **Die Einstellungen öffnen über jedem Screen** (Autoload `SettingsOverlay`, ADR 0039), mit
+  F10 oder dem Zahnrad (`SettingsLink`). Ein Screen meldet sich in `_ready` mit
+  `attach(self, may_open, in_run)` an; ohne Anmeldung öffnet nichts. `in_run` hält den Baum
+  an und sperrt Zurücksetzen und Laden. Wer Echtzeit misst, rechnet die Dauer aus
+  `closed(duration_ms)` ab; wer hinter dem Fenster den Fokus vergeben kann, tut es über
+  `give_focus`. `get_tree().create_timer` im Kampf braucht `process_always = false`.
 - **Karten im Kampf sind kleine Fenster** (Wellenabschluss, Vokabel-Auflösung,
   `ConfirmDialog`): derselbe Rahmen, dasselbe Titelband, aber so groß wie ihr Inhalt. Die
   Wurzel ist ein `PanelContainer` mit `GameCard` (Fensterrahmen als `StyleBoxTexture`,
@@ -760,6 +767,9 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   wird als „Schnell" gelesen, solange keine Stufe gespeichert ist. Unabhängig von der Stufe
   zeichnet das Spiel höchstens 60 Bilder je Sekunde (`application/run/max_fps`), sonst folgt
   es der Bildwiederholrate des Monitors (bis 240 Hz); `--fps` hebt die Grenze zum Messen auf.
+  Ein Wechsel wirkt auf stehende Kulissen (`EventBus.graphics_quality_changed`):
+  `apply_environment` ist wiederholbar, `BattleScenery` zieht Boden, Büschel, Feuerlicht und
+  Luftteilchen nach.
 
 ### Wehrgang: Fachbegriffe als Multiple Choice (ADR 0035)
 

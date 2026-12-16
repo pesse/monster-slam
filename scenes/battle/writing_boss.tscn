@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://cw22emvppdi21" path="res://scenes/ui/scene_zoom.tscn" id="20_zoom"]
 [ext_resource type="Script" uid="uid://dkphjuyqlpubu" path="res://src/ui/speech_bubble.gd" id="21_bubble"]
 [ext_resource type="PackedScene" uid="uid://badeio0oospuy" path="res://scenes/ui/handbook_link.tscn" id="handbook_link"]
+[ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
 
 [node name="WritingBoss" type="Control" unique_id=1484728553]
 layout_mode = 3
@@ -121,6 +122,9 @@ horizontal_alignment = 1
 [node name="HandbookLink" parent="Margin/Root/Header" unique_id=185351865 instance=ExtResource("handbook_link")]
 layout_mode = 2
 chapter = "22-schreib-boss.md"
+
+[node name="SettingsLink" parent="Margin/Root/Header" unique_id=1078470850 instance=ExtResource("settings_link")]
+layout_mode = 2
 
 [node name="Body" type="Control" parent="Margin/Root" unique_id=318977322]
 layout_mode = 2

@@ -1,10 +1,28 @@
 # 13. Einstellungen
 
-„Einstellungen“ im Hauptmenü öffnet ein Fenster über dem Menü; „✕“ oben rechts oder
-**Esc** schließt es wieder. Das Fenster hat vier Reiter.
+**F10** öffnet die Einstellungen überall, auch mitten im Kampf, als Fenster über dem, was
+gerade zu sehen ist. Im Hauptmenü geht das auch mit „Einstellungen“, sonst mit dem
+Zahnrad. Im Wellenkampf steht der Knopf in der Pause. „✕“ oben rechts, **Esc** oder noch
+einmal **F10** schließt das Fenster. Danach geht es genau dort weiter, wo du warst.
+
+Das Fenster hat vier Reiter. Nur während einer Überblendung, einer Feier und bei „Wer
+spielt?“ lässt es sich nicht öffnen.
 
 Alle Einstellungen gelten nur für das Profil, das gerade spielt. Wechselst du das Profil,
 stellt sich das Spiel auf dessen Einstellungen um, auch Grafik, Menügröße und Vollbild.
+
+## Mitten im Kampf
+
+Solange das Fenster offen ist, steht der Kampf, und die Zeit zählt nicht als Bedenkzeit. War
+er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt hast, steht noch da.
+
+- **Sofort** wirken Lautstärke, Musik-Set, Grafik, Menügröße, Vollbild und „Beim Tippen
+  bleibt die Zeit stehen“.
+- **Ab der nächsten Welle** gilt die Grund-Geschwindigkeit.
+- **Ab dem nächsten Lauf** gilt die Standard-Schwierigkeit.
+- **Gesperrt** sind „Fortschritt zurücksetzen“ und das Laden eines Spielstands, weil beides
+  den laufenden Kampf durcheinanderbrächte. „Sichern…“ geht und nimmt den Stand der letzten
+  geschafften Welle.
 
 ## Reiter „Profil“
 
@@ -19,6 +37,7 @@ stellt sich das Spiel auf dessen Einstellungen um, auch Grafik, Menügröße und
   still, solange das Eingabefeld offen ist ([Kapitel 5](05-kampf.md#zeitlupe-beim-tippen)).
   Mit Enter oder Esc läuft die Zeit sofort weiter. Gedacht für Kinder, die gerade nur mit
   einer Hand tippen können, etwa mit gebrochenem Arm.
+- **„Grafik“** (Schnell, Mittel, Schön): weniger Effekte für einen langsamen Rechner.
 - **„Menügröße“** (Klein, Mittel, Groß): wie groß Menüs, Karte und die Anzeigen im Kampf
   auf dem Bildschirm stehen. „Mittel“ richtet sich nach der Anzeige-Einstellung des
   Rechners. Ein größeres Fenster gibt mehr Platz, die Schrift bleibt gleich groß.

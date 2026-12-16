@@ -54,6 +54,7 @@ var _started_msec := 0
 
 func _ready() -> void:
 	_http = HTTPRequest.new()
+	_http.process_mode = Node.PROCESS_MODE_ALWAYS   # das Zeitlimit läuft auch in der Pause
 	_http.timeout = http_timeout
 	add_child(_http)
 	_http.request_completed.connect(_on_completed)

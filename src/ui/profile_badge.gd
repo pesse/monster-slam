@@ -84,6 +84,8 @@ func _ready() -> void:
 	# Der Web-Build trägt nur den Wehrgang, und der hat keine Zauber (ADR 0035).
 	(%SpellButton as Control).visible = not OS.has_feature("web")
 	_show_compact()
+	# Den Profilnamen meldet kein Signal.
+	SettingsOverlay.closed.connect(func(_ms: int) -> void: refresh())
 	PlayerLevel.changed.connect(func(_total_xp, _level): refresh())
 	Wallet.changed.connect(func(_gold): refresh())
 	SkillBook.changed.connect(refresh)
@@ -135,7 +137,6 @@ func open_window(path: String, opener: Control) -> void:
 	_window.connect("closed", func() -> void:
 		_window.queue_free()
 		_window = null
-		# Den Profilnamen meldet kein Signal.
 		refresh()
 		window_closed.emit()
 		if opener.focus_mode != Control.FOCUS_NONE and opener.is_visible_in_tree():

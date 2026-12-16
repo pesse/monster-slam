@@ -67,6 +67,8 @@ var _rambler_ready := false
 
 
 func _ready() -> void:
+	SettingsOverlay.attach(self, func() -> bool: return not _canvas.is_zooming())
+	SettingsOverlay.progress_replaced.connect(func() -> void: get_tree().reload_current_scene())
 	(%BackButton as Button).pressed.connect(_back)
 	if not MapSelection.only_unit().is_empty():
 		(%BackButton as Button).text = "Menü"

@@ -11,6 +11,8 @@ extends Control
 
 
 func _ready() -> void:
+	SettingsOverlay.attach(self, func() -> bool: return not _canvas.is_zooming())
+	SettingsOverlay.progress_replaced.connect(func() -> void: get_tree().reload_current_scene())
 	(%BackButton as Button).pressed.connect(_back_to_shelf)
 	(%TestButton as Button).pressed.connect(func():
 		get_tree().change_scene_to_file(RunRequest.TEST_SCENE))

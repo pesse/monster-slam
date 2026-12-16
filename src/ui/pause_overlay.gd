@@ -10,7 +10,7 @@ signal toggle_requested(bare: bool)
 signal leave_requested
 
 ## In der Pause ist die Eingabe weg, das nackte P beendet sie also immer.
-const KEYS := "P: weiter · Esc: Kampf beenden"
+const KEYS := "P: weiter · F10: Einstellungen · Esc: Kampf beenden"
 
 @onready var _dim: ColorRect = %Dim
 @onready var _keys: Label = %Keys
@@ -19,6 +19,7 @@ const KEYS := "P: weiter · Esc: Kampf beenden"
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(%SettingsButton as Button).pressed.connect(SettingsOverlay.open)
 
 
 func is_shown() -> bool:

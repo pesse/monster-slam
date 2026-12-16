@@ -100,6 +100,7 @@ var _battle_clock := BattleClock.new()
 
 
 func _ready() -> void:
+	SettingsOverlay.attach(self, func() -> bool: return not (_warming or _scene_zoom.is_running()), true)
 	_judge = SentenceJudge.new()
 	add_child(_judge)
 	_judge.refined.connect(_on_refined)
@@ -315,7 +316,7 @@ func _render_answer_gate() -> void:
 		_submit_button.disabled = false
 		_submit_button.text = "⚔ Angreifen"
 		if is_visible_in_tree():
-			_answer_edit.grab_focus()
+			SettingsOverlay.give_focus(_answer_edit)
 
 
 func _lock_answer(label: String) -> void:
@@ -361,7 +362,7 @@ func _decide(result: Dictionary, headline := "", explanation_coming := false) ->
 	_reference_label.text = "" if explanation_coming else _reference_text()
 	_lock_answer("⚔ Angreifen")
 	_next_button.disabled = false
-	_next_button.grab_focus.call_deferred()
+	SettingsOverlay.give_focus.call_deferred(_next_button)
 	_react(hit, headline.is_empty())
 	_show_result(true)
 	var sentence: Dictionary = sentences[index]
@@ -441,7 +442,7 @@ func _finish() -> void:
 	_lock_answer("⚔ Angreifen")
 	_next_button.disabled = false
 	_next_button.text = "Noch einmal"
-	_next_button.grab_focus.call_deferred()
+	SettingsOverlay.give_focus.call_deferred(_next_button)
 	_show_result(false)
 	_boss_bubble.pop()
 	if won:

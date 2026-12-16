@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="8_confirm"]
 [ext_resource type="PackedScene" uid="uid://bea6dynwvi50u" path="res://scenes/ui/leak_reveal.tscn" id="9_reveal"]
 [ext_resource type="PackedScene" uid="uid://cw22emvppdi21" path="res://scenes/ui/scene_zoom.tscn" id="20_zoom"]
+[ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
 
 [node name="RampartFight" type="Control" unique_id=1328366243]
 layout_mode = 3
@@ -107,6 +108,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 alignment = 2
+
+[node name="SettingsLink" parent="Margin/Root/PromptRow/RightSpace" unique_id=351215187 instance=ExtResource("settings_link")]
+layout_mode = 2
+size_flags_vertical = 8
+hinted = false
 
 [node name="LeaveButton" parent="Margin/Root/PromptRow/RightSpace" unique_id=1840553104 instance=ExtResource("7_leave")]
 unique_name_in_owner = true

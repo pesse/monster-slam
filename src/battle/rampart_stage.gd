@@ -134,6 +134,8 @@ func setup(theme: BattleTheme) -> void:
 	world.environment = world.environment.duplicate() as Environment
 	_theme.apply(world, sun)
 	GraphicsQuality.apply_environment(world)
+	EventBus.graphics_quality_changed.connect(func() -> void:
+			GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment))
 	var env := world.environment
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
@@ -422,10 +424,10 @@ func shoot(slot: int) -> void:
 	var target := _ground_at(SLOTS[slot]) + Vector3(0.0, 1.6, 0.0)
 	_bow.set_raised(true)
 	for _i in DRAW_STEPS:
-		await get_tree().create_timer(DRAW_STEP_TIME).timeout
+		await get_tree().create_timer(DRAW_STEP_TIME, false).timeout
 		_bow.pull()
 	_bow.swing_to(target)
-	await get_tree().create_timer(Bow.SWING_TIME).timeout
+	await get_tree().create_timer(Bow.SWING_TIME, false).timeout
 	if not is_inside_tree():
 		return
 	var from := _bow.release().origin
@@ -491,10 +493,10 @@ func fire_back(slot: int) -> void:
 	_play(anim, AIM, IDLE)
 	if anim.current_animation == AIM:
 		anim.seek(AIM_FROM)
-		get_tree().create_timer(AIM_UNTIL - AIM_FROM).timeout.connect(func() -> void:
+		get_tree().create_timer(AIM_UNTIL - AIM_FROM, false).timeout.connect(func() -> void:
 			if is_instance_valid(anim) and anim.current_animation == AIM:
 				anim.play(IDLE))
-	await get_tree().create_timer(RELEASE_TIME).timeout
+	await get_tree().create_timer(RELEASE_TIME, false).timeout
 	if not is_inside_tree():
 		return
 	Sfx.play(&"crossbow_shot")

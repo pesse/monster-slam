@@ -226,6 +226,7 @@ var _mumble_tween: Tween
 
 
 func _ready() -> void:
+	SettingsOverlay.attach(self, func() -> bool: return not (_warming or _scene_zoom.is_running()), true)
 	_mount_stage()
 	_build_check_rows()
 	_editor.syntax_highlighter = null
@@ -566,7 +567,7 @@ func goto(next: Phase) -> void:
 
 func _focus(control: Control) -> void:
 	if is_visible_in_tree():
-		control.grab_focus.call_deferred()
+		SettingsOverlay.give_focus.call_deferred(control)
 
 
 func _on_encounter_action() -> void:
@@ -787,14 +788,14 @@ func _reveal(criteria: Array) -> void:
 	var ticket := _ticket
 	for i in criteria.size():
 		if reveal_step > 0.0:
-			await get_tree().create_timer(reveal_step).timeout
+			await get_tree().create_timer(reveal_step, false).timeout
 			if not is_inside_tree() or ticket != _ticket:
 				return
 		if _reveal_one(i, criteria[i]):
 			dropped += 1
 	if has_bonus():
 		if reveal_step > 0.0:
-			await get_tree().create_timer(reveal_step).timeout
+			await get_tree().create_timer(reveal_step, false).timeout
 			if not is_inside_tree() or ticket != _ticket:
 				return
 		_reveal_bonus()

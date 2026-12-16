@@ -22,6 +22,12 @@ var _rng: RandomNumberGenerator
 var _camera: Camera3D
 var _root: Node3D
 var _ground: MeshInstance3D
+var _decor: Node3D
+## Kameragröße (m), für die gebaut wurde.
+var _built_size := 0.0
+## Was `add_air` gebaut hat, und womit; für den Umbau bei neuer Grafikstufe.
+var _air: Array[Node] = []
+var _air_args: Array = []
 
 
 ## `camera` ist die eingerichtete Iso-Kamera (`setup_view`); gebaut wird erst mit `build`.
@@ -32,10 +38,12 @@ func _init(root: Node3D, ground: MeshInstance3D, camera: Camera3D, theme_: Battl
 	_camera = camera
 	theme = theme_
 	_rng = rng
+	EventBus.graphics_quality_changed.connect(_on_quality_changed)
 
 
 ## Baut Boden, Deko und Wind unter der Wurzel.
 func build() -> void:
+	_built_size = _camera.size
 	_setup_ground(_ground)
 	_decorate()
 	_root.add_child(Wind.new())
@@ -44,19 +52,41 @@ func build() -> void:
 ## Laub, Blüten und Steppenläufer für die Fläche `area`; `first_person` sagt, ob die
 ## Ich-Sicht gilt (dann zählt die Fläche, nicht der Ausschnitt).
 func add_air(area: Rect2, first_person: Callable) -> void:
+	_air_args = [area, first_person]
 	if not GraphicsQuality.particles():
 		return
 	var air := AmbientParticles.build(theme.particles, area, leaf_crowns)
 	if air != null:
 		_root.add_child(air)
+		_air.append(air)
 	var petals := AmbientParticles.blossoms(blossom_crowns)
 	if petals != null:
 		_root.add_child(petals)
+		_air.append(petals)
 	if theme.tumbleweeds:
 		var weeds := Tumbleweeds.make(area, ground_y, cover_site().keep_out, _rng.randi())
 		weeds.on_screen = func(x: float, z: float) -> bool:
 			return bool(first_person.call()) or tile_on_screen(_camera, x, z)
 		_root.add_child(weeds)
+		_air.append(weeds)
+
+
+## Zieht Boden, Bewuchs, Feuerlicht und Luftteilchen der stehenden Landschaft nach.
+func _on_quality_changed() -> void:
+	if not is_instance_valid(_root) or _decor == null:
+		return
+	dress_ground(_ground, theme, path)
+	var view_size := _camera.size
+	_camera.size = _built_size
+	GroundCover.regrow_tufts(_decor, theme, cover_site(), GraphicsQuality.cover(), _rng)
+	_camera.size = view_size
+	Fire.relight(_decor, GraphicsQuality.fire_lights())
+	for node in _air:
+		if is_instance_valid(node):
+			node.queue_free()
+	_air.clear()
+	if not _air_args.is_empty():
+		add_air(_air_args[0], _air_args[1])
 
 
 ## Grasbüschel um `factor` skalieren (Ich-Sicht: GRASS_SCALE_FIRST_PERSON, zurück: Kehrwert).
@@ -276,6 +306,7 @@ const GRASS_SCALE_FIRST_PERSON := 0.4
 func _decorate() -> void:
 	var d := Node3D.new()
 	d.name = "Decor"
+	_decor = d
 	_root.add_child(d)
 
 	var z_back := SPAWN_Z - 2.0    # bis knapp hinter den Spawn

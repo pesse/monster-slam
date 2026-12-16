@@ -7,7 +7,6 @@ extends Control
 ## (BadgeLayer). Layout in profile_menu.tscn.
 
 const SESSION_SETUP_SCENE := "res://scenes/ui/session_setup.tscn"
-const SETTINGS_SCENE := "res://scenes/ui/settings_menu.tscn"
 const CONTENT_SCENE := "res://scenes/ui/content_manager.tscn"
 ## Aufblenden der Kulisse (s).
 const VEIL_FADE := 0.6
@@ -58,7 +57,10 @@ func _ready() -> void:
 	(%SkillButton as Button).pressed.connect(_open_window.bind(ProfileBadge.SKILL_SCENE, %SkillButton))
 	(%SpellButton as Button).pressed.connect(_open_window.bind(ProfileBadge.SHOP_SCENE, %SpellButton))
 	(%StatsButton as Button).pressed.connect(_open_window.bind(ProfileBadge.STATS_SCENE, %StatsButton))
-	(%SettingsButton as Button).pressed.connect(_open_window.bind(SETTINGS_SCENE, %SettingsButton))
+	(%SettingsButton as Button).pressed.connect(SettingsOverlay.open)
+	Hints.attach(%SettingsButton, "Einstellungen", "", "F10")
+	SettingsOverlay.attach(self, _may_open_settings)
+	SettingsOverlay.progress_replaced.connect(_on_progress_replaced)
 	(%QuitButton as Button).pressed.connect(get_tree().quit)
 	Hints.attach(%QuitButton, "Beenden", "Schließt das Spiel.")
 	_badge.switch_pressed.connect(_back_to_intro)
@@ -169,6 +171,18 @@ func _play_as(id: String) -> void:
 ## Öffnet ein Fenster über dem Menü (über die Plakette); die Kulisse bleibt stehen.
 func _open_window(path: String, opener: Control) -> void:
 	_badge.open_window(path, opener)
+
+
+## Nicht während der Fahrt und nicht bei „Wer spielt?“: dort gibt es noch keinen Spieler.
+func _may_open_settings() -> bool:
+	return (_slide == null or not _slide.is_running()) and roundf(_page) != INTRO \
+			and not _library.is_busy() and not (%SaveNotice as Control).visible \
+			and not (%StatsNotice as Control).visible
+
+
+func _on_progress_replaced() -> void:
+	if is_equal_approx(_page, LIBRARY):
+		_library.enter()
 
 
 func _back_to_intro() -> void:

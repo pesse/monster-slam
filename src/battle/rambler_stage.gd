@@ -163,6 +163,8 @@ static var _rope_material: StandardMaterial3D
 func _ready() -> void:
 	_rng.randomize()
 	GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment)
+	EventBus.graphics_quality_changed.connect(func() -> void:
+			GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment))
 	_camera_home = _camera.position
 	for i in SEGMENTS:
 		var ring := SEGMENT_SCENE.instantiate() as Node3D

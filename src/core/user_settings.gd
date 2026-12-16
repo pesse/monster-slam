@@ -206,6 +206,7 @@ func graphics_quality(profile := "") -> GraphicsQuality.Level:
 func set_graphics_quality(value: GraphicsQuality.Level) -> void:
 	_set_profile_value("graphics_quality", "", int(value))
 	GraphicsQuality.apply_window(get_tree().root, value)
+	EventBus.graphics_quality_changed.emit()
 
 
 ## Menügröße eines Profils; gespeichert wird nur die Stufe (ADR 0017).

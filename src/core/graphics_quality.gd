@@ -6,6 +6,9 @@ extends RefCounted
 
 enum Level { FAST, MEDIUM, FINE }
 
+## Meta-Schlüssel am Environment: [Glow, Farbkorrektur] der Szene.
+const DESIGN := &"graphics_design"
+
 
 static func level() -> Level:
 	return UserSettings.graphics_quality()
@@ -68,12 +71,16 @@ static func apply_window(root: Viewport, at := level()) -> void:
 	root.msaa_3d = msaa(at)
 
 
-## Schaltet Glow und Farbkorrektur nach Stufe ab, auf einer Kopie des (geteilten)
-## Environments.
+## Schaltet Glow und Farbkorrektur nach Stufe, auf einer Kopie des (geteilten) Environments.
+## Wiederholbar: die Kopie merkt sich unter DESIGN, was die Szene vorsieht.
 static func apply_environment(world: WorldEnvironment, at := level()) -> void:
-	if world == null or world.environment == null or (glow(at) and grading(at)):
+	if world == null or world.environment == null:
 		return
-	var env := world.environment.duplicate() as Environment
-	env.glow_enabled = env.glow_enabled and glow(at)
-	env.adjustment_enabled = env.adjustment_enabled and grading(at)
-	world.environment = env
+	var env := world.environment
+	if not env.has_meta(DESIGN):
+		env = env.duplicate() as Environment
+		env.set_meta(DESIGN, [env.glow_enabled, env.adjustment_enabled])
+		world.environment = env
+	var design: Array = env.get_meta(DESIGN)
+	env.glow_enabled = design[0] and glow(at)
+	env.adjustment_enabled = design[1] and grading(at)

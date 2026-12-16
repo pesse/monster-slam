@@ -100,6 +100,8 @@ func _ready() -> void:
 	($WorldEnvironment as WorldEnvironment).environment = _env
 	# Auf „Schnell" ohne Farbkorrektur, wie im Kampf; apply_environment kopiert dann selbst.
 	GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment)
+	EventBus.graphics_quality_changed.connect(func() -> void:
+			GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment))
 	_env = ($WorldEnvironment as WorldEnvironment).environment
 	_outdoor = {"fog": _env.fog_density, "ambient": _env.ambient_light_color,
 			"sky": _env.ambient_light_sky_contribution,

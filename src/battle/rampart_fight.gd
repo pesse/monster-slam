@@ -103,6 +103,7 @@ var _battle_clock := BattleClock.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	SettingsOverlay.attach(self, func() -> bool: return not (_warming or _scene_zoom.is_running()), true)
 	_leave_button.pressed.connect(_ask_leave)
 	_leave_confirm.confirmed.connect(_leave)
 	_leave_confirm.cancelled.connect(_battle_clock.hold.bind(false))
@@ -416,7 +417,7 @@ func _hit(slot: int, xp: int, first: bool) -> void:
 		var rest := maxf(LAST_XP_TIME if xp > 0 else 0.0,
 				RampartStage.BLAST_SETTLE if _stage.explosive else 0.0)
 		if rest > 0.0:
-			await get_tree().create_timer(rest).timeout
+			await get_tree().create_timer(rest, false).timeout
 	_busy = false
 	if not is_inside_tree():
 		return

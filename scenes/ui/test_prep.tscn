@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="2_confirm"]
 [ext_resource type="Script" uid="uid://cyfdagiq8j4bp" path="res://src/ui/check_menu.gd" id="3_check"]
 [ext_resource type="Script" uid="uid://du7gmsxuvwekd" path="res://src/ui/check_tree_drop.gd" id="4_drop"]
+[ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
 
 [node name="TestPrep" type="Control" unique_id=1375963068]
 layout_mode = 3
@@ -53,6 +54,9 @@ size_flags_horizontal = 3
 theme_type_variation = &"Title"
 text = "Für eine Arbeit üben"
 text_overrun_behavior = 3
+
+[node name="SettingsLink" parent="Margin/Root/Header" unique_id=1172850789 instance=ExtResource("settings_link")]
+layout_mode = 2
 
 [node name="ListBar" type="HBoxContainer" parent="Margin/Root" unique_id=341820231]
 layout_mode = 2

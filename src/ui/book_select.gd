@@ -82,6 +82,11 @@ func return_from_book() -> void:
 	_start_dive(book, true)
 
 
+## Läuft gerade der Flug in ein Buch oder heraus?
+func is_busy() -> bool:
+	return not _run.is_empty()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not _run.is_empty() or _books == null:
 		return
