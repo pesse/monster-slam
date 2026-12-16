@@ -4,8 +4,9 @@ Revision 4 ersetzt die flache Atlas-Ableitung. Die 19 Laufzeitdateien übernehme
 
 HUD-Ergänzung: neun weitere Texturen, insgesamt 28 Laufzeitdateien; neue Einbau- und Prüfangaben stehen am Ende dieser README.
 
-Eingabefelder, Auswahlleisten und Kästchen nimmt das Theme aus `assets/ui/buttons/`; `field_*.webp`,
-`seg_*.webp` und `check_*.webp` sind nur noch Vorlage für `sources/`.
+Eingabefelder, Auswahlleisten und Kästchen nimmt das Theme aus `assets/ui/buttons/`. Von den 19
+Texturen dafür liegen nur die sieben, aus denen `build_hud.gd` das HUD ableitet, noch in `sources/`;
+die übrigen erzeugt `build_controls.gd` dort neu.
 
 | Datei | Leinwand | Slices L/T/R/B | Verwendung |
 | --- | --- | --- | --- |

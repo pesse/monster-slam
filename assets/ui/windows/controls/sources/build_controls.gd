@@ -26,10 +26,10 @@ func save_asset(name, im):
 	im.convert(Image.FORMAT_RGBA8)
 	var expected = Vector2i(32, 32) if name.begins_with("check_") else Vector2i(128 if name.begins_with("field_") else 96, 44)
 	assert(im.get_size() == expected, name + " dimensions")
-	assert(im.save_webp(asset_dir + name + ".webp", false, 1.0) == OK)
-	var encoded = FileAccess.get_file_as_bytes(asset_dir + name + ".webp")
+	assert(im.save_webp(asset_dir + "sources/" + name + ".webp", false, 1.0) == OK)
+	var encoded = FileAccess.get_file_as_bytes(asset_dir + "sources/" + name + ".webp")
 	assert(encoded.slice(12, 16).get_string_from_ascii() == "VP8L", name + " VP8L bitstream")
-	var decoded = Image.load_from_file(asset_dir + name + ".webp")
+	var decoded = Image.load_from_file(asset_dir + "sources/" + name + ".webp")
 	var native_format = decoded.get_format()
 	assert(native_format == Image.FORMAT_RGBA8, name + " native RGBA decode")
 	decoded.convert(Image.FORMAT_RGBA8)
@@ -44,7 +44,7 @@ func save_asset(name, im):
 		alpha_max = maxi(alpha_max, bytes[p])
 		if bytes[p] > 0 and bytes[p] < 255:
 			partial += 1
-	var meta = {"file": name + ".webp", "canvas": [im.get_width(), im.get_height()], "dimensions_passed": true, "format": "RGBA8", "decoded_native_format": native_format, "webp_chunk": "VP8L", "sha256": FileAccess.get_sha256(asset_dir + name + ".webp"), "webp_lossless_pixel_roundtrip": eq, "alpha_min": alpha_min, "alpha_max": alpha_max, "partial_alpha_pixels": partial}
+	var meta = {"file": name + ".webp", "canvas": [im.get_width(), im.get_height()], "dimensions_passed": true, "format": "RGBA8", "decoded_native_format": native_format, "webp_chunk": "VP8L", "sha256": FileAccess.get_sha256(asset_dir + "sources/" + name + ".webp"), "webp_lossless_pixel_roundtrip": eq, "alpha_min": alpha_min, "alpha_max": alpha_max, "partial_alpha_pixels": partial}
 	if name.begins_with("field_") or name.begins_with("seg_"):
 		meta["slices_LTRB"] = [16, 16, 16, 16]
 		var mismatch = 0

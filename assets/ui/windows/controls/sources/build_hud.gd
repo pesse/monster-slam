@@ -28,7 +28,7 @@ func canvas(w, h):
 	return im
 
 func input(name):
-	var path = asset_dir + name + ".webp"
+	var path = asset_dir + "sources/" + name + ".webp"
 	var im = Image.load_from_file(path)
 	require(not im.is_empty(), "Missing input " + name)
 	im.convert(Image.FORMAT_RGBA8)
