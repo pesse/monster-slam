@@ -70,6 +70,8 @@
 [ext_resource type="Texture2D" uid="uid://cduuweh2lcac2" path="res://assets/ui/windows/window_panel_compact.webp" id="window_tex"]
 [ext_resource type="Texture2D" uid="uid://djgdoxp4hpreu" path="res://assets/ui/main_menu/buttons/small/button_highlighted.webp" id="win_btn_gold_tex"]
 [ext_resource type="Texture2D" uid="uid://d3shf1enaqe34" path="res://assets/ui/main_menu/buttons/small/button_normal.webp" id="win_btn_tex"]
+[ext_resource type="FontFile" uid="uid://wf0r641xh5qe" path="res://assets/fonts/symbols/symbols_color.ttf" id="symbols_color"]
+[ext_resource type="FontFile" uid="uid://db7jswalvj7gk" path="res://assets/fonts/symbols/symbols_shape.ttf" id="symbols_shape"]
 
 [sub_resource type="StyleBoxFlat" id="achievement_card"]
 content_margin_left = 8.0
@@ -118,8 +120,20 @@ texture_margin_bottom = 32.0
 axis_stretch_horizontal = 2
 axis_stretch_vertical = 2
 
+[sub_resource type="FontVariation" id="text_font"]
+fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
+
 [sub_resource type="FontVariation" id="menu_font"]
+fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
 variation_embolden = 0.9
+
+[sub_resource type="FontVariation" id="fira_bold_font"]
+fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
+base_font = ExtResource("fira_bold")
+
+[sub_resource type="FontVariation" id="fira_semibold_font"]
+fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
+base_font = ExtResource("fira_semibold")
 
 [sub_resource type="StyleBoxFlat" id="bubble_boss"]
 content_margin_left = 24.0
@@ -1496,6 +1510,7 @@ texture_margin_bottom = 6.0
 modulate_color = Color(1, 0.78, 0.25, 1)
 
 [resource]
+default_font = SubResource("text_font")
 default_font_size = 18
 Accent/base_type = &"Label"
 Accent/colors/font_color = Color(1, 0.8, 0.35, 1)
@@ -1649,17 +1664,17 @@ FortressBar/styles/fill = SubResource("fortress_fill")
 FortressBook/base_type = &"Label"
 FortressBook/colors/font_color = Color(0.7, 0.8, 0.94, 1)
 FortressBook/font_sizes/font_size = 16
-FortressBook/fonts/font = ExtResource("fira_semibold")
+FortressBook/fonts/font = SubResource("fira_semibold_font")
 FortressCount/base_type = &"FortressLine"
 FortressCount/colors/font_color = Color(1, 0.8, 0.3, 1)
 FortressLevel/base_type = &"Label"
 FortressLevel/colors/font_color = Color(0.94, 0.96, 1, 1)
 FortressLevel/font_sizes/font_size = 20
-FortressLevel/fonts/font = ExtResource("fira_bold")
+FortressLevel/fonts/font = SubResource("fira_bold_font")
 FortressLine/base_type = &"Label"
 FortressLine/colors/font_color = Color(0.82, 0.87, 0.95, 1)
 FortressLine/font_sizes/font_size = 16
-FortressLine/fonts/font = ExtResource("fira_semibold")
+FortressLine/fonts/font = SubResource("fira_semibold_font")
 FortressName/base_type = &"PanelContainer"
 FortressName/styles/panel = SubResource("fortress_name")
 FortressProgress/base_type = &"PanelContainer"
@@ -1667,7 +1682,7 @@ FortressProgress/styles/panel = SubResource("fortress_progress")
 FortressTitle/base_type = &"Label"
 FortressTitle/colors/font_color = Color(0.94, 0.96, 1, 1)
 FortressTitle/font_sizes/font_size = 30
-FortressTitle/fonts/font = ExtResource("fira_bold")
+FortressTitle/fonts/font = SubResource("fira_bold_font")
 GameCard/base_type = &"PanelContainer"
 GameCard/styles/panel = SubResource("game_card")
 GameWindow/base_type = &"PanelContainer"
@@ -1759,7 +1774,7 @@ HudLegendRow/base_type = &"BoxContainer"
 HudLegendRow/constants/separation = 16
 HudLevel/base_type = &"HudText"
 HudLevel/font_sizes/font_size = 16
-HudLevel/fonts/font = ExtResource("fira_bold")
+HudLevel/fonts/font = SubResource("fira_bold_font")
 HudName/base_type = &"HudText"
 HudName/font_sizes/font_size = 16
 HudNamePlate/base_type = &"PanelContainer"
@@ -1794,10 +1809,10 @@ HudText/colors/font_color = Color(0.92, 0.94, 0.98, 1)
 HudText/colors/font_outline_color = Color(0.02, 0.03, 0.08, 0.9)
 HudText/constants/outline_size = 4
 HudText/font_sizes/font_size = 14
-HudText/fonts/font = ExtResource("fira_semibold")
+HudText/fonts/font = SubResource("fira_semibold_font")
 HudTitle/base_type = &"HudText"
 HudTitle/font_sizes/font_size = 18
-HudTitle/fonts/font = ExtResource("fira_bold")
+HudTitle/fonts/font = SubResource("fira_bold_font")
 HudWordPlate/base_type = &"PanelContainer"
 HudWordPlate/styles/panel = SubResource("hud_word_plate")
 HudWordPlateLarge/base_type = &"PanelContainer"

@@ -13,6 +13,8 @@ const ASPECT := 16.0 / 9.0
 ## Radien der Orte (px): Buchkarte, Gebietskarte.
 const NODE_RADIUS := 30.0
 const AREA_NODE_RADIUS := 11.0
+## Schriftgröße eines Bildzeichens (`picture`) je Radius; das Bild selbst ist 1,14-mal so groß.
+const PICTURE_SIZE := 1.6
 ## Wachsen eines Ortes unter dem Zeiger (s).
 const HOVER_TIME := 0.12
 ## Kleinster Trefferradius (px).
@@ -98,7 +100,7 @@ var cover := false
 
 var _texture: Texture2D
 ## Die Orte: { key, pos (Vector2 in 0..1 oder INF), glyph, caption, done, total, medal,
-## boss, disabled, bonus, resting }. `bonus`: je Bonus der Anteil 0..1, ein Stern unter dem
+## boss, disabled, bonus, resting, picture }. `picture`: das Zeichen ist ein Bild. `bonus`: je Bonus der Anteil 0..1, ein Stern unter dem
 ## Ort. `resting` > 0: ein begonnener Lauf, ein Lagerfeuer am Ring.
 var _nodes: Array = []
 ## Wegpunkte in 0..1; leer = die Orte der Reihe nach verbinden.
@@ -624,8 +626,10 @@ func _draw_node(i: int) -> void:
 
 	var font := get_theme_default_font()
 	var glyph_size := maxi(roundi(get_theme_font_size("font_size", "SectionTitle") * k), 11)
-	draw_string(font, at + Vector2(-r, glyph_size * 0.35), str(node.get("glyph", "")),
-			HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, glyph_size, Color(0.97, 0.97, 1.0, dim))
+	# Ein Bild füllt den Kreis, Ziffern und Buchstaben behalten die Größe der Überschrift.
+	var mark_size := roundi(r * PICTURE_SIZE) if bool(node.get("picture", false)) else glyph_size
+	draw_string(font, at + Vector2(-r, mark_size * 0.35), str(node.get("glyph", "")),
+			HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, mark_size, Color(0.97, 0.97, 1.0, dim))
 	var top := at.y - ring_r - ring * 0.5
 	if boss and medal > 0:
 		draw_string(font, at + Vector2(-r, -r - 4.0 * k), "👑",

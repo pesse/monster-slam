@@ -564,7 +564,7 @@ static func record_rows(records: Dictionary) -> Array:
 		rows.append({
 			"label": "Schonendster Lauf",
 			"value": "nie unter %d HP" % floor_hp,
-			"mark": "🛡️" if floor_hp >= SPOTLESS_FORTRESS_HP else "",
+			"mark": "🛡" if floor_hp >= SPOTLESS_FORTRESS_HP else "",
 			"hint": "tiefster HP-Stand deines saubersten Laufs; das Schild gibt es ab %d HP" % SPOTLESS_FORTRESS_HP,
 		})
 	return rows

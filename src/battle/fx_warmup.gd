@@ -12,7 +12,7 @@ const FRAMES := 4
 const MONSTER_SCENE := preload("res://scenes/entities/monster.tscn")
 
 ## Die Zeichen, die ein Schild oder aufsteigender Text zeigen kann.
-const GLYPHS := "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ abcdefghijklmnopqrstuvwxyzäöüß 0123456789 +-.,:;!?'’…()/✓"
+const GLYPHS := "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ abcdefghijklmnopqrstuvwxyzäöüß 0123456789 +-.,:;!?'’…()/✓🏰"
 
 ## Größe der Explosion: die größte im Kampf, damit ihr Licht jedes Material im Feld trifft.
 const EXPLOSION_SCALE := 3.0

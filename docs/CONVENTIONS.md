@@ -227,6 +227,9 @@ Einheit, einen Vertrag, eine Engine-Falle.
 - Ein Screen, der in der Bildmitte hängt, ändert seine Größe nicht, solange er sichtbar
   ist: sperren und umbeschriften statt ein-/ausblenden; Inhaltsentscheidungen vor dem
   Anzeigen.
+- **Symbole im Text** (⚔ ❤ ✓ ▸) sind eigene Grafiken in `assets/fonts/symbols/` (ADR 0037).
+  Ein neues Zeichen in `tools/fonts/build_symbols.py` eintragen und beide Schriften neu bauen;
+  `symbol_font_test` meldet fehlende. Eine neue Schrift im Theme braucht dieselben `fallbacks`.
 - Das Handbuch (`docs/handbuch/`) liegt auch in der EXE und öffnet über `Handbook.open`
   (ADR 0019). Ein „?“ (`HandbookLink`) zeigt auf eine Überschrift: umbenennen nur mit der
   Szene (`tests/handbook_test.gd`); ein neues Kapitel gehört in die Liste in `README.md`.

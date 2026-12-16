@@ -379,12 +379,14 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 				node["title"] = str(level["label"])
 			MapLevel.KIND_BOSS:
 				node["glyph"] = "💀"
+				node["picture"] = true
 				node["boss"] = true
 				node["wins"] = wins
 				node["medal"] = BossRecord.medal(wins)
 				node["disabled"] = not boss_ready
 			MapLevel.KIND_RAMPART:
 				node["glyph"] = "🏹"
+				node["picture"] = true
 				var own: Dictionary = terms.get(str(level["key"]), {})
 				node["done"] = int(own.get("done", 0))
 				node["total"] = int(own.get("total", 0))

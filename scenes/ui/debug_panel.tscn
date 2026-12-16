@@ -23,7 +23,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DebugButton"
 toggle_mode = true
-text = "🐞 Debug"
+text = "Debug"
 
 [node name="Body" type="VBoxContainer" parent="Root" unique_id=609864107]
 visible = false
