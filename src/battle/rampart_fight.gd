@@ -332,6 +332,7 @@ func choose(index: int) -> void:
 		await _hit(slot, xp)
 	else:
 		(entry["locked"] as Array).append(index)
+		Sfx.play(&"wrong_answer")
 		await _miss(slot)
 
 
@@ -368,6 +369,8 @@ func _hit(slot: int, xp: int) -> void:
 	_select(-1)
 	_flash_once(HIT_FLASH)
 	await _stage.shoot(slot)
+	if is_inside_tree():
+		Sfx.play(&"monster_kill")
 	if xp > 0 and is_inside_tree():
 		_stage.show_xp(slot, xp)
 		if _slots.is_empty():
@@ -387,6 +390,7 @@ func _miss(slot: int) -> void:
 	await _stage.fire_back(slot)
 	if not is_inside_tree():
 		return
+	Sfx.play(&"fortress_hit")
 	_sync_hud()
 	_flash_once(MISS_FLASH)
 	_busy = false
@@ -416,6 +420,7 @@ func _end_wave() -> void:
 	var last := wave >= MAX_WAVES or _remaining() == 0
 	_over = last
 	_commit("run_end" if last else "wave_end")
+	Sfx.play(&"wave_cleared")
 	_end_title.text = DONE_TITLE if _remaining() == 0 else WAVE_TITLE
 	_end_summary.text = "%d von %d beim ersten Versuch richtig · %d Punkte" % [
 			_wave_correct, _wave_correct + _wave_missed, _wave_score]
@@ -450,6 +455,7 @@ func _on_chest_opened(gold: int) -> void:
 func _lose() -> void:
 	_over = true
 	_commit("run_end")
+	Sfx.play(&"fortress_destroyed")
 	_end_title.text = LOST_TITLE
 	_end_summary.text = "Welle %d · %d Begriffe noch offen" % [wave, _remaining() + _slots.size()]
 	_show_experience()

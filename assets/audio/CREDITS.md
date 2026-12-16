@@ -39,6 +39,8 @@ denselben Commit.
 | `sfx/badge_better.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-10-12 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `sfx/badge_last_second.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-10-13 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `sfx/badge_elephant.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-11-08 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/bow_shot.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-16 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/crossbow_shot.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-16 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `music/standard/kingdom_at_dawn_1.ogg` | Suno, „Kingdom at Dawn“, generiert 2026-11-12, Id `b15d4856-fd58-4a79-8f0e-be8228734cd1` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
 | `music/standard/kingdom_at_dawn_2.ogg` | Suno, „Kingdom at Dawn“, generiert 2026-11-12, Id `9f47e165-7e51-4020-b755-2d7f5893791a` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
 | `music/standard/twilight_kingdom_1.ogg` | Suno, „twilight kingdom“, generiert 2026-11-12, Id `93f27ec8-980f-473f-b676-6a592d1fff2a` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
@@ -107,6 +109,14 @@ Gehör gewählt). Bearbeitung: MP3 als 16-Bit-WAV, Pegel auf −16 dBFS im laute
 - `sfx/badge_better.wav`: „Two or three gentle friendly rising marimba notes, soft and warm, encouraging, casual fantasy game reward sound", 0,8 s, Variante 3; vorher „Correct Answer / That's Right!" von Beetlemuse (https://freesound.org/people/Beetlemuse/sounds/528957/).
 - `sfx/badge_last_second.wav`: „Close call sting: three quick tense clock ticks accelerating, then a bright relieved bell chime with a small sparkle, just made it in the last second, fantasy game reward sound", 0,9 s, Variante 3.
 - `sfx/badge_elephant.wav`: „Short cute cartoon baby elephant trumpet toot, playful and friendly, followed by a warm soft bell chime with a gentle sparkle, remembering something, casual fantasy game reward sound", 0,9 s, Variante 3.
+
+`sfx/bow_shot.wav` (Bogen) und `sfx/crossbow_shot.wav` (Armbrust der Skelette), 2026-12-16, je 4
+Varianten zu 0,5 s, `prompt_influence` 0,5, gewählt nach `sound-eval`-Rang und vom Nutzer bestätigt.
+Bearbeitung: MP3 als 16-Bit-WAV, Stille vorn entfernt, True Peak −1 dBTP, letzte 10 ms
+ausgeblendet; sonst unverändert.
+
+- `sfx/bow_shot.wav`: „A wooden bow releasing an arrow: one instant snappy string twang and a short light airy arrow whoosh flying away, dry, close, no impact, playful fantasy game sound effect", Variante 2.
+- `sfx/crossbow_shot.wav`: „A small wooden crossbow firing: one instant chunky mechanical wooden clack with a low thick string thump and a very short bolt whoosh, dry, no impact, cartoon fantasy game sound effect", Variante 3.
 
 Die Stücke unter `music/standard/` und `music/latein/` sind Suno-MP3s (Id aus dem
 Kommentar-Tag der Datei), ohne Metadaten als OGG Vorbis (Qualität 4) neu kodiert und linear

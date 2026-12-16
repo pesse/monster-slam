@@ -15,6 +15,9 @@ const SOUNDS := {
 	&"slow_mo_out": {"file": "slow_mo_out.wav", "db": -2.0},
 	&"monster_kill": {"file": "monster_kill.wav", "db": -8.0},
 	&"wrong_answer": {"file": "wrong_answer.wav", "db": -3.5},
+	# Schüsse: unter dem Treffer, der auf sie folgt.
+	&"bow_shot": {"file": "bow_shot.wav", "db": -2.0},
+	&"crossbow_shot": {"file": "crossbow_shot.wav", "db": -3.0},
 	# Einmalige Ereignisse, dürfen tragen.
 	&"fortress_hit": {"file": "fortress_hit.mp3", "db": 2.5},
 	&"wave_cleared": {"file": "wave_cleared.wav", "db": 3.5},
@@ -48,6 +51,8 @@ const SOUNDS := {
 	&"spell_bones_pile": {"file": "spell_bones_pile.wav", "db": -4.0},
 	# Dieselbe Datei je Monster, das in einen Haufen läuft, daher leiser.
 	&"spell_bones_hit": {"file": "spell_bones_pile.wav", "db": -9.0},
+	# Dieselbe Datei, wenn im Wehrgang ein Skelett fällt; knapp 10 dB unter `monster_kill`.
+	&"skeleton_fall": {"file": "spell_bones_pile.wav", "db": 5.0},
 	&"spell_slow": {"file": "spell_slow.wav", "db": -2.5},
 	# Dieselbe Datei je neu erscheinendem Monster, daher deutlich leiser.
 	&"spell_slow_spawn": {"file": "spell_slow.wav", "db": -9.0},

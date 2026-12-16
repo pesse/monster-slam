@@ -430,6 +430,7 @@ func shoot(slot: int) -> void:
 	_on_slot.erase(slot)
 	var anim: AnimationPlayer = entry["anim"]
 	_play(anim, DEATH, &"")
+	Sfx.play(&"skeleton_fall")
 	var root: Node3D = entry["root"]
 	var tw := create_tween()
 	tw.tween_interval(1.2)
@@ -470,6 +471,7 @@ func fire_back(slot: int) -> void:
 	await get_tree().create_timer(RELEASE_TIME).timeout
 	if not is_inside_tree():
 		return
+	Sfx.play(&"crossbow_shot")
 	await _fly(muzzle(slot), _camera_home + _camera.basis * BOLT_TARGET, BOLT_TIME, false)
 	_shake_left = SHAKE_TIME
 	impact.emit()

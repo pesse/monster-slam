@@ -155,6 +155,7 @@ func pull() -> void:
 ## Die Sehne schnellt vor, der aufgelegte Pfeil geht ab: gibt zurück, wo er lag (Weltlage),
 ## damit der fliegende Pfeil genau dort beginnt. Kurz danach liegt ein neuer auf.
 func release() -> Transform3D:
+	Sfx.play(&"bow_shot")
 	var from := _nocked.global_transform
 	_nocked.visible = false
 	_goal = 0.0
