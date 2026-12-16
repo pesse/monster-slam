@@ -1484,7 +1484,9 @@ Kachel, die `FrameStyle` ungestreckt zeichnet (`surface`), darüber liegt ein Ri
 Atlas (`cracks`, `CrackSet`). Ausschnitt, Motiv, Stelle, Größe und Spiegelung hängen am Platz
 des Knopfs im Baum, nicht am Zustand; Nachbarn sehen verschieden aus. Auf Karten mit
 Antworttext sind die Risse schwächer (`crack_strength`). Eingabefelder (`LineEdit`,
-`TextEdit`) haben denselben Rahmen über einer glatten dunklen Fläche (`fill`). Werkbank: `scenes/dev/button_lab.tscn -- --shoot [--size=WxH]`, Wächter
+`TextEdit`) haben denselben Rahmen über einer glatten dunklen Fläche (`fill`). Die Glieder einer
+Auswahlleiste (`SegmentFirst/Mid/Last`) lassen ihn zum Nachbarn offen (`open_left`, `open_right`).
+Die Kästchen (`check_*.webp`) baut derselbe Generator. Werkbank: `scenes/dev/button_lab.tscn -- --shoot [--size=WxH]`, Wächter
 `tests/frame_button_test.gd`.
 
 - **Abstände nur in den Stufen 0 / 4 / 8 / 16 / 24.** Der Karten-Innenabstand kommt aus

@@ -62,6 +62,27 @@ const CRACK_TONES := {
 ## Abweichung vom Grau, die noch als Hintergrund gilt.
 const CRACK_NOISE := 0.03
 const CRACK_GAP := 4
+## Kästchen: Außenkante auf einer Leinwand von CHECK_SIZE, danach auf CHECK_SCALE verkleinert.
+const CHECK_SIZE := 128
+const CHECK_SCALE := 0.25
+## Wie SHADE_DEPTH, für die kleine Fläche der Kästchen.
+const CHECK_SHADE := 14.0
+const CHECK_OUTER := {"left": 7.0, "top": 7.0, "bottom": 120.0, "tl": 40.0, "bl": 87.0}
+## Je Kästchen Rahmen, Flächenfarbe, Zeichen (Linienzug) und ob es gesperrt ist.
+const CHECK_MARK: Array[Vector2] = [Vector2(40, 65), Vector2(57, 83), Vector2(89, 45)]
+const CHECK_DASH: Array[Vector2] = [Vector2(43, 64), Vector2(85, 64)]
+const CHECK_DARK := Color(0.024, 0.078, 0.149)
+const CHECK_WARM := Color(0.2, 0.115, 0.04)
+const CHECKS := {
+	"check_off": ["frame_steel", CHECK_DARK, [], false],
+	"check_on": ["frame_gold", CHECK_WARM, CHECK_MARK, false],
+	"check_mixed": ["frame_gold", CHECK_WARM, CHECK_DASH, false],
+	"check_off_disabled": ["frame_steel", CHECK_DARK, [], true],
+	"check_on_disabled": ["frame_gold", CHECK_WARM, CHECK_MARK, true],
+}
+const MARK_WIDTH := 6.5
+const MARK_OUTLINE := 4.0
+const MARK_TONES: Array[Color] = [Color(1.0, 0.9, 0.5), Color(0.98, 0.66, 0.16)]
 const WEBP_QUALITY := 0.92
 ## Fokus: ein Streif außen um den Rahmen (Abstand von, bis) mit weichem Rand.
 const FOCUS_BAND := Vector2(0.0, 6.0)
@@ -84,19 +105,60 @@ func _initialize() -> void:
 		src.convert(Image.FORMAT_RGBA8)
 		failed = not _save(_frame(src, GLOW[frame_name]), frame_name) or failed
 	failed = not _save(_focus(), "frame_focus") or failed
+	failed = not _save_checks() or failed
 	failed = not _save_surfaces() or failed
 	failed = not _save_cracks() or failed
 	quit(1 if failed else 0)
 
 
-func _save(img: Image, frame_name: String) -> bool:
-	img.resize(roundi(img.get_width() * SCALE), roundi(img.get_height() * SCALE),
+func _save(img: Image, frame_name: String, by := SCALE) -> bool:
+	img.resize(roundi(img.get_width() * by), roundi(img.get_height() * by),
 			Image.INTERPOLATE_LANCZOS)
 	var path := OUT_DIR.path_join(frame_name + ".webp")
 	var err := img.save_webp(ProjectSettings.globalize_path(path), false)
 	print("button_frames: %s (%d×%d) %s" % [path, img.get_width(), img.get_height(),
 			error_string(err)])
 	return err == OK
+
+
+func _save_checks() -> bool:
+	var ok := true
+	for check_name: String in CHECKS:
+		var spec: Array = CHECKS[check_name]
+		var src := Image.load_from_file(ProjectSettings.globalize_path(SOURCES[spec[0]]))
+		if src == null or src.is_empty():
+			return false
+		src.decompress()
+		src.convert(Image.FORMAT_RGBA8)
+		ok = _save(_check(src, GLOW[spec[0]], spec[1], spec[2], spec[3]), check_name, CHECK_SCALE) and ok
+	return ok
+
+
+func _check(src: Image, glow: Color, fill: Color, mark: Array, disabled: bool) -> Image:
+	var out := Image.create_empty(CHECK_SIZE, CHECK_SIZE, false, Image.FORMAT_RGBA8)
+	for y in CHECK_SIZE:
+		for x in CHECK_SIZE:
+			var at := Vector2(x, y)
+			var p := Vector2(minf(x, CHECK_SIZE - 1 - x), y)
+			var depth := _depth(p, CHECK_OUTER) - RIM
+			var color := _sample(src, _unwarp(at, CHECK_OUTER, CHECK_SIZE - 1.0))
+			if depth > FILL_BLEND.x:
+				var shine := glow.a * (1.0 - smoothstep(FILL_BLEND.x, CHECK_SHADE, depth))
+				color = color.lerp(fill.lerp(Color(glow, 1.0), shine),
+						smoothstep(FILL_BLEND.x, FILL_BLEND.y, depth))
+			var near := INF
+			for i in mark.size() - 1:
+				near = minf(near, at.distance_to(Geometry2D.get_closest_point_to_segment(at,
+						mark[i], mark[i + 1])))
+			color = color.lerp(Color(0.08, 0.04, 0.01), 1.0 - smoothstep(MARK_WIDTH,
+					MARK_WIDTH + MARK_OUTLINE, near))
+			color = color.lerp(MARK_TONES[0].lerp(MARK_TONES[1], y / float(CHECK_SIZE)),
+					1.0 - smoothstep(MARK_WIDTH - 1.0, MARK_WIDTH + 1.0, near))
+			if disabled:
+				var grey := color.get_luminance()
+				color = Color(color.lerp(Color(grey, grey, grey), 0.6) * 0.6, color.a)
+			out.set_pixel(x, y, color)
+	return out
 
 
 func _save_surfaces() -> bool:
@@ -202,31 +264,33 @@ func _frame(src: Image, glow: Color) -> Image:
 
 
 ## Der Punkt im Quellbild zu einem Punkt des Rahmens mit überall gleicher Dicke `RIM`.
-## Jede der acht Kanten wird quer gestaucht, die Fugen laufen von Ecke zu Ecke.
-func _unwarp(at: Vector2) -> Vector2:
-	var mirrored := at.x > MIRROR_X * 0.5
-	var p := Vector2(MIRROR_X - at.x if mirrored else at.x, at.y)
-	var depth := _depth(p, OUTER)
-	var want := _seams(OUTER, depth)
+## Jede der acht Kanten wird quer gestaucht, die Fugen laufen von Ecke zu Ecke. `target` ist
+## die Außenkante im Ergebnis, `mirror` die Summe zweier gespiegelter x-Werte.
+func _unwarp(at: Vector2, target: Dictionary = OUTER, mirror := MIRROR_X) -> Vector2:
+	var mirrored := at.x > mirror * 0.5
+	var p := Vector2(mirror - at.x if mirrored else at.x, at.y)
+	var depth := _depth(p, target)
+	var want := _seams(target, depth)
 	var have: Array[Vector2] = []
 	var outer := _seams(OUTER, 0.0)
+	var edge := _seams(target, 0.0)
 	var inner := _seams(INNER, 0.0)
-	var rim := _seams(OUTER, RIM)
+	var rim := _seams(target, RIM)
 	for i in 4:
 		if depth <= 0.0:
-			have.append(want[i])
+			have.append(outer[i] + want[i] - edge[i])
 		elif depth < RIM:
 			have.append(outer[i].lerp(inner[i], depth / RIM))
 		else:
 			have.append(inner[i] + want[i] - rim[i])
 	# Fugen: 0 links/Schräge oben, 1 Schräge/oben, 2 links/Schräge unten, 3 Schräge/unten.
-	var low := p.y > (OUTER["top"] + OUTER["bottom"]) * 0.5
+	var low: bool = p.y > (target["top"] + target["bottom"]) * 0.5
 	var side := 2 if low else 0
 	var flat := side + 1
 	var found: Vector2
-	if is_equal_approx(p.x - OUTER["left"], depth):
+	if is_equal_approx(p.x - target["left"], depth):
 		found = p + have[side] - want[side]
-	elif is_equal_approx(OUTER["bottom"] - p.y if low else p.y - OUTER["top"], depth):
+	elif is_equal_approx(target["bottom"] - p.y if low else p.y - target["top"], depth):
 		found = p + have[flat] - want[flat]
 	else:
 		var along := want[flat] - want[side]

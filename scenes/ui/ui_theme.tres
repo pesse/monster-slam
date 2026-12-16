@@ -2,11 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://cofvritk08avq" path="res://assets/ui/windows/controls/bar_fill.webp" id="bar_fill_tex"]
 [ext_resource type="Texture2D" uid="uid://dccotip3weatv" path="res://assets/ui/windows/controls/bar_track.webp" id="bar_track_tex"]
-[ext_resource type="Texture2D" uid="uid://dembx1prxxvvc" path="res://assets/ui/checks/mixed.svg" id="check_mixed_tex"]
-[ext_resource type="Texture2D" uid="uid://chlsqe70sgoq7" path="res://assets/ui/windows/controls/check_off_disabled.webp" id="check_off_disabled_tex"]
-[ext_resource type="Texture2D" uid="uid://csr3vadb60bao" path="res://assets/ui/windows/controls/check_off.webp" id="check_off_tex"]
-[ext_resource type="Texture2D" uid="uid://45d2x7vgtvf1" path="res://assets/ui/windows/controls/check_on_disabled.webp" id="check_on_disabled_tex"]
-[ext_resource type="Texture2D" uid="uid://dxhvqc1c0bsej" path="res://assets/ui/windows/controls/check_on.webp" id="check_on_tex"]
+[ext_resource type="Texture2D" uid="uid://ctq26xdpxsfds" path="res://assets/ui/buttons/check_mixed.webp" id="check_mixed_tex"]
+[ext_resource type="Texture2D" uid="uid://r6cef1r5tcrq" path="res://assets/ui/buttons/check_off_disabled.webp" id="check_off_disabled_tex"]
+[ext_resource type="Texture2D" uid="uid://wu2nbdmrals0" path="res://assets/ui/buttons/check_off.webp" id="check_off_tex"]
+[ext_resource type="Texture2D" uid="uid://c0o8iyeodgjqk" path="res://assets/ui/buttons/check_on_disabled.webp" id="check_on_disabled_tex"]
+[ext_resource type="Texture2D" uid="uid://igama6adhrmd" path="res://assets/ui/buttons/check_on.webp" id="check_on_tex"]
 [ext_resource type="Resource" path="res://assets/ui/buttons/cracks_gold.tres" id="cracks_gold"]
 [ext_resource type="Resource" path="res://assets/ui/buttons/cracks_steel.tres" id="cracks_steel"]
 [ext_resource type="FontFile" uid="uid://80iavrpdub4p" path="res://assets/fonts/fira_sans/FiraSans-Bold.ttf" id="fira_bold"]
@@ -39,18 +39,6 @@
 [ext_resource type="Texture2D" uid="uid://33rr6f68pskt" path="res://assets/ui/windows/controls/scroll_grabber_pressed.webp" id="scroll_grab_pressed_tex"]
 [ext_resource type="Texture2D" uid="uid://dweff00x8w8mg" path="res://assets/ui/windows/controls/scroll_grabber.webp" id="scroll_grab_tex"]
 [ext_resource type="Texture2D" uid="uid://crts23k7ojc5h" path="res://assets/ui/windows/controls/scroll_track.webp" id="scroll_track_tex"]
-[ext_resource type="Texture2D" uid="uid://dnpbb3ipgo21y" path="res://assets/ui/windows/controls/seg_first_disabled.webp" id="seg_first_disabled_tex"]
-[ext_resource type="Texture2D" uid="uid://dk58f62bf08k8" path="res://assets/ui/windows/controls/seg_first_hover.webp" id="seg_first_hover_tex"]
-[ext_resource type="Texture2D" uid="uid://xkkngri7u3vm" path="res://assets/ui/windows/controls/seg_first_normal.webp" id="seg_first_normal_tex"]
-[ext_resource type="Texture2D" uid="uid://bctm6frcnj3t" path="res://assets/ui/windows/controls/seg_first_selected.webp" id="seg_first_selected_tex"]
-[ext_resource type="Texture2D" uid="uid://dbhvliiu560f2" path="res://assets/ui/windows/controls/seg_last_disabled.webp" id="seg_last_disabled_tex"]
-[ext_resource type="Texture2D" uid="uid://ctg0fs0sok500" path="res://assets/ui/windows/controls/seg_last_hover.webp" id="seg_last_hover_tex"]
-[ext_resource type="Texture2D" uid="uid://cvvcrukgamspo" path="res://assets/ui/windows/controls/seg_last_normal.webp" id="seg_last_normal_tex"]
-[ext_resource type="Texture2D" uid="uid://dpwiri2v3p255" path="res://assets/ui/windows/controls/seg_last_selected.webp" id="seg_last_selected_tex"]
-[ext_resource type="Texture2D" uid="uid://7rxnas8htr1s" path="res://assets/ui/windows/controls/seg_mid_disabled.webp" id="seg_mid_disabled_tex"]
-[ext_resource type="Texture2D" uid="uid://t8lgfo5whdvj" path="res://assets/ui/windows/controls/seg_mid_hover.webp" id="seg_mid_hover_tex"]
-[ext_resource type="Texture2D" uid="uid://se3he0jbdfst" path="res://assets/ui/windows/controls/seg_mid_normal.webp" id="seg_mid_normal_tex"]
-[ext_resource type="Texture2D" uid="uid://df7swsqjhq88e" path="res://assets/ui/windows/controls/seg_mid_selected.webp" id="seg_mid_selected_tex"]
 [ext_resource type="Texture2D" uid="uid://cep54v1ntb3oo" path="res://assets/ui/frames/silver_gold/frame@2x.webp" id="silver_gold_frame_tex"]
 [ext_resource type="Texture2D" uid="uid://cpt7bwwtnclvk" path="res://assets/ui/windows/controls/slider_knob_hover.svg" id="slider_grab_hover_tex"]
 [ext_resource type="Texture2D" uid="uid://dc4w25vi8sshb" path="res://assets/ui/windows/controls/slider_knob.svg" id="slider_grab_tex"]
@@ -1216,139 +1204,245 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxTexture" id="seg_first_disabled"]
+[sub_resource type="StyleBox" id="seg_first_disabled"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_first_disabled_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.55, 0.55, 0.6, 0.85)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_right = true
 
 [sub_resource type="StyleBoxEmpty" id="seg_focus"]
 
-[sub_resource type="StyleBoxTexture" id="seg_first_hover"]
+[sub_resource type="StyleBox" id="seg_first_hover"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_first_hover_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(1.25, 1.25, 1.3, 1)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_right = true
 
-[sub_resource type="StyleBoxTexture" id="seg_first_selected"]
+[sub_resource type="StyleBox" id="seg_first_selected"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_first_selected_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_right = true
 
-[sub_resource type="StyleBoxTexture" id="seg_first_normal"]
+[sub_resource type="StyleBox" id="seg_first_normal"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_first_normal_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_right = true
 
-[sub_resource type="StyleBoxTexture" id="seg_last_disabled"]
+[sub_resource type="StyleBox" id="seg_last_disabled"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_last_disabled_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.55, 0.55, 0.6, 0.85)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_left = true
 
-[sub_resource type="StyleBoxTexture" id="seg_last_hover"]
+[sub_resource type="StyleBox" id="seg_last_hover"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_last_hover_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(1.25, 1.25, 1.3, 1)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_left = true
 
-[sub_resource type="StyleBoxTexture" id="seg_last_selected"]
+[sub_resource type="StyleBox" id="seg_last_selected"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_last_selected_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_left = true
 
-[sub_resource type="StyleBoxTexture" id="seg_last_normal"]
+[sub_resource type="StyleBox" id="seg_last_normal"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_last_normal_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_left = true
 
-[sub_resource type="StyleBoxTexture" id="seg_mid_disabled"]
+[sub_resource type="StyleBox" id="seg_mid_disabled"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_mid_disabled_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.55, 0.55, 0.6, 0.85)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_left = true
+open_right = true
 
-[sub_resource type="StyleBoxTexture" id="seg_mid_hover"]
+[sub_resource type="StyleBox" id="seg_mid_hover"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_mid_hover_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(1.25, 1.25, 1.3, 1)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_left = true
+open_right = true
 
-[sub_resource type="StyleBoxTexture" id="seg_mid_selected"]
+[sub_resource type="StyleBox" id="seg_mid_selected"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_mid_selected_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_left = true
+open_right = true
 
-[sub_resource type="StyleBoxTexture" id="seg_mid_normal"]
+[sub_resource type="StyleBox" id="seg_mid_normal"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 16.0
 content_margin_top = 4.0
 content_margin_right = 16.0
 content_margin_bottom = 4.0
-texture = ExtResource("seg_mid_normal_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+open_left = true
+open_right = true
 
 [sub_resource type="StyleBox" id="spell_slot"]
 resource_local_to_scene = false

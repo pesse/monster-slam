@@ -1,4 +1,4 @@
-# Rahmen für Knöpfe und Eingabefelder
+# Rahmen für Knöpfe, Eingabefelder, Auswahlleisten und Kästchen
 
 9-Slice-Rahmen aller gerahmten Knöpfe (`FrameButton`, `FrameButtonGold` im Theme); Rahmen je 112 × 101 px.
 
@@ -7,6 +7,7 @@
 | `frame_steel.webp` | normal, gesperrt, Eingabefeld |
 | `frame_gold.webp` | hover, gedrückt, Gold-Variante, Eingabefeld mit Fokus |
 | `frame_focus.webp` | Fokusring, liegt über dem Rahmen |
+| `check_*.webp` | 32 × 32, Symbole für CheckBox, PopupMenu und Tree: aus, an, teilweise; aus und an auch gesperrt |
 | `surface_steel.webp`, `surface_gold.webp` | 1024 × 1024, nahtlose Steinfläche unter dem Rahmen, nie gestreckt |
 | `cracks_steel.webp`, `cracks_gold.webp` | Atlas der zehn Rissmotive mit Alpha |
 | `cracks_steel.tres`, `cracks_gold.tres` | `CrackSet`: Lage und Art der Motive im Atlas |

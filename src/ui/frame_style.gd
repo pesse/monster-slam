@@ -76,6 +76,26 @@ extends StyleBox
 		crop_middle = value
 		emit_changed()
 
+## Offene Seiten für Glieder einer Leiste: keine Ecken, stattdessen eine Fuge zum Nachbarn.
+@export var open_left := false:
+	set(value):
+		open_left = value
+		emit_changed()
+@export var open_right := false:
+	set(value):
+		open_right = value
+		emit_changed()
+## Die Fuge ist der senkrechte Rand ohne seine äußeren `seam_from` Texturpixel; oben und unten
+## beginnt sie `seam_inset` Texturpixel vom Rand.
+@export var seam_from := 9.0:
+	set(value):
+		seam_from = value
+		emit_changed()
+@export var seam_inset := 14.5:
+	set(value):
+		seam_inset = value
+		emit_changed()
+
 ## Jeder wievielte Platz ohne Riss bleibt.
 const CRACK_PAUSE := 6
 ## Schmalere Flächen (Texturpixel) bekommen keinen Riss.
@@ -100,14 +120,15 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 	var tex := texture.get_size()
 	# Schmaler als beide Ecken: die Ecken schrumpfen weiter, statt zu überlappen.
 	var s := scale
-	if slice_left + slice_right > 0.0:
-		s = minf(s, rect.size.x / (slice_left + slice_right))
+	var left := 0.0 if open_left else slice_left
+	var right := 0.0 if open_right else slice_right
+	if left + right > 0.0:
+		s = minf(s, rect.size.x / (left + right))
 	if slice_top + slice_bottom > 0.0:
 		s = minf(s, rect.size.y / (slice_top + slice_bottom))
-	var src_x := [0.0, slice_left, tex.x - slice_right, tex.x]
+	var src_x := [slice_left - left, slice_left, tex.x - slice_right, tex.x - slice_right + right]
 	var src_y := [0.0, slice_top, tex.y - slice_bottom, tex.y]
-	var dst_x := [rect.position.x, rect.position.x + slice_left * s,
-			rect.end.x - slice_right * s, rect.end.x]
+	var dst_x := [rect.position.x, rect.position.x + left * s, rect.end.x - right * s, rect.end.x]
 	var dst_y := [rect.position.y, rect.position.y + slice_top * s,
 			rect.end.y - slice_bottom * s, rect.end.y]
 	# Das Mittelstück je Achse: ganz (gestreckt oder gestaucht) oder ausgeschnitten.
@@ -121,8 +142,9 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 		else:
 			RenderingServer.canvas_item_add_rect(to_canvas_item, inside, fill)
 	if surface != null:
-		var area := rect.grow_individual(-surface_inset.x * s, -surface_inset.y * s,
-				-surface_inset.x * s, -surface_inset.y * s)
+		var area := rect.grow_individual(0.0 if open_left else -surface_inset.x * s,
+				-surface_inset.y * s, 0.0 if open_right else -surface_inset.x * s,
+				-surface_inset.y * s)
 		var slot := slot_for(get_current_item_drawn())
 		_draw_surface(to_canvas_item, area, slot)
 		_draw_crack(to_canvas_item, area, slot)
@@ -137,6 +159,17 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 				continue
 			RenderingServer.canvas_item_add_texture_rect_region(
 					to_canvas_item, dst, rid, src, modulate)
+	var seam := Rect2(0.0, slice_top, slice_left - seam_from, tex.y - slice_top - slice_bottom)
+	var place := Rect2(rect.position.x, rect.position.y + seam_inset * s,
+			minf(seam.size.x * s, rect.size.x), rect.size.y - 2.0 * seam_inset * s)
+	seam.size.x = place.size.x / s
+	if open_left:
+		seam.position.x = seam_from
+		RenderingServer.canvas_item_add_texture_rect_region(to_canvas_item, place, rid, seam, modulate)
+	if open_right:
+		seam.position.x = tex.x - seam_from - seam.size.x
+		place.position.x = rect.end.x - place.size.x
+		RenderingServer.canvas_item_add_texture_rect_region(to_canvas_item, place, rid, seam, modulate)
 
 
 func _draw_surface(to_canvas_item: RID, area: Rect2, slot: int) -> void:
@@ -207,14 +240,26 @@ func _cut(area: Rect2) -> float:
 	return minf(surface_chamfer * scale, minf(area.size.x, area.size.y) * 0.5)
 
 
-## `area` mit schräg abgeschnittenen Ecken.
+## `area` mit schräg abgeschnittenen Ecken an den geschlossenen Seiten.
 func _outline(area: Rect2) -> PackedVector2Array:
 	var cut := _cut(area)
 	var a := area.position
 	var b := area.end
-	return PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y),
-		Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y),
-		Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])
+	var points := PackedVector2Array()
+	if open_left:
+		points.append(a)
+	else:
+		points.append_array([Vector2(a.x, a.y + cut), Vector2(a.x + cut, a.y)])
+	if open_right:
+		points.append_array([Vector2(b.x, a.y), b])
+	else:
+		points.append_array([Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut),
+			Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y)])
+	if open_left:
+		points.append(Vector2(a.x, b.y))
+	else:
+		points.append_array([Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut)])
+	return points
 
 
 ## Der Riss eines Platzes auf einer Fläche von `size` Texturpixeln: `motif` (Index in

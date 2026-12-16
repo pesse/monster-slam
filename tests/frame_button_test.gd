@@ -51,6 +51,25 @@ func test_fields_share_the_button_frame() -> void:
 			assert_bool(style.fill.a > 0.0).override_failure_message(where).is_equal(state != "focus")
 
 
+## Glieder einer Leiste: derselbe Rahmen, offen genau zu den Nachbarn.
+func test_segments_share_the_button_frame() -> void:
+	var button := _style("FrameButton", "normal")
+	var open := {"SegmentFirst": [false, true], "SegmentMid": [true, true],
+		"SegmentLast": [true, false]}
+	for variation: String in open:
+		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			var style := _style(variation, state)
+			var where := "%s/%s" % [variation, state]
+			assert_object(style).override_failure_message(where + " ist kein FrameStyle").is_not_null()
+			if style == null:
+				continue
+			assert_array([style.scale, style.slice_left, style.slice_top, style.slice_right,
+					style.slice_bottom]).override_failure_message(where).is_equal([button.scale,
+					button.slice_left, button.slice_top, button.slice_right, button.slice_bottom])
+			assert_array([style.open_left, style.open_right]).override_failure_message(where) \
+					.is_equal(open[variation])
+
+
 ## Ab 44 px Höhe und Breite schrumpfen die Ecken nicht, der Rahmen bleibt also gleich dick.
 func test_corners_fit_into_the_smallest_button() -> void:
 	var style := _style("FrameButton", "normal")
