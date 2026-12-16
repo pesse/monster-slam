@@ -38,6 +38,10 @@ Vollbild zu groß. Die 3D-Welt rendert ohnehin in Fensterauflösung und darf wac
    abhängen. Ebenso das Vollbild aus den Einstellungen: beim Start greift es nur in der EXE,
    umschalten (Checkbox, F11, Alt+Enter) geht überall.
 
+7. **Ecken der 2D-Zeichnung rasten auf Bildschirmpixel ein** (`snap_2d_vertices_to_pixel`).
+   Bei 125, 150 oder 175 % liegen Textzeilen sonst zwischen den Pixeln und werden je nach
+   Lage unterschiedlich stark verwischt.
+
 ## Folgen
 
 - Das Kampf-HUD wird mit der Menügröße kleiner, auch relativ zu den Monstern: die 3D-Welt
