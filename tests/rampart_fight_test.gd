@@ -411,3 +411,41 @@ func test_the_end_of_a_wave_and_of_the_wall_sound() -> void:
 	assert_str(String(Sfx.last_played)).is_equal("wave_cleared")
 	_fight._lose()
 	assert_str(String(Sfx.last_played)).is_equal("fortress_destroyed")
+
+
+## Die Uhr misst je Welle, vom Aufstellen bis zum Abschluss oder zur Niederlage.
+func test_the_clock_runs_from_wave_start_to_wave_end() -> void:
+	_build()
+	var clock: BattleClock = _fight._battle_clock
+	assert_str(clock.kind).is_equal("rampart")
+	assert_bool(clock.emit_events).is_false()
+	assert_bool(clock.is_running()).is_true()
+	_fight._end_wave()
+	assert_bool(clock.is_running()).is_false()
+	_fight._start_wave()
+	assert_bool(clock.is_running()).is_true()
+	_fight._lose()
+	assert_bool(clock.is_running()).is_false()
+
+
+func test_the_clock_waits_while_the_leave_question_is_open() -> void:
+	_build()
+	await _fight.choose(_wrong_index())
+	var clock: BattleClock = _fight._battle_clock
+	_fight._ask_leave()
+	var held := clock.elapsed_ms()
+	OS.delay_msec(50)
+	assert_int(clock.elapsed_ms()).is_equal(held)
+	assert_bool(clock.is_running()).is_true()
+	(_fight.get_node("%LeaveConfirm") as ConfirmDialog).cancelled.emit()
+	OS.delay_msec(50)
+	assert_int(clock.elapsed_ms()).is_greater_equal(held + 50)
+
+
+func test_an_empty_rampart_measures_nothing() -> void:
+	_fight = auto_free(load(SCENE).instantiate())
+	_fight.auto_start = false
+	_fight.book_results = false
+	add_child(_fight)
+	_fight.begin([])
+	assert_bool((_fight._battle_clock as BattleClock).is_running()).is_false()

@@ -26,8 +26,8 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
   dabei ist. Der laufende Tag reißt die Serie nicht, erst ein ganzer Tag ohne Lauf.
 - **Haken: „… % richtig“** – wie viele Antworten in der letzten Sitzung gesessen haben,
   verglichen mit den Tagen davor.
-- **Sanduhr: „Kampfzeit“** – wie lange deine Wellen und Bosskämpfe zusammen wirklich
-  liefen, darunter, wie lange heute. Die Pause, Feiern und die Zeit zwischen den Wellen
+- **Sanduhr: „Kampfzeit“** – wie lange deine Wellen, Bosskämpfe und der Wehrgang
+  zusammen wirklich liefen, darunter, wie lange heute. Die Pause, Feiern und die Zeit zwischen den Wellen
   zählen nicht mit. Ein Tag bekommt die Zeit der Läufe, die an ihm begonnen haben. Für
   Läufe, die vor dieser Anzeige gespielt wurden, ist die Zeit aus dem Protokoll geschätzt.
   Dort stehen keine Pausen drin, deshalb kann sie etwas zu hoch sein.

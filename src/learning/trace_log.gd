@@ -124,8 +124,8 @@ func note_boss_won(boss_id: String, unit_key: String) -> void:
 	_write({"e": "boss_won", "boss": boss_id, "unit": unit_key})
 
 
-## Kampfzeit einer Welle oder eines Bosskampfs (BattleClock), `dur` in ms; `kind` ist "wave" oder
-## die Id des Bosses.
+## Kampfzeit einer Welle oder eines Bosskampfs (BattleClock), `dur` in ms; `kind` ist "wave",
+## "rampart" oder die Id des Bosses.
 func note_battle_time(kind: String, ms: int) -> void:
 	_write({"e": "battle_time", "kind": kind, "dur": ms})
 

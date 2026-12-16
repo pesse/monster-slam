@@ -448,6 +448,14 @@ func test_battle_time_by_day_counts_sessions_bosses_and_the_running_one() -> voi
 	assert_int(_log.battle_ms_total()).is_equal(66500)
 
 
+func test_rampart_time_counts_for_the_day_and_in_total() -> void:
+	_log.note_battle_time("rampart", _midday(0), 20000)
+	_log.note_battle_time("rampart", _midday(0), 5000)
+	var today: int = _log.local_day(_midday(0))
+	assert_int(int(_log.battle_ms_by_day()[today])).is_equal(25000)
+	assert_int(_log.battle_ms_total()).is_equal(25000)
+
+
 func test_battle_time_survives_a_reload() -> void:
 	_log.load_sessions()
 	_log.note_battle_time("boss.grammar_golem", _midday(0), 90000)

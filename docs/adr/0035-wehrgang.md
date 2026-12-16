@@ -71,7 +71,8 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
 
 ## Folgen
 
-- Spur, Sitzungslog, Erfolge und die Feier beim Meistern hören den Wehrgang noch nicht:
+- Spur, Sitzungslog, Erfolge und die Feier beim Meistern hören den Wehrgang noch nicht,
+  bis auf die Kampfzeit je Welle (`battle_timed` mit `kind` "rampart"):
   Er sendet keine Signale des Wellenkampfs. Kommt das dazu, bekommt der EventBus eigene
   Signale und `TraceSanitizer` die Felder.
 - Die Statistik mit Sprachfilter zählt die Begriffe nicht mit

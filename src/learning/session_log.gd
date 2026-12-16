@@ -28,8 +28,8 @@ const ACCURACY_WINDOW_DAYS := 7
 ##   continues: int              — nur bei fortgesetzten: started_at der ersten Sitzung des Laufs
 ##   battle_ms: int              — Kampfzeit der Wellen (BattleClock); fehlt = 0
 var _sessions: Array = []
-## Kampfzeit außerhalb eines Laufs (Bosskämpfe), älteste zuerst: kind (Id des Bosses),
-## started_at (unix), battle_ms.
+## Kampfzeit außerhalb eines Laufs, älteste zuerst: kind (Id des Bosses, "rampart" für eine
+## Welle im Wehrgang), started_at (unix), battle_ms.
 var _battles: Array = []
 ## Ab hier (unix) misst BattleClock; die Kampfzeit davor ist aus der Spur geschätzt
 ## (BattleBackfill). 0 = noch nicht nachgetragen.
@@ -247,7 +247,8 @@ func played_day_count() -> int:
 	return days.size()
 
 
-## Kampfzeit (ms) je lokalem Tagesindex, laufende Sitzung und Bosskämpfe eingeschlossen.
+## Kampfzeit (ms) je lokalem Tagesindex, laufende Sitzung, Bosskämpfe und Wehrgang
+## eingeschlossen.
 ## Wie bei `correct_by_day` zählt eine Sitzung zu ihrem Anfangstag.
 func battle_ms_by_day() -> Dictionary:
 	var out := {}

@@ -25,6 +25,8 @@ const EMPTY_TEXT := "Diese Unit hat keine Fachbegriffe."
 const LOST_TITLE := "Die Mauer ist gefallen"
 const DONE_TITLE := "Alle Begriffe geschafft"
 const WAVE_TITLE := "Welle geschafft"
+## `kind` der Kampfzeit (BattleClock).
+const CLOCK_KIND := "rampart"
 ## Aufleuchten nach einer Wahl: richtig, falsch.
 const HIT_FLASH := Color(0.2, 0.85, 0.35, 0.3)
 const MISS_FLASH := Color(0.9, 0.15, 0.1, 0.35)
@@ -68,6 +70,7 @@ var _wave_xp := 0
 var _level_at_start := 1
 var _saved_on_exit := false
 var _warming := false
+var _battle_clock := BattleClock.new()
 
 @onready var _stage: RampartStage = %Stage
 @onready var _scene_zoom: SceneZoom = $SceneZoom
@@ -95,14 +98,19 @@ func _ready() -> void:
 	_rng.randomize()
 	_leave_button.pressed.connect(_ask_leave)
 	_leave_confirm.confirmed.connect(_leave)
+	_leave_confirm.cancelled.connect(_battle_clock.hold.bind(false))
 	_next_button.pressed.connect(_on_next)
 	_next_monster.pressed.connect(_step.bind(1))
 	_chest.opened.connect(_on_chest_opened)
 	for i in _answers.get_child_count():
 		(_answers.get_child(i) as Button).pressed.connect(choose.bind(i))
+	_battle_clock.kind = CLOCK_KIND
+	_battle_clock.emit_events = book_results
+	add_child(_battle_clock)
 	SaveCoordinator.hold()
 	_stage.setup(BattleTheme.for_level(RunRequest.theme_level()))
 	if auto_start:
+		_battle_clock.hold(true)
 		var level := RunRequest.level()
 		begin(ContentRegistry.terms_of(str(level.get("book", "")), int(level.get("unit", 0))),
 				-1, level.get("topics", []))
@@ -112,12 +120,15 @@ func _ready() -> void:
 		_warming = false
 		if not is_inside_tree():
 			return
+		_battle_clock.hold(false)
 		_scene_zoom.reveal(func(k: float) -> void: _scale_to(lerpf(SceneZoom.FROM, 1.0, k)))
 
 
 func _exit_tree() -> void:
 	if not _saved_on_exit:
 		SaveCoordinator.discard_uncommitted()
+		# Die Uhr hat als Kind schon gemeldet: die Zeit der abgebrochenen Welle bleibt.
+		_commit("run_abort")
 	SaveCoordinator.release()
 
 
@@ -183,6 +194,7 @@ func _start_wave() -> void:
 	_last = -1
 	_select(-1)
 	_stage.look_home()
+	_battle_clock.start()
 
 
 ## Die Sicherheit 0..1 einer Frage, -1 für noch nie gesehen (TermQuiz.pick_wave).
@@ -419,6 +431,7 @@ func _remaining() -> int:
 func _end_wave() -> void:
 	var last := wave >= MAX_WAVES or _remaining() == 0
 	_over = last
+	_battle_clock.stop()
 	_commit("run_end" if last else "wave_end")
 	Sfx.play(&"wave_cleared")
 	_end_title.text = DONE_TITLE if _remaining() == 0 else WAVE_TITLE
@@ -454,6 +467,7 @@ func _on_chest_opened(gold: int) -> void:
 
 func _lose() -> void:
 	_over = true
+	_battle_clock.stop()
 	_commit("run_end")
 	Sfx.play(&"fortress_destroyed")
 	_end_title.text = LOST_TITLE
@@ -503,12 +517,14 @@ func _ask_leave() -> void:
 	if _saved_on_exit or _over or _wave_correct + _wave_missed == 0:
 		_leave()
 	else:
+		_battle_clock.hold(true)
 		_leave_confirm.ask(LEAVE_TITLE, LEAVE_BODY, "Verlassen", "Weiterspielen")
 
 
 func _leave() -> void:
 	if _scene_zoom.is_running() or _warming:
 		return
+	_battle_clock.stop()
 	MapSelection.zoom_out = RunRequest.is_level()
 	_scene_zoom.cover(func(k: float) -> void: _scale_to(lerpf(1.0, SceneZoom.FROM, k)))
 	await _scene_zoom.finished

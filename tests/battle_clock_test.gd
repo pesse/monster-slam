@@ -67,3 +67,14 @@ func test_stop_reports_once() -> void:
 	EventBus.battle_timed.disconnect(record)
 	assert_array(reports).has_size(1)
 	assert_str(str(reports[0][0])).is_equal("zz-clock-test")
+
+
+func test_slow_motion_and_standstill_count_in_full() -> void:
+	var before := Engine.time_scale
+	for factor: float in [0.1, 0.0]:
+		Engine.time_scale = factor
+		_clock.start()
+		OS.delay_msec(40)
+		_clock.stop()
+		Engine.time_scale = before
+		assert_int(_clock.elapsed_ms()).override_failure_message("Tempo %s" % factor).is_between(40, 200)

@@ -1,10 +1,10 @@
 class_name BattleClock
 extends Node
-## Misst die Kampfzeit einer Welle oder eines Bosskampfs: Echtzeit zwischen `start` und
+## Misst die Kampfzeit einer Welle (auch im Wehrgang) oder eines Bosskampfs: Echtzeit zwischen `start` und
 ## `stop`, ohne angehaltenen Baum (Pause, Feier) und ohne `hold`. Zeitlupe zählt voll.
 ## `stop` meldet sie über `EventBus.battle_timed`; das Verlassen der Szene stoppt auch.
 
-## "wave" oder die Id des Bosses.
+## "wave", "rampart" (Welle im Wehrgang) oder die Id des Bosses.
 var kind := "wave"
 ## Ob `stop` meldet; aus für Tests.
 var emit_events := true
