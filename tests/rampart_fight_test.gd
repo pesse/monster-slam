@@ -204,3 +204,43 @@ func test_a_topic_asks_only_its_terms() -> void:
 	assert_int(_fight._pool.size()).is_equal(4)
 	for q: Dictionary in _fight._pool:
 		assert_str(str(q["term"]["topic"])).is_equal("topic.zz.u")
+
+
+func test_a_felled_monster_sounds_like_in_battle() -> void:
+	_build()
+	Sfx.last_played = &""
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	assert_str(String(Sfx.last_played)).is_equal("monster_kill")
+
+
+func test_a_falling_skeleton_rattles() -> void:
+	_build()
+	Sfx.last_played = &""
+	await _fight._stage.shoot(1)
+	assert_str(String(Sfx.last_played)).is_equal("skeleton_fall")
+
+
+func test_the_crossbow_sounds_on_release() -> void:
+	_build()
+	Sfx.last_played = &""
+	await _fight._stage.fire_back(1)
+	assert_str(String(Sfx.last_played)).is_equal("crossbow_shot")
+
+
+## Erst die falsche Karte, beim Einschlag des Bolzens dann die Mauer.
+func test_a_wrong_card_sounds_before_the_bolt_hits() -> void:
+	_build()
+	Sfx.last_played = &""
+	_fight.choose(_wrong_index())
+	assert_str(String(Sfx.last_played)).is_equal("wrong_answer")
+	await _fight._stage.impact
+	await get_tree().process_frame
+	assert_str(String(Sfx.last_played)).is_equal("fortress_hit")
+
+
+func test_the_end_of_a_wave_and_of_the_wall_sound() -> void:
+	_build()
+	_fight._end_wave()
+	assert_str(String(Sfx.last_played)).is_equal("wave_cleared")
+	_fight._lose()
+	assert_str(String(Sfx.last_played)).is_equal("fortress_destroyed")

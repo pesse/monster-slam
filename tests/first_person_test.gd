@@ -330,6 +330,20 @@ func test_the_arrow_arrives_in_slow_motion() -> void:
 	assert_int(Time.get_ticks_msec() - t0).is_less(int(FirstPersonView.ARROW_MAX_TIME * 1000.0) + 300)
 
 
+## Treffer und Fehlschuss klingen beim Loslassen der Sehne.
+func test_the_bow_sounds_on_every_shot() -> void:
+	var view := auto_free(preload("res://scenes/battle/first_person_view.tscn").instantiate()) as FirstPersonView
+	add_child(view)
+	await await_idle_frame()
+	view.weapons = FirstPersonView.weapons_for({"bow": 1.0})
+	Sfx.last_played = &""
+	await view.shoot_at(Vector3(0.0, 1.2, -30.0))
+	assert_str(String(Sfx.last_played)).is_equal("bow_shot")
+	Sfx.last_played = &""
+	await view.shoot_past(null)
+	assert_str(String(Sfx.last_played)).is_equal("bow_shot")
+
+
 func test_new_effects_have_labels() -> void:
 	assert_str(SkillTree.effect_label("first_person", 1.0)).is_not_empty()
 	assert_str(SkillTree.effect_label("walk_speed", 0.25)).contains("25")

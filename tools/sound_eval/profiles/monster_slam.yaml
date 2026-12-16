@@ -263,6 +263,24 @@ effects:
       - satisfying hit impact
     duration: [0.2, 1.0]
     files: [monster_kill*]
+  bow_shot:
+    description: Bogenschuss des Spielers – trockenes Schnalzen der Sehne, kurzes Zischen des Pfeils; kommt oft.
+    prompts:
+      - bow string twang releasing an arrow with a short whoosh
+      - archer shooting an arrow
+    duration: [0.3, 0.7]
+    files: [bow_shot*]
+    generation_prompt: >
+      A wooden bow releasing an arrow: one instant snappy string twang and a short light airy arrow whoosh flying away, dry, close, no impact, playful fantasy game sound effect
+  crossbow_shot:
+    description: Armbrustschuss eines Skeletts – hölzern-mechanisches Klacken, tiefer und härter als der Bogen.
+    prompts:
+      - crossbow trigger clack and bolt release
+      - wooden mechanical snap of a crossbow firing
+    duration: [0.3, 0.7]
+    files: [crossbow_shot*]
+    generation_prompt: >
+      A small wooden crossbow firing: one instant chunky mechanical wooden clack with a low thick string thump and a very short bolt whoosh, dry, no impact, cartoon fantasy game sound effect
   fortress_hit:
     description: Festung getroffen – dumpfer Einschlag in Stein/Holz.
     prompts:
