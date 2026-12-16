@@ -112,12 +112,18 @@ func test_scenario_question_shows_one_case_and_asks_the_term() -> void:
 	assert_array(seen.keys()).contains_exactly_in_any_order(["Fall eins", "Fall zwei"])
 
 
-## Fallbeispiele zählen nicht zur Meisterung: sie kommen nur bei manchen Begriffen.
-func test_counts_ignore_scenarios() -> void:
+## Ein Begriff mit Fallbeispielen ist erst mit ihnen gemeistert, einer ohne mit beiden
+## Richtungen; leere Fallbeispiele zählen nicht.
+func test_counts_need_scenarios_where_a_term_has_them() -> void:
 	var terms := _terms()
 	terms[0]["scenarios"] = ["Fall eins"]
-	var mastered := func(id: String) -> bool: return not id.begins_with("term:scenario")
-	assert_dict(TermQuiz.counts(terms, mastered)).is_equal({"done": 5, "total": 5})
+	terms[1]["scenarios"] = [" "]
+	var both_ways := func(id: String) -> bool: return not id.begins_with("term:scenario")
+	assert_dict(TermQuiz.counts(terms, both_ways)).is_equal({"done": 4, "total": 5})
+	assert_dict(TermQuiz.counts(terms, func(_id: String) -> bool: return true)) \
+			.is_equal({"done": 5, "total": 5})
+	var one_way := func(id: String) -> bool: return not id.begins_with("term:def_to_term")
+	assert_dict(TermQuiz.counts(terms, one_way)).is_equal({"done": 0, "total": 5})
 
 
 func test_confused_terms_come_first_when_asking_the_term() -> void:

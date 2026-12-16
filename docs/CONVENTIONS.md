@@ -160,6 +160,9 @@ Einheit, einen Vertrag, eine Engine-Falle.
   `Learnables.form_requirements`), außer Bonus-Formen (ADR 0012) — in jeder Sprache;
   neue unregelmäßige Verben bekommen das Feld beim Erzeugen. Keine Zusatzbedingung für
   Stufe 4.
+- Eine Unit nur mit Fachbegriffen hat die Stufe aus gemeisterten Begriffen
+  (`FortressTier.term_group`, gezählt in `TermQuiz.counts`, ADR 0035), auf Karten und im
+  Wehrgang. In `unit_tiers` kommen Begriffe nicht.
 - Im Kampf gilt die schwächste Unit des Scopes; ein Teil-Scope oder Tag-Filter wertet die
   **ganze** Unit. Gezählt wird nur in `FortressTier.unit_tiers` — `StatsScreen.unit_rows`
   baut darauf auf, keine zweite Zählregel.

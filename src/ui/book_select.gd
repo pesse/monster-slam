@@ -104,9 +104,10 @@ func _fill() -> void:
 		_books.remove_child(child)
 		child.queue_free()
 	_selected = -1
-	var tiers := BookMap.with_term_units(FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
-			PlayerProgress.mastered_lexemes(), FortressTier.drop_of(SkillBook.bonuses())),
-			ContentRegistry.term_books(), ContentRegistry.term_units)
+	var drop := FortressTier.drop_of(SkillBook.bonuses())
+	var tiers := FortressTier.with_term_units(FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
+			PlayerProgress.mastered_lexemes(), drop), ContentRegistry.terms_by_unit(),
+			PlayerProgress.is_mastered, drop)
 	var shelves := BookMap.book_units(tiers)
 	var wins := BossRecord.wins(UserSettings.active_profile())
 	_empty_hint.visible = shelves.is_empty()

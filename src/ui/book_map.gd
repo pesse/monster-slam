@@ -3,7 +3,7 @@ extends Control
 ## Buchkarte: die Units eines Buchs als Gebiete auf seiner Landkarte (ADR 0006).
 ## Jeder Ort zeigt Stufe (Füllung), Weg zur nächsten (Ring) und Boss-Medaille; ein Klick
 ## öffnet die Gebietskarte. „Lauf fortsetzen“ führt in die Unit des begonnenen Laufs (ADR 0020).
-## Zahlen aus FortressTier.unit_tiers, Bild und Punkte über MapLayout.
+## Zahlen aus FortressTier (unit_tiers, with_term_units), Bild und Punkte über MapLayout.
 
 @onready var _canvas: MapCanvas = %Canvas
 @onready var _title: Label = %Title
@@ -107,9 +107,10 @@ func _back_to_shelf() -> void:
 func _fill() -> void:
 	var book := MapSelection.book
 	var book_name := ContentRegistry.book_label(book)
-	var tiers := with_term_units(FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
-			PlayerProgress.mastered_lexemes(), FortressTier.drop_of(SkillBook.bonuses())),
-			ContentRegistry.term_books(), ContentRegistry.term_units)
+	var drop := FortressTier.drop_of(SkillBook.bonuses())
+	var tiers := FortressTier.with_term_units(FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
+			PlayerProgress.mastered_lexemes(), drop), ContentRegistry.terms_by_unit(),
+			PlayerProgress.is_mastered, drop)
 	var units: Array = book_units(tiers).get(book, [])
 	_empty_hint.visible = units.is_empty()
 	var layout := MapLayout.data(book)
@@ -123,22 +124,8 @@ func _fill() -> void:
 			hint_lines.bind(book_name))
 
 
-## Nimmt die Units mit Begriffen, aber ohne Wörter (ADR 0035) zu FortressTier.unit_tiers
-## dazu, ohne Stufe: ein Fach ohne Vokabeln steht sonst nicht auf der Karte. `term_units`
-## ist (book) -> Units, wie ContentRegistry.term_units.
-static func with_term_units(tiers: Dictionary, books: PackedStringArray,
-		term_units: Callable) -> Dictionary:
-	var out := tiers.duplicate()
-	for book in books:
-		for unit in term_units.call(book):
-			var key := "%s/%d" % [book, int(unit)]
-			if not out.has(key):
-				out[key] = {"book": book, "unit": int(unit), "done": 0, "total": 0, "tier": 0}
-	return out
-
-
 ## Ordnet den Stand aus FortressTier.unit_tiers nach Büchern: book -> Units nach Nummer,
-## je { key, unit, done, total, tier }. Statisch, damit die Reihenfolge prüfbar bleibt.
+## je { key, unit, done, total, tier, terms }. Statisch, damit die Reihenfolge prüfbar bleibt.
 static func book_units(tiers: Dictionary) -> Dictionary:
 	var out := {}
 	for key in tiers:
@@ -149,7 +136,7 @@ static func book_units(tiers: Dictionary) -> Dictionary:
 		out[book].append({
 			"key": str(key), "unit": int(group["unit"]),
 			"done": int(group["done"]), "total": int(group["total"]),
-			"tier": int(group["tier"]),
+			"tier": int(group["tier"]), "terms": bool(group.get("terms", false)),
 		})
 	for book in out:
 		(out[book] as Array).sort_custom(func(a, b): return int(a["unit"]) < int(b["unit"]))
@@ -171,7 +158,7 @@ static func nodes_for(book: String, units: Array, points: Dictionary, wins: Dict
 			"pos": points.get(str(number), Vector2.INF),
 			"glyph": str(number), "caption": BookNaming.unit_label(book, number),
 			"tier": int(unit["tier"]), "done": int(unit["done"]), "total": int(unit["total"]),
-			"wins": won, "medal": BossRecord.medal(won),
+			"wins": won, "medal": BossRecord.medal(won), "terms": bool(unit.get("terms", false)),
 		})
 	for number in points:
 		if present.has(str(number)) or not str(number).is_valid_int():
@@ -219,7 +206,8 @@ static func add_runs(nodes: Array, runs: Array) -> void:
 static func hint_lines(unit: Dictionary, book_name: String) -> Dictionary:
 	var book := str(unit.get("key", "")).get_slice("/", 0)
 	var unit_label := BookNaming.unit_label(book, int(unit["unit"]))
-	var body := "%d von %d Wörtern gemeistert" % [int(unit["done"]), int(unit["total"])]
+	var body := "%d von %d %s gemeistert" % [int(unit["done"]), int(unit["total"]),
+			"Begriffen" if bool(unit.get("terms", false)) else "Wörtern"]
 	if bool(unit.get("missing", false)):
 		body = "Für %s gibt es noch keine Wörter." % unit_label
 	for line in unit.get("bonus_lines", []):

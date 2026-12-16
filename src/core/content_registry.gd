@@ -521,6 +521,15 @@ func term_units(book: String) -> Array:
 	return out
 
 
+## Die Begriffe aller Units: „<book>/<unit>“ -> terms_of.
+func terms_by_unit() -> Dictionary:
+	var out := {}
+	for book in term_books():
+		for unit in term_units(book):
+			out["%s/%d" % [book, unit]] = terms_of(book, unit)
+	return out
+
+
 ## Die Bücher mit Begriffen, alphabetisch; ein Fach ohne Vokabeln steht nur hier.
 func term_books() -> PackedStringArray:
 	var seen := {}

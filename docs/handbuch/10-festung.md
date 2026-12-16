@@ -13,6 +13,9 @@ zählt erst, wenn auch seine Formen sitzen):
 | 3 | 53 % | eine Burg |
 | 4 | 75 % | Burg mit Nebengebäuden und Fahnen |
 
+Hat eine Unit nur **Fachbegriffe** und keine Vokabeln, zählen die gemeisterten Begriffe, mit
+denselben Schwellen ([Kapitel 25](25-wehrgang.md)).
+
 Mit dem **Schnellen Erbauer** aus dem Bollwerk-Baum kommt jede Stufe früher: Stufe 4 schon
 bei 70 %, die anderen im selben Verhältnis (etwa 9 %, 30 %, 49 %). Karte, Statistik und
 Kampf rechnen dann alle mit den früheren Schwellen.

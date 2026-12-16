@@ -33,10 +33,12 @@ Mit dem Pausenknopf oder Esc gehst du vorher hinaus.
 Gespeichert wird nach jeder Welle.
 
 **Deine Festung.** Oben steht dieselbe Leiste wie im Kampf. Du stehst auf deiner Festung,
-und sie wächst mit den Begriffen: Je mehr Begriffe der Unit du in beide Richtungen
-gemeistert hast, desto höher die Stufe und desto mehr Lebenspunkte
-([Kapitel 10](10-festung.md)). Für die Festung der Vokabeln zählen Begriffe nicht. Auf der
-Gebietskarte zeigt der Wehrgang, wie viele Begriffe du gemeistert hast.
+und sie wächst mit den Begriffen: Je mehr Begriffe der Unit du gemeistert hast, desto
+höher die Stufe und desto mehr Lebenspunkte ([Kapitel 10](10-festung.md)). Gemeistert ist
+ein Begriff, wenn er in beide Richtungen sitzt und, falls es Situationen zu ihm gibt, auch
+dort. Hat das Fach keine Vokabeln, zeigen auch die Landkarten diese Stufe. Hat eine Unit
+Vokabeln, zählen für ihre Festung auf der Karte nur die Wörter. Auf der Gebietskarte zeigt
+der Wehrgang, wie viele Begriffe du gemeistert hast.
 
 **Ein Wehrgang je Thema.** In manchen Fächern steht für jedes Thema ein eigener
 Wehrgang auf der Karte, wie die Teile im Kampf. Dort kommen nur die Begriffe dieses Themas.

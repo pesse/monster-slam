@@ -12,7 +12,7 @@ const TERM_TO_DEF := "term_to_def"
 const DEF_TO_TERM := "def_to_term"
 ## Fallbeispiel am Monster (eines aus `scenarios`), Begriffe zur Wahl.
 const SCENARIO_TO_TERM := "scenario_to_term"
-## Die Richtungen, die jeder Begriff hat; nur sie zählen für die Meisterung (counts).
+## Die Richtungen, die jeder Begriff hat.
 const DIRECTIONS := [TERM_TO_DEF, DEF_TO_TERM]
 ## Grundschwierigkeit je Richtung auf der Skala der task_definitions (1..DIFFICULTY_MAX):
 ## einen Begriff aus der Definition zu nennen ist schwerer, als die Definition zu erkennen;
@@ -35,25 +35,31 @@ static func of_topics(terms: Array, topics: Array) -> Array:
 	return terms.filter(func(t: Dictionary) -> bool: return str(t.get("topic", "")) in topics)
 
 
-## Wie viele Begriffe in beiden Richtungen gemeistert sind: { done, total }.
+## Die Richtungen, in denen ein Begriff gefragt wird: DIRECTIONS, mit Fallbeispielen dazu
+## SCENARIO_TO_TERM.
+static func directions_of(term: Dictionary) -> Array:
+	var out: Array = DIRECTIONS.duplicate()
+	if not scenarios_of(term).is_empty():
+		out.append(SCENARIO_TO_TERM)
+	return out
+
+
+## Wie viele Begriffe gemeistert sind, also in allen ihren Richtungen: { done, total }.
 ## `is_mastered(learnable_id) -> bool`, im Spiel PlayerProgress.is_mastered.
 static func counts(terms: Array, is_mastered: Callable) -> Dictionary:
 	var done := 0
 	for term: Dictionary in terms:
-		if DIRECTIONS.all(func(d): return bool(is_mastered.call(learnable_id(d, str(term["id"]))))):
+		if directions_of(term).all(func(d): return bool(is_mastered.call(learnable_id(d, str(term["id"]))))):
 			done += 1
 	return {"done": done, "total": terms.size()}
 
 
-## Alle Fragen zu `terms`: { learnable_id, direction, term }, je Begriff beide Richtungen,
-## dazu SCENARIO_TO_TERM, wenn er Fallbeispiele hat.
+## Alle Fragen zu `terms`: { learnable_id, direction, term }, je Begriff eine je Richtung
+## (directions_of).
 static func questions(terms: Array) -> Array:
 	var out: Array = []
 	for term: Dictionary in terms:
-		var directions: Array = DIRECTIONS.duplicate()
-		if not scenarios_of(term).is_empty():
-			directions.append(SCENARIO_TO_TERM)
-		for direction in directions:
+		for direction in directions_of(term):
 			out.append({"learnable_id": learnable_id(direction, str(term["id"])),
 					"direction": direction, "term": term})
 	return out

@@ -130,11 +130,10 @@ func begin(terms: Array, fortress_tier := -1, topics: Array = []) -> void:
 	_start_wave()
 
 
-## Die Festungsstufe zu den Begriffen einer Unit (TermQuiz.counts, Schwellen von FortressTier).
+## Die Festungsstufe zu den Begriffen einer Unit, gerechnet wie auf den Karten.
 static func wall_tier(terms: Array) -> int:
-	var counts := TermQuiz.counts(terms, PlayerProgress.is_mastered)
-	return FortressTier.tier_for(int(counts["done"]), int(counts["total"]),
-			FortressTier.drop_of(SkillBook.bonuses()))
+	return int(FortressTier.term_group(terms, PlayerProgress.is_mastered,
+			FortressTier.drop_of(SkillBook.bonuses()))["tier"])
 
 
 func _start_wave() -> void:

@@ -783,8 +783,9 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
   (`RampartStage.slot_at`): Umriss aus den Knochen in der aktuellen Haltung. Die Kopfleiste
   ist `hud.tscn`, gespeist über `GameState`. Bilder prüft
   `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--miss | --hit] [--outlines]`.
-- Ein Fach ohne Vokabeln steht über `ContentRegistry.term_books`/`term_units` und
-  `BookMap.with_term_units` auf Buchwahl und Buchkarte.
+- Die Stufe aus Begriffen rechnet nur `FortressTier.term_group`. Eine Unit ohne Wörter
+  bekommt sie über `ContentRegistry.terms_by_unit` und `FortressTier.with_term_units` auch in
+  Buchwahl, Buchkarte und Gebietskarte.
 
 ## Fähigkeitsbäume: wofür die Punkte da sind
 

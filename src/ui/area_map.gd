@@ -254,7 +254,8 @@ func _fill() -> void:
 	var lexemes := ContentRegistry.lexemes.values()
 	var mastered := PlayerProgress.mastered_lexemes()
 	var drop := FortressTier.drop_of(SkillBook.bonuses())
-	var units := FortressTier.unit_tiers(lexemes, mastered, drop)
+	var units := FortressTier.with_term_units(FortressTier.unit_tiers(lexemes, mastered, drop),
+			ContentRegistry.terms_by_unit(), PlayerProgress.is_mastered, drop)
 	var parts := FortressTier.part_tiers(lexemes, mastered, ContentRegistry.part_of, drop)
 	var fortress := fortress_state(units.get("%s/%d" % [book, unit], {}), drop)
 	_fortress_bar.value = float(fortress["share"])
@@ -268,7 +269,7 @@ func _fill() -> void:
 	_rambler_ready = WritingBoss.can_start_with(ApiKeys.available(), ["%s/%d" % [book, unit]])
 	var nodes := nodes_for(_levels, units, parts, wins, _golem_ready or _rambler_ready,
 			MapLayout.area_points(layout, unit), bonus_counts(ContentRegistry.bonuses_of(book, unit)),
-			rampart_counts(_levels, ContentRegistry.terms_of(book, unit)))
+			rampart_counts(_levels, ContentRegistry.terms_of(book, unit), drop))
 	for node: Dictionary in nodes:
 		if bool(node.get("boss", false)):
 			node["rambler"] = _rambler_ready
@@ -320,13 +321,13 @@ static func levels_of(book: String, unit: int, layout: Dictionary) -> Array:
 	return MapLevel.levels_for(book, unit, part_count(book, unit, layout), bonuses, topics, split)
 
 
-## Stand je Wehrgang: Schlüssel -> { done, total } (TermQuiz.counts) über seine Themen.
-static func rampart_counts(levels: Array, terms: Array) -> Dictionary:
+## Stand je Wehrgang: Schlüssel -> FortressTier.term_group über seine Themen.
+static func rampart_counts(levels: Array, terms: Array, drop: int = 0) -> Dictionary:
 	var out := {}
 	for level: Dictionary in levels:
 		if str(level["kind"]) == MapLevel.KIND_RAMPART:
-			out[str(level["key"])] = TermQuiz.counts(
-					TermQuiz.of_topics(terms, level.get("topics", [])), PlayerProgress.is_mastered)
+			out[str(level["key"])] = FortressTier.term_group(
+					TermQuiz.of_topics(terms, level.get("topics", [])), PlayerProgress.is_mastered, drop)
 	return out
 
 
@@ -390,6 +391,10 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 				var own: Dictionary = terms.get(str(level["key"]), {})
 				node["done"] = int(own.get("done", 0))
 				node["total"] = int(own.get("total", 0))
+				node["tier"] = int(own.get("tier", 0))
+				# Nur ohne Wörter kommt die Festung der Unit aus den Begriffen.
+				node["builds_fortress"] = bool((units.get("%s/%d" % [level["book"],
+						int(level["unit"])], {}) as Dictionary).get("terms", false))
 				node["topic"] = not (level.get("topics", []) as Array).is_empty()
 				var boss_at: Vector2 = points.get("boss", Vector2.INF)
 				if node["pos"] == Vector2.INF and boss_at != Vector2.INF and not node["topic"]:
@@ -425,6 +430,9 @@ static func fortress_state(group: Dictionary, drop: int = 0) -> Dictionary:
 		return {"tier": tier, "before": "Höchste Stufe" if total > 0 else "", "count": "",
 				"after": "", "share": 1.0 if total > 0 else 0.0}
 	var needed := int(next["needed"])
+	var noun := "Wort" if needed == 1 else "Wörter"
+	if bool(group.get("terms", false)):
+		noun = "Begriff" if needed == 1 else "Begriffe"
 	var from := 0
 	if tier > 0:
 		from = FortressTier.words_for(tier, total, drop)
@@ -433,7 +441,7 @@ static func fortress_state(group: Dictionary, drop: int = 0) -> Dictionary:
 		"tier": tier,
 		"before": "Noch",
 		"count": str(needed),
-		"after": "%s bis Stufe %d" % ["Wort" if needed == 1 else "Wörter", int(next["tier"])],
+		"after": "%s bis Stufe %d" % [noun, int(next["tier"])],
 		"share": clampf(float(done - from) / float(span), 0.0, 1.0),
 	}
 
@@ -470,7 +478,10 @@ static func hint_lines(node: Dictionary) -> Dictionary:
 				if bool(node.get("topic", false)) else "Alle Fachbegriffe"
 		body += ", ohne Zeitdruck: wähle die passende Karte.\n"
 		body += "%d von %d Begriffen gemeistert" % [done, total]
-		body += "\nAlles gemeistert ✨" if done >= total else "\nZählt nicht zur Festung."
+		if done >= total:
+			body += "\nAlles gemeistert ✨"
+		elif not bool(node.get("builds_fortress", false)):
+			body += "\nZählt nicht zur Festung."
 		return {"title": title, "body": body}
 	if str(node.get("kind", "")) == MapLevel.KIND_BONUS:
 		var body := "%d von %d Aufgaben gemeistert" % [done, total]

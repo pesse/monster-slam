@@ -861,6 +861,31 @@ func test_the_fortress_badge_fills_from_one_tier_to_the_next() -> void:
 	assert_float(float(early["share"])).is_equal(0.0)
 
 
+## Eine Unit nur mit Fachbegriffen (ADR 0035) zeigt auf beiden Karten dieselben Zahlen und
+## spricht von Begriffen.
+func test_a_unit_with_only_terms_shows_its_terms_on_both_maps() -> void:
+	var group := {"book": "zz", "unit": 1, "done": 2, "total": 10, "tier": 1, "terms": true}
+	var units := {"zz/1": group}
+	var unit: Dictionary = BookMap.nodes_for("zz", BookMap.book_units(units)["zz"], {}, {})[0]
+	assert_int(int(unit["tier"])).is_equal(1)
+	assert_str(str(BookMap.hint_lines(unit, "B")["body"])).contains("2 von 10 Begriffen")
+	var state := AreaMap.fortress_state(group)
+	assert_str("%s %s %s" % [state["before"], state["count"], state["after"]]).is_equal(
+			"Noch 2 Begriffe bis Stufe 2")
+	assert_str(str(AreaMap.fortress_state({"done": 3, "total": 10, "tier": 1, "terms": true})["after"])) \
+			.is_equal("Begriff bis Stufe 2")
+	var levels := MapLevel.levels_for("zz", 1, 0, [], [{"id": "t", "title": "T"}])
+	var rampart: Dictionary = AreaMap.nodes_for(levels, units, {}, 0, false, {}, {},
+			{MapLevel.RAMPART_KEY: group})[0]
+	assert_int(int(rampart["tier"])).is_equal(1)
+	assert_str(str(AreaMap.hint_lines(rampart)["body"])).contains("2 von 10 Begriffen")
+	assert_str(str(AreaMap.hint_lines(rampart)["body"])).not_contains("Zählt nicht")
+	# Mit Wörtern in der Unit bestimmen die Wörter die Festung.
+	var mixed: Dictionary = AreaMap.nodes_for(levels, {"zz/1": {"done": 0, "total": 5, "tier": 0}},
+			{}, 0, false, {}, {}, {MapLevel.RAMPART_KEY: group})[0]
+	assert_str(str(AreaMap.hint_lines(mixed)["body"])).contains("Zählt nicht zur Festung")
+
+
 ## Jede Stufe hat ihr Bild im Medaillon, gerendert aus derselben Festung wie im Kampf.
 func test_every_fortress_tier_has_its_image() -> void:
 	for tier in FortressTier.THRESHOLDS_PERCENT.size() + 1:

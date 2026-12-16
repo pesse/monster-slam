@@ -13,7 +13,8 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
 
 1. **Eigene Kategorie `terms`.** Eine Datei je Unit enthält Themen, jedes Thema seine
    Begriffe (Format: `docs/ADDING_CONTENT.md`, „Fachbegriff“). Begriffe sind keine Lexeme:
-   Sie erzeugen keine Tipp-Aufgaben und zählen nicht zur Festungsstufe der Vokabeln. Sie liegen
+   Sie erzeugen keine Tipp-Aufgaben und zählen nicht zur Festungsstufe der
+   Vokabeln; die Stufe einer Unit nur mit Begriffen kommt aus ihnen (Punkt 9). Sie liegen
    wie alle Sprachdaten im Submodule und in den Packs. Ein Pack, der Begriffe trägt, hebt
    sein `min_app_version` auf die App, die `terms/` kennt: Ein älterer Installer verwirft
    die unbekannte Kategorie.
@@ -22,8 +23,10 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    zur Wahl). Lernstand und Fälligkeit gehen durch `PlayerProgress.record` wie jede
    Aufgabe, ohne eigene Regel.
    Trägt ein Begriff `scenarios`, kommt `term:scenario_to_term:<id>` dazu: ein zufälliges
-   Fallbeispiel am Monster, vier Begriffe zur Wahl (K2-Fragen der ISTQB-Prüfung). Diese
-   Richtung zählt nicht für die Meisterung (Punkt 9), weil sie nicht jeder Begriff hat.
+   Fallbeispiel am Monster, vier Begriffe zur Wahl (K2-Fragen der ISTQB-Prüfung).
+   Gemeistert ist ein Begriff, wenn alle seine Aufgaben sitzen: beide Richtungen und, wo er
+   Fallbeispiele hat, auch diese, wie ein unregelmäßiges Verb erst mit seinen Formen
+   (ADR 0009). Sonst misst die Stufe nur das Wiedererkennen der Definition (K1).
 3. **Falsche Antworten.** Begriff → Definition nimmt zuerst die `wrong_definitions` des
    Begriffs, dann die Definitionen anderer Begriffe desselben Themas, dann der übrigen
    Unit. Definition → Begriff und Fallbeispiel → Begriff nehmen andere Begriffe in derselben
@@ -57,8 +60,11 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    jeden Themenpunkt bleibt es bei `rampart` allein (so bei `gk10`).
 8. **Gespeichert wird an der Wellengrenze** (ADR 0024) wie im Wellenkampf.
 9. **Die Festung des Wehrgangs.** Der Spieler steht auf dem `FortressModel` des Kampfs. Seine
-   Stufe kommt aus den Begriffen der Unit: Anteil der in beiden Richtungen gemeisterten an
-   den Schwellen von `FortressTier.tier_for` (`RampartFight.wall_tier`). Die Mauer hat
+   Stufe kommt aus den Begriffen der Unit: Anteil der gemeisterten (Punkt 2) an
+   den Schwellen von `FortressTier.tier_for`. Gerechnet wird sie nur in
+   `FortressTier.term_group`, für den Wehrgang wie für die Karten. Hat die Unit keine Wörter,
+   ist das auch ihre Stufe in Buchwahl, Buchkarte und Gebietskarte
+   (`FortressTier.with_term_units`); hat sie welche, zählen dort die Wörter. Die Mauer hat
    `max_health` aus `SkillBook.bonuses()` plus `FortressTier.health_bonus`, ohne Rüstung.
    Die Kopfleiste ist die des Kampfs (`hud.tscn`), sie liest den Stand aus `GameState`.
 
@@ -72,7 +78,8 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
 - Ein Fach ohne Vokabeln braucht für die Buchwahl eine Karte (`assets/maps/<buch>/`) mit
   `naming.title` und einen eigenen offenen Pack; das erste ist `gk10`
   (Gemeinschaftskunde 10). Buchwahl und Buchkarte nehmen seine Units über
-  `BookMap.with_term_units` dazu, ohne Stufe.
+  `FortressTier.with_term_units` dazu. `FortressTier.unit_tiers` bleibt bei den Wörtern:
+  Kampf, Statistik und Erfolge rechnen damit.
 - Die Ansicht von der Zinne ist fest: kein Umsehen, keine Ich-Sicht-Fähigkeiten. Die
   Landschaft ist die des Kampfs im Thema der Unit (`BattleScenery`), die Monster stehen
   still auf fünf Plätzen in zwei Reihen auf Lücke. Die Monster tragen kein Schild: gewählt wird per Klick

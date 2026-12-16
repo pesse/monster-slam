@@ -76,6 +76,33 @@ static func unit_tiers(lexemes: Array, mastered: Dictionary, drop: int = 0) -> D
 	return groups
 
 
+## Stand der Fachbegriffe `terms` (ContentRegistry.terms_of): { done, total, tier, terms }.
+## `terms` ist true und sagt, dass Begriffe gezählt sind statt Wörter. `is_mastered` wie bei
+## TermQuiz.counts.
+static func term_group(terms: Array, is_mastered: Callable, drop: int = 0) -> Dictionary:
+	var counts := TermQuiz.counts(terms, is_mastered)
+	var done := int(counts["done"])
+	var total := int(counts["total"])
+	return {"done": done, "total": total, "tier": tier_for(done, total, drop), "terms": true}
+
+
+## `tiers` (unit_tiers), ergänzt um die Units, die nur Begriffe haben (ADR 0035): je Unit
+## eine term_group mit `book` und `unit`. Hat eine Unit Wörter, bleibt ihr Stand. Nur für
+## Karten und Buchwahl; Kampf, Statistik und Erfolge rechnen mit unit_tiers.
+## `terms_by_unit` ist ContentRegistry.terms_by_unit.
+static func with_term_units(tiers: Dictionary, terms_by_unit: Dictionary, is_mastered: Callable,
+		drop: int = 0) -> Dictionary:
+	var out := tiers.duplicate()
+	for key: String in terms_by_unit:
+		if out.has(key):
+			continue
+		var group := term_group(terms_by_unit[key], is_mastered, drop)
+		group["book"] = key.get_slice("/", 0)
+		group["unit"] = int(key.get_slice("/", 1))
+		out[key] = group
+	return out
+
+
 ## Stand je Teil einer Unit: „<book>/<unit>/<teil>“ -> { book, unit, part, done, total,
 ## tier, lexemes }, gezählt wie `unit_tiers`. Für die Level T1–T4 der Gebietskarte (ADR 0006).
 ## `part_of` bildet eine Lexem-Id auf ihren Teil ab (ContentRegistry.part_of); 0 fällt heraus.

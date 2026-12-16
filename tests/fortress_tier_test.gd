@@ -186,3 +186,44 @@ func test_words_without_unit_do_not_count_in_the_minimum() -> void:
 	var unit := _unit("access2", 6, 10, 9, mastered)
 	var tiers := FortressTier.unit_tiers(unit, mastered)
 	assert_int(FortressTier.run_tier(unit + [_lexeme("x", "", 0)], tiers)).is_equal(4)
+
+
+# --- Fachbegriffe (ADR 0035) ---------------------------------------------------
+
+## `count` Begriffe, `mastered` davon gelten in `_term_mastered` als gemeistert.
+func _terms(count: int, mastered: int) -> Array:
+	var out: Array = []
+	for i in count:
+		out.append({"id": "term.zz.%s%d" % ["ok" if i < mastered else "offen", i]})
+	return out
+
+
+func _term_mastered(id: String) -> bool:
+	return id.contains(".ok")
+
+
+func test_a_unit_with_only_terms_gets_its_tier_from_them() -> void:
+	var out := FortressTier.with_term_units({}, {"zz/3": _terms(20, 11)}, _term_mastered)
+	assert_dict(out["zz/3"]).is_equal({"book": "zz", "unit": 3, "done": 11, "total": 20,
+			"tier": 3, "terms": true})
+
+
+func test_words_decide_where_a_unit_has_both() -> void:
+	var mastered := {}
+	var tiers := FortressTier.unit_tiers(_unit("zz", 1, 20, 2, mastered), mastered)
+	var out := FortressTier.with_term_units(tiers, {"zz/1": _terms(20, 20)}, _term_mastered)
+	assert_dict(out).is_equal(tiers)
+
+
+func test_the_skill_lowers_the_thresholds_for_terms_too() -> void:
+	var terms := _terms(20, 14)
+	assert_int(int(FortressTier.term_group(terms, _term_mastered)["tier"])).is_equal(3)
+	assert_int(int(FortressTier.term_group(terms, _term_mastered, 5)["tier"])).is_equal(4)
+	assert_int(int(FortressTier.with_term_units({}, {"zz/1": terms}, _term_mastered, 5) \
+			["zz/1"]["tier"])).is_equal(4)
+
+
+func test_a_unit_without_any_terms_stays_at_zero() -> void:
+	var out := FortressTier.with_term_units({}, {"zz/1": []}, _term_mastered)
+	assert_int(int(out["zz/1"]["tier"])).is_equal(0)
+	assert_int(int(out["zz/1"]["total"])).is_equal(0)
