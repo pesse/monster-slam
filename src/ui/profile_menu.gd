@@ -268,7 +268,9 @@ func _refresh_update_badge() -> void:
 ## Sperrt „Spielen", solange keine Vokabeln installiert sind. Ungefiltert geprüft, damit
 ## eine zu enge Filterauswahl nicht den Weg zu ihrer Lockerung sperrt.
 func _refresh_play_gate() -> void:
-	var playable := WaveGenerator.new().has_playable({})
+	# Ein Fach nur mit Begriffen (ADR 0035) hat keine Wellenaufgaben, aber Wehrgänge.
+	var playable := not ContentRegistry.term_books().is_empty() \
+			or WaveGenerator.new().has_playable({})
 	_play_button.disabled = not playable
 	_play_hint.visible = not playable
 

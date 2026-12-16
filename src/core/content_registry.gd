@@ -133,7 +133,7 @@ func reload() -> void:
 				continue
 			_scan_dir(path, _by_category[category], category, root["path"])
 
-	if lexemes.is_empty():
+	if lexemes.is_empty() and terms.is_empty():
 		push_warning(
 			"ContentRegistry: keine Sprachdaten. Im Spiel einen Vokabel-Pack installieren; "
 			+ "in der Entwicklung das Submodule '%s' auschecken " % LANGUAGE_ROOT
