@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3shf1enaqe34"
-path="res://.godot/imported/button_normal.webp-4ce9a6e65f268dd714c0632225200b48.ctex"
+uid="uid://bw22i2p7yifss"
+path="res://.godot/imported/frame_steel.webp-6cd2faa3f109a2a7538b467077c1c723.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/main_menu/buttons/small/button_normal.webp"
-dest_files=["res://.godot/imported/button_normal.webp-4ce9a6e65f268dd714c0632225200b48.ctex"]
+source_file="res://assets/ui/buttons/frame_steel.webp"
+dest_files=["res://.godot/imported/frame_steel.webp-6cd2faa3f109a2a7538b467077c1c723.ctex"]
 
 [params]
 

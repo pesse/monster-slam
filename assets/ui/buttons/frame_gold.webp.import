@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djgdoxp4hpreu"
-path="res://.godot/imported/button_highlighted.webp-52b359b122462c798085db64a16dbb1c.ctex"
+uid="uid://5hxkc28rsvr5"
+path="res://.godot/imported/frame_gold.webp-53bf46b5587b96e2d7823cffef9f17fe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/main_menu/buttons/small/button_highlighted.webp"
-dest_files=["res://.godot/imported/button_highlighted.webp-52b359b122462c798085db64a16dbb1c.ctex"]
+source_file="res://assets/ui/buttons/frame_gold.webp"
+dest_files=["res://.godot/imported/frame_gold.webp-53bf46b5587b96e2d7823cffef9f17fe.ctex"]
 
 [params]
 

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CrackSet" format=3]
+
+[ext_resource type="Script" path="res://src/ui/crack_set.gd" id="1_blhsp"]
+[ext_resource type="Texture2D" path="res://assets/ui/buttons/cracks_gold.webp" id="2_colhx"]
+
+[resource]
+script = ExtResource("1_blhsp")
+texture = ExtResource("2_colhx")
+regions = Array[Rect2]([Rect2(0, 0, 512, 192), Rect2(0, 196, 320, 192), Rect2(0, 392, 256, 128), Rect2(0, 524, 512, 128), Rect2(0, 656, 512, 192), Rect2(0, 852, 160, 96), Rect2(0, 952, 320, 192), Rect2(0, 1148, 512, 192), Rect2(0, 1344, 256, 128), Rect2(0, 1476, 160, 96)])
+kinds = PackedInt32Array(2, 0, 1, 0, 2, 0, 0, 2, 1, 0)

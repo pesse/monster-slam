@@ -484,8 +484,7 @@ Erspielte.
   `WindowButton`, der eine Weg nach vorn `WindowPrimary` (dieselbe Größe, goldener Rahmen)
   — `MainMenuPlay` ist für das Hauptmenü gemacht und in einer Karte viel zu groß. Ein
   Symbol-Schalter (Ich-Sicht) ist `WindowToggle`: gewählt golden, nicht blasser. Alle drei
-  sind 9-Slice-Rahmen aus `assets/ui/main_menu/buttons/small/` (der Hauptmenü-Rahmen auf ¼,
-  `shrink_image.gd`), damit der Rand auf jeder Breite gleich dick bleibt — auch im Quadrat. Werkbank:
+  erben den Rahmen von `FrameButton` („Oberfläche: Theme und Layout“). Werkbank:
   `wave_card_lab` schaltet mit ◀/▶ (Bild↑/Bild↓) durch alle Karten;
   `-- --snap --card=result|opened|levelup|consolation|next|defeat|reveal|confirm [--size=WxH]`
   speichert eine als Bild (`--snap`, weil der eingebettete `battle_theme_lab` auf `--shoot` hört).
@@ -1469,6 +1468,23 @@ Texturpixeln wie `StyleBoxTexture`. Die Grafik bleibt in voller Auflösung, dami
 größeren Fenstern nicht hochgerechnet wird. Die Balken wechseln ihre Farbe über die Variation
 (`HudHp`/`HudHpWarn`/`HudHpLow`), nicht über einen geänderten Style: der gehört dem Theme
 und ist geteilt.
+
+**Knöpfe mit Rahmen** erben von `FrameButton` (Stahl) oder `FrameButtonGold` (der eine Weg
+nach vorn): `MainMenuButton`/`MainMenuPlay`, `WindowButton`/`WindowPrimary`, `WindowToggle`,
+`ActionButton`, `SectionButton`; `AnswerCard`, `IntroCard` und
+`LibraryArrow` nehmen dieselben Rahmen. Wo Gold „gewählt“ heißt (`IntroCard`, `WindowToggle`),
+hellt der Hover nur auf.
+Alle Zustände (normal, hover, gedrückt, gesperrt, Fokusring) sind `FrameStyle` mit denselben
+Slices und demselben Maßstab, der Rand ist also auf jeder Größe ab 44 × 44 gleich dick. Eine
+neue Knopfrolle erbt davon und setzt nur Schrift und Innenabstand. Die Grafiken
+(`assets/ui/buttons/`) baut `src/dev/button_frames.gd` aus den großen Hauptmenü-Knöpfen:
+Ecken aus dem Bild, alle acht Kanten auf dieselbe Dicke gebracht (im Bild sind Seiten und
+Schrägen fast doppelt so dick) und gemittelt, Mitte durchsichtig. Die Steinfläche darunter ist eine
+Kachel, die `FrameStyle` ungestreckt zeichnet (`surface`), darüber liegt ein Riss aus einem
+Atlas (`cracks`, `CrackSet`). Ausschnitt, Motiv, Stelle, Größe und Spiegelung hängen am Platz
+des Knopfs im Baum, nicht am Zustand; Nachbarn sehen verschieden aus. Auf Karten mit
+Antworttext sind die Risse schwächer (`crack_strength`). Werkbank: `scenes/dev/button_lab.tscn -- --shoot [--size=WxH]`, Wächter
+`tests/frame_button_test.gd`.
 
 - **Abstände nur in den Stufen 0 / 4 / 8 / 16 / 24.** Der Karten-Innenabstand kommt aus
   `PanelContainer/styles/panel` (16) — **keinen MarginContainer in eine PanelContainer**,

@@ -1,0 +1,195 @@
+[gd_scene format=3 uid="uid://bfgdyg0emrc00"]
+
+[ext_resource type="Script" uid="uid://docx1c2lfnugl" path="res://src/dev/button_lab.gd" id="1_lab"]
+
+[node name="ButtonLab" type="Control" unique_id=2002244882]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lab")
+
+[node name="Frame" type="PanelContainer" parent="." unique_id=821765924]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GameWindow"
+
+[node name="Body" type="VBoxContainer" parent="Frame" unique_id=810968740]
+layout_mode = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Steel" type="HBoxContainer" parent="Frame/Body" unique_id=2134256633]
+layout_mode = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Normal" type="Button" parent="Frame/Body/Steel" unique_id=424756517]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButton"
+text = "Normal"
+
+[node name="Hover" type="Button" parent="Frame/Body/Steel" unique_id=2073889295]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButton"
+text = "Hover"
+metadata/state = "hover"
+
+[node name="Pressed" type="Button" parent="Frame/Body/Steel" unique_id=159877279]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButton"
+text = "Gedrückt"
+metadata/state = "pressed"
+
+[node name="Focus" type="Button" parent="Frame/Body/Steel" unique_id=1504207746]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButton"
+text = "Fokus"
+metadata/state = "focus"
+
+[node name="Disabled" type="Button" parent="Frame/Body/Steel" unique_id=1822327775]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButton"
+disabled = true
+text = "Gesperrt"
+
+[node name="Gold" type="HBoxContainer" parent="Frame/Body" unique_id=2006963068]
+layout_mode = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Normal" type="Button" parent="Frame/Body/Gold" unique_id=157920608]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButtonGold"
+text = "Normal"
+
+[node name="Hover" type="Button" parent="Frame/Body/Gold" unique_id=2001072534]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButtonGold"
+text = "Hover"
+metadata/state = "hover"
+
+[node name="Pressed" type="Button" parent="Frame/Body/Gold" unique_id=1020323457]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButtonGold"
+text = "Gedrückt"
+metadata/state = "pressed"
+
+[node name="Focus" type="Button" parent="Frame/Body/Gold" unique_id=1327537625]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButtonGold"
+text = "Fokus"
+metadata/state = "focus"
+
+[node name="Disabled" type="Button" parent="Frame/Body/Gold" unique_id=1516412540]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_type_variation = &"FrameButtonGold"
+disabled = true
+text = "Gesperrt"
+
+[node name="Sizes" type="HBoxContainer" parent="Frame/Body" unique_id=1715116010]
+layout_mode = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Toggle" type="Button" parent="Frame/Body/Sizes" unique_id=1427101620]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"WindowToggle"
+text = "A"
+
+[node name="ToggleOn" type="Button" parent="Frame/Body/Sizes" unique_id=190875114]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"WindowToggle"
+toggle_mode = true
+button_pressed = true
+text = "B"
+
+[node name="Small" type="Button" parent="Frame/Body/Sizes" unique_id=1695983546]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"FrameButton"
+text = "OK"
+
+[node name="Tall" type="Button" parent="Frame/Body/Sizes" unique_id=216883035]
+custom_minimum_size = Vector2(120, 140)
+layout_mode = 2
+theme_type_variation = &"FrameButton"
+text = "Hoch"
+
+[node name="TallGold" type="Button" parent="Frame/Body/Sizes" unique_id=1193617879]
+custom_minimum_size = Vector2(120, 140)
+layout_mode = 2
+theme_type_variation = &"FrameButtonGold"
+text = "Hoch"
+
+[node name="Menu" type="Button" parent="Frame/Body/Sizes" unique_id=1671656794]
+custom_minimum_size = Vector2(240, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"MainMenuButton"
+text = "Hauptmenü"
+
+[node name="Play" type="Button" parent="Frame/Body/Sizes" unique_id=564144770]
+custom_minimum_size = Vector2(280, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"MainMenuPlay"
+text = "Spielen"
+
+[node name="Wide" type="HBoxContainer" parent="Frame/Body" unique_id=890188655]
+layout_mode = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Wide" type="Button" parent="Frame/Body/Wide" unique_id=1082037530]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"FrameButton"
+text = "Sehr breit"
+
+[node name="Answers" type="HBoxContainer" parent="Frame/Body" unique_id=1713561116]
+layout_mode = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Answer" type="Button" parent="Frame/Body/Answers" unique_id=1698287263]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AnswerCard"
+text = "Eine regelmäßige Veranstaltung, bei der die Leistung einzelner Teammitglieder bewertet und für die Personalplanung dokumentiert wird"
+autowrap_mode = 3
+
+[node name="AnswerHover" type="Button" parent="Frame/Body/Answers" unique_id=224749532]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AnswerCard"
+text = "Eine regelmäßige Veranstaltung, bei der die Leistung einzelner Teammitglieder bewertet und für die Personalplanung dokumentiert wird"
+autowrap_mode = 3
+metadata/state = "hover"
+
+[node name="AnswerLocked" type="Button" parent="Frame/Body/Answers" unique_id=1098521571]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AnswerCard"
+disabled = true
+text = "Gesperrte Karte"
+autowrap_mode = 3

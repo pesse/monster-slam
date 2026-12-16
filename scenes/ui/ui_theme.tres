@@ -2,14 +2,13 @@
 
 [ext_resource type="Texture2D" uid="uid://cofvritk08avq" path="res://assets/ui/windows/controls/bar_fill.webp" id="bar_fill_tex"]
 [ext_resource type="Texture2D" uid="uid://dccotip3weatv" path="res://assets/ui/windows/controls/bar_track.webp" id="bar_track_tex"]
-[ext_resource type="Texture2D" uid="uid://b8lk6nmlm3b2o" path="res://assets/ui/windows/cards/card_selected.webp" id="card_gold_tex"]
-[ext_resource type="Texture2D" uid="uid://dsrg57fxvxc4p" path="res://assets/ui/windows/cards/card_hover.webp" id="card_hover_tex"]
-[ext_resource type="Texture2D" uid="uid://bmke7hvga6t61" path="res://assets/ui/windows/cards/card_normal.webp" id="card_tex"]
 [ext_resource type="Texture2D" uid="uid://dembx1prxxvvc" path="res://assets/ui/checks/mixed.svg" id="check_mixed_tex"]
 [ext_resource type="Texture2D" uid="uid://chlsqe70sgoq7" path="res://assets/ui/windows/controls/check_off_disabled.webp" id="check_off_disabled_tex"]
 [ext_resource type="Texture2D" uid="uid://csr3vadb60bao" path="res://assets/ui/windows/controls/check_off.webp" id="check_off_tex"]
 [ext_resource type="Texture2D" uid="uid://45d2x7vgtvf1" path="res://assets/ui/windows/controls/check_on_disabled.webp" id="check_on_disabled_tex"]
 [ext_resource type="Texture2D" uid="uid://dxhvqc1c0bsej" path="res://assets/ui/windows/controls/check_on.webp" id="check_on_tex"]
+[ext_resource type="Resource" path="res://assets/ui/buttons/cracks_gold.tres" id="cracks_gold"]
+[ext_resource type="Resource" path="res://assets/ui/buttons/cracks_steel.tres" id="cracks_steel"]
 [ext_resource type="Texture2D" uid="uid://bsbhtupsi6vud" path="res://assets/ui/windows/controls/field_focus.webp" id="field_focus_tex"]
 [ext_resource type="Texture2D" uid="uid://bejssvm2r7ob6" path="res://assets/ui/windows/controls/field_read_only.webp" id="field_ro_tex"]
 [ext_resource type="Texture2D" uid="uid://75xf2p0gevly" path="res://assets/ui/windows/controls/field_normal.webp" id="field_tex"]
@@ -18,6 +17,9 @@
 [ext_resource type="Texture2D" uid="uid://p6p1vnvm3ivg" path="res://assets/ui/fortress/small/name_panel.webp" id="fort_name_tex"]
 [ext_resource type="Texture2D" uid="uid://lyy152cfv3jq" path="res://assets/ui/fortress/small/progress_panel.webp" id="fort_progress_tex"]
 [ext_resource type="Texture2D" uid="uid://yfgdquqefbfx" path="res://assets/ui/fortress/small/progress_track.webp" id="fort_track_tex"]
+[ext_resource type="Texture2D" uid="uid://bmimsxxe5ijit" path="res://assets/ui/buttons/frame_focus.webp" id="frame_focus_tex"]
+[ext_resource type="Texture2D" uid="uid://5hxkc28rsvr5" path="res://assets/ui/buttons/frame_gold.webp" id="frame_gold_tex"]
+[ext_resource type="Texture2D" uid="uid://bw22i2p7yifss" path="res://assets/ui/buttons/frame_steel.webp" id="frame_steel_tex"]
 [ext_resource type="Script" uid="uid://cynedem8eg74b" path="res://src/ui/frame_style.gd" id="frame_style"]
 [ext_resource type="Texture2D" uid="uid://cpdwaupsjjhld" path="res://assets/ui/tooltip/frame.webp" id="hint_frame_tex"]
 [ext_resource type="Texture2D" uid="uid://b2tpiwyh2hwk6" path="res://assets/ui/tooltip/pointer_down.webp" id="hint_pointer_down"]
@@ -35,8 +37,6 @@
 [ext_resource type="Texture2D" uid="uid://c2w8xby7cefvu" path="res://assets/ui/gameplay/frames/round_button_pressed.webp" id="hud_round_button_pressed_tex"]
 [ext_resource type="Texture2D" uid="uid://dpthlfihi5bme" path="res://assets/ui/gameplay/frames/round_button.webp" id="hud_round_button_tex"]
 [ext_resource type="Texture2D" uid="uid://cqdnragxrawaq" path="res://assets/ui/gameplay/frames/word_plate_rim.webp" id="hud_word_plate_tex"]
-[ext_resource type="Texture2D" uid="uid://c82gt00iovwuh" path="res://assets/ui/main_menu/buttons/button_highlighted.webp" id="menu_btn_gold_tex"]
-[ext_resource type="Texture2D" uid="uid://c4bkodinnmter" path="res://assets/ui/main_menu/buttons/button_normal.webp" id="menu_btn_tex"]
 [ext_resource type="Texture2D" uid="uid://di81uv85ill6i" path="res://assets/ui/main_menu/panels/profile_panel.webp" id="profile_plate_tex"]
 [ext_resource type="Texture2D" uid="uid://cvdnv4k8ty0c4" path="res://assets/ui/windows/controls/scroll_grabber_hover.webp" id="scroll_grab_hover_tex"]
 [ext_resource type="Texture2D" uid="uid://33rr6f68pskt" path="res://assets/ui/windows/controls/scroll_grabber_pressed.webp" id="scroll_grab_pressed_tex"]
@@ -57,6 +57,10 @@
 [ext_resource type="Texture2D" uid="uid://cep54v1ntb3oo" path="res://assets/ui/frames/silver_gold/frame@2x.webp" id="silver_gold_frame_tex"]
 [ext_resource type="Texture2D" uid="uid://cpt7bwwtnclvk" path="res://assets/ui/windows/controls/slider_knob_hover.svg" id="slider_grab_hover_tex"]
 [ext_resource type="Texture2D" uid="uid://dc4w25vi8sshb" path="res://assets/ui/windows/controls/slider_knob.svg" id="slider_grab_tex"]
+[ext_resource type="Texture2D" uid="uid://dpr14ync8wjgi" path="res://assets/ui/buttons/surface_gold.webp" id="surface_gold_tex"]
+[ext_resource type="Texture2D" uid="uid://bqdluk66iir47" path="res://assets/ui/buttons/surface_steel.webp" id="surface_steel_tex"]
+[ext_resource type="FontFile" uid="uid://wf0r641xh5qe" path="res://assets/fonts/symbols/symbols_color.ttf" id="symbols_color"]
+[ext_resource type="FontFile" uid="uid://db7jswalvj7gk" path="res://assets/fonts/symbols/symbols_shape.ttf" id="symbols_shape"]
 [ext_resource type="Texture2D" uid="uid://dxiy42ufik5md" path="res://assets/ui/windows/folder_tabs/tab_selected.webp" id="tab_gold_tex"]
 [ext_resource type="Texture2D" uid="uid://c0fkic5tsjn43" path="res://assets/ui/windows/folder_tabs/tab_hover.webp" id="tab_hover_tex"]
 [ext_resource type="Texture2D" uid="uid://7fafc55tccfx" path="res://assets/ui/windows/folder_tabs/rail.webp" id="tab_rail_tex"]
@@ -68,10 +72,6 @@
 [ext_resource type="Texture2D" uid="uid://5lbsrx7d7m8o" path="res://assets/ui/windows/tool_button_normal.webp" id="tool_normal_tex"]
 [ext_resource type="Texture2D" uid="uid://bn61ipt3ayrfc" path="res://assets/ui/windows/tool_button_pressed.webp" id="tool_pressed_tex"]
 [ext_resource type="Texture2D" uid="uid://cduuweh2lcac2" path="res://assets/ui/windows/window_panel_compact.webp" id="window_tex"]
-[ext_resource type="Texture2D" uid="uid://djgdoxp4hpreu" path="res://assets/ui/main_menu/buttons/small/button_highlighted.webp" id="win_btn_gold_tex"]
-[ext_resource type="Texture2D" uid="uid://d3shf1enaqe34" path="res://assets/ui/main_menu/buttons/small/button_normal.webp" id="win_btn_tex"]
-[ext_resource type="FontFile" uid="uid://wf0r641xh5qe" path="res://assets/fonts/symbols/symbols_color.ttf" id="symbols_color"]
-[ext_resource type="FontFile" uid="uid://db7jswalvj7gk" path="res://assets/fonts/symbols/symbols_shape.ttf" id="symbols_shape"]
 
 [sub_resource type="StyleBoxFlat" id="achievement_card"]
 content_margin_left = 8.0
@@ -107,33 +107,106 @@ corner_radius_bottom_left = 4
 shadow_color = Color(0, 0, 0, 0.55)
 shadow_size = 8
 
-[sub_resource type="StyleBoxTexture" id="card_normal"]
-content_margin_left = 16.0
+[sub_resource type="StyleBox" id="frame_card_disabled"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
 content_margin_top = 16.0
-content_margin_right = 16.0
+content_margin_right = 24.0
 content_margin_bottom = 16.0
-texture = ExtResource("card_tex")
-texture_margin_left = 32.0
-texture_margin_top = 32.0
-texture_margin_right = 32.0
-texture_margin_bottom = 32.0
-axis_stretch_horizontal = 2
-axis_stretch_vertical = 2
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.55, 0.55, 0.6, 1)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_steel")
+crack_strength = 0.6
 
-[sub_resource type="FontVariation" id="text_font"]
-fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
+[sub_resource type="StyleBox" id="frame_btn_focus"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_focus_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+
+[sub_resource type="StyleBox" id="frame_card_gold"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_gold")
+crack_strength = 0.6
+
+[sub_resource type="StyleBox" id="frame_card_gold_pressed"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.82, 0.78, 0.72, 1)
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_gold")
+crack_strength = 0.6
+
+[sub_resource type="StyleBox" id="frame_card_normal"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_steel")
+crack_strength = 0.6
 
 [sub_resource type="FontVariation" id="menu_font"]
 fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
 variation_embolden = 0.9
-
-[sub_resource type="FontVariation" id="fira_bold_font"]
-fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
-base_font = ExtResource("fira_bold")
-
-[sub_resource type="FontVariation" id="fira_semibold_font"]
-fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
-base_font = ExtResource("fira_semibold")
 
 [sub_resource type="StyleBoxFlat" id="bubble_boss"]
 content_margin_left = 24.0
@@ -385,6 +458,14 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="FontVariation" id="fira_semibold_font"]
+fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
+base_font = ExtResource("fira_semibold")
+
+[sub_resource type="FontVariation" id="fira_bold_font"]
+fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
+base_font = ExtResource("fira_bold")
+
 [sub_resource type="StyleBoxTexture" id="fortress_name"]
 content_margin_left = 32.0
 content_margin_top = 12.0
@@ -406,6 +487,124 @@ texture_margin_left = 14.0
 texture_margin_top = 10.0
 texture_margin_right = 14.0
 texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBox" id="frame_btn_disabled"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.55, 0.55, 0.6, 0.85)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_steel")
+
+[sub_resource type="StyleBox" id="frame_btn_gold"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_gold")
+
+[sub_resource type="StyleBox" id="frame_btn_gold_pressed"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.82, 0.78, 0.72, 1)
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_gold")
+
+[sub_resource type="StyleBox" id="frame_btn_normal"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_steel")
+
+[sub_resource type="StyleBox" id="frame_btn_gold_disabled"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.55, 0.55, 0.6, 0.85)
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_gold")
+
+[sub_resource type="StyleBox" id="frame_btn_gold_hover"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(1.2, 1.12, 1, 1)
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_gold")
 
 [sub_resource type="StyleBoxTexture" id="game_card"]
 content_margin_left = 0.0
@@ -762,33 +961,103 @@ slice_top = 8.0
 slice_right = 36.0
 slice_bottom = 8.0
 
-[sub_resource type="StyleBoxEmpty" id="menu_link"]
+[sub_resource type="StyleBox" id="frame_toggle_disabled"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.55, 0.55, 0.6, 0.85)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_steel")
 
-[sub_resource type="StyleBoxTexture" id="card_hover"]
-content_margin_left = 16.0
-content_margin_top = 16.0
-content_margin_right = 16.0
-content_margin_bottom = 16.0
-texture = ExtResource("card_hover_tex")
-texture_margin_left = 32.0
-texture_margin_top = 32.0
-texture_margin_right = 32.0
-texture_margin_bottom = 32.0
-axis_stretch_horizontal = 2
-axis_stretch_vertical = 2
+[sub_resource type="StyleBox" id="frame_toggle_hover"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(1.25, 1.25, 1.3, 1)
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_steel")
 
-[sub_resource type="StyleBoxTexture" id="card_selected"]
-content_margin_left = 16.0
-content_margin_top = 16.0
-content_margin_right = 16.0
-content_margin_bottom = 16.0
-texture = ExtResource("card_gold_tex")
-texture_margin_left = 32.0
-texture_margin_top = 32.0
-texture_margin_right = 32.0
-texture_margin_bottom = 32.0
-axis_stretch_horizontal = 2
-axis_stretch_vertical = 2
+[sub_resource type="StyleBox" id="frame_toggle_hover_pressed"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(1.2, 1.12, 1, 1)
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_gold")
+
+[sub_resource type="StyleBox" id="frame_toggle_normal"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_steel_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_steel")
+
+[sub_resource type="StyleBox" id="frame_toggle_pressed"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+surface = ExtResource("surface_gold_tex")
+surface_inset = Vector2(10.5, 10.5)
+surface_chamfer = 19.0
+cracks = ExtResource("cracks_gold")
 
 [sub_resource type="StyleBoxTexture" id="field_focus"]
 content_margin_left = 12.0
@@ -823,36 +1092,6 @@ texture_margin_top = 16.0
 texture_margin_right = 16.0
 texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxTexture" id="menu_btn_disabled"]
-content_margin_left = 24.0
-content_margin_right = 24.0
-texture = ExtResource("menu_btn_tex")
-modulate_color = Color(0.55, 0.55, 0.6, 0.85)
-
-[sub_resource type="StyleBoxEmpty" id="menu_btn_focus"]
-
-[sub_resource type="StyleBoxTexture" id="menu_btn_hover"]
-content_margin_left = 24.0
-content_margin_right = 24.0
-texture = ExtResource("menu_btn_gold_tex")
-
-[sub_resource type="StyleBoxTexture" id="menu_btn_pressed"]
-content_margin_left = 24.0
-content_margin_right = 24.0
-texture = ExtResource("menu_btn_gold_tex")
-modulate_color = Color(0.82, 0.78, 0.72, 1)
-
-[sub_resource type="StyleBoxTexture" id="menu_btn_normal"]
-content_margin_left = 24.0
-content_margin_right = 24.0
-texture = ExtResource("menu_btn_tex")
-
-[sub_resource type="StyleBoxTexture" id="menu_play_hover"]
-content_margin_left = 24.0
-content_margin_right = 24.0
-texture = ExtResource("menu_btn_gold_tex")
-modulate_color = Color(1.2, 1.12, 1, 1)
-
 [sub_resource type="StyleBoxTexture" id="map_banner"]
 content_margin_left = 24.0
 content_margin_top = 8.0
@@ -863,6 +1102,8 @@ texture_margin_left = 32.0
 texture_margin_top = 32.0
 texture_margin_right = 32.0
 texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxEmpty" id="menu_link"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 16.0
@@ -1336,64 +1577,6 @@ texture = ExtResource("scroll_track_tex")
 texture_margin_top = 6.0
 texture_margin_bottom = 6.0
 
-[sub_resource type="StyleBoxTexture" id="win_btn_disabled"]
-content_margin_left = 24.0
-content_margin_top = 8.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("win_btn_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-modulate_color = Color(0.55, 0.55, 0.6, 0.85)
-
-[sub_resource type="StyleBoxTexture" id="win_btn_hover"]
-content_margin_left = 24.0
-content_margin_top = 8.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("win_btn_gold_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxTexture" id="win_btn_pressed"]
-content_margin_left = 24.0
-content_margin_top = 8.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("win_btn_gold_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-modulate_color = Color(0.82, 0.78, 0.72, 1)
-
-[sub_resource type="StyleBoxTexture" id="win_btn_normal"]
-content_margin_left = 24.0
-content_margin_top = 8.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("win_btn_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxTexture" id="win_primary_hover"]
-content_margin_left = 24.0
-content_margin_top = 8.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-texture = ExtResource("win_btn_gold_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-modulate_color = Color(1.2, 1.12, 1, 1)
-
 [sub_resource type="StyleBoxTexture" id="window_tab_normal"]
 content_margin_left = 24.0
 content_margin_top = 8.0
@@ -1439,64 +1622,6 @@ texture_margin_right = 32.0
 texture_margin_bottom = 8.0
 axis_stretch_horizontal = 2
 
-[sub_resource type="StyleBoxTexture" id="win_toggle_disabled"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-texture = ExtResource("win_btn_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-modulate_color = Color(0.55, 0.55, 0.6, 0.85)
-
-[sub_resource type="StyleBoxTexture" id="win_toggle_hover"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-texture = ExtResource("win_btn_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-modulate_color = Color(1.25, 1.25, 1.3, 1)
-
-[sub_resource type="StyleBoxTexture" id="win_toggle_hover_pressed"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-texture = ExtResource("win_btn_gold_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-modulate_color = Color(1.2, 1.12, 1, 1)
-
-[sub_resource type="StyleBoxTexture" id="win_toggle_normal"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-texture = ExtResource("win_btn_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxTexture" id="win_toggle_pressed"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-texture = ExtResource("win_btn_gold_tex")
-texture_margin_left = 16.0
-texture_margin_top = 14.0
-texture_margin_right = 16.0
-texture_margin_bottom = 14.0
-
 [sub_resource type="StyleBoxTexture" id="xp_fill"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -1509,6 +1634,9 @@ texture_margin_right = 8.0
 texture_margin_bottom = 6.0
 modulate_color = Color(1, 0.78, 0.25, 1)
 
+[sub_resource type="FontVariation" id="text_font"]
+fallbacks = Array[Font]([ExtResource("symbols_shape"), ExtResource("symbols_color"), ExtResource("fira_semibold")])
+
 [resource]
 default_font = SubResource("text_font")
 default_font_size = 18
@@ -1519,9 +1647,14 @@ AchievementCard/styles/panel = SubResource("achievement_card")
 AchievementToast/base_type = &"PanelContainer"
 AchievementToast/styles/panel = SubResource("achievement_toast")
 ActionButton/base_type = &"WindowPrimary"
-AnswerCard/base_type = &"IntroCard"
+AnswerCard/base_type = &"Button"
 AnswerCard/colors/font_disabled_color = Color(0.55, 0.58, 0.64, 1)
-AnswerCard/styles/disabled = SubResource("card_normal")
+AnswerCard/styles/disabled = SubResource("frame_card_disabled")
+AnswerCard/styles/focus = SubResource("frame_btn_focus")
+AnswerCard/styles/hover = SubResource("frame_card_gold")
+AnswerCard/styles/hover_pressed = SubResource("frame_card_gold_pressed")
+AnswerCard/styles/normal = SubResource("frame_card_normal")
+AnswerCard/styles/pressed = SubResource("frame_card_gold_pressed")
 BadgeAction/base_type = &"ProfileLink"
 BadgeAction/constants/icon_max_width = 40
 BadgeGold/base_type = &"Label"
@@ -1683,6 +1816,33 @@ FortressTitle/base_type = &"Label"
 FortressTitle/colors/font_color = Color(0.94, 0.96, 1, 1)
 FortressTitle/font_sizes/font_size = 30
 FortressTitle/fonts/font = SubResource("fira_bold_font")
+FrameButton/base_type = &"Button"
+FrameButton/colors/font_color = Color(0.94, 0.95, 0.98, 1)
+FrameButton/colors/font_disabled_color = Color(0.62, 0.64, 0.7, 1)
+FrameButton/colors/font_focus_color = Color(0.94, 0.95, 0.98, 1)
+FrameButton/colors/font_hover_color = Color(1, 0.86, 0.45, 1)
+FrameButton/colors/font_hover_pressed_color = Color(1, 0.86, 0.45, 1)
+FrameButton/colors/font_outline_color = Color(0.06, 0.07, 0.12, 1)
+FrameButton/colors/font_pressed_color = Color(1, 0.86, 0.45, 1)
+FrameButton/constants/h_separation = 16
+FrameButton/constants/icon_max_width = 24
+FrameButton/constants/outline_size = 6
+FrameButton/font_sizes/font_size = 18
+FrameButton/fonts/font = SubResource("menu_font")
+FrameButton/styles/disabled = SubResource("frame_btn_disabled")
+FrameButton/styles/focus = SubResource("frame_btn_focus")
+FrameButton/styles/hover = SubResource("frame_btn_gold")
+FrameButton/styles/hover_pressed = SubResource("frame_btn_gold_pressed")
+FrameButton/styles/normal = SubResource("frame_btn_normal")
+FrameButton/styles/pressed = SubResource("frame_btn_gold_pressed")
+FrameButtonGold/base_type = &"FrameButton"
+FrameButtonGold/colors/font_color = Color(1, 0.84, 0.4, 1)
+FrameButtonGold/colors/font_focus_color = Color(1, 0.93, 0.62, 1)
+FrameButtonGold/colors/font_hover_color = Color(1, 0.93, 0.62, 1)
+FrameButtonGold/colors/font_outline_color = Color(0.2, 0.1, 0.02, 1)
+FrameButtonGold/styles/disabled = SubResource("frame_btn_gold_disabled")
+FrameButtonGold/styles/hover = SubResource("frame_btn_gold_hover")
+FrameButtonGold/styles/normal = SubResource("frame_btn_gold")
 GameCard/base_type = &"PanelContainer"
 GameCard/styles/panel = SubResource("game_card")
 GameWindow/base_type = &"PanelContainer"
@@ -1818,11 +1978,12 @@ HudWordPlate/styles/panel = SubResource("hud_word_plate")
 HudWordPlateLarge/base_type = &"PanelContainer"
 HudWordPlateLarge/styles/panel = SubResource("hud_word_plate_large")
 IntroCard/base_type = &"Button"
-IntroCard/styles/focus = SubResource("menu_link")
-IntroCard/styles/hover = SubResource("card_hover")
-IntroCard/styles/hover_pressed = SubResource("card_selected")
-IntroCard/styles/normal = SubResource("card_normal")
-IntroCard/styles/pressed = SubResource("card_selected")
+IntroCard/styles/disabled = SubResource("frame_toggle_disabled")
+IntroCard/styles/focus = SubResource("frame_btn_focus")
+IntroCard/styles/hover = SubResource("frame_toggle_hover")
+IntroCard/styles/hover_pressed = SubResource("frame_toggle_hover_pressed")
+IntroCard/styles/normal = SubResource("frame_toggle_normal")
+IntroCard/styles/pressed = SubResource("frame_toggle_pressed")
 IntroCardCode/base_type = &"Label"
 IntroCardCode/colors/font_color = Color(0.94, 0.95, 0.98, 1)
 IntroCardCode/colors/font_outline_color = Color(0.06, 0.07, 0.12, 1)
@@ -1852,18 +2013,16 @@ IntroHeading/fonts/font = SubResource("menu_font")
 IntroSelected/base_type = &"IntroCardNote"
 IntroSelected/colors/font_color = Color(1, 0.84, 0.4, 1)
 IntroSelected/fonts/font = SubResource("menu_font")
-IntroSmallButton/base_type = &"MainMenuButton"
-IntroSmallButton/constants/icon_max_width = 24
-IntroSmallButton/font_sizes/font_size = 18
+IntroSmallButton/base_type = &"FrameButton"
 Label/colors/font_color = Color(0.92, 0.94, 0.98, 1)
 LibraryArrow/base_type = &"Button"
 LibraryArrow/constants/icon_max_width = 40
-LibraryArrow/styles/disabled = SubResource("card_normal")
-LibraryArrow/styles/focus = SubResource("menu_link")
-LibraryArrow/styles/hover = SubResource("card_selected")
-LibraryArrow/styles/hover_pressed = SubResource("card_selected")
-LibraryArrow/styles/normal = SubResource("card_normal")
-LibraryArrow/styles/pressed = SubResource("card_selected")
+LibraryArrow/styles/disabled = SubResource("frame_toggle_disabled")
+LibraryArrow/styles/focus = SubResource("frame_btn_focus")
+LibraryArrow/styles/hover = SubResource("frame_toggle_pressed")
+LibraryArrow/styles/hover_pressed = SubResource("frame_toggle_hover_pressed")
+LibraryArrow/styles/normal = SubResource("frame_toggle_normal")
+LibraryArrow/styles/pressed = SubResource("frame_toggle_hover_pressed")
 LineEdit/colors/caret_color = Color(1, 0.55, 0.2, 1)
 LineEdit/colors/font_color = Color(0.95, 0.96, 1, 1)
 LineEdit/colors/font_placeholder_color = Color(0.6, 0.64, 0.74, 1)
@@ -1871,33 +2030,12 @@ LineEdit/font_sizes/font_size = 20
 LineEdit/styles/focus = SubResource("field_focus")
 LineEdit/styles/normal = SubResource("field_normal")
 LineEdit/styles/read_only = SubResource("field_read_only")
-MainMenuButton/base_type = &"Button"
-MainMenuButton/colors/font_color = Color(0.94, 0.95, 0.98, 1)
-MainMenuButton/colors/font_disabled_color = Color(0.62, 0.64, 0.7, 1)
-MainMenuButton/colors/font_focus_color = Color(0.94, 0.95, 0.98, 1)
-MainMenuButton/colors/font_hover_color = Color(1, 0.86, 0.45, 1)
-MainMenuButton/colors/font_hover_pressed_color = Color(1, 0.86, 0.45, 1)
-MainMenuButton/colors/font_outline_color = Color(0.06, 0.07, 0.12, 1)
-MainMenuButton/colors/font_pressed_color = Color(1, 0.86, 0.45, 1)
-MainMenuButton/constants/h_separation = 16
+MainMenuButton/base_type = &"FrameButton"
 MainMenuButton/constants/icon_max_width = 40
-MainMenuButton/constants/outline_size = 6
 MainMenuButton/font_sizes/font_size = 24
-MainMenuButton/fonts/font = SubResource("menu_font")
-MainMenuButton/styles/disabled = SubResource("menu_btn_disabled")
-MainMenuButton/styles/focus = SubResource("menu_btn_focus")
-MainMenuButton/styles/hover = SubResource("menu_btn_hover")
-MainMenuButton/styles/hover_pressed = SubResource("menu_btn_pressed")
-MainMenuButton/styles/normal = SubResource("menu_btn_normal")
-MainMenuButton/styles/pressed = SubResource("menu_btn_pressed")
-MainMenuPlay/base_type = &"MainMenuButton"
-MainMenuPlay/colors/font_color = Color(1, 0.84, 0.4, 1)
-MainMenuPlay/colors/font_focus_color = Color(1, 0.93, 0.62, 1)
-MainMenuPlay/colors/font_hover_color = Color(1, 0.93, 0.62, 1)
-MainMenuPlay/colors/font_outline_color = Color(0.2, 0.1, 0.02, 1)
+MainMenuPlay/base_type = &"FrameButtonGold"
+MainMenuPlay/constants/icon_max_width = 40
 MainMenuPlay/font_sizes/font_size = 28
-MainMenuPlay/styles/hover = SubResource("menu_play_hover")
-MainMenuPlay/styles/normal = SubResource("menu_btn_hover")
 MapBanner/base_type = &"PanelContainer"
 MapBanner/styles/panel = SubResource("map_banner")
 MenuAccent/base_type = &"Label"
@@ -2102,24 +2240,13 @@ VScrollBar/styles/grabber = SubResource("sb_grabber")
 VScrollBar/styles/grabber_highlight = SubResource("sb_grabber_hl")
 VScrollBar/styles/grabber_pressed = SubResource("sb_grabber_pressed")
 VScrollBar/styles/scroll = SubResource("sb_scroll")
-WindowButton/base_type = &"IntroSmallButton"
-WindowButton/styles/disabled = SubResource("win_btn_disabled")
-WindowButton/styles/hover = SubResource("win_btn_hover")
-WindowButton/styles/hover_pressed = SubResource("win_btn_pressed")
-WindowButton/styles/normal = SubResource("win_btn_normal")
-WindowButton/styles/pressed = SubResource("win_btn_pressed")
+WindowButton/base_type = &"FrameButton"
 WindowContent/base_type = &"MarginContainer"
 WindowContent/constants/margin_bottom = 24
 WindowContent/constants/margin_left = 24
 WindowContent/constants/margin_right = 24
 WindowContent/constants/margin_top = 8
-WindowPrimary/base_type = &"WindowButton"
-WindowPrimary/colors/font_color = Color(1, 0.84, 0.4, 1)
-WindowPrimary/colors/font_focus_color = Color(1, 0.93, 0.62, 1)
-WindowPrimary/colors/font_hover_color = Color(1, 0.93, 0.62, 1)
-WindowPrimary/colors/font_outline_color = Color(0.2, 0.1, 0.02, 1)
-WindowPrimary/styles/hover = SubResource("win_primary_hover")
-WindowPrimary/styles/normal = SubResource("win_btn_hover")
+WindowPrimary/base_type = &"FrameButtonGold"
 WindowTab/base_type = &"Button"
 WindowTab/colors/font_color = Color(0.86, 0.9, 0.97, 1)
 WindowTab/colors/font_focus_color = Color(1, 1, 1, 1)
@@ -2147,12 +2274,12 @@ WindowTitle/font_sizes/font_size = 28
 WindowTitle/fonts/font = SubResource("menu_font")
 WindowTitleBar/base_type = &"PanelContainer"
 WindowTitleBar/styles/panel = SubResource("window_title_bar")
-WindowToggle/base_type = &"WindowButton"
+WindowToggle/base_type = &"FrameButton"
 WindowToggle/constants/icon_max_width = 30
-WindowToggle/styles/disabled = SubResource("win_toggle_disabled")
-WindowToggle/styles/hover = SubResource("win_toggle_hover")
-WindowToggle/styles/hover_pressed = SubResource("win_toggle_hover_pressed")
-WindowToggle/styles/normal = SubResource("win_toggle_normal")
-WindowToggle/styles/pressed = SubResource("win_toggle_pressed")
+WindowToggle/styles/disabled = SubResource("frame_toggle_disabled")
+WindowToggle/styles/hover = SubResource("frame_toggle_hover")
+WindowToggle/styles/hover_pressed = SubResource("frame_toggle_hover_pressed")
+WindowToggle/styles/normal = SubResource("frame_toggle_normal")
+WindowToggle/styles/pressed = SubResource("frame_toggle_pressed")
 XpBar/base_type = &"ProgressBar"
 XpBar/styles/fill = SubResource("xp_fill")
