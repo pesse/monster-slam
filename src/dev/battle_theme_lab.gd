@@ -1463,7 +1463,7 @@ func _measure_hitches() -> void:
 		var t0 := Time.get_ticks_usec()
 		celebration.warm_up(FxWarmup.GLYPHS)
 		await FxWarmup.run(self, at, FxWarmup.monster_defs(),
-				[WaveRunnerScript.xp_label(FxWarmup.GLYPHS), Blast.new()])
+				[XpPopup.new(FxWarmup.GLYPHS), Blast.new()])
 		celebration.cool_down()
 		print("hitches: Vorwärmen %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 		await _worst_frame(func() -> void: pass, 60)
@@ -1479,7 +1479,7 @@ func _measure_hitches() -> void:
 			fx.position = at - Vector3(0.0, 1.0, 0.0)
 			add_child(fx),
 		"+XP": func() -> void:
-			var label := WaveRunnerScript.xp_label("+12 XP")
+			var label := XpPopup.of(12)
 			label.position = at + Vector3(4.0, 1.0, 0.0)
 			add_child(label),
 		"Monster": func() -> void:

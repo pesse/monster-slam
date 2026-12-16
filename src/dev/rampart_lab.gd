@@ -5,6 +5,9 @@ extends Control
 ##   -- --shoot [--miss | --hit | --bolt]   Bild nach reports/rampart/, nach einem Fehlschuss,
 ##                                 mitten im Schuss nach einer richtigen Wahl oder mit dem
 ##                                 Bolzen des Monsters kurz nach dem Abschuss
+##   -- --shoot --xp               Bild mit dem „+N XP“ nach einem Treffer
+##   -- --shoot --end | --lost     Bild des Abschlusses in seiner höchsten Form (Aufstieg,
+##                                 Kiste) oder nach der Niederlage
 ##   -- --wave=<n>                 beginnt mit Welle n (mehr Monster ab 3 und 5)
 ##   -- --slot=<0..6>              wählt das Monster auf diesem Platz (Vorgabe bei --miss,
 ##                                 --hit und --bolt: 3, sonst keins)
@@ -21,6 +24,11 @@ const SETTLE := 2.5
 const HIT_SHOT_DELAY := 0.3
 ## Wie lange (s) nach der falschen Wahl das Bild bei --bolt entsteht: Bolzen kurz nach dem Abschuss.
 const BOLT_SHOT_DELAY := RampartStage.RELEASE_TIME + 0.15
+## Wie lange (s) nach dem Treffer das Bild bei --xp entsteht: Schild groß, noch deckend.
+const XP_SHOT_DELAY := 0.4
+## Punkte und Erfahrung, mit denen --end und --lost den Abschluss zeigen.
+const END_SCORE := 500
+const END_XP := 62
 ## Neustarts, bis eine Welle ein Fallbeispiel stellt.
 const SCENARIO_TRIES := 10
 
@@ -92,7 +100,7 @@ func _shoot() -> void:
 	if _has_arg("scenario"):
 		name += "_scenario"
 		_fight._select(await _scenario_slot())
-	var slot := int(_arg("slot", "3" if _has_arg("miss") or _has_arg("hit") or _has_arg("bolt") else "-1"))
+	var slot := int(_arg("slot", "3" if _has_arg("miss") or _has_arg("xp") or _has_arg("hit") or _has_arg("bolt") else "-1"))
 	if slot >= 0:
 		_fight._select(slot)
 		await get_tree().create_timer(RampartStage.TURN_TIME + 0.1).timeout
@@ -112,6 +120,21 @@ func _shoot() -> void:
 		_fight.choose(int(_fight.selected_question()["answer"]))
 		await get_tree().create_timer(HIT_SHOT_DELAY).timeout
 		name += "_hit"
+	elif _has_arg("xp"):
+		await _fight.choose(int(_fight.selected_question()["answer"]))
+		await get_tree().create_timer(XP_SHOT_DELAY).timeout
+		name += "_xp"
+	elif _has_arg("end") or _has_arg("lost"):
+		_fight._wave_xp = END_XP
+		_fight._wave_score = END_SCORE
+		_fight._wave_correct = 5
+		_fight._level_at_start = PlayerLevel.level - 1
+		if _has_arg("end"):
+			_fight._end_wave()
+		else:
+			_fight._lose()
+		await get_tree().create_timer(XP_SHOT_DELAY).timeout
+		name += "_end" if _has_arg("end") else "_lost"
 	if _outlines != null:
 		name += "_outlines"
 	await RenderingServer.frame_post_draw

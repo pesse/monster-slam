@@ -296,8 +296,9 @@ func _ready() -> void:
 
 ## Vorwärmen (FxWarmup); die feste Bildgröße der Ich-Sicht ist eine eigene Shader-Variante.
 func _warm_up() -> void:
-	var xp := xp_label(FxWarmup.GLYPHS)
-	_screen_size_in_first_person(xp, POPUP_SCREEN_SCALE)
+	var xp := XpPopup.new(FxWarmup.GLYPHS)
+	if _fp != null:
+		xp.fix_on_screen()
 	var at := FxWarmup.point_in_view(get_viewport().get_camera_3d(),
 			Vector3(0.0, 1.0, VIEW_CENTER_Z))
 	_celebration.warm_up(FxWarmup.GLYPHS)
@@ -312,8 +313,8 @@ func _warm_up() -> void:
 		arrow.trail = true
 		extras.append(arrow)
 		if _fp == null:
-			var fp_xp := xp_label(FxWarmup.GLYPHS)
-			_size_for_first_person(fp_xp, POPUP_SCREEN_SCALE)
+			var fp_xp := XpPopup.new(FxWarmup.GLYPHS)
+			fp_xp.fix_on_screen()
 			extras.append(fp_xp)
 		if explosive:
 			var ember := Arrow.new()
@@ -1752,51 +1753,14 @@ func _book_defeat(monster: Monster) -> void:
 		_split_mini_boss(monster.position)
 
 
-## „+XP“ an der Trefferstelle: poppt auf, steigt und blendet aus.
+## „+XP“ an der Trefferstelle.
 func _spawn_xp_popup(pos: Vector3, amount: int) -> void:
-	var label := xp_label("+%d XP" % amount)
-	_screen_size_in_first_person(label, POPUP_SCREEN_SCALE)
-	label.position = pos
-	label.scale = Vector3.ONE * 0.4
-	add_child(label)
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(label, "scale", Vector3.ONE * 1.15, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(label, "position:y", pos.y + 4.0, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(label, "modulate:a", 0.0, 0.5).set_delay(0.7)
-	tw.chain().tween_callback(label.queue_free)
-
-
-## Das Schild des „+XP“-Popups, ohne Bewegung; FxWarmup zeichnet damit vor.
-static func xp_label(text: String) -> Label3D:
-	var label := Label3D.new()
-	label.text = text
-	label.font_size = 200
-	label.pixel_size = 0.02
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = true
-	label.modulate = Color(1.0, 0.9, 0.25)
-	label.outline_size = 32
-	label.outline_modulate = Color(0.15, 0.08, 0.0, 1.0)
-	return label
-
-
-## Wie groß „+XP" in der Ich-Sicht steht (gegenüber FP_TEXT_PIXEL_SIZE).
-const POPUP_SCREEN_SCALE := 2.0
-
-## Bildgröße eines Textes der Größe 64 in der Ich-Sicht (Label3D.fixed_size, je Bildhöhe).
-const FP_TEXT_PIXEL_SIZE := 0.0009
-
-## In der Ich-Sicht feste Bildgröße, sonst füllte der Text aus der Nähe das Bild. `scale`
-## ist die Größe gegenüber FP_TEXT_PIXEL_SIZE.
-func _screen_size_in_first_person(label: Label3D, scale: float) -> void:
+	var popup := XpPopup.of(amount)
 	if _fp != null:
-		_size_for_first_person(label, scale)
-
-
-func _size_for_first_person(label: Label3D, scale: float) -> void:
-	label.fixed_size = true
-	label.pixel_size = FP_TEXT_PIXEL_SIZE * scale * 64.0 / float(label.font_size)
+		popup.fix_on_screen()
+	popup.position = pos
+	add_child(popup)
+	popup.rise()
 
 
 func _spawn_explosion(pos: Vector3, color: Color, scale: float) -> void:

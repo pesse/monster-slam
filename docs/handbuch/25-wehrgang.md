@@ -27,7 +27,10 @@ noch einmal wählen oder erst ein anderes Skelett nehmen.
 
 **Was zählt.** Für deinen Lernstand zählt nur der **erste Versuch** an jedem Skelett.
 Wer rät, bis es passt, lernt nichts dazu. Punkte und Erfahrung gibt es wie im Kampf,
-Begriffe, die du noch nicht gut kannst, bringen mehr.
+Begriffe, die du noch nicht gut kannst, bringen mehr. Triffst du im ersten Versuch, steigt
+am Skelett „+12 XP“ auf. Nach jeder Welle steht da, wie viel Erfahrung sie gebracht hat und
+wie weit es bis zum nächsten Level ist, auch wenn die Festung gefallen ist
+([Kapitel 9](09-gold-erfahrung-level.md)).
 
 **Wellen und Kiste.** Die ersten beiden Wellen haben fünf Skelette, nach je zwei Wellen
 kommt eines dazu, am Ende sind es sieben. Nach jeder Welle gibt es eine

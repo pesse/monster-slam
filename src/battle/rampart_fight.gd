@@ -11,6 +11,8 @@ const WAVES_PER_EXTRA := 2
 const MAX_WAVES := 6
 ## Schaden eines Bolzens (HP).
 const MISS_DAMAGE := 10
+## So lange (s) bleibt das „+N XP“ des letzten Monsters frei, bevor der Abschluss aufgeht.
+const LAST_XP_TIME := 0.9
 ## Ab diesem Weg (px) ist ein Druck auf die Maus ein Ziehen, kein Klick.
 const DRAG_START := 8.0
 const ASK_TERM := "Was bedeutet dieser Begriff?"
@@ -61,6 +63,9 @@ var _over := false
 var _wave_score := 0
 var _wave_correct := 0
 var _wave_missed := 0
+## Verdiente Erfahrung dieser Welle und das Level an ihrem Anfang, für den Abschluss.
+var _wave_xp := 0
+var _level_at_start := 1
 var _saved_on_exit := false
 var _warming := false
 
@@ -78,6 +83,8 @@ var _warming := false
 @onready var _wave_end: Control = %WaveEnd
 @onready var _end_title: Label = %EndTitle
 @onready var _end_summary: Label = %EndSummary
+@onready var _end_xp: Label = %EndXp
+@onready var _end_level: Label = %EndLevel
 @onready var _chest_row: Control = %ChestRow
 @onready var _chest: TreasureChest = %Chest
 @onready var _reward_line: Label = %RewardLine
@@ -158,6 +165,8 @@ func _start_wave() -> void:
 	_wave_score = 0
 	_wave_correct = 0
 	_wave_missed = 0
+	_wave_xp = 0
+	_level_at_start = PlayerLevel.level
 	_wave_end.visible = false
 	var picks := TermQuiz.pick_wave(_pool, _used, wave_size(wave), _confidence, _rng)
 	var places := RampartStage.slots_for(picks.size())
@@ -315,36 +324,42 @@ func choose(index: int) -> void:
 	if index < 0 or index >= options.size() or (entry["locked"] as Array).has(index):
 		return
 	var correct := index == int(question["answer"])
+	var xp := 0
 	if not entry["tried"]:
 		entry["tried"] = true
-		_book(question, correct)
+		xp = _book(question, correct)
 	if correct:
-		await _hit(slot)
+		await _hit(slot, xp)
 	else:
 		(entry["locked"] as Array).append(index)
 		await _miss(slot)
 
 
-## Bucht den ersten Versuch: Lernstand, Punkte und Erfahrung aus t − c.
-func _book(question: Dictionary, correct: bool) -> void:
+## Bucht den ersten Versuch: Lernstand, Punkte und Erfahrung aus t − c. Zurück kommt die
+## Erfahrung; ohne `book_results` gerechnet, aber nicht gebucht.
+func _book(question: Dictionary, correct: bool) -> int:
 	var id := str(question["learnable_id"])
 	booked.append({"learnable_id": id, "correct": correct})
 	if correct:
 		_wave_correct += 1
 	else:
 		_wave_missed += 1
-	if not book_results:
-		return
 	var mastered := PlayerProgress.is_mastered(id)
 	var net := WaveGenerator.difficulty_norm(int(TermQuiz.DIFFICULTY[question["direction"]])) \
 			- PlayerProgress.confidence(id)
+	var xp := Experience.for_monster(clampf(0.5 + 0.5 * net, 0.0, 1.0), mastered) if correct else 0
+	_wave_xp += xp
+	if not book_results:
+		return xp
 	PlayerProgress.record(id, correct)
 	if correct:
 		_wave_score += WaveGenerator.reward_of(net, mastered)
-		PlayerLevel.gain(Experience.for_monster(clampf(0.5 + 0.5 * net, 0.0, 1.0), mastered))
+		PlayerLevel.gain(xp)
+	return xp
 
 
-func _hit(slot: int) -> void:
+## `xp` über 0 steigt am getroffenen Monster auf; ein späterer Versuch bringt keine.
+func _hit(slot: int, xp: int) -> void:
 	_busy = true
 	_slots.erase(slot)
 	GameState.monsters_defeated += 1
@@ -353,6 +368,10 @@ func _hit(slot: int) -> void:
 	_select(-1)
 	_flash_once(HIT_FLASH)
 	await _stage.shoot(slot)
+	if xp > 0 and is_inside_tree():
+		_stage.show_xp(slot, xp)
+		if _slots.is_empty():
+			await get_tree().create_timer(LAST_XP_TIME).timeout
 	_busy = false
 	if not is_inside_tree():
 		return
@@ -400,6 +419,7 @@ func _end_wave() -> void:
 	_end_title.text = DONE_TITLE if _remaining() == 0 else WAVE_TITLE
 	_end_summary.text = "%d von %d beim ersten Versuch richtig · %d Punkte" % [
 			_wave_correct, _wave_correct + _wave_missed, _wave_score]
+	_show_experience()
 	_next_button.text = "Zurück zur Karte" if last else "Nächste Welle"
 	var reward := ChestReward.for_wave(_wave_score, _wave_correct, _wave_missed)
 	var gold := int(reward["gold"])
@@ -432,12 +452,25 @@ func _lose() -> void:
 	_commit("run_end")
 	_end_title.text = LOST_TITLE
 	_end_summary.text = "Welle %d · %d Begriffe noch offen" % [wave, _remaining() + _slots.size()]
+	_show_experience()
 	_chest_row.visible = false
 	_reward_line.text = ""
 	_next_button.text = "Zurück zur Karte"
 	_next_button.disabled = false
 	_show_cards([])
 	_wave_end.visible = true
+
+
+## Die Erfahrung der Welle im Abschluss, wie in wave_stats.gd: Zuwachs, Stand im Level, bei
+## einem Aufstieg die offenen Skillpunkte.
+func _show_experience() -> void:
+	var progress := PlayerLevel.progress()
+	var level := int(progress["level"])
+	_end_xp.text = "+%d XP · Level %d, %d / %d XP bis Level %d" % [_wave_xp, level,
+			int(progress["xp_in_level"]), int(progress["xp_for_level_up"]), level + 1]
+	_end_level.visible = level > _level_at_start
+	_end_level.text = "⭐ Level %d erreicht · %s" % [level,
+			ProfileBadge.points_text(SkillBook.available(), SkillBook.unlimited_points)]
 
 
 func _commit(reason: String) -> void:

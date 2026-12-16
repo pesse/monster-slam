@@ -189,6 +189,23 @@ theme_type_variation = &"StatSubline"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="EndXp" type="Label" parent="WaveEnd/Card/Stack" unique_id=1317803588]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"StatSubline"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EndLevel" type="Label" parent="WaveEnd/Card/Stack" unique_id=1317803589]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"StatGoldNote"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="ChestRow" type="CenterContainer" parent="WaveEnd/Card/Stack" unique_id=1253502155]
 unique_name_in_owner = true
 layout_mode = 2

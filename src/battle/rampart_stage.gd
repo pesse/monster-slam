@@ -54,6 +54,9 @@ const DRAW_STEPS := 5
 const DRAW_STEP_TIME := 0.06
 ## Wohin ein Bolzen fliegt, von der Kamera aus: knapp unter den Blick.
 const BOLT_TARGET := Vector3(0.0, -0.3, -0.6)
+## Wo das „+N XP“ über dem Boden beginnt und wie weit es steigt (m).
+const XP_HEIGHT := 3.0
+const XP_RISE := 2.0
 ## Kamerawackeln beim Einschlag: Stärke (m) und Dauer (s).
 const SHAKE := 0.12
 const SHAKE_TIME := 0.35
@@ -434,6 +437,15 @@ func shoot(slot: int) -> void:
 	tw.tween_callback(root.queue_free)
 
 
+## „+N XP“ über dem Platz `slot`, auch wenn das Monster schon fällt.
+func show_xp(slot: int, amount: int) -> void:
+	var popup := XpPopup.of(amount)
+	popup.fix_on_screen()
+	popup.position = _ground_at(SLOTS[slot]) + Vector3(0.0, XP_HEIGHT, 0.0)
+	add_child(popup)
+	popup.rise(XP_RISE)
+
+
 ## Wo der Bolzen des Monsters startet: die Mündung seiner Armbrust in der jetzigen Pose,
 ## ohne Armbrust über seinem Platz.
 func muzzle(slot: int) -> Vector3:
@@ -479,14 +491,19 @@ func _play(anim: AnimationPlayer, name: StringName, fallback: StringName) -> voi
 		anim.play(fallback)
 
 
-## Alles einmal zeigen, solange der Schleier zu ist (FxWarmup): Monster, Pfeil, Ring.
+## Alles einmal zeigen, solange der Schleier zu ist (FxWarmup): Monster, Pfeil, Ring, „+XP“.
 func warm_up() -> void:
 	_ring.visible = true
 	var arrow := Arrow.new()
 	arrow.trail = true
 	add_child(arrow)
 	arrow.position = _camera_home + Vector3(0.0, -0.5, -4.0)
+	var xp := XpPopup.new(FxWarmup.GLYPHS)
+	xp.fix_on_screen()
+	add_child(xp)
+	xp.global_position = FxWarmup.point_in_view(_camera, LOOK_AT)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	arrow.queue_free()
+	xp.queue_free()
 	_ring.visible = false

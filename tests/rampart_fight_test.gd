@@ -304,3 +304,70 @@ func test_a_topic_asks_only_its_terms() -> void:
 	assert_int(_fight._pool.size()).is_equal(4)
 	for q: Dictionary in _fight._pool:
 		assert_str(str(q["term"]["topic"])).is_equal("topic.zz.u")
+
+
+func _xp_popups() -> Array:
+	return _fight._stage.get_children().filter(func(n: Node) -> bool: return n is XpPopup)
+
+
+func test_a_first_try_hit_shows_its_xp_at_the_monster() -> void:
+	_build()
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	var popups := _xp_popups()
+	assert_array(popups).has_size(1)
+	assert_int(_fight._wave_xp).is_between(Experience.MONSTER_XP_MIN, Experience.MONSTER_XP_MAX)
+	assert_str((popups[0] as XpPopup).text).is_equal("+%d XP" % _fight._wave_xp)
+
+
+func test_a_hit_after_a_miss_shows_no_xp() -> void:
+	_build()
+	var answer := int(_fight.selected_question()["answer"])
+	await _fight.choose(_wrong_index())
+	await _fight.choose(answer)
+	assert_array(_xp_popups()).is_empty()
+	assert_int(_fight._wave_xp).is_equal(0)
+
+
+## Der Abschluss nennt die XP der Welle und den Stand im Level, einen Aufstieg nur, wenn es
+## einen gab. Das Level am Anfang der Welle wird gesetzt, gebucht wird nichts.
+func test_the_wave_end_names_xp_and_level() -> void:
+	_build()
+	_fight._wave_xp = 37
+	_fight._end_wave()
+	var progress := PlayerLevel.progress()
+	var label: Label = _fight.get_node("%EndXp")
+	assert_str(label.text).is_equal("+37 XP · Level %d, %d / %d XP bis Level %d" % [
+			progress["level"], progress["xp_in_level"], progress["xp_for_level_up"],
+			int(progress["level"]) + 1])
+	assert_bool((_fight.get_node("%EndLevel") as Label).visible).is_false()
+	_fight._level_at_start = PlayerLevel.level - 1
+	_fight._end_wave()
+	assert_bool((_fight.get_node("%EndLevel") as Label).visible).is_true()
+	assert_str((_fight.get_node("%EndLevel") as Label).text) \
+			.contains("Level %d erreicht" % PlayerLevel.level).contains("Skillpunkt")
+
+
+func test_a_fallen_wall_still_names_the_xp_of_the_wave() -> void:
+	_build()
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	var earned: int = _fight._wave_xp
+	_fight._select(_fight._next_slot(-1, 1))
+	_fight.hp = _fight.MISS_DAMAGE
+	await _fight.choose(_wrong_index())
+	assert_bool(_fight.over()).is_true()
+	assert_str((_fight.get_node("%EndXp") as Label).text).starts_with("+%d XP" % earned)
+
+
+## Der höchste Abschluss (Aufstieg und Kiste) passt ins kleinste Fenster.
+func test_the_tallest_wave_end_fits_the_smallest_window() -> void:
+	_build()
+	_fight._level_at_start = PlayerLevel.level - 1
+	_fight._wave_score = 500
+	_fight._wave_correct = 5
+	_fight._end_wave()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool((_fight.get_node("%ChestRow") as Control).visible).is_true()
+	var card: Control = _fight.get_node("WaveEnd/Card")
+	assert_float(card.size.y).is_less_equal(648.0)
+	assert_float(card.size.x).is_less_equal(1152.0)
