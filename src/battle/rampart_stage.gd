@@ -7,22 +7,36 @@ extends Node3D
 
 ## Mauerfront der Festung (z, m), wie im Kampf.
 const FORT_FRONT_Z := BattleScenery.GOAL_Z
-## Die Plätze der Monster (x, z) in m, in zwei Reihen auf Lücke: vorn 0, 2, 4, hinten 1, 3.
-const SLOTS: Array[Vector2] = [Vector2(-9.0, FORT_FRONT_Z - 16.0),
-		Vector2(-6.5, FORT_FRONT_Z - 24.0), Vector2(0.0, FORT_FRONT_Z - 16.0),
-		Vector2(6.5, FORT_FRONT_Z - 24.0), Vector2(9.0, FORT_FRONT_Z - 16.0)]
+## Die Plätze der Monster (x, z) in m, von links nach rechts in einem Bogen vor der Front.
+const SLOTS: Array[Vector2] = [Vector2(-14.5, FORT_FRONT_Z - 12.0),
+		Vector2(-11.5, FORT_FRONT_Z - 17.0), Vector2(-7.0, FORT_FRONT_Z - 24.0),
+		Vector2(0.0, FORT_FRONT_Z - 16.0), Vector2(7.0, FORT_FRONT_Z - 24.0),
+		Vector2(11.5, FORT_FRONT_Z - 17.0), Vector2(14.5, FORT_FRONT_Z - 12.0)]
+## In dieser Reihenfolge füllen sich die Plätze: von der Mitte nach außen.
+const FILL_ORDER: Array[int] = [3, 2, 4, 1, 5, 0, 6]
 ## Um jeden Platz steht keine Deko (m).
 const SLOT_CLEARANCE := 4.0
+## Auf der Sichtlinie zu jedem Platz steht kein Baum: halbe Breite und Schrittweite (m).
+const SIGHT_CLEARANCE := 2.5
+const SIGHT_STEP := 2.5
 ## Monster, die im Wehrgang stehen (Ids aus data/monsters).
 const MONSTER_IDS := ["monster.skeleton_minion", "monster.skeleton_rogue",
 		"monster.skeleton_warrior"]
 ## Standpunkt je Stufe in Mauersegmenten (2 · FortressModel.SCALE): Verschiebung der Festung
 ## in x, Abstand der Standspalte von der Front in z.
-const STAND_SHIFT_X := {0: 0.0, 1: 0.0, 2: 1.0, 3: 1.0, 4: 1.0}
-const STAND_Z := {0: 0.58, 1: 0.5, 2: 0.08, 3: 0.08, 4: 0.08}
+const STAND_SHIFT_X := {0: 0.0, 1: 0.0, 2: 0.9, 3: 0.9, 4: 0.9}
+const STAND_Z := {0: 0.4, 1: 0.4, 2: 0.08, 3: 0.08, 4: 0.08}
 ## Augenhöhe über der Standspalte (m) und Blickziel.
 const EYE_HEIGHT := 1.6
 const LOOK_AT := Vector3(0.0, 0.0, FORT_FRONT_Z - 15.0)
+## Wie weit sich die Kamera vom Blickziel weg schwenken lässt (rad).
+const PAN_YAW := deg_to_rad(70.0)
+const PAN_PITCH := deg_to_rad(20.0)
+## Schwenk auf ein Monster: Dauer (s), Körpermitte (m über dem Boden) und deren Bildhöhe
+## (Anteil von oben), zwischen Kopfleiste und Frageblase.
+const TURN_TIME := 0.35
+const BODY_HEIGHT := 1.8
+const BODY_SCREEN_Y := 0.34
 ## Halbe Breite der Standspalte (m).
 const STAND_RADIUS := 0.6
 ## Radius der Zielmarke (m).
@@ -83,6 +97,9 @@ var _rng := RandomNumberGenerator.new()
 ## Platz -> { root, anim, model, skeleton, crown: Schädel über dem höchsten Knochen (m) }
 var _on_slot: Dictionary = {}
 var _camera_home: Vector3
+## Blickrichtung zu LOOK_AT (x Neigung, y Gierwinkel, rad).
+var _look_home := Vector2.ZERO
+var _turn: Tween
 var _shake_left := 0.0
 
 
@@ -115,6 +132,10 @@ func setup(theme: BattleTheme) -> void:
 	_scenery = BattleScenery.new(self, _ground, _iso_camera, _theme, _rng)
 	for at in SLOTS:
 		_scenery.clear_spots.append(Vector3(at.x, at.y, SLOT_CLEARANCE))
+		var stand := Vector2(0.0, FORT_FRONT_Z)
+		for i in floori(stand.distance_to(at) / SIGHT_STEP):
+			var on_line := stand.move_toward(at, i * SIGHT_STEP)
+			_scenery.sight_spots.append(Vector3(on_line.x, on_line.y, SIGHT_CLEARANCE))
 	_scenery.fortress_shift = float(STAND_SHIFT_X.values().max()) * 2.0 * FortressModel.SCALE
 	_scenery.build()
 	_scenery.scale_grass(BattleScenery.GRASS_SCALE_FIRST_PERSON)
@@ -140,7 +161,9 @@ func raise_fortress(tier: int) -> void:
 	var stand := Vector3(0.0, 0.0, FORT_FRONT_Z + float(STAND_Z[tier]) * seg)
 	stand.y = top_at(_fortress, stand.x, stand.z, STAND_RADIUS)
 	_camera.position = stand + Vector3(0.0, EYE_HEIGHT, 0.0)
+	_stop_turn()
 	_camera.look_at(LOOK_AT)
+	_look_home = Vector2(_camera.rotation.x, _camera.rotation.y)
 	_camera_home = _camera.position
 	for slot: int in _on_slot:
 		_face_camera(_on_slot[slot]["root"], SLOTS[slot])
@@ -168,6 +191,48 @@ func _process(delta: float) -> void:
 				_rng.randf_range(-1, 1), 0.0) * SHAKE * k
 	else:
 		_camera.position = _camera_home
+
+
+## Schwenkt die Kamera mit der gezogenen Maus (`by` in Pixeln): das Bild folgt dem Zeiger.
+func pan(by: Vector2) -> void:
+	_stop_turn()
+	var per_pixel := deg_to_rad(_camera.fov) / get_viewport().get_visible_rect().size.y
+	_camera.rotation.x = clampf(_camera.rotation.x + by.y * per_pixel,
+			_look_home.x - PAN_PITCH, _look_home.x + PAN_PITCH)
+	_camera.rotation.y = clampf(_camera.rotation.y + by.x * per_pixel,
+			_look_home.y - PAN_YAW, _look_home.y + PAN_YAW)
+
+
+## Schwenkt auf den Platz `slot`: waagerecht in die Bildmitte, in der Höhe auf BODY_SCREEN_Y.
+func center_on(slot: int) -> void:
+	var to := _ground_at(SLOTS[slot]) + Vector3(0.0, BODY_HEIGHT, 0.0) - _camera_home
+	var above_middle := atan((1.0 - 2.0 * BODY_SCREEN_Y) * tan(deg_to_rad(_camera.fov) * 0.5))
+	_turn_to(Vector2(atan2(to.y, Vector2(to.x, to.z).length()) - above_middle,
+			atan2(-to.x, -to.z)))
+
+
+## Schwenkt zurück auf LOOK_AT.
+func look_home() -> void:
+	_turn_to(_look_home)
+
+
+func _turn_to(look: Vector2) -> void:
+	_stop_turn()
+	_turn = create_tween()
+	_turn.tween_property(_camera, "rotation", Vector3(look.x, look.y, 0.0), TURN_TIME) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _stop_turn() -> void:
+	if _turn != null:
+		_turn.kill()
+
+
+## Die Plätze für `count` Monster, aufsteigend.
+static func slots_for(count: int) -> Array[int]:
+	var out: Array[int] = FILL_ORDER.slice(0, count)
+	out.sort()
+	return out
 
 
 ## Stellt ein Monster auf den Platz `slot` (0..SLOTS.size()-1), es steigt aus dem Boden.
@@ -287,6 +352,11 @@ func head_point(slot: int) -> Vector2:
 			top = p
 	var feet := _camera.unproject_position(_ground_at(SLOTS[slot]))
 	return Vector2(feet.x, top.y)
+
+
+## Auf welcher Seite der Blickrichtung der Platz liegt: -1 links, 1 rechts.
+func side_of(slot: int) -> float:
+	return -1.0 if _camera.to_local(_ground_at(SLOTS[slot])).x < 0.0 else 1.0
 
 
 ## Das Monster unter `point` (Bildschirm), das vorderste bei Überdeckung; -1 für keins.

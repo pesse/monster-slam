@@ -2,13 +2,17 @@ extends Control
 ## Der Wehrgang (scenes/battle/rampart_fight.tscn, ADR 0035): Fachbegriffe als Multiple
 ## Choice ohne Zeitdruck. Wellen aus TermQuiz.pick_wave; gebucht wird nur der erste Versuch
 ## je Monster. Eine falsche Karte kostet die Mauer MISS_DAMAGE, das Monster bleibt stehen.
-## Karten per Maus; ←/→ und Tab wechseln das Monster, Esc führt hinaus.
+## Karten per Maus, Ziehen schwenkt die Kamera; ←/→ und Tab wechseln das Monster, Esc führt
+## hinaus.
 
-## Monster je Welle; höchstens so viele, wie die Bühne Plätze hat.
+## Monster in der ersten Welle; nach je WAVES_PER_EXTRA Wellen kommt eines dazu.
 const WAVE_SIZE := 5
+const WAVES_PER_EXTRA := 2
 const MAX_WAVES := 6
 ## Schaden eines Bolzens (HP).
 const MISS_DAMAGE := 10
+## Ab diesem Weg (px) ist ein Druck auf die Maus ein Ziehen, kein Klick.
+const DRAG_START := 8.0
 const ASK_TERM := "Was bedeutet dieser Begriff?"
 const ASK_DEFINITION := "Welcher Begriff passt zu dieser Beschreibung?"
 const ASK_SCENARIO := "Welcher Begriff passt zu dieser Situation?"
@@ -42,6 +46,11 @@ var wave := 0
 ## Platz -> { question, tried: bool, locked: Array[int] }
 var _slots: Dictionary = {}
 var _selected := -1
+## Das zuletzt gewählte Monster dieser Welle; von dort geht es zum nächsten.
+var _last := -1
+## Wo die Maustaste gedrückt wurde; INF, solange sie oben ist.
+var _press := Vector2.INF
+var _dragging := false
 var _terms: Array = []
 var _pool: Array = []
 var _used: Dictionary = {}
@@ -64,6 +73,7 @@ var _warming := false
 @onready var _prompt_bubble: SpeechBubble = %PromptBubble
 @onready var _prompt_hint: Label = %PromptHint
 @onready var _prompt_text: Label = %PromptText
+@onready var _next_monster: Button = %NextMonster
 @onready var _answers: GridContainer = %Answers
 @onready var _wave_end: Control = %WaveEnd
 @onready var _end_title: Label = %EndTitle
@@ -79,6 +89,7 @@ func _ready() -> void:
 	_leave_button.pressed.connect(_ask_leave)
 	_leave_confirm.confirmed.connect(_leave)
 	_next_button.pressed.connect(_on_next)
+	_next_monster.pressed.connect(_step.bind(1))
 	_chest.opened.connect(_on_chest_opened)
 	for i in _answers.get_child_count():
 		(_answers.get_child(i) as Button).pressed.connect(choose.bind(i))
@@ -136,14 +147,20 @@ static func wall_tier(terms: Array) -> int:
 			FortressTier.drop_of(SkillBook.bonuses()))["tier"])
 
 
+## Wie viele Monster die Welle `number` (ab 1) stellt, so viele Plätze die Bühne hat.
+static func wave_size(number: int) -> int:
+	@warning_ignore("integer_division")
+	return mini(WAVE_SIZE + (number - 1) / WAVES_PER_EXTRA, RampartStage.SLOTS.size())
+
+
 func _start_wave() -> void:
 	wave += 1
 	_wave_score = 0
 	_wave_correct = 0
 	_wave_missed = 0
 	_wave_end.visible = false
-	var picks := TermQuiz.pick_wave(_pool, _used, mini(WAVE_SIZE, RampartStage.SLOTS.size()),
-			_confidence, _rng)
+	var picks := TermQuiz.pick_wave(_pool, _used, wave_size(wave), _confidence, _rng)
+	var places := RampartStage.slots_for(picks.size())
 	GameState.wave_number = wave
 	GameState.wave_total = picks.size()
 	GameState.wave_resolved = 0
@@ -152,9 +169,11 @@ func _start_wave() -> void:
 		var pick: Dictionary = picks[i]
 		_used[str(pick["learnable_id"])] = true
 		var question := TermQuiz.question(pick["term"], str(pick["direction"]), _terms, _rng)
-		_slots[i] = {"question": question, "tried": false, "locked": []}
-		_stage.spawn(i)
+		_slots[places[i]] = {"question": question, "tried": false, "locked": []}
+		_stage.spawn(places[i])
+	_last = -1
 	_select(-1)
+	_stage.look_home()
 
 
 ## Die Sicherheit 0..1 einer Frage, -1 für noch nie gesehen (TermQuiz.pick_wave).
@@ -166,21 +185,47 @@ func _confidence(learnable_id: String) -> float:
 func _process(_delta: float) -> void:
 	if _slots.has(_selected):
 		var head := _stage.head_point(_selected)
-		if head != Vector2.INF:
-			_prompt_bubble.point_at(head)
+		if head == Vector2.INF:
+			# Hinter der Kamera: die Spitze zeigt zu der Seite, auf der das Monster steht.
+			var box := _prompt_bubble.get_global_rect()
+			head = box.get_center() + Vector2(_stage.side_of(_selected) * box.size.x, 0.0)
+		_prompt_bubble.point_at(head)
 
 
-## Ein Klick auf ein Monster wählt es.
+## Ein Schuss, das Ende der Welle oder des Laufs: kein Monster wählbar, die Kamera steht.
+func _blocked() -> bool:
+	return _busy or _over or _wave_end.visible
+
+
+## Ein Klick auf ein Monster wählt es, Ziehen schwenkt die Kamera.
 func _gui_input(event: InputEvent) -> void:
-	if _busy or _over or _wave_end.visible or not event is InputEventMouse:
-		return
-	var slot := _stage.slot_at((event as InputEventMouse).position)
-	if event is InputEventMouseMotion:
-		mouse_default_cursor_shape = CURSOR_POINTING_HAND if slot >= 0 else CURSOR_ARROW
-	elif event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT and slot >= 0:
-		_select(slot)
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		var clicked := not button.pressed and _press != Vector2.INF and not _dragging
+		_press = button.position if button.pressed else Vector2.INF
+		_dragging = false
+		if clicked and not _blocked():
+			var slot := _stage.slot_at(button.position)
+			if slot >= 0:
+				_select(slot)
 		accept_event()
+		return
+	var motion := event as InputEventMouseMotion
+	if motion == null or _blocked():
+		return
+	if not motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_press = Vector2.INF
+		_dragging = false
+	elif _press != Vector2.INF:
+		if not _dragging and motion.position.distance_to(_press) >= DRAG_START:
+			_dragging = true
+		if _dragging:
+			_stage.pan(motion.relative)
+			mouse_default_cursor_shape = CURSOR_DRAG
+		accept_event()
+		return
+	mouse_default_cursor_shape = CURSOR_POINTING_HAND \
+			if _stage.slot_at(motion.position) >= 0 else CURSOR_ARROW
 
 
 func _input(event: InputEvent) -> void:
@@ -194,17 +239,26 @@ func _input(event: InputEvent) -> void:
 		return
 	var key := (event as InputEventKey).keycode
 	if key == KEY_RIGHT or (key == KEY_TAB and not event.shift_pressed):
-		_select(_next_slot(_selected, 1))
+		_step(1)
 	elif key == KEY_LEFT or (key == KEY_TAB and event.shift_pressed):
-		_select(_next_slot(_selected, -1))
+		_step(-1)
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
-## Der nächste besetzte Platz von `from` aus in Richtung `step`, -1 wenn keiner.
+## Wählt das nächste Monster in Richtung `step`, vom gewählten oder zuletzt gewählten aus.
+func _step(step: int) -> void:
+	if not _blocked():
+		_select(_next_slot(_selected if _selected >= 0 else _last, step))
+
+
+## Der nächste besetzte Platz von `from` aus in Richtung `step`, -1 wenn keiner. Ohne `from`
+## (-1) beginnt es am Rand.
 func _next_slot(from: int, step: int) -> int:
 	var count := RampartStage.SLOTS.size()
+	if from < 0 and step < 0:
+		from = count
 	for i in range(1, count + 1):
 		var slot := posmod(from + step * i, count)
 		if _slots.has(slot):
@@ -216,11 +270,14 @@ func _select(slot: int) -> void:
 	_selected = slot
 	_stage.select(slot)
 	_prompt_bubble.visible = _slots.has(slot)
+	_sync_next_monster()
 	if not _slots.has(slot):
 		_prompt_hint.text = ""
 		_prompt_text.text = ""
 		_show_cards([])
 		return
+	_last = slot
+	_stage.center_on(slot)
 	var entry: Dictionary = _slots[slot]
 	var question: Dictionary = entry["question"]
 	_prompt_hint.text = str(ASK.get(question["direction"], ASK_DEFINITION))
@@ -231,6 +288,11 @@ func _select(slot: int) -> void:
 			if question["direction"] == TermQuiz.TERM_TO_DEF else &"BubbleText"
 	_show_cards(question["options"], entry["locked"])
 	_prompt_bubble.pop()
+
+
+## Der Knopf steht da, solange kein Monster gewählt, aber eines wählbar ist.
+func _sync_next_monster() -> void:
+	_next_monster.visible = not _slots.has(_selected) and not _slots.is_empty() and not _blocked()
 
 
 func _show_cards(options: Array, locked: Array = []) -> void:
@@ -292,7 +354,10 @@ func _hit(slot: int) -> void:
 	_flash_once(HIT_FLASH)
 	await _stage.shoot(slot)
 	_busy = false
-	if _slots.is_empty() and is_inside_tree():
+	if not is_inside_tree():
+		return
+	_sync_next_monster()
+	if _slots.is_empty():
 		_end_wave()
 
 

@@ -13,6 +13,8 @@ const SHAKE_MAGNITUDE := 0.35
 
 ## Freie Plätze (x, z, Radius in m): dort steht keine Deko.
 var clear_spots: Array[Vector3] = []
+## Plätze (x, z, Radius in m) ohne Bäume und Landmarken; Niedriges darf dort stehen.
+var sight_spots: Array[Vector3] = []
 ## Wie weit die Festung nach +x versetzt stehen kann (m); so weit bleibt auch dahinter frei.
 var fortress_shift := 0.0
 
@@ -248,7 +250,8 @@ func _scatter(parent: Node3D, slot: Array[String], x: float, z: float, scale: fl
 		return null
 	if _keep_out().has_point(Vector2(x, z)):
 		return null
-	for spot in clear_spots:
+	var tall := slot == theme.trees or slot == theme.landmarks
+	for spot: Vector3 in clear_spots + sight_spots if tall else clear_spots:
 		if Vector2(x - spot.x, z - spot.y).length() < spot.z + 0.4 * scale:
 			return null
 	var model := slot[_rng.randi() % slot.size()]

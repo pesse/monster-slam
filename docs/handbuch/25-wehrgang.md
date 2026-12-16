@@ -15,8 +15,12 @@ Pfeiltasten (← →) bzw. Tab. Oben steht dann die Frage, unten vier Karten:
 
 Die Karte wählst du mit einem Klick.
 
+**Umsehen.** Halte die Maustaste auf dem Feld gedrückt und zieh: So drehst du den Blick nach
+links, rechts, oben und unten. Wählst du ein Skelett, dreht sich der Blick von selbst zu ihm.
+Ist keins gewählt, bringt dich der Knopf **Nächstes Monster** zum nächsten.
+
 **Richtig:** Das Bild leuchtet grün, du spannst den Bogen, der Pfeil trifft, das Skelett
-fällt um. Danach wählst du das nächste Skelett selbst.
+fällt um. Danach wählst du das nächste Skelett.
 **Falsch:** Das Skelett schießt zurück, die Festung verliert 10 Lebenspunkte. Das Skelett
 bleibt stehen und bleibt ausgewählt, die falsche Karte ist gesperrt. Du kannst gleich
 noch einmal wählen oder erst ein anderes Skelett nehmen.
@@ -25,7 +29,8 @@ noch einmal wählen oder erst ein anderes Skelett nehmen.
 Wer rät, bis es passt, lernt nichts dazu. Punkte und Erfahrung gibt es wie im Kampf,
 Begriffe, die du noch nicht gut kannst, bringen mehr.
 
-**Wellen und Kiste.** Eine Welle hat bis zu fünf Skelette. Danach gibt es eine
+**Wellen und Kiste.** Die ersten beiden Wellen haben fünf Skelette, nach je zwei Wellen
+kommt eines dazu, am Ende sind es sieben. Nach jeder Welle gibt es eine
 Schatzkiste ([Kapitel 8](08-wellenabschluss.md)), die du wie gewohnt öffnest, und mit
 „Nächste Welle“ geht es weiter. Jede Frage kommt in einem Lauf nur einmal dran. Der Lauf
 endet, wenn alle Fragen gestellt sind, nach sechs Wellen oder wenn die Festung fällt.

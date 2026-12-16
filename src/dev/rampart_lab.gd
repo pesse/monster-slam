@@ -5,7 +5,9 @@ extends Control
 ##   -- --shoot [--miss | --hit | --bolt]   Bild nach reports/rampart/, nach einem Fehlschuss,
 ##                                 mitten im Schuss nach einer richtigen Wahl oder mit dem
 ##                                 Bolzen des Monsters kurz nach dem Abschuss
-##   -- --slot=<0..4>              welches Monster dabei gewählt ist (Vorgabe 0)
+##   -- --wave=<n>                 beginnt mit Welle n (mehr Monster ab 3 und 5)
+##   -- --slot=<0..6>              wählt das Monster auf diesem Platz (Vorgabe bei --miss,
+##                                 --hit und --bolt: 3, sonst keins)
 ##   -- --scenario                 wählt ein Monster mit Fallbeispiel (startet neu, bis eins da ist)
 ##   -- --outlines                 zeichnet die Klickflächen der Monster
 ## Der Knopf „Neu“ startet den Kampf neu, „Stufe“ mit der nächsten Festungsstufe.
@@ -55,6 +57,13 @@ func _restart() -> void:
 	var units := ContentRegistry.term_units(book)
 	var unit := int(_arg("unit", str(units.front()) if not units.is_empty() else "0"))
 	_fight.begin(ContentRegistry.terms_of(book, unit), _tier)
+	var first := int(_arg("wave", "1"))
+	if first > 1:
+		_fight.wave = first - 1
+		_fight._slots.clear()
+		for slot in RampartStage.SLOTS.size():
+			_fight._stage.clear(slot)
+		_fight._start_wave()
 	(%NextTier as Button).text = "Stufe %d" % _fight.tier
 
 
@@ -83,8 +92,13 @@ func _shoot() -> void:
 	if _has_arg("scenario"):
 		name += "_scenario"
 		_fight._select(await _scenario_slot())
-	if _has_arg("miss") or _has_arg("hit") or _has_arg("bolt"):
-		_fight._select(int(_arg("slot", "0")))
+	var slot := int(_arg("slot", "3" if _has_arg("miss") or _has_arg("hit") or _has_arg("bolt") else "-1"))
+	if slot >= 0:
+		_fight._select(slot)
+		await get_tree().create_timer(RampartStage.TURN_TIME + 0.1).timeout
+		name += "_slot%d" % slot
+	if not _arg("wave", "").is_empty():
+		name += "_w%d" % _fight.wave
 	if _has_arg("bolt"):
 		var q: Dictionary = _fight.selected_question()
 		_fight.choose(0 if int(q["answer"]) != 0 else 1)

@@ -778,11 +778,12 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
   Gold aus `ChestReward.for_wave`. Gespeichert wird an der Wellengrenze.
 - `RampartStage` zeigt nur: `FortressModel` der Stufe aus `RampartFight.wall_tier`, die
   Landschaft des Kampfs (`BattleScenery`, dieselbe wie im `WaveRunner`, Ausschnitt einer
-  unsichtbaren Iso-Kamera, Nebel der Ich-Sicht), fünf Plätze in zwei Reihen ohne Deko,
+  unsichtbaren Iso-Kamera, Nebel der Ich-Sicht), sieben Plätze im Bogen vor der Front ohne Deko,
   `Bow` an der Kamera, Pfeil und Bolzen. Gewählt wird per Klick auf das Monster
-  (`RampartStage.slot_at`): Umriss aus den Knochen in der aktuellen Haltung. Die Kopfleiste
+  (`RampartStage.slot_at`): Umriss aus den Knochen in der aktuellen Haltung. Ziehen schwenkt die
+  Kamera (`pan`), die Wahl zentriert sie (`center_on`). Die Kopfleiste
   ist `hud.tscn`, gespeist über `GameState`. Bilder prüft
-  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--miss | --hit] [--outlines]`.
+  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--wave=N] [--slot=N] [--miss | --hit] [--outlines]`.
 - Die Stufe aus Begriffen rechnet nur `FortressTier.term_group`. Eine Unit ohne Wörter
   bekommt sie über `ContentRegistry.terms_by_unit` und `FortressTier.with_term_units` auch in
   Buchwahl, Buchkarte und Gebietskarte.

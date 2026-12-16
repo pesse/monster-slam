@@ -38,7 +38,8 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    anwählen. Verbucht wird nur der erste Versuch je Monster: Ein Treffer beim zweiten
    Anlauf erledigt das Monster, zählt für den Lernstand aber nichts. Sonst ließe sich
    Meisterung erraten.
-5. **Wellen ohne Zeitdruck.** Eine Welle stellt bis zu `WAVE_SIZE` Monster auf, nie zwei zu
+5. **Wellen ohne Zeitdruck.** Die erste Welle stellt `WAVE_SIZE` Monster auf, nach je
+   `WAVES_PER_EXTRA` Wellen kommt eines dazu (5, 5, 6, 6, 7, 7), nie zwei zu
    demselben Begriff (die eine Frage verriete die andere). Gewählt wird nach Bedarf wie im
    Wellenkampf (ADR 0018): Gewicht 1 − c, mindestens 0,05, ein neuer Begriff 1, ohne
    Zurücklegen im Lauf. Der Lauf endet, wenn jede Frage seines Pools einmal dran war,
@@ -80,9 +81,14 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
   (Gemeinschaftskunde 10). Buchwahl und Buchkarte nehmen seine Units über
   `FortressTier.with_term_units` dazu. `FortressTier.unit_tiers` bleibt bei den Wörtern:
   Kampf, Statistik und Erfolge rechnen damit.
-- Die Ansicht von der Zinne ist fest: kein Umsehen, keine Ich-Sicht-Fähigkeiten. Die
+- Der Spieler steht fest auf der Zinne, ohne Ich-Sicht-Fähigkeiten. Ziehen mit der Maus
+  schwenkt die Kamera in Grenzen (`PAN_YAW`, `PAN_PITCH`), die Wahl eines Monsters stellt es
+  in die Bildmitte, eine neue Welle blickt wieder geradeaus. Die
   Landschaft ist die des Kampfs im Thema der Unit (`BattleScenery`), die Monster stehen
-  still auf fünf Plätzen in zwei Reihen auf Lücke. Die Monster tragen kein Schild: gewählt wird per Klick
+  still auf bis zu sieben Plätzen in einem Bogen, alle vor der Mauerfront. Die äußersten
+  liegen knapp 50° neben der Blickachse: weiter außen verdecken Eckturm und Gerüst die Sicht.
+  Auf den Sichtlinien wachsen keine Bäume (`BattleScenery.sight_spots`). Die Monster tragen kein Schild: gewählt wird per Klick
   auf das Monster, die Frage steht in der Blase. Nach einem Fehlschuss bleibt die Auswahl
-  auf dem Monster, nach einem Treffer ist keins gewählt. Geschossen wird mit dem `Bow` der
+  auf dem Monster, nach einem Treffer ist keins gewählt; solange steht der
+  Knopf „Nächstes Monster“ da. Geschossen wird mit dem `Bow` der
   Ich-Sicht.
