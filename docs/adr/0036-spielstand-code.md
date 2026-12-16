@@ -54,6 +54,13 @@ Die ersten Codes hatten 12 Zeichen ohne Kleinbuchstaben (`K7M2-Q9XH-4TRW`, 59 Bi
 Groß- und Kleinschreibung reichen 10 für praktisch dieselbe Zahl an Codes. Dafür zählt beim
 Abtippen die Schreibweise. Alte Codes gelten weiter, ihre player_id bleibt kleingeschrieben.
 
+## Änderung 2026-12-16: Code-Eingabe auf dem Tablet
+
+Das Preset schaltet Godots experimentelle Bildschirmtastatur ein
+(`html/experimental_virtual_keyboard`). Das Feld meldet sich als URL-Feld, damit die Tastatur
+die Groß- und Kleinschreibung nicht verändert. Auf Touch-Geräten steht es am oberen Rand,
+weil die Tastatur die untere Bildhälfte verdeckt.
+
 ## Folgen
 
 - Wer den Code verliert, verliert den Zugang. Wer ihn kennt, spielt mit diesem Spielstand.

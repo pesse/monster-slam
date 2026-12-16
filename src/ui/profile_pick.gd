@@ -21,6 +21,8 @@ const CARD_SCENE := preload("res://scenes/ui/profile_card.tscn")
 var _group := ButtonGroup.new()
 var _remote := false
 var _busy := false
+## Eine Bildschirmtastatur geht auf, sobald das Feld den Fokus hat (Tablet im Browser).
+var _touch_keyboard := false
 ## Der eben angelegte Code, bis der Spieler ihn bestätigt hat.
 var _new_code := ""
 var _new_id := ""
@@ -47,6 +49,23 @@ func _setup_remote() -> void:
 	var dialog := %CodeDialog as ConfirmDialog
 	dialog.confirmed.connect(_on_code_noted)
 	dialog.cancelled.connect(_on_code_noted)
+	# Im URL-Feld schreibt die Tastatur nichts von selbst groß und verbessert nichts; beim
+	# E-Mail-Typ scheitert Godots setSelectionRange im Browser.
+	_name_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_URL
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		_make_room_for_keyboard()
+
+
+## Rückt Feld und Meldung unter die Überschrift an den oberen Rand: die Tastatur verdeckt
+## die untere Bildhälfte, ohne dass der Browser die Zeichenfläche verkleinert.
+func _make_room_for_keyboard() -> void:
+	_touch_keyboard = true
+	(%Logo as Control).visible = false
+	var root := %Root as BoxContainer
+	root.alignment = BoxContainer.ALIGNMENT_BEGIN
+	root.move_child(%Question, 0)
+	root.move_child(%NewRow, 1)
+	root.move_child(_status, 2)
 
 
 ## Baut die Kacheln neu (Level und Namen können sich geändert haben), vorgewählt ist das
@@ -70,11 +89,12 @@ func refresh() -> void:
 	_show_status("")
 
 
-## Enter reicht, um als der zuletzt Spielende weiterzumachen.
+## Enter reicht, um als der zuletzt Spielende weiterzumachen. Das Feld bekommt den Fokus nicht,
+## wenn damit die Bildschirmtastatur aufginge: die öffnet der Browser nur auf ein Tippen.
 func focus_next() -> void:
 	if _next.visible:
 		_next.grab_focus()
-	else:
+	elif not _touch_keyboard:
 		_name_input.grab_focus()
 
 

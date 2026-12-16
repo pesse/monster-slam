@@ -32,6 +32,23 @@ func test_one_card_per_profile_and_the_last_player_is_selected() -> void:
 	assert_str(screen.selected()).is_equal(UserSettings.active_profile())
 
 
+## Die Bildschirmtastatur verdeckt die untere Bildhälfte: Feld und Meldung stehen darüber,
+## auch im kleinsten Fenster und mit Kacheln.
+func test_the_code_field_stays_above_the_touch_keyboard() -> void:
+	var screen := auto_free(PICK_SCENE.instantiate()) as ProfilePick
+	add_child(screen)
+	screen._setup_remote()
+	screen._make_room_for_keyboard()
+	screen._show_status("Diesen Spielstand-Code gibt es nicht.")
+	await await_idle_frame()
+	await await_idle_frame()
+	var input := screen.get_node("%NameInput") as LineEdit
+	var status := screen.get_node("%Status") as Label
+	assert_int(input.virtual_keyboard_type).is_equal(LineEdit.KEYBOARD_TYPE_URL)
+	assert_float(input.get_global_rect().end.y).is_less(648.0 * 0.4)
+	assert_float(status.get_global_rect().end.y).is_less(648.0 * 0.4)
+
+
 ## Ein Klick auf eine andere Kachel wählt nur — gespielt wird erst mit „Weiter".
 func test_a_click_selects_without_switching() -> void:
 	var screen := auto_free(PICK_SCENE.instantiate()) as ProfilePick

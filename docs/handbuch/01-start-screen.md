@@ -10,7 +10,8 @@ dasselbe Lager mit ([Kapitel 2](02-profile.md)).
 **Spielstand-Code** wie `y82Kb-Q9xHm`. **„+ Neuer Spielstand“** holt einen neuen Code
 vom Server und zeigt ihn einmal groß an. Schreib ihn dir auf, Groß- und Kleinschreibung zählt: Mit ihm spielst du auf jedem
 Rechner und in jedem Browser weiter, wenn du ihn ins Feld tippst und **„Weiterspielen“**
-drückst. Das Spiel speichert nach jeder Welle auf dem Server. Kacheln gibt es nur für
+drückst. Auf dem Tablet tippst du das Feld an, dann öffnet sich die Bildschirmtastatur.
+Das Spiel speichert nach jeder Welle auf dem Server. Kacheln gibt es nur für
 Codes, mit denen in diesem Browser schon gespielt wurde. Wer den Code kennt, kann mit
 deinem Spielstand spielen.
 

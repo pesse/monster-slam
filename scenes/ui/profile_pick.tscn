@@ -47,12 +47,14 @@ mouse_filter = 2
 theme_type_variation = &"ScreenMargin"
 
 [node name="Root" type="VBoxContainer" parent="Margin" unique_id=1132683000]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"ScreenStack"
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="Margin/Root" unique_id=735813263]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
 texture = ExtResource("2_logo")
@@ -84,6 +86,7 @@ icon_alignment = 2
 expand_icon = true
 
 [node name="NewRow" type="HBoxContainer" parent="Margin/Root" unique_id=1536318737]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 
