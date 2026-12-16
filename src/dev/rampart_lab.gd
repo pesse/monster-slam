@@ -6,12 +6,14 @@ extends Control
 ##                                 mitten im Schuss nach einer richtigen Wahl oder mit dem
 ##                                 Bolzen des Monsters kurz nach dem Abschuss
 ##   -- --shoot --xp               Bild mit dem „+N XP“ nach einem Treffer
+##   -- --shoot --blast            Bild der Explosion nach einem Treffer, immer mit Explosionspfeil
+##   -- --explosive                mit Explosionspfeil, auch ohne die Fähigkeit
 ##   -- --shoot --end | --lost     Bild des Abschlusses in seiner höchsten Form (Aufstieg,
 ##                                 Kiste) oder nach der Niederlage
 ##   -- --shoot --reveal           Bild der Auflösung mit der längsten Karte des Buchs
 ##   -- --wave=<n>                 beginnt mit Welle n (mehr Monster ab 3 und 5)
 ##   -- --slot=<0..6>              wählt das Monster auf diesem Platz (Vorgabe bei --miss,
-##                                 --hit und --bolt: 3, sonst keins)
+##                                 --hit, --bolt, --xp und --blast: 3, sonst keins)
 ##   -- --scenario                 wählt ein Monster mit Fallbeispiel (startet neu, bis eins da ist)
 ##   -- --outlines                 zeichnet die Klickflächen der Monster
 ## Der Knopf „Neu“ startet den Kampf neu, „Stufe“ mit der nächsten Festungsstufe.
@@ -27,6 +29,8 @@ const HIT_SHOT_DELAY := 0.3
 const BOLT_SHOT_DELAY := RampartStage.RELEASE_TIME + 0.15
 ## Wie lange (s) nach dem Treffer das Bild bei --xp entsteht: Schild groß, noch deckend.
 const XP_SHOT_DELAY := 0.4
+## Wie lange (s) nach dem Einschlag das Bild bei --blast entsteht: Feuerball groß, Nachbarn zucken.
+const BLAST_SHOT_DELAY := 0.25
 ## Punkte und Erfahrung, mit denen --end und --lost den Abschluss zeigen.
 const END_SCORE := 500
 const END_XP := 62
@@ -66,6 +70,8 @@ func _restart() -> void:
 	var units := ContentRegistry.term_units(book)
 	var unit := int(_arg("unit", str(units.front()) if not units.is_empty() else "0"))
 	_fight.begin(ContentRegistry.terms_of(book, unit), _tier)
+	if _has_arg("explosive") or _has_arg("blast"):
+		_fight._stage.explosive = true
 	var first := int(_arg("wave", "1"))
 	if first > 1:
 		_fight.wave = first - 1
@@ -101,7 +107,7 @@ func _shoot() -> void:
 	if _has_arg("scenario"):
 		name += "_scenario"
 		_fight._select(await _scenario_slot())
-	var slot := int(_arg("slot", "3" if _has_arg("miss") or _has_arg("xp") or _has_arg("hit") or _has_arg("bolt") else "-1"))
+	var slot := int(_arg("slot", "3" if _has_arg("miss") or _has_arg("xp") or _has_arg("blast") or _has_arg("hit") or _has_arg("bolt") else "-1"))
 	if slot >= 0:
 		_fight._select(slot)
 		await get_tree().create_timer(RampartStage.TURN_TIME + 0.1).timeout
@@ -121,6 +127,11 @@ func _shoot() -> void:
 		_fight.choose(int(_fight.selected_question()["answer"]))
 		await get_tree().create_timer(HIT_SHOT_DELAY).timeout
 		name += "_hit"
+	elif _has_arg("blast"):
+		_fight.choose(int(_fight.selected_question()["answer"]))
+		await _fight._stage.impact
+		await get_tree().create_timer(BLAST_SHOT_DELAY).timeout
+		name += "_blast"
 	elif _has_arg("xp"):
 		await _fight.choose(int(_fight.selected_question()["answer"]))
 		await get_tree().create_timer(XP_SHOT_DELAY).timeout

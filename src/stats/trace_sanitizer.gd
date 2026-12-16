@@ -18,6 +18,10 @@ const KEEP := {
 	"boss_end": ["boss", "won"],
 	"boss_won": ["boss", "unit"],
 	"battle_time": ["kind", "dur"],
+	"rampart_start": [],
+	"rampart_answer": ["id", "hit", "conf"],
+	"rampart_wave": ["wave", "won", "hp", "armor"],
+	"rampart_end": ["wave_reached", "won"],
 	# Schreib-Boss (ADR 0023, §7): Verbrauch und Ergebnis je Abgabe, nichts Getipptes.
 	"writing_submit": ["boss", "task", "round", "model", "in", "out", "cr", "cw", "s", "met", "words",
 			"failed"],

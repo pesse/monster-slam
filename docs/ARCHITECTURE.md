@@ -443,7 +443,7 @@ Erspielte.
   Niederlage oder Verlassen und lässt den angehaltenen Baum (Pause, Feier, Rückfrage) und
   das Vorwärmen aus; die Zeitlupe zählt voll. Gemeldet wird über `battle_timed`.
   Gespeichert wird nur dieser Ursprungswert: `battle_ms` an der Sitzung (Wellen) bzw. ein
-  Eintrag in `battles` (Bosse und Wehrgang-Wellen, die keine Sitzung haben); Summe und Tage rechnet
+  Eintrag in `battles` (Bosse, die keine Sitzung haben, und Wehrgang-Wellen); Summe und Tage rechnet
   `SessionLog.battle_ms_by_day`. Für Sitzungen von davor schätzt `BattleBackfill` einmal
   je Profil aus der Spur (ohne Pausen, Lücken gekappt); ab `battle_measured_since` ist
   gemessen.
@@ -776,6 +776,10 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
 - `RampartFight` (battle) bucht nur den ersten Versuch je Monster in `PlayerProgress`;
   Punkte und Erfahrung aus t − c (`WaveGenerator.reward_of`, `Experience.for_monster`),
   Gold aus `ChestReward.for_wave`. Gespeichert wird an der Wellengrenze.
+  Leben und Rüstung führt `GameState` (`damage_fortress`, `regen_armor`, `heal_for_correct`).
+- Er sendet eigene Signale (`rampart_started`, `rampart_answered`, `rampart_wave_ended`,
+  `rampart_ended`), nie die des Wellenkampfs. Daraus machen `SessionLog` eine Sitzung mit
+  `kind: "rampart"`, `AchievementBook` seine Prüfungen und `TraceLog` seine Zeilen.
 - Nach der Welle zeigt `LeakReveal` (dieselbe Szene wie im Kampf, `title`, `reportable` und
   `max_hold_time` in `rampart_fight.tscn` gesetzt) die Fragen mit einem Versuch. Das Lernziel
   kommt aus `TermQuiz.objective_line`, auch für die Hinweiskarten der Statistik.
@@ -786,7 +790,7 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
   (`RampartStage.slot_at`): Umriss aus den Knochen in der aktuellen Haltung. Ziehen schwenkt die
   Kamera (`pan`), die Wahl zentriert sie (`center_on`). Die Kopfleiste
   ist `hud.tscn`, gespeist über `GameState`. Bilder prüft
-  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--wave=N] [--slot=N] [--miss | --hit | --reveal] [--outlines]`.
+  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--wave=N] [--slot=N] [--miss | --hit | --blast | --reveal] [--outlines]`.
 - Die Stufe aus Begriffen rechnet nur `FortressTier.term_group`. Eine Unit ohne Wörter
   bekommt sie über `ContentRegistry.terms_by_unit` und `FortressTier.with_term_units` auch in
   Buchwahl, Buchkarte und Gebietskarte.

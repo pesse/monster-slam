@@ -1,6 +1,7 @@
 extends Node
 ## Verlauf je Spiel-Sitzung (Autoload `SessionLog`): ein Eintrag je Lauf, also alles
-## zwischen `EventBus.run_started` und `run_ended`. Neu gemeisterte Aufgaben werden nicht
+## zwischen `EventBus.run_started` und `run_ended`, im Wehrgang zwischen `rampart_started` und
+## `rampart_ended`. Neu gemeisterte Aufgaben werden nicht
 ## mitgezählt, sondern am Laufende bei PlayerProgress erfragt (`mastered_since`).
 ## Persistenz: user://progress/<player_id>_sessions.json.
 
@@ -11,8 +12,12 @@ const FAST_ANSWER_MS := 2000
 const MIN_ACCURACY_ANSWERS := 5
 ## Der Vergleichswert der Sitzungs-Genauigkeit mittelt über so viele Tage davor.
 const ACCURACY_WINDOW_DAYS := 7
+## `kind` einer Sitzung: Wellenkampf oder Wehrgang.
+const KIND_WAVE := "wave"
+const KIND_RAMPART := "rampart"
 
 ## Abgeschlossene Sitzungen, älteste zuerst. Felder eines Eintrags:
+##   kind: String                — nur im Wehrgang (KIND_RAMPART); fehlt = Wellenkampf
 ##   started_at, ended_at, last_activity_at: int (unix)
 ##   waves_cleared: int          — geräumte Wellen (zugleich die höchste)
 ##   wave_reached, difficulty_last: int
@@ -20,9 +25,9 @@ const ACCURACY_WINDOW_DAYS := 7
 ##   answers, correct: int
 ##   newly_mastered: int         — in dieser Sitzung erstmals gemeisterte Aufgaben
 ##   response_time_sum_ms, timed_answers, fast_answers: int
-##   monsters_defeated, monsters_leaked, best_no_leak_streak: int
+##   monsters_defeated, monsters_leaked, best_no_leak_streak: int — im Wehrgang 0
 ##   min_fortress_health: int    — tiefster HP-Stand des Laufs; -1 heißt „unbekannt"
-##                                 (erst end() liest ihn von GameState ab)
+##                                 (erst end() liest ihn von GameState ab) oder Wehrgang
 ##   aborted: bool               — nur bei hart beendeten Läufen (siehe load_sessions)
 ##   suspended: bool             — nur bei begonnenen Läufen (ADR 0020)
 ##   continues: int              — nur bei fortgesetzten: started_at der ersten Sitzung des Laufs
@@ -53,6 +58,10 @@ func _ready() -> void:
 	EventBus.wave_cleared.connect(func(_wave_id): note_wave_cleared())
 	EventBus.item_reviewed.connect(func(_id, correct, response_time_ms): note_answer(correct, response_time_ms))
 	EventBus.battle_timed.connect(note_battle_time)
+	EventBus.rampart_started.connect(begin.bind(KIND_RAMPART))
+	EventBus.rampart_answered.connect(func(_id, correct): note_answer(correct))
+	EventBus.rampart_wave_ended.connect(func(_wave, won): if won: note_wave_cleared())
+	EventBus.rampart_ended.connect(end)
 
 
 # --- Erfassung ----------------------------------------------------------------
@@ -60,7 +69,7 @@ func _ready() -> void:
 # Öffentlich, damit das Log ohne EventBus prüfbar ist.
 
 ## Beginnt eine neue Sitzung; eine noch offene wird vorher beendet.
-func begin() -> void:
+func begin(kind := KIND_WAVE) -> void:
 	if not _current.is_empty():
 		end()
 	var now := int(Time.get_unix_time_from_system())
@@ -74,6 +83,13 @@ func begin() -> void:
 		# Unbekannt bis end(); sonst trüge eine abgebrochene Sitzung einen makellosen Lauf.
 		"min_fortress_health": -1,
 	}
+	if kind != KIND_WAVE:
+		_current["kind"] = kind
+
+
+## Die Art einer Sitzung (KIND_…).
+static func kind_of(entry: Dictionary) -> String:
+	return str(entry.get("kind", KIND_WAVE))
 
 
 ## Die laufende Sitzung setzt einen begonnenen Lauf fort, der um `run_started_at` begann.
@@ -141,10 +157,11 @@ func end(summary: Dictionary = {}) -> void:
 			int(_current["wave_reached"]), int(summary.get("wave_reached", 0)))
 	_current["difficulty_last"] = int(summary.get("difficulty_last", _current["difficulty_last"]))
 	_current["last_wave_won"] = bool(summary.get("last_wave_won", false))
-	_current["monsters_defeated"] = GameState.monsters_defeated
-	_current["monsters_leaked"] = GameState.monsters_leaked
-	_current["best_no_leak_streak"] = GameState.best_no_leak_streak
-	_current["min_fortress_health"] = GameState.min_fortress_health
+	if kind_of(_current) == KIND_WAVE:
+		_current["monsters_defeated"] = GameState.monsters_defeated
+		_current["monsters_leaked"] = GameState.monsters_leaked
+		_current["best_no_leak_streak"] = GameState.best_no_leak_streak
+		_current["min_fortress_health"] = GameState.min_fortress_health
 	_current["newly_mastered"] = PlayerProgress.mastered_since(int(_current["started_at"])).size()
 
 	# Ohne Antwort und ohne geräumte Welle zählt die Sitzung nicht (auch nicht zur Serie).
@@ -272,7 +289,7 @@ func battle_measured_since() -> int:
 	return _measured_since
 
 
-## Bestwerte über alle Sitzungen. `min_fortress_health` ist der tiefste HP-Stand je,
+## Bestwerte über alle Läufe im Wellenkampf, ohne den Wehrgang. `min_fortress_health` ist der tiefste HP-Stand je,
 ## `best_fortress_floor` der höchste der lauf-eigenen Tiefstände; beide -1 = unbekannt.
 func records() -> Dictionary:
 	var out := {
@@ -281,6 +298,8 @@ func records() -> Dictionary:
 		"best_fortress_floor": -1,
 	}
 	for entry in _all_entries():
+		if kind_of(entry) != KIND_WAVE:
+			continue
 		out["sessions"] = int(out["sessions"]) + 1
 		out["highest_wave_cleared"] = maxi(int(out["highest_wave_cleared"]), int(entry.get("waves_cleared", 0)))
 		out["best_no_leak_streak"] = maxi(int(out["best_no_leak_streak"]), int(entry.get("best_no_leak_streak", 0)))
@@ -299,8 +318,9 @@ func session_accuracy() -> Dictionary:
 	return accuracy_trend(_all_entries())
 
 
-## Genauigkeit der jüngsten Sitzung mit Antworten und ein Vergleichswert dazu: Summe richtig / Summe Antworten der Sitzungen aus den `window_days` Tagen
-## vor Beginn der jüngsten; gibt es dort keine, die Sitzung direkt davor. Unter
+## Genauigkeit der jüngsten Sitzung mit Antworten und ein Vergleichswert dazu: Summe
+## richtig / Summe Antworten der Sitzungen derselben Art (kind_of) aus den `window_days` Tagen
+## vor Beginn der jüngsten; gibt es dort keine, die letzte dieser Art davor. Unter
 ## `min_answers` Antworten ist `accuracy` bzw. `baseline` -1 („kein Wert“).
 ## Felder: answers, correct, accuracy, baseline, baseline_kind ("week" | "previous" | ""),
 ## live (die jüngste läuft noch).
@@ -319,6 +339,7 @@ static func accuracy_trend(entries: Array, min_answers := MIN_ACCURACY_ANSWERS,
 	if int(out["answers"]) >= min_answers:
 		out["accuracy"] = float(out["correct"]) / float(out["answers"])
 
+	answered = answered.filter(func(e): return kind_of(e) == kind_of(latest))
 	if answered.is_empty():
 		return out
 	var since := int(latest.get("started_at", 0)) - window_days * 86400

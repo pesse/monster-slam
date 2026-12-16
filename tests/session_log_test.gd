@@ -494,3 +494,49 @@ func test_an_old_log_is_backfilled_from_the_trace_once() -> void:
 	_log._save()
 	_log.load_sessions()
 	assert_int(_log.battle_ms_total()).is_equal(90000)
+
+
+# --- Wehrgang (Issue #93) -----------------------------------------------------------
+
+func test_a_rampart_session_is_marked_and_a_battle_is_not() -> void:
+	_log.begin(SESSION_LOG.KIND_RAMPART)
+	_log.note_answer(true)
+	_log.end()
+	_log.begin()
+	_log.note_answer(true)
+	_log.end()
+	var kinds: Array = _log.sessions().map(func(e): return _log.kind_of(e))
+	assert_array(kinds).contains_exactly([SESSION_LOG.KIND_RAMPART, SESSION_LOG.KIND_WAVE])
+	assert_bool((_log.sessions()[1] as Dictionary).has("kind")).is_false()
+
+
+func test_a_rampart_day_keeps_the_streak() -> void:
+	_log._sessions = [_fake_session(-2), _fake_session(-1, {"kind": "rampart"}), _fake_session(0)]
+	assert_int(_log.current_streak()).is_equal(3)
+	assert_int(_log.played_day_count()).is_equal(3)
+
+
+func test_the_rampart_sets_no_battle_record() -> void:
+	GameState.monsters_defeated = 9
+	_log.begin(SESSION_LOG.KIND_RAMPART)
+	_log.note_answer(true)
+	_log.note_wave_cleared()
+	_log.end()
+	assert_int(int(_log.sessions()[0]["monsters_defeated"])).is_equal(0)
+	assert_int(int(_log.records()["sessions"])).is_equal(0)
+	assert_int(int(_log.records()["highest_wave_cleared"])).is_equal(0)
+	assert_int(int(_log.records()["best_fortress_floor"])).is_equal(-1)
+
+
+## Die Genauigkeit vergleicht nur Sitzungen derselben Art.
+func test_accuracy_compares_only_the_same_kind() -> void:
+	var rampart := _answered(-1, 10, 2)
+	rampart["kind"] = "rampart"
+	var t := SESSION_LOG.accuracy_trend([_answered(-2, 10, 6), rampart, _answered(0, 10, 8)])
+	assert_float(float(t["baseline"])).is_equal_approx(0.6, 0.001)
+	var latest := _answered(0, 10, 9)
+	latest["kind"] = "rampart"
+	t = SESSION_LOG.accuracy_trend([_answered(-2, 10, 6), rampart, latest])
+	assert_float(float(t["baseline"])).is_equal_approx(0.2, 0.001)
+	t = SESSION_LOG.accuracy_trend([_answered(-2, 10, 6), latest])
+	assert_float(float(t["baseline"])).is_equal(-1.0)

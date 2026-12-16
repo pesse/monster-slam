@@ -31,6 +31,9 @@ für 3.
 Alle Wirkungen zählen zusammen: zwei Knoten, die je 1 HP mehr heilen, heilen zusammen
 2 HP mehr.
 
+Auf dem [Wehrgang](25-wehrgang.md) wirken die Heilung, die Rüstung samt Instandsetzung, der
+Schnelle Erbauer und der Explosionspfeil. Die anderen Fähigkeiten sind für den Kampf.
+
 ## Bedienung
 
 - **Ansehen:** Fährst du mit der Maus über einen Knoten, zeigt eine Karte mit Pfeil auf

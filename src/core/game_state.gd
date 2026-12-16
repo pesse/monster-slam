@@ -121,7 +121,7 @@ func grow_fortress(extra: int) -> void:
 
 ## Die HP bleiben über die Wellen; nur die Rüstung bekommt die Instandsetzung.
 func _on_wave_started(_wave_id: String) -> void:
-	fortress_armor = mini(fortress_armor_max, fortress_armor + fortress_armor_regen)
+	regen_armor()
 	# Hier und nicht bei wave_totals: das kommt mitten in der Welle erneut.
 	wave_resolved = 0
 
@@ -138,14 +138,29 @@ func continue_wave(resolved: int, armor: int) -> void:
 
 
 func _on_fortress_damaged(amount: int) -> void:
-	# Rüstung zuerst. Auch ein aufgefangenes Monster zählt als durchgelassen.
+	# Auch ein aufgefangenes Monster zählt als durchgelassen.
+	damage_fortress(amount)
+	monsters_leaked += 1
+	no_leak_streak = 0
+	wave_resolved += 1
+
+
+## Nur der Schaden, ohne einen Zähler: die Rüstung fängt zuerst ab, der Rest geht ans Leben.
+func damage_fortress(amount: int) -> void:
 	var absorbed := mini(fortress_armor, maxi(0, amount))
 	fortress_armor -= absorbed
 	fortress_health = max(0, fortress_health - (amount - absorbed))
-	monsters_leaked += 1
-	no_leak_streak = 0
 	min_fortress_health = mini(min_fortress_health, fortress_health)
-	wave_resolved += 1
+
+
+## Die Instandsetzung eines Wellenstarts.
+func regen_armor() -> void:
+	fortress_armor = mini(fortress_armor_max, fortress_armor + fortress_armor_regen)
+
+
+## Die Heilung eines richtig beantworteten Monsters. Eine gefallene Festung heilt nicht mehr.
+func heal_for_correct() -> void:
+	heal(fortress_heal_per_correct)
 
 
 func _on_monster_defeated(monster: Dictionary, was_correct: bool) -> void:
@@ -154,9 +169,7 @@ func _on_monster_defeated(monster: Dictionary, was_correct: bool) -> void:
 		monsters_defeated += 1
 		no_leak_streak += 1
 		best_no_leak_streak = maxi(best_no_leak_streak, no_leak_streak)
-		# Eine gefallene Festung heilt nicht mehr.
-		if fortress_health > 0:
-			fortress_health = mini(fortress_max_health, fortress_health + fortress_heal_per_correct)
+		heal_for_correct()
 	wave_resolved += 1
 
 

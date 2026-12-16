@@ -29,11 +29,13 @@ Ziele (Boss, Serie, Festung), eine Vorschau auf das, was noch kommt, und Überra
    frei, sonst käme alles noch einmal.
 5. **Prüfen am Frame-Ende, nur was ein Signal betrifft**, und jeder Fakt erst, wenn ein noch
    offener Erfolg ihn braucht (`Achievements.fact`). Eine Antwort im Kampf rechnet so nur
-   die Wortzahl, nicht die Festungsstufen.
+   die Wortzahl, nicht die Festungsstufen. Im Wehrgang (ADR 0035) wird nach jeder Welle
+   geprüft statt nach jeder Antwort: Eine abgebrochene Welle verliert ihren Lernstand, ein
+   Erfolg daraus bliebe aber stehen. Serie und Spieltage werden am Ende des Laufs geprüft.
 6. **Einblendung unten rechts** wie bei Steam (`AchievementToast`, eigene CanvasLayer):
    Bild, „Erfolg freigeschaltet“, Name und Satz, von unten hereingleitend, überall im Spiel,
    ohne Pause und ohne Taste; mehrere stellen sich an, eine lange Schlange läuft schneller.
-   Sie steht in `word_plate_keep_clear` und wird in Kampf und Boss vorgewärmt.
+   Sie steht in `word_plate_keep_clear` und wird in Kampf, Boss und Wehrgang vorgewärmt.
 7. **Ansicht im Reiter „Erfolge“ der Statistik**, eine Karte je Erfolg wie bei Steam:
    freigeschaltete mit Zeitpunkt, offene mit grauem Bild (`locked.gdshader`), Stand und
    Balken, versteckte als eine Karte mit ihrer Zahl.
@@ -43,6 +45,8 @@ Ziele (Boss, Serie, Festung), eine Vorschau auf das, was noch kommt, und Überra
 
 ## Folgen
 
+- Fachbegriffe haben eigene Erfolge: 1, 25 und 100 gemeisterte, gezählt über alle Bücher, und
+  ein Wehrgang auf Stufe 4 (`Achievements.term_facts`). Zu den Wort-Erfolgen zählen sie nicht.
 - Ein neuer Erfolg ist ein Eintrag in `Achievements.FIXED`, bei einem neuen Fakt dazu ein
   Eintrag in `live_facts` und ein Auslöser in `AchievementBook._connect_triggers`. Bestehende
   Profile bekommen ihn beim nächsten Start nachgereicht.

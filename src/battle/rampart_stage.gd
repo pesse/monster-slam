@@ -60,6 +60,11 @@ const XP_RISE := 2.0
 ## Kamerawackeln beim Einschlag: Stärke (m) und Dauer (s).
 const SHAKE := 0.12
 const SHAKE_TIME := 0.35
+## Explosionspfeil: in diesem Umkreis (m) zucken die Nachbarn. Reicht bis zum nächsten Platz
+## auf jeder Seite (SLOTS).
+const BLAST_FLINCH_RADIUS := 11.0
+## So lange (s) ist die Explosion zu sehen, bevor etwas sie verdecken darf.
+const BLAST_SETTLE := 1.2
 
 ## Ruhe: die Armbrust vor dem Bauch, Lauf nach vorn.
 const IDLE := &"tools/Holding_A"
@@ -93,6 +98,9 @@ signal impact
 @onready var _monsters: Node3D = %Monsters
 @onready var _ring: MeshInstance3D = %Ring
 var _bow: Bow
+## Explosionspfeil gelernt (FirstPersonView.explodes_for): der Pfeil glüht, ein Treffer
+## platzt als Blast. Vor `warm_up` setzen.
+var explosive := false
 
 var _theme: BattleTheme
 var _scenery: BattleScenery
@@ -429,13 +437,31 @@ func shoot(slot: int) -> void:
 		return
 	_on_slot.erase(slot)
 	var anim: AnimationPlayer = entry["anim"]
-	_play(anim, DEATH, &"")
-	Sfx.play(&"skeleton_fall")
 	var root: Node3D = entry["root"]
+	Sfx.play(&"skeleton_fall")
+	if explosive:
+		_blast(slot)
+		root.queue_free()
+		return
+	_play(anim, DEATH, &"")
 	var tw := create_tween()
 	tw.tween_interval(1.2)
 	tw.tween_property(root, "position:y", -2.5, 0.8).set_ease(Tween.EASE_IN)
 	tw.tween_callback(root.queue_free)
+
+
+## Die Explosion auf dem Platz `slot`. Die Nachbarn zucken nur.
+func _blast(slot: int) -> void:
+	var fx := Blast.new()
+	fx.position = _ground_at(SLOTS[slot])
+	add_child(fx)
+	_shake_left = SHAKE_TIME
+	for other: int in _on_slot:
+		var anim: AnimationPlayer = _on_slot[other]["anim"]
+		# Wer noch aus dem Boden steigt, spielt das zu Ende.
+		if SLOTS[other].distance_to(SLOTS[slot]) <= BLAST_FLINCH_RADIUS \
+				and anim.current_animation != SPAWN:
+			_play(anim, HIT, &"")
 
 
 ## „+N XP“ über dem Platz `slot`, auch wenn das Monster schon fällt.
@@ -480,6 +506,7 @@ func fire_back(slot: int) -> void:
 func _fly(from: Vector3, to: Vector3, time: float, trail: bool) -> void:
 	var arrow := Arrow.new()
 	arrow.trail = trail
+	arrow.glowing = trail and explosive
 	add_child(arrow)
 	arrow.global_position = from
 	await arrow.fly(to, from.distance_to(to) * ARC, time)
@@ -493,19 +520,30 @@ func _play(anim: AnimationPlayer, name: StringName, fallback: StringName) -> voi
 		anim.play(fallback)
 
 
-## Alles einmal zeigen, solange der Schleier zu ist (FxWarmup): Monster, Pfeil, Ring, „+XP“.
+## Alles einmal zeigen, solange der Schleier zu ist (FxWarmup): Monster, Pfeil, Ring, „+XP“
+## und mit dem Explosionspfeil seine Glut und der Knall.
 func warm_up() -> void:
 	_ring.visible = true
 	var arrow := Arrow.new()
 	arrow.trail = true
 	add_child(arrow)
 	arrow.position = _camera_home + Vector3(0.0, -0.5, -4.0)
+	var shown: Array[Node3D] = [arrow]
 	var xp := XpPopup.new(FxWarmup.GLYPHS)
 	xp.fix_on_screen()
 	add_child(xp)
 	xp.global_position = FxWarmup.point_in_view(_camera, LOOK_AT)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	arrow.queue_free()
-	xp.queue_free()
+	shown.append(xp)
+	if explosive:
+		var ember := Arrow.new()
+		ember.trail = true
+		ember.glowing = true
+		var fx := Blast.new()
+		for node: Node3D in [ember, fx]:
+			add_child(node)
+			node.global_position = xp.global_position
+			shown.append(node)
+	await FxWarmup.frames()
+	for node in shown:
+		node.queue_free()
 	_ring.visible = false

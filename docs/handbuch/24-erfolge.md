@@ -24,6 +24,8 @@ neuen Version nachgereicht, einer nach dem anderen. Als Tag steht dann dieser St
   vier gibt es für jede Sprache.
 - **Meistern:** das erste Wort, das in allen Richtungen sitzt, und 100, 250, 500 und 1000
   solche Wörter.
+- **Fachbegriffe:** der erste gemeisterte Begriff, dann 25 und 100, über alle Bücher
+  zusammen. Dazu ein [Wehrgang](25-wehrgang.md) auf Festungsstufe 4.
 - **Unregelmäßig? Na und!:** alle unregelmäßigen Verben einer Unit gemeistert, samt ihren
   Formen.
 - **Elefantengedächtnis:** ein Wort richtig gewusst, das du 30 Tage oder länger nicht mehr
@@ -34,6 +36,7 @@ neuen Version nachgereicht, einer nach dem anderen. Als Tag steht dann dieser St
   besiegt und jeder Boss eines Buchs auf Gold ([Kapitel 20](20-bosskampf.md)).
 - **Ausdauer:** 7 und 30 Tage in Folge gespielt. Für die Serie zählt deine längste, auch eine
   vergangene. Dazu 50, 100 und 200 Spieltage insgesamt, egal ob in Folge.
+  Tage auf dem Wehrgang zählen mit.
 - **Level:** Level 5 und dann alle 10 Level bis 100.
 - **Schatzkisten:** 10, 100 und 1000 geöffnet.
 - **Fähigkeiten:** die erste Fähigkeit, und ein Ast eines Baums bis ans Ende gelernt.

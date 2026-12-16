@@ -51,6 +51,10 @@ func _ready() -> void:
 	EventBus.boss_ended.connect(note_boss_end)
 	EventBus.boss_won.connect(note_boss_won)
 	EventBus.battle_timed.connect(func(kind, _started_at, ms): note_battle_time(kind, ms))
+	EventBus.rampart_started.connect(note_rampart_start)
+	EventBus.rampart_answered.connect(note_rampart_answer)
+	EventBus.rampart_wave_ended.connect(note_rampart_wave)
+	EventBus.rampart_ended.connect(note_rampart_end)
 	EventBus.writing_submitted.connect(note_writing_submit)
 	EventBus.save_refused.connect(note_save_refused)
 	EventBus.save_restored.connect(note_save_restored)
@@ -128,6 +132,27 @@ func note_boss_won(boss_id: String, unit_key: String) -> void:
 ## "rampart" oder die Id des Bosses.
 func note_battle_time(kind: String, ms: int) -> void:
 	_write({"e": "battle_time", "kind": kind, "dur": ms})
+
+
+func note_rampart_start() -> void:
+	_write({"e": "rampart_start"})
+
+
+## Der erste Versuch an einem Monster im Wehrgang; `conf` ist der Wert danach.
+func note_rampart_answer(learnable_id: String, correct: bool) -> void:
+	_write({"e": "rampart_answer", "id": learnable_id, "hit": correct,
+			"conf": _confidence(learnable_id, -1.0)})
+
+
+## Das Ende einer Welle im Wehrgang, geschafft (`won`) oder mit gefallener Mauer.
+func note_rampart_wave(wave: int, won: bool) -> void:
+	_write({"e": "rampart_wave", "wave": wave, "won": won,
+			"hp": GameState.fortress_health, "armor": GameState.fortress_armor})
+
+
+func note_rampart_end(summary: Dictionary) -> void:
+	_write({"e": "rampart_end", "wave_reached": int(summary.get("wave_reached", 0)),
+			"won": bool(summary.get("last_wave_won", false))})
 
 
 ## Eine Abgabe beim Schreib-Boss (ADR 0023, §7): Verbrauch und Ergebnis, kein Text. Nur

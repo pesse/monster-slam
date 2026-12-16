@@ -56,6 +56,15 @@ func _connect_triggers() -> void:
 	EventBus.run_started.connect(func() -> void:
 		request("best_streak")
 		request("play_days"))
+	# Erst am Wellenende: eine abgebrochene Welle im Wehrgang verliert ihren Lernstand.
+	EventBus.rampart_wave_ended.connect(func(_wave, _won) -> void:
+		request("terms_mastered")
+		request("best_rampart_tier")
+		request("best_streak")
+		request("play_days"))
+	EventBus.rampart_ended.connect(func(_summary) -> void:
+		request("best_streak")
+		request("play_days"))
 	EventBus.badge_earned.connect(func(_id, _tier) -> void:
 		request("badge_kinds")
 		request("elephant"))

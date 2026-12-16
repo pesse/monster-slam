@@ -45,6 +45,14 @@ const FIXED := [
 			"title": "Uneinnehmbar", "body": "Eine Unit auf Festungsstufe 4."},
 	{"id": "book_tier_2", "fact": "best_book_tier", "need": 2,
 			"title": "Das ganze Buch", "body": "Jede Unit eines Buchs mindestens auf Festungsstufe 2."},
+	{"id": "terms_first", "fact": "terms_mastered", "need": 1,
+			"title": "Der erste Begriff sitzt", "body": "Einen Fachbegriff in allen Richtungen gemeistert."},
+	{"id": "terms_25", "fact": "terms_mastered", "need": 25,
+			"title": "Begriffsstark", "body": "25 Fachbegriffe gemeistert."},
+	{"id": "terms_100", "fact": "terms_mastered", "need": 100,
+			"title": "Wandelndes Lexikon", "body": "100 Fachbegriffe gemeistert."},
+	{"id": "rampart_tier_4", "fact": "best_rampart_tier", "need": 4,
+			"title": "Herr der Zinnen", "body": "Einen Wehrgang auf Festungsstufe 4."},
 	{"id": "boss_first", "fact": "boss_wins", "need": 1,
 			"title": "Bossbezwinger", "body": "Einen Boss besiegt."},
 	{"id": "boss_gold", "fact": "best_medal", "need": 3,
@@ -213,6 +221,18 @@ static func unit_facts(units: Dictionary) -> Dictionary:
 	return {"best_unit_tier": best_unit, "best_book_tier": best_book}
 
 
+## Gemeisterte Fachbegriffe über alle Units und die höchste Stufe eines Wehrgangs.
+## `terms_by_unit` wie ContentRegistry.terms_by_unit, `is_mastered` wie bei TermQuiz.counts.
+static func term_facts(terms_by_unit: Dictionary, is_mastered: Callable, drop: int = 0) -> Dictionary:
+	var mastered := 0
+	var best_tier := 0
+	for terms: Array in terms_by_unit.values():
+		var group := FortressTier.term_group(terms, is_mastered, drop)
+		mastered += int(group["done"])
+		best_tier = maxi(best_tier, int(group["tier"]))
+	return {"terms_mastered": mastered, "best_rampart_tier": best_tier}
+
+
 ## Bücher, in denen jede Unit aus `units` (wie FortressTier.unit_tiers) mindestens
 ## `min_wins` Boss-Siege hat. `wins` wie BossRecord.wins.
 static func boss_books(units: Dictionary, wins: Dictionary, min_wins: int) -> int:
@@ -283,6 +303,12 @@ static func live_facts(languages: Array) -> Dictionary:
 			units.merge(unit_facts(tiers))
 			units["units"] = tiers
 		return units
+	var terms := {}
+	var term_stats := func() -> Dictionary:
+		if terms.is_empty():
+			terms.merge(term_facts(ContentRegistry.terms_by_unit(), PlayerProgress.is_mastered,
+					FortressTier.drop_of(SkillBook.bonuses())))
+		return terms
 	var tally := {}
 	var badge_tally := func() -> Dictionary:
 		if tally.is_empty():
@@ -295,6 +321,8 @@ static func live_facts(languages: Array) -> Dictionary:
 			return irregular_units(ContentRegistry.lexemes.values(), PlayerProgress.mastered_lexemes()),
 		"best_unit_tier": func() -> int: return int(unit_stats.call()["best_unit_tier"]),
 		"best_book_tier": func() -> int: return int(unit_stats.call()["best_book_tier"]),
+		"terms_mastered": func() -> int: return int(term_stats.call()["terms_mastered"]),
+		"best_rampart_tier": func() -> int: return int(term_stats.call()["best_rampart_tier"]),
 		"boss_wins": func() -> int: return BossRecord.entries(PlayerProgress.player_id).size(),
 		"best_medal": func() -> int:
 			var best := 0

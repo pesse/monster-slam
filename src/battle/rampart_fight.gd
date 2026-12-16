@@ -1,7 +1,8 @@
 extends Control
 ## Der Wehrgang (scenes/battle/rampart_fight.tscn, ADR 0035): Fachbegriffe als Multiple
 ## Choice ohne Zeitdruck. Wellen aus TermQuiz.pick_wave; gebucht wird nur der erste Versuch
-## je Monster. Eine falsche Karte kostet die Mauer MISS_DAMAGE, das Monster bleibt stehen.
+## je Monster. Eine falsche Karte kostet die Mauer `miss_damage`, das Monster bleibt stehen.
+## Leben und Rüstung stehen nur in GameState.
 ## Nach der Welle löst LeakReveal die Fragen mit Versuch auf, vor dem Abschluss.
 ## Karten per Maus, Ziehen schwenkt die Kamera; ←/→ und Tab wechseln das Monster, Esc führt
 ## hinaus.
@@ -10,8 +11,9 @@ extends Control
 const WAVE_SIZE := 5
 const WAVES_PER_EXTRA := 2
 const MAX_WAVES := 6
-## Schaden eines Bolzens (HP).
+## Schaden eines Bolzens in der ersten Welle und der Zuwachs je weiterer Welle (HP).
 const MISS_DAMAGE := 10
+const MISS_DAMAGE_PER_WAVE := 4
 ## So lange (s) bleibt das „+N XP“ des letzten Monsters frei, bevor der Abschluss aufgeht.
 const LAST_XP_TIME := 0.9
 ## Ab diesem Weg (px) ist ein Druck auf die Maus ein Ziehen, kein Klick.
@@ -38,13 +40,11 @@ const LEAVE_BODY := "Diese Welle zählt dann nicht. Was du bis zur letzten Kiste
 ## Vor dem Einhängen setzen.
 var auto_start := true
 ## Ob Antworten in PlayerProgress, Punkte in PlayerLevel und Gold ins Wallet gehen; aus für
-## Tests. Vor dem Einhängen setzen.
+## Tests. Auch die Signale `rampart_…` kommen nur dann. Vor dem Einhängen setzen.
 var book_results := true
 ## Was gebucht wurde: [{ learnable_id, correct }], für Tests.
 var booked: Array = []
 
-var hp := 0
-var max_hp := 0
 ## Die Festungsstufe dieses Laufs (0..4).
 var tier := 0
 var wave := 0
@@ -72,6 +72,9 @@ var _played: Array = []
 var _wave_xp := 0
 var _level_at_start := 1
 var _saved_on_exit := false
+## Zwischen `rampart_started` und `rampart_ended`.
+var _reported := false
+var _last_won := false
 var _warming := false
 var _battle_clock := BattleClock.new()
 
@@ -120,7 +123,9 @@ func _ready() -> void:
 				-1, level.get("topics", []))
 		_scene_zoom.hold()
 		_warming = true
+		AchievementToast.warm_up(FxWarmup.GLYPHS)
 		await _stage.warm_up()
+		AchievementToast.cool_down()
 		_warming = false
 		if not is_inside_tree():
 			return
@@ -131,8 +136,10 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if not _saved_on_exit:
 		SaveCoordinator.discard_uncommitted()
-		# Die Uhr hat als Kind schon gemeldet: die Zeit der abgebrochenen Welle bleibt.
-		_commit("run_abort")
+	# Die Uhr hat als Kind schon gemeldet, die Sitzung endet hier: beides bleibt auch von
+	# einer abgebrochenen Welle.
+	_report_end()
+	_commit("run_end" if _saved_on_exit else "run_abort")
 	SaveCoordinator.release()
 
 
@@ -148,18 +155,20 @@ func begin(terms: Array, fortress_tier := -1, topics: Array = []) -> void:
 	GameState.reset()
 	var bonuses := SkillBook.bonuses().duplicate()
 	bonuses["max_health"] = int(bonuses.get("max_health", 0)) + FortressTier.health_bonus(tier)
-	bonuses.erase("fortress_armor")
 	GameState.apply_skills(bonuses)
-	max_hp = GameState.fortress_max_health
-	hp = max_hp
+	_stage.explosive = FirstPersonView.explodes_for(bonuses)
 	wave = 0
 	_over = false
-	_sync_hud()
+	_last_won = false
+	_hud.refresh()
 	if _pool.is_empty():
 		_prompt_hint.text = ""
 		_prompt_text.text = EMPTY_TEXT
 		_show_cards([])
 		return
+	if book_results:
+		_reported = true
+		EventBus.rampart_started.emit()
 	_start_wave()
 
 
@@ -173,6 +182,11 @@ static func wall_tier(terms: Array) -> int:
 static func wave_size(number: int) -> int:
 	@warning_ignore("integer_division")
 	return mini(WAVE_SIZE + (number - 1) / WAVES_PER_EXTRA, RampartStage.SLOTS.size())
+
+
+## Schaden (HP) eines Bolzens in der Welle `number` (ab 1).
+static func miss_damage(number: int) -> int:
+	return MISS_DAMAGE + MISS_DAMAGE_PER_WAVE * (number - 1)
 
 
 func _start_wave() -> void:
@@ -189,7 +203,8 @@ func _start_wave() -> void:
 	GameState.wave_number = wave
 	GameState.wave_total = picks.size()
 	GameState.wave_resolved = 0
-	_sync_hud()
+	GameState.regen_armor()
+	_hud.refresh()
 	for i in picks.size():
 		var pick: Dictionary = picks[i]
 		_used[str(pick["learnable_id"])] = true
@@ -341,12 +356,13 @@ func choose(index: int) -> void:
 	if index < 0 or index >= options.size() or (entry["locked"] as Array).has(index):
 		return
 	var correct := index == int(question["answer"])
+	var first: bool = not entry["tried"]
 	var xp := 0
-	if not entry["tried"]:
+	if first:
 		entry["tried"] = true
 		xp = _book(question, correct)
 	if correct:
-		await _hit(slot, xp)
+		await _hit(slot, xp, first)
 	else:
 		(entry["locked"] as Array).append(index)
 		Sfx.play(&"wrong_answer")
@@ -376,16 +392,19 @@ func _book(question: Dictionary, correct: bool) -> int:
 	if correct:
 		_wave_score += WaveGenerator.reward_of(net, mastered)
 		PlayerLevel.gain(xp)
+	EventBus.rampart_answered.emit(id, correct)
 	return xp
 
 
-## `xp` über 0 steigt am getroffenen Monster auf; ein späterer Versuch bringt keine.
-func _hit(slot: int, xp: int) -> void:
+## `xp` über 0 steigt am getroffenen Monster auf. Nur der erste Versuch (`first`) heilt.
+func _hit(slot: int, xp: int, first: bool) -> void:
 	_busy = true
 	_slots.erase(slot)
 	GameState.monsters_defeated += 1
 	GameState.wave_resolved += 1
-	_sync_hud()
+	if first:
+		GameState.heal_for_correct()
+	_hud.refresh()
 	_select(-1)
 	_flash_once(HIT_FLASH)
 	await _stage.shoot(slot)
@@ -393,8 +412,11 @@ func _hit(slot: int, xp: int) -> void:
 		Sfx.play(&"monster_kill")
 	if xp > 0 and is_inside_tree():
 		_stage.show_xp(slot, xp)
-		if _slots.is_empty():
-			await get_tree().create_timer(LAST_XP_TIME).timeout
+	if _slots.is_empty() and is_inside_tree():
+		var rest := maxf(LAST_XP_TIME if xp > 0 else 0.0,
+				RampartStage.BLAST_SETTLE if _stage.explosive else 0.0)
+		if rest > 0.0:
+			await get_tree().create_timer(rest).timeout
 	_busy = false
 	if not is_inside_tree():
 		return
@@ -405,16 +427,16 @@ func _hit(slot: int, xp: int) -> void:
 
 func _miss(slot: int) -> void:
 	_busy = true
-	hp = maxi(0, hp - MISS_DAMAGE)
 	_show_cards((_slots[slot]["question"] as Dictionary)["options"], _slots[slot]["locked"])
 	await _stage.fire_back(slot)
 	if not is_inside_tree():
 		return
 	Sfx.play(&"fortress_hit")
-	_sync_hud()
+	GameState.damage_fortress(miss_damage(wave))
+	_hud.refresh()
 	_flash_once(MISS_FLASH)
 	_busy = false
-	if hp <= 0:
+	if GameState.fortress_health <= 0:
 		_lose()
 	else:
 		_select(slot)
@@ -427,11 +449,6 @@ func _flash_once(color: Color) -> void:
 	tw.tween_property(_flash, "modulate:a", 0.0, 0.35)
 
 
-func _sync_hud() -> void:
-	GameState.fortress_health = hp
-	_hud.refresh()
-
-
 func _remaining() -> int:
 	return _pool.filter(func(q): return not _used.has(str(q["learnable_id"]))).size()
 
@@ -441,6 +458,9 @@ func _end_wave() -> void:
 	var last := wave >= MAX_WAVES or _remaining() == 0
 	_over = last
 	_battle_clock.stop()
+	_report_wave(true)
+	if last:
+		_report_end()
 	_commit("run_end" if last else "wave_end")
 	Sfx.play(&"wave_cleared")
 	_end_title.text = DONE_TITLE if _remaining() == 0 else WAVE_TITLE
@@ -479,6 +499,8 @@ func _on_chest_opened(gold: int) -> void:
 func _lose() -> void:
 	_over = true
 	_battle_clock.stop()
+	_report_wave(false)
+	_report_end()
 	_commit("run_end")
 	Sfx.play(&"fortress_destroyed")
 	_end_title.text = LOST_TITLE
@@ -506,6 +528,19 @@ func _show_experience() -> void:
 			ProfileBadge.points_text(SkillBook.available(), SkillBook.unlimited_points)]
 
 
+func _report_wave(won: bool) -> void:
+	_last_won = won
+	if _reported:
+		EventBus.rampart_wave_ended.emit(wave, won)
+
+
+## Meldet das Ende des Laufs, einmal.
+func _report_end() -> void:
+	if _reported:
+		_reported = false
+		EventBus.rampart_ended.emit({"wave_reached": wave, "last_wave_won": _last_won})
+
+
 func _commit(reason: String) -> void:
 	if book_results:
 		SaveCoordinator.commit(reason)
@@ -517,6 +552,7 @@ func _on_next() -> void:
 		_leave()
 	else:
 		_saved_on_exit = false
+		_last_won = false
 		_start_wave()
 
 

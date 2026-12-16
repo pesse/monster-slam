@@ -162,6 +162,8 @@ def profile_summary(profile: dict) -> dict:
     sessions = last.get("sessions", []) or []
     answers = sum(int(s.get("answers", 0)) for s in sessions)
     correct = sum(int(s.get("correct", 0)) for s in sessions)
+    # Ohne `kind` ist eine Sitzung ein Wellenkampf (SessionLog.kind_of).
+    battles = [s for s in sessions if s.get("kind", "wave") == "wave"]
     seconds = sum(max(0, int(s.get("ended_at", 0)) - int(s.get("started_at", 0))) for s in sessions)
     progress = last.get("progress", {}) or {}
     mastered = sum(1 for r in progress.values() if r.get("mastered_at"))
@@ -173,7 +175,8 @@ def profile_summary(profile: dict) -> dict:
         "sessions": len(sessions),
         "days": len(days),
         "minutes": round(seconds / 60),
-        "waves": sum(int(s.get("waves_cleared", 0)) for s in sessions),
+        "ramparts": len(sessions) - len(battles),
+        "waves": sum(int(s.get("waves_cleared", 0)) for s in battles),
         "answers": answers,
         "accuracy": (correct / answers) if answers else None,
         "gold": (last.get("wallet") or {}).get("total_earned", 0),
@@ -290,9 +293,9 @@ def render(profiles: list[dict], lemmas: dict[str, str], prices: dict | None = N
         "<h1>Monster Slam – Spieldaten</h1>",
         "<p class=note>Lokal erzeugt am %s aus %d Profilen.</p>" % (dt.datetime.now().strftime("%d.%m.%Y %H:%M"), len(profiles)),
         "<h2>Profile</h2>",
-        table(["Profil", "App", "zuletzt", "Sitzungen", "Tage", "Minuten", "Wellen", "Antworten",
+        table(["Profil", "App", "zuletzt", "Sitzungen", "Tage", "Minuten", "Wehrgänge", "Wellen", "Antworten",
                "Quote", "Gold gesamt", "XP", "gesehen", "gemeistert", "Schwierigkeit"],
-              [[s["id"], s["app"], s["last_seen"], s["sessions"], s["days"], s["minutes"], s["waves"],
+              [[s["id"], s["app"], s["last_seen"], s["sessions"], s["days"], s["minutes"], s["ramparts"], s["waves"],
                 s["answers"], pct(s["accuracy"]), s["gold"], s["xp"], s["seen"], s["mastered"],
                 s["difficulty"]] for s in summaries]),
     ]
@@ -358,7 +361,9 @@ def self_test() -> None:
         snap = {
             "format": 1, "app_version": "0.28.0",
             "sessions": [{"started_at": 1791000000, "ended_at": 1791000600, "answers": 10,
-                          "correct": 7, "waves_cleared": 3}],
+                          "correct": 7, "waves_cleared": 3},
+                         {"started_at": 1791001000, "ended_at": 1791001600, "kind": "rampart",
+                          "answers": 10, "correct": 9, "waves_cleared": 2}],
             "wallet": {"total_earned": 50}, "level": {"total_xp": 400},
             "progress": {"translate:de_to_en:lex.zz.a": {"attempts": 8, "correct_total": 2},
                          "translate:de_to_en:lex.zz.b": {"attempts": 2, "correct_total": 0,
@@ -381,8 +386,9 @@ def self_test() -> None:
         assert drops(profiles) == [["abababab", "2026-10-01", "2026-10-02", "XP", 400, 10]], drops(profiles)
         assert len(profiles[0]["trace"]) == 3, "gzip-Glieder nicht alle gelesen"
         summary = profile_summary(profiles[0])
-        assert summary["minutes"] == 10 and summary["mastered"] == 1, summary
-        assert abs(summary["accuracy"] - 0.7) < 1e-9
+        assert summary["minutes"] == 20 and summary["mastered"] == 1, summary
+        assert (summary["sessions"], summary["ramparts"], summary["waves"]) == (2, 1, 3), summary
+        assert abs(summary["accuracy"] - 0.8) < 1e-9
         rows = hardest(profiles, {"lex.zz.a": "Beispiel – example"})
         assert [r["word"] for r in rows] == ["Beispiel – example"], rows
         answers = answer_profile(profiles)

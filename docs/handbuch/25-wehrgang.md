@@ -21,7 +21,8 @@ Ist keins gewählt, bringt dich der Knopf **Nächstes Monster** zum nächsten.
 
 **Richtig:** Das Bild leuchtet grün, du spannst den Bogen, der Pfeil trifft, das Skelett
 fällt um. Danach wählst du das nächste Skelett.
-**Falsch:** Das Skelett schießt zurück, die Festung verliert 10 Lebenspunkte. Das Skelett
+**Falsch:** Das Skelett schießt zurück und trifft deine Festung. In der ersten Welle kostet
+das 10 Lebenspunkte, in jeder weiteren 4 mehr, in der sechsten also 30. Das Skelett
 bleibt stehen und bleibt ausgewählt, die falsche Karte ist gesperrt. Du kannst gleich
 noch einmal wählen oder erst ein anderes Skelett nehmen.
 
@@ -31,6 +32,19 @@ Begriffe, die du noch nicht gut kannst, bringen mehr. Triffst du im ersten Versu
 am Skelett „+12 XP“ auf. Nach jeder Welle steht da, wie viel Erfahrung sie gebracht hat und
 wie weit es bis zum nächsten Level ist, auch wenn die Festung gefallen ist
 ([Kapitel 9](09-gold-erfahrung-level.md)).
+
+**Deine Fähigkeiten** ([Kapitel 11](11-faehigkeiten.md)) helfen auch hier:
+
+- **Genesung:** Triffst du im ersten Versuch, heilt die Festung, genauso viel wie bei einem
+  besiegten Monster im Kampf. Ein bisschen heilt sie auch ohne Fähigkeit.
+- **Bollwerk:** Deine Rüstung ist am Anfang voll und fängt die Bolzen zuerst ab. Mit
+  Eisentor und Fallgitter kommt zu jeder Welle ein Stück zurück. Der Schnelle Erbauer bringt
+  die Stufen deiner Festung auch hier früher.
+- **Explosionspfeil:** Dein Pfeil glüht, und das getroffene Skelett vergeht in einem
+  Feuerball. Die Skelette daneben zucken nur, denn ihre Fragen sind ja noch offen.
+
+Alles andere wirkt nur im Kampf: das Wachkatapult, die Zauber, der Zeitwandler
+und der Rest vom Späher.
 
 **Die Auflösung.** Nach der Welle siehst du deine Fragen noch einmal als Karten, jede mit der
 richtigen Antwort. Zuerst laufen die durch, bei denen dein erster Versuch falsch war. Danach
@@ -51,6 +65,11 @@ Schatzkiste ([Kapitel 8](08-wellenabschluss.md)), die du wie gewohnt öffnest, u
 endet, wenn alle Fragen gestellt sind, nach sechs Wellen oder wenn die Festung fällt.
 Mit dem Pausenknopf oder Esc gehst du vorher hinaus.
 Gespeichert wird nach jeder Welle.
+
+**Serie und Erfolge.** Hast du mindestens eine Frage beantwortet, zählt der Tag für deine
+Tages-Serie und deine Spieltage, auch wenn du vorher hinausgehst
+([Kapitel 12](12-statistik.md)). Für gemeisterte Fachbegriffe gibt es eigene Erfolge
+([Kapitel 24](24-erfolge.md)). Plaketten gibt es auf dem Wehrgang nicht zu sehen.
 
 **Deine Festung.** Oben steht dieselbe Leiste wie im Kampf. Du stehst auf deiner Festung,
 und sie wächst mit den Begriffen: Je mehr Begriffe der Unit du gemeistert hast, desto

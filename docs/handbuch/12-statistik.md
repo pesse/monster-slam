@@ -24,8 +24,10 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
 
 - **Flamme: „… Tage in Folge“** – deine Tages-Serie. Darunter steht, ob heute schon
   dabei ist. Der laufende Tag reißt die Serie nicht, erst ein ganzer Tag ohne Lauf.
+  Ein Wehrgang zählt auch, sobald du eine Frage beantwortet hast.
 - **Haken: „… % richtig“** – wie viele Antworten in der letzten Sitzung gesessen haben,
-  verglichen mit den Tagen davor.
+  verglichen mit den Tagen davor. Kämpfe werden nur mit Kämpfen verglichen, der Wehrgang nur
+  mit dem Wehrgang. Dort zählt der erste Versuch an jedem Skelett.
 - **Sanduhr: „Kampfzeit“** – wie lange deine Wellen, Bosskämpfe und der Wehrgang
   zusammen wirklich liefen, darunter, wie lange heute. Die Pause, Feiern und die Zeit zwischen den Wellen
   zählen nicht mit. Ein Tag bekommt die Zeit der Läufe, die an ihm begonnen haben. Für
@@ -46,7 +48,7 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
 - **„Dein Fortschritt“** – dein Level, der Balken bis zum nächsten Level und alle XP
   zusammen. Darunter Gold, geöffnete Schatzkisten und Skillpunkte, die du noch ausgeben
   kannst.
-- **„Rekorde“** – Bestwerte über alle Läufe, kein Lernziel, nur zum Angeben. Darunter
+- **„Rekorde“** – Bestwerte über alle Kämpfe, ohne den Wehrgang. Kein Lernziel, nur zum Angeben. Darunter
   gemeisterte Aufgaben und wie viele Aufgaben heute zur Wiederholung fällig sind (wann
   eine Aufgabe fällig wird: [Kapitel 18](18-wie-das-spiel-lernt.md)).
 - **„Lernkurve“** – die gemeisterten Aufgaben über die letzten Wochen. Diese Linie

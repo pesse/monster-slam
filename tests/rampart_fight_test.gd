@@ -8,6 +8,20 @@ const SCENE := "res://scenes/battle/rampart_fight.tscn"
 const MIDDLE := 3
 
 var _fight: Control
+## Die gelernten Fähigkeiten des Entwicklungsprofils; jeder Test beginnt ohne.
+var _learned: PackedStringArray
+## Namen der gesendeten Signale eines `_booked_run`.
+var _seen: Array = []
+
+
+func before_test() -> void:
+	_learned = SkillBook.unlocked
+	SkillBook.unlocked = PackedStringArray()
+
+
+func after_test() -> void:
+	SkillBook.unlocked = _learned
+	GameState.reset()
 
 
 func _terms(count := 6) -> Array:
@@ -101,8 +115,8 @@ func test_a_wrong_card_hurts_the_wall_and_the_monster_stays() -> void:
 	_build()
 	var wrong := _wrong_index()
 	await _fight.choose(wrong)
-	assert_int(_fight.hp).is_equal(_fight.max_hp - _fight.MISS_DAMAGE)
-	assert_int(GameState.fortress_health).is_equal(_fight.hp)
+	assert_int(GameState.fortress_health).is_equal(
+			GameState.fortress_max_health - _fight.MISS_DAMAGE)
 	assert_int(_fight.standing()).is_equal(5)
 	assert_array(_fight.booked).has_size(1)
 	assert_bool(_fight.booked[0]["correct"]).is_false()
@@ -129,17 +143,17 @@ func test_a_right_card_fells_the_monster() -> void:
 	await _fight.choose(int(q["answer"]))
 	assert_int(_fight.standing()).is_equal(4)
 	assert_int(_fight._selected).is_equal(-1)
-	assert_int(_fight.hp).is_equal(_fight.max_hp)
+	assert_int(GameState.fortress_health).is_equal(GameState.fortress_max_health)
 	assert_int(GameState.monsters_defeated).is_equal(1)
 	assert_bool(_fight.booked[0]["correct"]).is_true()
 
 
 func test_the_wall_falls() -> void:
 	_build()
-	_fight.hp = _fight.MISS_DAMAGE
+	GameState.fortress_health = _fight.MISS_DAMAGE
 	await _fight.choose(_wrong_index())
 	assert_bool(_fight.over()).is_true()
-	assert_int(_fight.hp).is_equal(0)
+	assert_int(GameState.fortress_health).is_equal(0)
 
 
 func test_no_terms_no_monsters() -> void:
@@ -185,11 +199,10 @@ func test_every_fortress_tier_gives_a_clear_view() -> void:
 ## Wie im Kampf: jede Stufe gibt der Mauer 25 HP mehr (FortressTier.health_bonus).
 func test_the_wall_grows_with_the_tier() -> void:
 	_build(0)
-	var base: int = _fight.max_hp
+	var base: int = GameState.fortress_max_health
 	_fight.free()
 	_build(FortressTier.MAX_TIER)
-	assert_int(_fight.max_hp).is_equal(base + FortressTier.health_bonus(FortressTier.MAX_TIER))
-	assert_int(GameState.fortress_max_health).is_equal(_fight.max_hp)
+	assert_int(GameState.fortress_max_health).is_equal(base + FortressTier.health_bonus(FortressTier.MAX_TIER))
 
 
 ## Ein Klick auf ein Monster wählt es, auch in der hinteren Reihe.
@@ -352,7 +365,7 @@ func test_a_fallen_wall_still_names_the_xp_of_the_wave() -> void:
 	await _fight.choose(int(_fight.selected_question()["answer"]))
 	var earned: int = _fight._wave_xp
 	_fight._select(_fight._next_slot(-1, 1))
-	_fight.hp = _fight.MISS_DAMAGE
+	GameState.fortress_health = _fight.MISS_DAMAGE
 	await _fight.choose(_wrong_index())
 	assert_bool(_fight.over()).is_true()
 	assert_str((_fight.get_node("%EndXp") as Label).text).starts_with("+%d XP" % earned)
@@ -497,7 +510,7 @@ func test_a_flawless_wave_shows_every_card_before_the_chest() -> void:
 func test_the_card_shows_the_asked_question_and_the_right_answer() -> void:
 	_build()
 	var q: Dictionary = _fight.selected_question()
-	_fight.hp = _fight.MISS_DAMAGE
+	GameState.fortress_health = _fight.MISS_DAMAGE
 	await _fight.choose(_wrong_index())
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -512,7 +525,7 @@ func test_a_fallen_wall_reveals_only_tried_questions() -> void:
 	_build()
 	await _fight.choose(int(_fight.selected_question()["answer"]))
 	_fight._select(_fight._next_slot(-1, 1))
-	_fight.hp = _fight.MISS_DAMAGE
+	GameState.fortress_health = _fight.MISS_DAMAGE
 	await _fight.choose(_wrong_index())
 	assert_bool(_reveal().visible).is_true()
 	assert_bool((_fight.get_node("%WaveEnd") as Control).visible).is_false()
@@ -553,7 +566,7 @@ func test_the_objective_shows_only_with_the_solution() -> void:
 	for label: Label in _fight.find_children("*", "Label", true, false):
 		if label.is_visible_in_tree():
 			assert_str(label.text).not_contains("FL-9.9.9")
-	_fight.hp = _fight.MISS_DAMAGE
+	GameState.fortress_health = _fight.MISS_DAMAGE
 	await _fight.choose(_wrong_index())
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -567,9 +580,171 @@ func test_the_objective_shows_only_with_the_solution() -> void:
 ## Die Pfeiltasten wählen während der Auflösung kein Monster.
 func test_keys_do_not_reach_the_field_during_the_reveal() -> void:
 	_build()
-	_fight.hp = _fight.MISS_DAMAGE
+	GameState.fortress_health = _fight.MISS_DAMAGE
 	await _fight.choose(_wrong_index())
 	var before: int = _fight._selected
 	_fight._over = false
 	_fight._step(1)
 	assert_int(_fight._selected).is_equal(before)
+
+
+# --- Fähigkeiten und Schaden je Welle (Issue #92) ----------------------------------
+
+func _build_with(skills: Array) -> void:
+	SkillBook.unlocked = PackedStringArray(skills)
+	_build()
+
+
+func test_the_damage_grows_with_the_wave() -> void:
+	_build()
+	var damages: Array = range(1, _fight.MAX_WAVES + 1).map(func(n): return _fight.miss_damage(n))
+	assert_array(damages).contains_exactly([10, 14, 18, 22, 26, 30])
+	_fight.free()
+	_build_full()
+	_fight._select(MIDDLE)
+	await _fight.choose(_wrong_index())
+	assert_int(GameState.fortress_health).is_equal(GameState.fortress_max_health - 30)
+
+
+func test_armor_takes_the_bolt_first() -> void:
+	_build_with(["skill.armor.root"])
+	assert_int(GameState.fortress_armor).is_equal(10)
+	GameState.fortress_armor = 4
+	await _fight.choose(_wrong_index())
+	assert_int(GameState.fortress_armor).is_equal(0)
+	assert_int(GameState.fortress_health).is_equal(GameState.fortress_max_health - 6)
+	# Durchgelassen ist im Wehrgang keiner.
+	assert_int(GameState.monsters_leaked).is_equal(0)
+
+
+func test_every_wave_repairs_the_armor() -> void:
+	_build_with(["skill.armor.root", "skill.armor.gate"])
+	GameState.fortress_armor = 0
+	_fight._slots.clear()
+	_fight._start_wave()
+	assert_int(GameState.fortress_armor).is_equal(GameState.fortress_armor_regen)
+	assert_int(GameState.fortress_armor).is_greater(0)
+
+
+## Geheilt wird im ersten Versuch, auch ohne Fähigkeit um den Grundwert.
+func test_only_a_first_try_hit_heals() -> void:
+	_build()
+	GameState.fortress_health = 50
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	assert_int(GameState.fortress_health).is_equal(50 + GameState.FORTRESS_BASE_HEAL_PER_CORRECT)
+	_fight._select(_fight._next_slot(-1, 1))
+	var answer := int(_fight.selected_question()["answer"])
+	await _fight.choose(_wrong_index())
+	var after_miss := GameState.fortress_health
+	await _fight.choose(answer)
+	assert_int(GameState.fortress_health).is_equal(after_miss)
+
+
+func test_the_healing_skill_heals_more() -> void:
+	_build_with(["skill.heal.root"])
+	GameState.fortress_health = 50
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	assert_int(GameState.fortress_health).is_equal(50 + GameState.FORTRESS_BASE_HEAL_PER_CORRECT + 1)
+
+
+func _blasts() -> Array:
+	return _fight._stage.get_children().filter(func(n: Node) -> bool: return n is Blast)
+
+
+## Nur das getroffene Monster fällt; die Nachbarn zucken.
+func test_the_explosive_arrow_fells_only_its_target() -> void:
+	_build_with(["skill.scout.blast"])
+	assert_bool(_fight._stage.explosive).is_true()
+	await get_tree().create_timer(2.5).timeout
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	assert_array(_blasts()).has_size(1)
+	assert_int(_fight.standing()).is_equal(4)
+	for slot: int in [2, 4]:
+		var anim: AnimationPlayer = _fight._stage._on_slot[slot]["anim"]
+		assert_str(str(anim.current_animation)).is_equal(str(RampartStage.HIT))
+	assert_bool(_fight._stage.has_monster(1)).is_true()
+
+
+func test_without_the_skill_nothing_explodes() -> void:
+	_build()
+	await _fight.choose(int(_fight.selected_question()["answer"]))
+	assert_array(_blasts()).is_empty()
+
+
+## Der Umkreis erreicht zu jedem Platz den nächsten auf jeder Seite.
+func test_the_blast_reaches_the_direct_neighbours() -> void:
+	for i in RampartStage.SLOTS.size() - 1:
+		assert_float(RampartStage.SLOTS[i].distance_to(RampartStage.SLOTS[i + 1])) \
+				.is_less_equal(RampartStage.BLAST_FLINCH_RADIUS)
+
+
+# --- Sitzung und Signale (Issue #93) -----------------------------------------------
+
+## Spielt `play` auf einem Wehrgang, der bucht. Unter gdUnit4 kommt davon nichts auf die
+## Platte; danach gilt in den Speichern wieder der Stand der Dateien.
+func _booked_run(play: Callable) -> Dictionary:
+	_seen.clear()
+	var signals := ["rampart_started", "rampart_answered", "rampart_wave_ended", "rampart_ended",
+			"run_started", "run_ended", "wave_started", "wave_cleared", "monster_defeated",
+			"fortress_damaged", "item_reviewed"]
+	var taps := {}
+	for entry in EventBus.get_signal_list():
+		var id := str(entry["name"])
+		if id in signals:
+			var tap := (func(_a = null, _b = null, _c = null) -> void: _seen.append(id))
+			taps[id] = tap
+			EventBus.connect(id, tap)
+	var before := SessionLog.sessions().size()
+	_fight = auto_free(load(SCENE).instantiate())
+	_fight.auto_start = false
+	add_child(_fight)
+	_fight.begin(_terms(), 0)
+	_fight._select(MIDDLE)
+	await play.call()
+	_fight.free()
+	for id: String in taps:
+		EventBus.disconnect(id, taps[id])
+	var added := SessionLog.sessions().slice(before)
+	SaveCoordinator.discard_uncommitted()
+	SessionLog.reload()
+	return added[0] if not added.is_empty() else {}
+
+
+func test_an_aborted_run_is_a_session_and_counts_first_tries_only() -> void:
+	var session := await _booked_run(func() -> void:
+		var answer := int(_fight.selected_question()["answer"])
+		await _fight.choose(_wrong_index())
+		await _fight.choose(answer)
+		_fight._select(_fight._next_slot(-1, 1))
+		await _fight.choose(int(_fight.selected_question()["answer"])))
+	assert_str(SessionLog.kind_of(session)).is_equal(SessionLog.KIND_RAMPART)
+	assert_int(int(session["answers"])).is_equal(2)
+	assert_int(int(session["correct"])).is_equal(1)
+	assert_int(int(session["waves_cleared"])).is_equal(0)
+	assert_int(int(session["ended_at"])).is_greater(0)
+	assert_array(_seen).contains_exactly(
+			["rampart_started", "rampart_answered", "rampart_answered", "rampart_ended"])
+
+
+func test_a_run_without_an_answer_is_no_session() -> void:
+	var session := await _booked_run(func() -> void: pass)
+	assert_dict(session).is_empty()
+
+
+func test_a_fallen_wall_ends_the_session_once() -> void:
+	var session := await _booked_run(func() -> void:
+		GameState.fortress_health = 1
+		await _fight.choose(_wrong_index()))
+	assert_int(int(session["answers"])).is_equal(1)
+	assert_bool(bool(session["last_wave_won"])).is_false()
+	assert_array(_seen).contains_exactly(
+			["rampart_started", "rampart_answered", "rampart_wave_ended", "rampart_ended"])
+
+
+func test_a_won_wave_counts_and_leaving_after_it_ends_the_session() -> void:
+	var session := await _booked_run(func() -> void:
+		await _fight.choose(int(_fight.selected_question()["answer"]))
+		_fight._end_wave())
+	assert_int(int(session["waves_cleared"])).is_equal(1)
+	assert_bool(bool(session["last_wave_won"])).is_true()
+	assert_int(int(session["monsters_defeated"])).is_equal(0)

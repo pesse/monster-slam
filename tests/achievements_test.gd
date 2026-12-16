@@ -62,6 +62,27 @@ func test_unit_facts_take_the_best_unit_and_the_best_whole_book() -> void:
 
 
 
+## Gezählt wird über alle Units; die Stufe ist die des besten Wehrgangs, nicht der Summe.
+func test_term_facts_count_all_units_and_take_the_best_rampart() -> void:
+	var by_unit := {
+		"a/1": [{"id": "term.zz.a"}, {"id": "term.zz.b"}],
+		"a/2": [{"id": "term.zz.c"}],
+	}
+	# term.zz.b sitzt erst in einer Richtung.
+	var known := ["term:term_to_def:term.zz.a", "term:def_to_term:term.zz.a",
+			"term:term_to_def:term.zz.b", "term:term_to_def:term.zz.c", "term:def_to_term:term.zz.c"]
+	var facts := Achievements.term_facts(by_unit, func(id: String) -> bool: return id in known)
+	assert_dict(facts).is_equal({"terms_mastered": 2, "best_rampart_tier": 4})
+	assert_dict(Achievements.term_facts({}, func(_id) -> bool: return true)) \
+			.is_equal({"terms_mastered": 0, "best_rampart_tier": 0})
+
+
+func test_mastered_terms_are_backfilled() -> void:
+	var book := _book()
+	assert_array(book.check({"terms_mastered": 30, "best_rampart_tier": 4}, [])) \
+			.contains_exactly_in_any_order(["terms_first", "terms_25", "rampart_tier_4"])
+
+
 func test_boss_books_need_every_unit_of_a_book() -> void:
 	var units := {
 		"a/1": {"book": "a"}, "a/2": {"book": "a"},

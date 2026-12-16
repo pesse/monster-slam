@@ -70,6 +70,17 @@ signal run_resumed(next_wave: int, run_started_at: int, added: Array)
 ## Welle meldet sich vor `run_ended`.
 signal battle_timed(kind: String, started_at: int, ms: int)
 
+## --- Wehrgang (ADR 0035) ---
+## Eigene Signale statt derer des Wellenkampfs: an jenen hängen Zähler und Erfolge, die nur
+## dort gelten.
+signal rampart_started()
+## Der erste Versuch an einem Monster; spätere Versuche melden sich nicht.
+signal rampart_answered(learnable_id: String, correct: bool)
+## Eine Welle ist geschafft oder (`won` = false) die Mauer gefallen. Kommt nicht nach einem Abbruch.
+signal rampart_wave_ended(wave: int, won: bool)
+## `summary` = { wave_reached, last_wave_won }; kommt auch nach einem Abbruch.
+signal rampart_ended(summary: Dictionary)
+
 ## --- Learning / spaced repetition ---
 ## `response_time_ms` ist 0 ohne gemessene Zeit (durchgelassenes Monster).
 signal item_reviewed(item_id: String, correct: bool, response_time_ms: int)

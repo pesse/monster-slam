@@ -477,6 +477,50 @@
         "torch_out.webp"
       ],
       "prompt": "Create one square Monster Slam achievement icon, matching the supplied series exactly. unit_tier_4: saturated painterly, sculptural fantasy style. birds_20 and torch_out: narrow rounded bronze frame. One large sand-colored dust devil over a desert dune, bursting apart through its middle. Strong spiral sand bands; upper funnel disintegrating into curling sand plumes, grains and a few pebbles. Clear break above the still-standing lower funnel foot and ground dust cloud. Bold silhouette readable at 56 and 64 px. Hot ochre and pale turquoise desert sky, simple dunes, upper-left lighting, rich shadows and painted volume. Centered motif, full-bleed opaque painting inside a slim bronze frame, rounded outer corners of 10% width, transparent outside with antialiased edges. No text, numbers, symbols, watermark, figures, hands or cursor."
+    },
+    {
+      "file": "terms_first_raw.png",
+      "output": "terms_first.webp",
+      "date": "2026-12-16",
+      "references": [
+        "unit_tier_4.webp",
+        "words_100.webp",
+        "run_untouched.webp"
+      ],
+      "prompt": "Erzeuge ein einzelnes quadratisches Monster-Slam-Erfolgs-Icon. Die drei angehängten Kacheln dienen als Stilreferenzen für malerische Fantasy-Spielillustration, leuchtende Materialreflexe, Licht von oben links und einen schmalen, randfüllenden, abgerundeten Rahmen. Ein großes, klares, zentriertes Motiv, auch bei 64 und 56 px lesbar. Die bemalte Fläche ist bis zum Rahmen vollständig deckend. Echte Transparenz nur in den vier Außenecken, etwa 10 % Eckenradius, ohne Außenabstand. Keine Schrift, Zahlen, Buchstaben oder Wasserzeichen. Eine große, entrollte, völlig leere cremefarbene Pergamentrolle mit rotem Wachssiegel hängt an einem dunklen Holzbrett. Ein einzelner schräger Pfeil heftet das Pergament sichtbar ans Brett. Schmaler Bronzerahmen und warmes Olivgrün im Hintergrund."
+    },
+    {
+      "file": "terms_25_raw.png",
+      "output": "terms_25.webp",
+      "date": "2026-12-16",
+      "references": [
+        "unit_tier_4.webp",
+        "words_100.webp",
+        "run_untouched.webp"
+      ],
+      "prompt": "Erzeuge ein einzelnes quadratisches Monster-Slam-Erfolgs-Icon. Die drei angehängten Kacheln dienen als Stilreferenzen für malerische Fantasy-Spielillustration, leuchtende Materialreflexe, Licht von oben links und einen schmalen, randfüllenden, abgerundeten Rahmen. Ein großes, klares, zentriertes Motiv, auch bei 64 und 56 px lesbar. Die bemalte Fläche ist bis zum Rahmen vollständig deckend. Echte Transparenz nur in den vier Außenecken, etwa 10 % Eckenradius, ohne Außenabstand. Keine Schrift, Zahlen, Buchstaben oder Wasserzeichen. Ein großer, voller Lederköcher als einzelne geschlossene Silhouette. Oben ragen deutlich erkennbare Pfeile mit Befiederung und eingerollte cremefarbene Pergamente mit sichtbaren Spiralquerschnitten aus derselben Köcheröffnung. Schmaler Silberrahmen und petrolblauer Hintergrund."
+    },
+    {
+      "file": "terms_100_raw.png",
+      "output": "terms_100.webp",
+      "date": "2026-12-16",
+      "references": [
+        "unit_tier_4.webp",
+        "words_100.webp",
+        "run_untouched.webp"
+      ],
+      "prompt": "Erzeuge ein einzelnes quadratisches Monster-Slam-Erfolgs-Icon. Die drei angehängten Kacheln dienen als Stilreferenzen für malerische Fantasy-Spielillustration, leuchtende Materialreflexe, Licht von oben links und einen schmalen, randfüllenden, abgerundeten Rahmen. Ein großes, klares, zentriertes Motiv, auch bei 64 und 56 px lesbar. Die bemalte Fläche ist bis zum Rahmen vollständig deckend. Echte Transparenz nur in den vier Außenecken, etwa 10 % Eckenradius, ohne Außenabstand. Keine Schrift, Zahlen, Buchstaben oder Wasserzeichen. Eine große runde Zielscheibe mit kräftigen konzentrischen Ringen. Ein einzelner leuchtender goldener Pfeil steckt mit seiner Spitze genau im Zentrum. Mehrere kleine eingerollte Pergamente bilden einen Kranz um den Rand der Zielscheibe. Schmaler Goldrahmen und königsvioletter Hintergrund."
+    },
+    {
+      "file": "rampart_tier_4_raw.png",
+      "output": "rampart_tier_4.webp",
+      "date": "2026-12-16",
+      "references": [
+        "unit_tier_4.webp",
+        "words_100.webp",
+        "run_untouched.webp"
+      ],
+      "prompt": "Erzeuge ein einzelnes quadratisches Monster-Slam-Erfolgs-Icon. Die drei angehängten Kacheln dienen als Stilreferenzen für malerische Fantasy-Spielillustration, leuchtende Materialreflexe, Licht von oben links und einen schmalen, randfüllenden, abgerundeten Rahmen. Ein großes, klares, zentriertes Motiv, auch bei 64 und 56 px lesbar. Die bemalte Fläche ist bis zum Rahmen vollständig deckend. Echte Transparenz nur in den vier Außenecken, etwa 10 % Eckenradius, ohne Außenabstand. Keine Schrift, Zahlen, Buchstaben oder Wasserzeichen. Eine prächtige breite Zinnenmauer von vorn mit Fahnen und durchgehender waagerechter Silhouette. Keine Türme oder Burgdächer. Direkt darüber füllt ein großer gespannter Bogen mit leuchtendem aufgelegtem Pfeil die obere Bildhälfte. Schmaler facettierter Diamant-Kristallrahmen und kräftiges Abendrot im Hintergrund."
     }
   ]
 }

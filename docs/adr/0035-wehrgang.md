@@ -33,7 +33,7 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    Reihenfolge, vorneweg die aus `confused_with`. Die vier
    Karten werden einmal gemischt und bleiben am Monster, bis es fällt (`TermQuiz`).
 4. **Nur der erste Versuch zählt.** Eine falsche Wahl: Das Monster schießt mit der Armbrust,
-   die Burg verliert `MISS_DAMAGE`, und das Monster bleibt stehen. Die gewählte Karte ist
+   die Burg nimmt Schaden (`RampartFight.miss_damage`, Punkt 6), und das Monster bleibt stehen. Die gewählte Karte ist
    danach gesperrt, die Lösung wird nicht verraten. Der Spieler kann es später erneut
    anwählen. Verbucht wird nur der erste Versuch je Monster: Ein Treffer beim zweiten
    Anlauf erledigt das Monster, zählt für den Lernstand aber nichts. Sonst ließe sich
@@ -53,7 +53,11 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    (`WaveGenerator.reward_of`, `Experience.for_monster`); `t` ist die Grundschwierigkeit
    der Richtung (`TermQuiz.DIFFICULTY`). Am Ende jeder Welle gibt es die Schatzkiste aus
    `ChestReward.for_wave`, Fehlwürfe zählen dort als durchgelassen. Der Schaden eines
-   Fehlschusses ist fest: Er misst keine Schwierigkeit.
+   Fehlschusses hängt nur an der Welle: `MISS_DAMAGE` in der ersten, je weitere
+   `MISS_DAMAGE_PER_WAVE` mehr (10, 14, 18, 22, 26, 30). Er steigt steiler als im
+   Wellenkampf, weil hier weder Tempo noch Anzahl der Monster nennenswert wachsen: Der
+   Schaden trägt die Schwierigkeit der späten Wellen allein. Mit der Frage hat er nichts zu
+   tun, `t - c` bleibt deren einziges Maß.
 7. **Ein Ort auf der Karte.** Jede Unit mit Begriffen bekommt den Ort `rampart`
    (`MapLevel.KIND_RAMPART`). Er steht allein wie der Boss, wird nicht gerastet und hat
    keine Zauber. Hat `map.json` keinen Punkt dafür, steht er neben dem Boss. Eine Unit nur
@@ -71,9 +75,9 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    `FortressTier.term_group`, für den Wehrgang wie für die Karten. Hat die Unit keine Wörter,
    ist das auch ihre Stufe in Buchwahl, Buchkarte und Gebietskarte
    (`FortressTier.with_term_units`); hat sie welche, zählen dort die Wörter. Die Mauer hat
-   `max_health` aus `SkillBook.bonuses()` plus `FortressTier.health_bonus`, ohne Rüstung.
-   Die Kopfleiste ist die des Kampfs (`hud.tscn`), sie liest den Stand aus `GameState`.
-
+   `max_health` aus `SkillBook.bonuses()` plus `FortressTier.health_bonus`.
+   Die Kopfleiste ist die des Kampfs (`hud.tscn`). Den Stand von Leben und Rüstung führt nur
+   `GameState`, der Wehrgang hat keinen eigenen.
 10. **Lernziele.** Ein Thema kann die Lernziele seines Lehrplans führen (`objectives` mit
    Stufe und Überschrift, `source` mit Fassung), jeder Begriff nennt dann eines davon
    (`objective`). Die Tabelle enthält alle, auch die ohne Begriff, damit sich Abdeckung
@@ -81,13 +85,30 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    bekommt eigene Ids. Das Lernziel steht nur auf der Auflösungskarte und in der Statistik,
    nie während der Frage: Es verriete das Thema. Die K-Stufe gehört zum Lernziel und ist kein
    Maß der Frage. Den Text baut nur `TermQuiz.objective_line`.
+11. **Fähigkeiten.** Bollwerk und Genesung wirken wie im Wellenkampf, über dieselben
+   Methoden in `GameState`: Die Rüstung ist zu Beginn voll, fängt den Bolzen vor dem Leben ab
+   (`damage_fortress`) und kommt je Welle um die Instandsetzung zurück (`regen_armor`). Ein
+   Treffer im ersten Versuch heilt (`heal_for_correct`), auch ohne Fähigkeit um den Grundwert;
+   ein späterer Versuch heilt nicht, sonst wäre Raten umsonst. Der Explosionspfeil ist reine
+   Optik: Der Pfeil glüht, das getroffene Monster vergeht im Feuerball, die Nachbarn in
+   `BLAST_FLINCH_RADIUS` zucken nur. Jedes Monster trägt eine Frage, keines darf ohne Antwort
+   fallen. Wachkatapult, Zauberplätze, Zeitwandler und die übrigen Späher-Knoten wirken nicht.
+12. **Eine Sitzung wie der Wellenkampf.** Ein Lauf mit mindestens einer Antwort zählt für
+   Serie, Spieltage, Antworten und Genauigkeit, auch nach einem Abbruch; gezählt wird der erste
+   Versuch je Monster. Die Sitzung trägt `kind: "rampart"`, ohne das Feld ist es ein
+   Wellenkampf. Rekorde kommen nur aus Wellenkämpfen, und die Genauigkeit vergleicht nur
+   Sitzungen derselben Art: Vier Karten sind leichter als Tippen.
+   Der EventBus hat dafür eigene Signale (`rampart_started`, `rampart_answered`,
+   `rampart_wave_ended`, `rampart_ended`). Die des Wellenkampfs sendet der Wehrgang nicht, denn
+   daran hängen Plaketten, Kampf-Erfolge und die Zähler des Kampfs.
 
 ## Folgen
 
-- Spur, Sitzungslog, Erfolge und die Feier beim Meistern hören den Wehrgang noch nicht,
-  bis auf die Kampfzeit je Welle (`battle_timed` mit `kind` "rampart"):
-  Er sendet keine Signale des Wellenkampfs. Kommt das dazu, bekommt der EventBus eigene
-  Signale und `TraceSanitizer` die Felder.
+- Plaketten und die Feier beim Meistern gibt es im Wehrgang nicht. Seine richtigen Antworten
+  stehen aber in der Sitzung und zählen damit für die Treffer-Plakette des Tages in der
+  Statistik. Seine Kampfzeit steht je Welle in `battles`, nicht an der Sitzung.
+- Die Spur kennt `rampart_start`, `rampart_answer`, `rampart_wave` und `rampart_end`;
+  `TraceSanitizer` lässt deren Zahlen und Aufgaben-Ids durch.
 - Die Statistik mit Sprachfilter zählt die Begriffe nicht mit
   (`Lexeme.language_of_learnable` kennt sie nicht); ohne Filter sind sie dabei.
 - Ein Fach ohne Vokabeln braucht für die Buchwahl eine Karte (`assets/maps/<buch>/`) mit
@@ -98,7 +119,7 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
 - Die Statistik zeigt je Unit mit Begriffen einen eigenen Balken aus derselben
   `FortressTier.term_group` wie der Wehrgang. Eine Unit ohne Wörter steht dort unabhängig
   von „Bücher & Units“, weil der Expertenmodus sie nicht zur Wahl stellt.
-- Der Spieler steht fest auf der Zinne, ohne Ich-Sicht-Fähigkeiten. Ziehen mit der Maus
+- Der Spieler steht fest auf der Zinne, ohne Sturmangriff und Schusstempo der Ich-Sicht. Ziehen mit der Maus
   schwenkt die Kamera in Grenzen (`PAN_YAW`, `PAN_PITCH`), die Wahl eines Monsters stellt es
   in die Bildmitte, eine neue Welle blickt wieder geradeaus. Die
   Landschaft ist die des Kampfs im Thema der Unit (`BattleScenery`), die Monster stehen
