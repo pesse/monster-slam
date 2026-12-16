@@ -9,12 +9,14 @@ on:
   push:
     paths:
       - "tools/packs/**"
+      - "tools/web/**"
       - "tests/tools/**"
       - "tests/fixtures/packs/**"
       - ".github/workflows/packs.yml"
   pull_request:
     paths:
       - "tools/packs/**"
+      - "tools/web/**"
       - "tests/tools/**"
       - "tests/fixtures/packs/**"
   workflow_dispatch:
@@ -30,6 +32,9 @@ jobs:
 
       - name: Karten-Packs und Begleiter
         run: python3 tests/tools/pack_maps_test.py -v
+
+      - name: Pack-Teile der Browser-Fassung
+        run: python3 tests/tools/web_split_test.py -v
 
       - name: Abgeschlossenheit der Packs
         run: python3 tests/tools/pack_references_test.py -v

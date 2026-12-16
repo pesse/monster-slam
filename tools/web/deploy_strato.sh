@@ -69,7 +69,15 @@ SFTP
 	exit 0
 fi
 
-for file in index.html index.js index.wasm index.pck; do
+parts=()
+if [[ -f "$SOURCE/index.html" ]]; then
+	mapfile -t parts < <(grep -oE 'index-[0-9]{2}-[0-9a-f]{12}\.pck' "$SOURCE/index.html")
+fi
+if [[ ${#parts[@]} -eq 0 ]]; then
+	echo "tools/web/deploy_strato.sh: $SOURCE/index.html nennt keine Pack-Teile, erst tools/web/build_istqb.sh." >&2
+	exit 1
+fi
+for file in index.html index.js index.wasm "${parts[@]}"; do
 	if [[ ! -f "$SOURCE/$file" ]]; then
 		echo "tools/web/deploy_strato.sh: $SOURCE/$file fehlt, erst tools/web/build_istqb.sh." >&2
 		exit 1

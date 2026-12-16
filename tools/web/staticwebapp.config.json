@@ -4,7 +4,7 @@
     ".wasm": "application/wasm"
   },
   "routes": [
-    { "route": "/index.pck", "headers": { "cache-control": "no-cache" } },
+    { "route": "/*.{pck}", "headers": { "cache-control": "no-cache" } },
     { "route": "/index.wasm", "headers": { "cache-control": "public, max-age=86400" } }
   ]
 }

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: $GODOT_SPLASH_COLOR;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	max-height: 90vh;
+	max-width: 44rem;
+	overflow: auto;
+	padding: 1rem 1.5rem;
+	touch-action: auto;
+	z-index: 1;
+}
+
+#status-notice h1 {
+	font-size: 1.3rem;
+	margin: 0 0 0.5rem;
+}
+
+#status-notice pre {
+	background-color: #242424;
+	padding: 0.75rem;
+	user-select: text;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Dieser Browser kann das Spiel nicht anzeigen (kein Canvas).
+		</canvas>
+
+		<noscript>
+			Das Spiel braucht JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+// tools/web/split_pack.py setzt hier die Teile ein: [{ file, size, sha256 }, …].
+// Bei null lädt die Seite den Pack am Stück.
+const PACK_PARTS = /*PACK_PARTS*/null;
+
+const PARALLEL_DOWNLOADS = 3;
+const ATTEMPTS = 3;
+const RETRY_DELAY_MS = 1000;
+// So lange darf eine Verbindung stumm bleiben, bevor der Versuch als gescheitert gilt.
+const STALL_MS = 60000;
+// So viel von einer falschen Antwort zeigt die Fehlermeldung.
+const PREVIEW_BYTES = 200;
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusSplash = document.getElementById('status-splash');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+	let failed = false;
+
+	function showProgress(loaded, total) {
+		if (failed) {
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = 'block';
+		statusProgress.max = total;
+		statusProgress.value = Math.min(loaded, total);
+	}
+
+	function showFailure(err) {
+		console.error(err);
+		if (failed) {
+			return;
+		}
+		failed = true;
+		const add = (tag, text) => {
+			const node = document.createElement(tag);
+			node.textContent = text;
+			statusNotice.appendChild(node);
+		};
+		add('h1', err.title || 'Das Spiel konnte nicht starten');
+		add('p', err.hint || 'Bitte lade die Seite neu. Bleibt der Fehler, hilft ein Bildschirmfoto dieser Meldung.');
+		add('pre', err.details || String((err && err.message) || err));
+		statusOverlay.style.visibility = 'visible';
+		statusSplash.style.display = 'none';
+		statusProgress.style.display = 'none';
+		statusNotice.style.display = 'block';
+	}
+
+	function loadError(title, hint, details) {
+		return Object.assign(new Error(details.join(' | ')), { title, hint, details: details.join('\n') });
+	}
+
+	function blockedError(part, reason, response, bytes) {
+		const details = [`Datei: ${new URL(part.file, location.href).href}`, `Problem: ${reason}`];
+		if (response) {
+			details.push(`Status: ${response.status} ${response.statusText}`.trim());
+			details.push(`Content-Type: ${response.headers.get('content-type') || '(keiner)'}`);
+			for (const name of ['server', 'via']) {
+				if (response.headers.get(name)) {
+					details.push(`${name}: ${response.headers.get(name)}`);
+				}
+			}
+			if (response.redirected) {
+				details.push(`Umgeleitet nach: ${response.url}`);
+			}
+		}
+		if (bytes) {
+			details.push(`Bytes: ${bytes.length} erhalten, ${part.size} erwartet`);
+			const preview = new TextDecoder().decode(bytes.subarray(0, PREVIEW_BYTES));
+			details.push(`Anfang der Antwort: ${preview.replace(/[^\x20-\x7e -ɏ]+/g, ' ').trim() || '(leer)'}`);
+		}
+		details.push(`Zeit: ${new Date().toISOString()}`);
+		if (response && response.status === 404) {
+			return loadError('Ein Teil der Spieldaten fehlt',
+				'Vermutlich gibt es eine neue Fassung. Bitte lade die Seite neu.', details);
+		}
+		return loadError('Die Spieldaten kommen nicht richtig an',
+			'Vermutlich blockiert oder verändert das Netzwerk den Download, zum Beispiel ein Firmen-Proxy '
+			+ 'oder Virenscanner. Bitte lade die Seite neu. Hilft das nicht, gib diese Angaben an die IT weiter:', details);
+	}
+
+	async function sha256(bytes) {
+		const digest = await crypto.subtle.digest('SHA-256', bytes);
+		return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+	}
+
+	async function fetchPart(part, retrying, onBytes) {
+		const abort = new AbortController();
+		let timer = 0;
+		const touch = () => {
+			clearTimeout(timer);
+			timer = setTimeout(() => abort.abort(), STALL_MS);
+		};
+		let response = null;
+		const chunks = [];
+		let received = 0;
+		const joined = () => {
+			const bytes = new Uint8Array(received);
+			let at = 0;
+			for (const chunk of chunks) {
+				bytes.set(chunk, at);
+				at += chunk.length;
+			}
+			return bytes;
+		};
+		try {
+			touch();
+			// Ein neuer Versuch umgeht den Browser-Cache, in dem die falsche Antwort liegen kann.
+			response = await fetch(part.file, { signal: abort.signal, cache: retrying ? 'reload' : 'default' });
+			const reader = response.body.getReader();
+			for (;;) {
+				const { done, value } = await reader.read();
+				if (done) {
+					break;
+				}
+				touch();
+				chunks.push(value);
+				received += value.length;
+				onBytes(received);
+			}
+		} catch (err) {
+			const reason = abort.signal.aborted
+				? `keine Daten seit ${STALL_MS / 1000} Sekunden` : `Verbindung gescheitert (${err.message})`;
+			throw blockedError(part, reason, response, response && joined());
+		} finally {
+			clearTimeout(timer);
+		}
+		const bytes = joined();
+		if (!response.ok) {
+			throw blockedError(part, 'der Server oder ein Proxy lehnt ab', response, bytes);
+		}
+		if (bytes.length !== part.size) {
+			throw blockedError(part, 'falsche Größe', response, bytes);
+		}
+		// crypto.subtle gibt es nur über HTTPS und auf localhost.
+		if (part.sha256 && window.crypto && crypto.subtle && await sha256(bytes) !== part.sha256) {
+			throw blockedError(part, 'der Inhalt wurde verändert', response, bytes);
+		}
+		return bytes;
+	}
+
+	async function fetchWithRetry(part, onBytes) {
+		for (let attempt = 1; ; attempt++) {
+			try {
+				return await fetchPart(part, attempt > 1, onBytes);
+			} catch (err) {
+				if (attempt >= ATTEMPTS || failed) {
+					throw err;
+				}
+				console.warn(err);
+				onBytes(0);
+				await new Promise((resolve) => {
+					setTimeout(resolve, RETRY_DELAY_MS * attempt);
+				});
+			}
+		}
+	}
+
+	async function loadPack(parts, onProgress) {
+		const pack = new Uint8Array(parts.reduce((sum, part) => sum + part.size, 0));
+		const offsets = [];
+		parts.reduce((at, part) => {
+			offsets.push(at);
+			return at + part.size;
+		}, 0);
+		const loaded = parts.map(() => 0);
+		let next = 0;
+		async function worker() {
+			while (next < parts.length && !failed) {
+				const i = next++;
+				const bytes = await fetchWithRetry(parts[i], (count) => {
+					loaded[i] = count;
+					onProgress(loaded.reduce((a, b) => a + b, 0));
+				});
+				pack.set(bytes, offsets[i]);
+			}
+		}
+		await Promise.all(Array.from({ length: PARALLEL_DOWNLOADS }, worker));
+		return pack.buffer;
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		showFailure(loadError('Dieser Browser kann das Spiel nicht ausführen',
+			'Bitte nimm einen aktuellen Browser. Es fehlt:', missing));
+		return;
+	}
+
+	const exe = GODOT_CONFIG.executable;
+	const packName = `${exe}.pck`;
+	const wasmSize = GODOT_CONFIG.fileSizes[`${exe}.wasm`];
+	const parts = PACK_PARTS || [{ file: packName, size: GODOT_CONFIG.fileSizes[packName] }];
+	const total = wasmSize + parts.reduce((sum, part) => sum + part.size, 0);
+	let wasmLoaded = 0;
+	let packLoaded = 0;
+	const update = () => showProgress(wasmLoaded + packLoaded, total);
+
+	const engine = new Engine(Object.assign({}, GODOT_CONFIG, {
+		onProgress: (current) => {
+			wasmLoaded = current;
+			update();
+		},
+	}));
+	update();
+	// Engine.init() bliebe bei einem gescheiterten Download hängen, Engine.load() meldet ihn.
+	const wasm = Engine.load(exe, wasmSize).catch((err) => {
+		throw blockedError({ file: `${exe}.wasm`, size: wasmSize }, err.message);
+	});
+	Promise.all([
+		wasm.then(() => engine.init(exe)),
+		loadPack(parts, (count) => {
+			packLoaded = count;
+			update();
+		}).then((buffer) => engine.preloadFile(buffer, packName)),
+	]).then(() => engine.start({ args: ['--main-pack', packName].concat(GODOT_CONFIG.args) })).then(() => {
+		statusOverlay.remove();
+	}).catch(showFailure);
+}());
+		</script>
+	</body>
+</html>

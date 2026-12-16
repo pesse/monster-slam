@@ -1352,6 +1352,14 @@ Entscheidung und Begründung: `docs/adr/0021-statistik-rueckkanal.md`.
   Versuch gegen einen lokalen Endpunkt in einem Debug-Lauf: `MONSTER_SLAM_STATS_URL` und
   `MONSTER_SLAM_STATS_KEY` (unter WSL über `WSLENV` an Godot durchreichen).
 
+## Die Ladeseite der Browser-Fassung
+
+Entscheidung und Begründung: `docs/adr/0038-web-pack-in-teilen.md`. Nur das Preset „Web
+ISTQB“ nutzt `tools/web/shell.html`. `tools/web/split_pack.py` zerlegt nach dem Export
+`index.pck` in Teile zu höchstens 8 MB und trägt Name, Größe und SHA-256 in `index.html`
+ein. Die Seite lädt sie, prüft jeden Teil, setzt sie im Speicher zusammen und startet die
+Engine; ein gesperrter oder veränderter Download wird erklärt, mit Angaben für die IT.
+
 ## Der Spielstand-Kanal: Spielstand-Code im Browser
 
 Entscheidung und Begründung: `docs/adr/0036-spielstand-code.md`.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Baut die Browser-Fassung nur mit ISTQB (Preset „Web ISTQB“) nach exports/web/.
+# Baut die Browser-Fassung nur mit ISTQB (Preset „Web ISTQB“) nach exports/web/, den
+# Pack in Teilen (tools/web/split_pack.py, ADR 0038).
 # Braucht die Web-Templates von Godot 4.7 und das Submodule data/language mit
 # terms/de_istqb_*.json. Ausliefern: den Ordner exports/web/ als statische Seite; den
 # Server-Spielstand dazu beschreibt server/spielstand/README.md, hochladen auf Strato
@@ -15,7 +16,8 @@ mkdir -p "$out"
 touch exports/.gdignore
 tools/godot.sh --export-release "Web ISTQB" "$out/index.html"
 cp tools/web/staticwebapp.config.json "$out/"
-du -ch "$out"/index.pck "$out"/index.wasm | tail -1
+python3 tools/web/split_pack.py "$out"
+du -ch "$out"/index-*.pck "$out"/index.wasm | tail -1
 
 if [[ "${1:-}" == "--serve" ]]; then
 	cd "$out" && exec python3 -m http.server 8765 --bind 127.0.0.1
