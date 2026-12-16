@@ -7,6 +7,13 @@ AddType application/octet-stream .pck
 
 Options -Indexes
 
+# Nur über HTTPS: Der Spielstand-Endpunkt lehnt unverschlüsselte Anfragen ab.
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteCond %{HTTPS} !=on
+	RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 # Der Browser fragt bei jedem Laden nach, ob sich etwas geändert hat. Unverändert kommt
 # nur „304“ zurück, der Pack wird nicht neu geladen. Nach einem Update bekommt jeder sofort
 # die neue Fassung, ohne alte und neue Dateien zu mischen.
@@ -19,5 +26,5 @@ Options -Indexes
 # Packt Programmcode beim Ausliefern: index.wasm schrumpft von 40 auf etwa 10 MB. Den Pack
 # nicht, er besteht fast nur aus schon gepackten Bildern und Tönen.
 <IfModule mod_deflate.c>
-	AddOutputFilterByType DEFLATE text/html application/javascript application/wasm
+	AddOutputFilterByType DEFLATE text/html text/javascript application/javascript application/wasm
 </IfModule>
