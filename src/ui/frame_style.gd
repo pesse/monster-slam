@@ -54,7 +54,7 @@ extends StyleBox
 	set(value):
 		surface_inset = value
 		emit_changed()
-## So weit (Texturpixel) sind die Ecken der Fläche schräg abgeschnitten.
+## So weit (Texturpixel) sind die Ecken von `fill` und `surface` schräg abgeschnitten.
 @export var surface_chamfer := 0.0:
 	set(value):
 		surface_chamfer = value
@@ -114,7 +114,12 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 	var mid_x := _middle(src_x, dst_x, s)
 	var mid_y := _middle(src_y, dst_y, s)
 	if fill.a > 0.0:
-		RenderingServer.canvas_item_add_rect(to_canvas_item, rect.grow(-fill_inset * s), fill)
+		var inside := rect.grow(-fill_inset * s)
+		if surface_chamfer > 0.0:
+			RenderingServer.canvas_item_add_polygon(to_canvas_item, _outline(inside),
+					PackedColorArray([fill]))
+		else:
+			RenderingServer.canvas_item_add_rect(to_canvas_item, inside, fill)
 	if surface != null:
 		var area := rect.grow_individual(-surface_inset.x * s, -surface_inset.y * s,
 				-surface_inset.x * s, -surface_inset.y * s)
@@ -181,26 +186,35 @@ func _draw_crack(to_canvas_item: RID, area: Rect2, slot: int) -> void:
 ## Zeichnet `src` aus `image` nach `dst`, soweit es in `area` mit abgeschnittenen Ecken liegt.
 func _add_clipped(to_canvas_item: RID, area: Rect2, dst: Rect2, image: Texture2D, src: Rect2,
 		color: Color) -> void:
-	var cut := minf(surface_chamfer * scale, minf(area.size.x, area.size.y) * 0.5)
+	var cut := _cut(area)
 	if cut <= 0.0 or area.grow(-cut).encloses(dst):
 		RenderingServer.canvas_item_add_texture_rect_region(to_canvas_item, dst, image.get_rid(),
 				src, color)
 		return
-	var a := area.position
-	var b := area.end
-	var outline := PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y),
-		Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y),
-		Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])
 	var corners := PackedVector2Array([dst.position, Vector2(dst.end.x, dst.position.y), dst.end,
 		Vector2(dst.position.x, dst.end.y)])
 	# Bei gespiegeltem `src` ist die Größe negativ, die Position bleibt die linke obere Ecke.
 	var from := src.position - Vector2(minf(src.size.x, 0.0), minf(src.size.y, 0.0))
-	for shape: PackedVector2Array in Geometry2D.intersect_polygons(corners, outline):
+	for shape: PackedVector2Array in Geometry2D.intersect_polygons(corners, _outline(area)):
 		var uvs := PackedVector2Array()
 		for point in shape:
 			uvs.append((from + (point - dst.position) / dst.size * src.size) / image.get_size())
 		RenderingServer.canvas_item_add_polygon(to_canvas_item, shape, PackedColorArray([color]),
 				uvs, image.get_rid())
+
+
+func _cut(area: Rect2) -> float:
+	return minf(surface_chamfer * scale, minf(area.size.x, area.size.y) * 0.5)
+
+
+## `area` mit schräg abgeschnittenen Ecken.
+func _outline(area: Rect2) -> PackedVector2Array:
+	var cut := _cut(area)
+	var a := area.position
+	var b := area.end
+	return PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y),
+		Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y),
+		Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])
 
 
 ## Der Riss eines Platzes auf einer Fläche von `size` Texturpixeln: `motif` (Index in

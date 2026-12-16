@@ -36,6 +36,21 @@ func test_every_state_draws_the_same_frame() -> void:
 					.is_equal(first.texture.get_size())
 
 
+func test_fields_share_the_button_frame() -> void:
+	var button := _style("FrameButton", "normal")
+	for type: String in ["LineEdit", "TextEdit"]:
+		for state: String in ["normal", "focus", "read_only"]:
+			var style := (load(THEME_PATH) as Theme).get_stylebox(state, type) as FrameStyle
+			var where := "%s/%s" % [type, state]
+			assert_object(style).override_failure_message(where + " ist kein FrameStyle").is_not_null()
+			if style == null:
+				continue
+			assert_array([style.scale, style.slice_left, style.slice_top, style.slice_right,
+					style.slice_bottom]).override_failure_message(where).is_equal([button.scale,
+					button.slice_left, button.slice_top, button.slice_right, button.slice_bottom])
+			assert_bool(style.fill.a > 0.0).override_failure_message(where).is_equal(state != "focus")
+
+
 ## Ab 44 px Höhe und Breite schrumpfen die Ecken nicht, der Rahmen bleibt also gleich dick.
 func test_corners_fit_into_the_smallest_button() -> void:
 	var style := _style("FrameButton", "normal")

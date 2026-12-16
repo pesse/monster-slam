@@ -4,6 +4,9 @@ Revision 4 ersetzt die flache Atlas-Ableitung. Die 19 Laufzeitdateien übernehme
 
 HUD-Ergänzung: neun weitere Texturen, insgesamt 28 Laufzeitdateien; neue Einbau- und Prüfangaben stehen am Ende dieser README.
 
+Eingabefelder zeichnet das Theme mit den Rahmen aus `assets/ui/buttons/`; die `field_*.webp` sind nur
+noch Vorlage für `sources/`.
+
 | Datei | Leinwand | Slices L/T/R/B | Verwendung |
 | --- | --- | --- | --- |
 | `field_normal.webp` | 128 × 44 | 16 / 16 / 16 / 16 | Vertieftes LineEdit/TextEdit, dunkle ruhige Mitte |

@@ -9,9 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://dxhvqc1c0bsej" path="res://assets/ui/windows/controls/check_on.webp" id="check_on_tex"]
 [ext_resource type="Resource" path="res://assets/ui/buttons/cracks_gold.tres" id="cracks_gold"]
 [ext_resource type="Resource" path="res://assets/ui/buttons/cracks_steel.tres" id="cracks_steel"]
-[ext_resource type="Texture2D" uid="uid://bsbhtupsi6vud" path="res://assets/ui/windows/controls/field_focus.webp" id="field_focus_tex"]
-[ext_resource type="Texture2D" uid="uid://bejssvm2r7ob6" path="res://assets/ui/windows/controls/field_read_only.webp" id="field_ro_tex"]
-[ext_resource type="Texture2D" uid="uid://75xf2p0gevly" path="res://assets/ui/windows/controls/field_normal.webp" id="field_tex"]
 [ext_resource type="FontFile" uid="uid://80iavrpdub4p" path="res://assets/fonts/fira_sans/FiraSans-Bold.ttf" id="fira_bold"]
 [ext_resource type="FontFile" uid="uid://bx3d1j6e813vy" path="res://assets/fonts/fira_sans/FiraSans-SemiBold.ttf" id="fira_semibold"]
 [ext_resource type="Texture2D" uid="uid://p6p1vnvm3ivg" path="res://assets/ui/fortress/small/name_panel.webp" id="fort_name_tex"]
@@ -1059,38 +1056,57 @@ surface_inset = Vector2(10.5, 10.5)
 surface_chamfer = 19.0
 cracks = ExtResource("cracks_gold")
 
-[sub_resource type="StyleBoxTexture" id="field_focus"]
-content_margin_left = 12.0
+[sub_resource type="StyleBox" id="field_focus"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 16.0
 content_margin_top = 8.0
-content_margin_right = 12.0
+content_margin_right = 16.0
 content_margin_bottom = 8.0
-texture = ExtResource("field_focus_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_gold_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
 
-[sub_resource type="StyleBoxTexture" id="field_normal"]
-content_margin_left = 12.0
+[sub_resource type="StyleBox" id="field_normal"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 16.0
 content_margin_top = 8.0
-content_margin_right = 12.0
+content_margin_right = 16.0
 content_margin_bottom = 8.0
-texture = ExtResource("field_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+fill = Color(0.024, 0.078, 0.149, 1)
+fill_inset = 10.5
+surface_chamfer = 19.0
 
-[sub_resource type="StyleBoxTexture" id="field_read_only"]
-content_margin_left = 12.0
+[sub_resource type="StyleBox" id="field_read_only"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 16.0
 content_margin_top = 8.0
-content_margin_right = 12.0
+content_margin_right = 16.0
 content_margin_bottom = 8.0
-texture = ExtResource("field_ro_tex")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+script = ExtResource("frame_style")
+texture = ExtResource("frame_steel_tex")
+slice_left = 42.0
+slice_top = 35.0
+slice_right = 42.0
+slice_bottom = 38.0
+scale = 0.5
+modulate = Color(0.55, 0.55, 0.6, 1)
+fill = Color(0.031, 0.043, 0.059, 1)
+fill_inset = 10.5
+surface_chamfer = 19.0
 
 [sub_resource type="StyleBoxTexture" id="map_banner"]
 content_margin_left = 24.0

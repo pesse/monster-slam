@@ -1,11 +1,11 @@
-# Knopfrahmen
+# Rahmen für Knöpfe und Eingabefelder
 
 9-Slice-Rahmen aller gerahmten Knöpfe (`FrameButton`, `FrameButtonGold` im Theme); Rahmen je 112 × 101 px.
 
 | Datei | Verwendung |
 | --- | --- |
-| `frame_steel.webp` | normal, gesperrt |
-| `frame_gold.webp` | hover, gedrückt, Gold-Variante |
+| `frame_steel.webp` | normal, gesperrt, Eingabefeld |
+| `frame_gold.webp` | hover, gedrückt, Gold-Variante, Eingabefeld mit Fokus |
 | `frame_focus.webp` | Fokusring, liegt über dem Rahmen |
 | `surface_steel.webp`, `surface_gold.webp` | 1024 × 1024, nahtlose Steinfläche unter dem Rahmen, nie gestreckt |
 | `cracks_steel.webp`, `cracks_gold.webp` | Atlas der zehn Rissmotive mit Alpha |
