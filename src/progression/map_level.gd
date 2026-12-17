@@ -64,7 +64,7 @@ static func _ramparts(book: String, unit: int, topics: Array, split_topics: bool
 		return out
 	var base := {
 		"key": RAMPART_KEY, "kind": KIND_RAMPART, "book": book, "unit": unit, "part": 0,
-		"scope": ["%s/%d" % [book, unit]], "label": "Wehrgang", "topics": [],
+		"scope": ["%s/%d" % [book, unit]], "label": "Gesamt", "topics": [],
 	}
 	if split_topics and topics.size() > 1:
 		for topic: Dictionary in topics:

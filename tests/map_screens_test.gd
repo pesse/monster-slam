@@ -810,6 +810,13 @@ func test_rampart_nodes_count_topics_and_carry_the_form_color() -> void:
 		assert_that(by_key[key]["accent"]).is_equal(violet)
 	for key in ["t1", "t2", "all", "boss"]:
 		assert_bool(by_key[key].has("accent")).override_failure_message(key).is_false()
+	by_key["rampart"]["total"] = 9
+	var all_hint := AreaMap.hint_lines(by_key["rampart"])
+	assert_str(str(all_hint["title"])).is_equal("Gesamt")
+	assert_str(str(all_hint["body"])).starts_with("Alle Begriffe · 0 von 9 gemeistert")
+	by_key["rampart/a"]["total"] = 4
+	assert_str(str(AreaMap.hint_lines(by_key["rampart/a"])["body"])) \
+			.starts_with("0 von 4 Begriffen gemeistert")
 
 
 ## Die Nummer eines Themas ist seine Stelle in der Datei (das Kapitel), nicht die seiner Id.
@@ -941,7 +948,7 @@ func test_a_unit_with_only_terms_shows_its_terms_on_both_maps() -> void:
 	var rampart: Dictionary = AreaMap.nodes_for(levels, units, {}, 0, false, {}, {},
 			{MapLevel.RAMPART_KEY: group})[0]
 	assert_int(int(rampart["tier"])).is_equal(1)
-	assert_str(str(AreaMap.hint_lines(rampart)["body"])).contains("2 von 10 Begriffen")
+	assert_str(str(AreaMap.hint_lines(rampart)["body"])).contains("Alle Begriffe · 2 von 10")
 	assert_str(str(AreaMap.hint_lines(rampart)["body"])).not_contains("Zählt nicht")
 	# Mit Wörtern in der Unit bestimmen die Wörter die Festung.
 	var mixed: Dictionary = AreaMap.nodes_for(levels, {"zz/1": {"done": 0, "total": 5, "tier": 0}},
