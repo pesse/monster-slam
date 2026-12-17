@@ -6,7 +6,6 @@ extends GdUnitTestSuite
 ## deshalb vorher und nachher reset(). RunRequest ist statisch und wird hinterher geleert.
 
 const PROFILE := "zz-run-save"
-const WAVE_RUNNER := preload("res://src/battle/wave_runner.gd")
 const SESSION_LOG := preload("res://src/learning/session_log.gd")
 const STATS_SCENE := preload("res://scenes/ui/wave_stats.tscn")
 
@@ -234,18 +233,6 @@ func test_a_rested_fortress_never_resumes_fallen() -> void:
 
 
 # --- Wann gerastet und gefragt wird ---------------------------------------------
-
-func test_only_a_standing_run_from_the_map_rests() -> void:
-	assert_bool(WAVE_RUNNER.can_rest(true, true)).is_true()
-	assert_bool(WAVE_RUNNER.can_rest(true, false)).is_false()
-	assert_bool(WAVE_RUNNER.can_rest(false, true)).is_false()
-
-
-func test_escape_rests_from_the_second_wave_of_a_map_run() -> void:
-	assert_bool(WAVE_RUNNER.escape_rests(true, 1)).is_false()
-	assert_bool(WAVE_RUNNER.escape_rests(true, 2)).is_true()
-	assert_bool(WAVE_RUNNER.escape_rests(false, 9)).is_false()
-
 
 func test_the_stage_two_button_says_rest_on_the_map() -> void:
 	RunRequest.start_level(MapLevel.combine(_levels(), ["t1"]))

@@ -38,11 +38,11 @@ const SPACING_STEPS := [0, 4, 8, 16, 24]
 ## sind noch nicht auf Variations umgestellt. Wer eine Zeile hier hinzufügt, schreibt
 ## den Grund dazu — sonst ist die Liste in einem Jahr die Regel.
 const ALLOWED := {
-	"res://scenes/battle/battle.tscn": "Kampf-HUD, eigene Effekt-Typografie",
+	"res://scenes/battle/wave_form.tscn": "Kampf-Effekte, eigene Effekt-Typografie",
 	"res://scenes/ui/leak_reveal.tscn": "Effekt-Overlay",
 	"res://scenes/ui/reveal_card.tscn": "Effekt-Overlay, Wortart-Farben",
 	"res://scenes/ui/wave_stats.tscn": "Effekt-Overlay",
-	"res://src/battle/wave_runner.gd": "Combo-Zahlen, zur Laufzeit skaliert",
+	"res://src/battle/wave_form.gd": "Combo-Zahlen, zur Laufzeit skaliert",
 	"res://src/ui/reveal_card.gd": "Wortart-Farbe kommt aus WordTypePalette, nicht aus dem Theme",
 	"res://src/ui/wave_stats.gd": "Sieg/Niederlage-Farbe zur Laufzeit",
 }

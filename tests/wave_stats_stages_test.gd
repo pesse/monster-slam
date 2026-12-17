@@ -12,7 +12,7 @@ const STATS_SCENE := preload("res://scenes/ui/wave_stats.tscn")
 const CHOICE_SCENE := preload("res://scenes/ui/difficulty_choice.tscn")
 
 var _stats: PanelContainer
-## Die Wahl des Wellenkampfs im Platz vor der nächsten Welle, wie WaveRunner sie einhängt.
+## Die Wahl des Wellenkampfs im Platz vor der nächsten Welle, wie das Gerüst sie einhängt.
 var _choice: DifficultyChoice
 
 
@@ -149,7 +149,7 @@ func test_the_next_wave_is_requested_with_the_chosen_level() -> void:
 	assert_array(levels).is_equal([5])
 
 
-## Der Laden öffnet nicht der Screen selbst, er meldet nur — den Laden zeigt WaveRunner.
+## Der Laden öffnet nicht der Screen selbst, er meldet nur — den Laden zeigt das Gerüst (Fight).
 func test_the_shop_is_requested_from_the_choice() -> void:
 	var asked := [0]
 	_stats.shop_requested.connect(func() -> void: asked[0] += 1)
@@ -159,7 +159,7 @@ func test_the_shop_is_requested_from_the_choice() -> void:
 	assert_int(asked[0]).is_equal(1)
 
 
-## Die Wahl zeigt feste Stufen; vorgewählt ist die der eben gespielten Welle (WaveRunner
+## Die Wahl zeigt feste Stufen; vorgewählt ist die der eben gespielten Welle (WaveForm
 ## wählt sie vor dem Anzeigen vor).
 func test_the_choice_starts_at_the_level_just_played() -> void:
 	var levels: Array = []
@@ -294,7 +294,7 @@ func test_the_choice_leads_back_to_the_result() -> void:
 
 
 ## Vom Ergebnis geht es zurück zu den Antworten (Issue #52) — auch an einer noch
-## geschlossenen Kiste: sie bleibt, wie sie ist. Den Weg geht der WaveRunner; der Screen
+## geschlossenen Kiste: sie bleibt, wie sie ist. Den Weg geht das Gerüst (Fight); der Screen
 ## meldet nur und kommt mit resume() unverändert zurück.
 func test_the_result_leads_back_to_the_answers() -> void:
 	var asked: Array = []

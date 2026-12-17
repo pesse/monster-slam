@@ -1,13 +1,13 @@
 extends GdUnitTestSuite
-## Pause im Wellenkampf: Strg+P überall, das nackte P nur in der Ich-Sicht, dazu der Knopf
-## unter „Schnell auflösen". Die Pause hält den Baum an, nimmt die Eingabe weg und rechnet
-## die Pausenzeit nicht als Bedenkzeit.
+## Pause im Wellenkampf (Gerüst `Fight` mit `WaveForm`): Strg+P überall, das bare P nur bei
+## geschlossener Eingabe, dazu der Knopf neben der Eingabe. Die Pause hält den Baum an und
+## nimmt die Eingabe weg; „Schnell auflösen“ lässt weder Pause noch Esc zu.
 ##
 ## Gefahren wird der Kampf mit einem leeren Pool (wie battle_start_gate_test): so startet
-## keine Welle, und nichts landet im Lernstand des Entwicklungsprofils. Der Test gibt den
-## Kampf danach von Hand frei (`_finished`), damit die Pause überhaupt erlaubt ist.
+## keine Welle, und nichts landet im Lernstand des Entwicklungsprofils. Der Test öffnet die
+## Welle danach von Hand (`_open_wave`), damit die Pause überhaupt erlaubt ist.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 const NO_MATCH_TAG := "kein-tag-mit-diesem-namen"
 
 var _tags: PackedStringArray
@@ -27,16 +27,31 @@ func after_test() -> void:
 	get_tree().paused = false
 
 
-func _battle() -> Node:
-	var runner := scene_runner(BATTLE_SCENE)
+## Das Gerüst nach Vorwärmen und Zoom, mit einer von Hand geöffneten Welle.
+func _fight() -> Fight:
+	var runner := scene_runner(FIGHT_SCENE)
 	await runner.simulate_frames(2)
-	var battle := runner.scene()
+	var fight := runner.scene() as Fight
 	var until := Time.get_ticks_msec() + 5000
-	while battle.get("_warming") and Time.get_ticks_msec() < until:
+	while (fight.get("_warming") or (fight.get("_scene_zoom") as SceneZoom).is_running()) \
+			and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
-	battle.set("_finished", false)
-	(battle.get_node("UI/AnswerInput") as LineEdit).visible = true
-	return battle
+	_open_wave(fight)
+	return fight
+
+
+static func _open_wave(fight: Fight) -> void:
+	fight.set("_in_wave", true)
+	fight.form.set("_finished", false)
+	fight.form.set_input_enabled(true)
+
+
+func _overlay(fight: Fight) -> PauseOverlay:
+	return fight.get_node("%PauseOverlay") as PauseOverlay
+
+
+func _input_of(fight: Fight) -> LineEdit:
+	return fight.form.get_node("UI/AnswerInput") as LineEdit
 
 
 func _key(ctrl: bool) -> InputEventKey:
@@ -47,10 +62,18 @@ func _key(ctrl: bool) -> InputEventKey:
 	return key
 
 
+func _enter() -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = KEY_ENTER
+	key.pressed = true
+	return key
+
+
 func test_ctrl_p_pauses_and_resumes() -> void:
-	var battle := await _battle()
-	var overlay := battle.get_node("UI/PauseOverlay") as PauseOverlay
-	var input := battle.get_node("UI/AnswerInput") as LineEdit
+	var fight := await _fight()
+	var overlay := _overlay(fight)
+	var input := _input_of(fight)
+	assert_bool(input.visible).is_true()
 	overlay.toggle_requested.emit(false)
 	assert_bool(get_tree().paused).is_true()
 	assert_bool(overlay.is_shown()).is_true()
@@ -61,48 +84,42 @@ func test_ctrl_p_pauses_and_resumes() -> void:
 	assert_bool(input.visible).is_true()
 
 
-func _enter() -> InputEventKey:
-	var key := InputEventKey.new()
-	key.keycode = KEY_ENTER
-	key.pressed = true
-	return key
-
-
-## Bei geschlossener Eingabe pausiert das nackte P — auch in der Iso-Sicht (ADR 0016).
+## Bei geschlossener Eingabe pausiert das bare P, auch in der Iso-Sicht (ADR 0016).
 func test_bare_p_pauses_while_the_input_is_closed() -> void:
-	var battle := await _battle()
-	var overlay := battle.get_node("UI/PauseOverlay") as PauseOverlay
-	overlay.toggle_requested.emit(true)
+	var fight := await _fight()
+	_overlay(fight).toggle_requested.emit(true)
 	assert_bool(get_tree().paused).is_true()
 
 
-## In der offenen Eingabe ist das „p" ein Buchstabe der Antwort.
+## In der offenen Eingabe ist das „p“ ein Buchstabe der Antwort (FightForm.is_typing).
 func test_bare_p_types_while_the_input_is_open() -> void:
-	var battle := await _battle()
-	var overlay := battle.get_node("UI/PauseOverlay") as PauseOverlay
-	(battle.get_node("UI/AnswerInput") as LineEdit).call("_input", _enter())
-	overlay.toggle_requested.emit(true)
+	var fight := await _fight()
+	_input_of(fight).call("_input", _enter())
+	assert_bool(fight.form.is_typing()).is_true()
+	_overlay(fight).toggle_requested.emit(true)
 	assert_bool(get_tree().paused).is_false()
+	_overlay(fight).toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_true()
 
 
 func test_the_button_pauses() -> void:
-	var battle := await _battle()
-	(battle.get_node("UI/PauseButton") as Button).pressed.emit()
+	var fight := await _fight()
+	(fight.get_node("%PauseButton") as Button).pressed.emit()
 	assert_bool(get_tree().paused).is_true()
-	assert_bool((battle.get_node("UI/PauseOverlay") as PauseOverlay).is_shown()).is_true()
+	assert_bool(_overlay(fight).is_shown()).is_true()
 
 
 ## Keine Pause über eine Feier hinweg: deren Ende gäbe den Baum frei und nähme die Pause mit.
 func test_no_pause_while_the_tree_is_already_paused() -> void:
-	var battle := await _battle()
+	var fight := await _fight()
 	get_tree().paused = true
-	(battle.get_node("UI/PauseOverlay") as PauseOverlay).toggle_requested.emit(false)
-	assert_bool((battle.get_node("UI/PauseOverlay") as PauseOverlay).is_shown()).is_false()
+	_overlay(fight).toggle_requested.emit(false)
+	assert_bool(_overlay(fight).is_shown()).is_false()
 
 
 func test_the_key_reaches_the_overlay() -> void:
-	var battle := await _battle()
-	var overlay := battle.get_node("UI/PauseOverlay") as PauseOverlay
+	var fight := await _fight()
+	var overlay := _overlay(fight)
 	var got: Array = []
 	overlay.toggle_requested.connect(func(bare: bool) -> void: got.append(bare))
 	overlay._input(_key(true))
@@ -110,17 +127,50 @@ func test_the_key_reaches_the_overlay() -> void:
 	assert_array(got).contains_exactly([false, true])
 
 
-## Das Debug-Panel liegt über dem Schleier und bleibt in der Pause bedienbar; nur die
-## Feier wartet, sie gäbe am Ende den Baum frei.
+## Im Zeitraffer läuft die Welle ohne Halt aus: keine Pause, keine Einstellungen, und Esc
+## fragt nicht, die Welle kommt gleich am Abschluss an.
+func test_fast_resolve_locks_pause_and_escape() -> void:
+	var fight := await _fight()
+	fight.form.set("_fast_resolving", true)
+	assert_bool(fight.form.is_busy()).is_true()
+	_overlay(fight).toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_false()
+	fight._ask_leave()
+	assert_bool((fight.get_node("%LeaveConfirm") as ConfirmDialog).visible).is_false()
+	assert_bool(fight.get("_leaving")).is_false()
+	assert_bool(fight._may_open_settings()).is_false()
+	fight.form.set("_fast_resolving", false)
+
+
+## Die Rückfrage zum Zeitraffer ebenso: sie läuft, während das Spiel weiterläuft.
+func test_the_fast_resolve_question_locks_the_pause() -> void:
+	var fight := await _fight()
+	(fight.form.get_node("UI/FastResolveConfirm") as ConfirmDialog).visible = true
+	_overlay(fight).toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_false()
+	(fight.form.get_node("UI/FastResolveConfirm") as ConfirmDialog).visible = false
+
+
+## Das Debug-Panel liegt über der Pause und bleibt darin bedienbar; nur die Feier wartet,
+## sie gäbe am Ende den Baum frei.
 func test_the_debug_panel_works_during_the_pause() -> void:
-	var battle := await _battle()
-	var ui := battle.get_node("UI")
-	var panel := ui.get_node_or_null("DebugPanel") as Control
+	var fight := await _fight()
+	var panel := fight.form.get_node_or_null("UI/DebugLayer/DebugPanel") as Control
 	if panel == null:
 		return
-	assert_int(panel.get_index()).is_greater(ui.get_node("PauseOverlay").get_index())
-	(ui.get_node("PauseOverlay") as PauseOverlay).toggle_requested.emit(false)
+	var overlay := _overlay(fight)
+	assert_int((panel.get_parent() as CanvasLayer).layer) \
+			.is_greater(overlay.get_canvas_layer_node().layer)
+	overlay.toggle_requested.emit(false)
 	assert_bool(panel.can_process()).is_true()
 	panel.celebration_requested.emit(false)
 	assert_bool(get_tree().paused).is_true()
-	assert_bool((ui.get_node("PauseOverlay") as PauseOverlay).is_shown()).is_true()
+	assert_bool(overlay.is_shown()).is_true()
+
+
+## Ein Stocken des Spiels pausiert mit Hinweis; die gestockte Zeit zählt nicht als Bedenkzeit.
+func test_a_stall_pauses_with_a_note() -> void:
+	var fight := await _fight()
+	EventBus.frame_stalled.emit(800)
+	assert_bool(get_tree().paused).is_true()
+	assert_bool(_overlay(fight).is_shown()).is_true()

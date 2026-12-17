@@ -22,7 +22,7 @@ var fortress_armor_regen: int = 0
 var fortress_health: int = FORTRESS_BASE_MAX_HEALTH
 var score: int = 0
 var current_wave: String = ""
-## Laufende Nummer der Welle für die Anzeige; gezählt wird im WaveRunner.
+## Laufende Nummer der Welle für die Anzeige; gezählt wird im Gerüst (Fight).
 var wave_number: int = 0
 
 ## Lauf-Statistik (für HUD-Zähler und Statistik-Screen).

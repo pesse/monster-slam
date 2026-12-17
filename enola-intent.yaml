@@ -214,9 +214,9 @@ rules:
     owner: pesse
     because: RunRequest ist die Laufanfrage selbst; im Expertenmodus liest sie die Auswahl des Profils (ADR 0006).
     since: 2026-12-03
-  - witness: "gd-imp: src/battle/wave_runner.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
+  - witness: "gd-imp: src/battle/wave_form.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
     owner: pesse
-    because: Liest nur Profil, Tempo, Startschwierigkeit und Tipp-Stillstand, keinen Scope.
+    because: Liest nur Tempo, Startschwierigkeit und Tipp-Stillstand, keinen Scope.
     since: 2026-12-03
   - witness: "gd-imp: src/battle/boss_fight.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
     owner: pesse

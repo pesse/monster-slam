@@ -106,7 +106,7 @@ macht `src/learning/task_resolver.gd`; die Enumeration der Kandidaten (Definitio
 und die Auswahl fälliger/neuer Aufgaben + Monster-Mapping `src/battle/wave_generator.gd`.
 Oberste Stufe der Auswahl ist „in dieser Welle schon gezeigt“ (am Grundwort, nicht am
 `learnable_id`): Wiederholungen erst, wenn der Pool erschöpft ist, dann das am längsten
-nicht gezeigte Wort zuerst (`WaveGenerator.ordered`). Die Menge führt der `WaveRunner`
+nicht gezeigte Wort zuerst (`WaveGenerator.ordered`). Die Menge führt die `WaveForm`
 je Welle, gespeichert wird sie nicht. Darunter wird gewichtet gezogen, ohne Zurücklegen
 (ADR 0018): Gewicht = Bedarf (1 − c, mindestens 0,05) × Dringlichkeit (verstrichener
 Anteil des Intervalls seit der letzten Antwort auf das Grundwort, gedeckelt bei 2), ein
@@ -333,33 +333,33 @@ in den Pool:
 
 Der Anlass ist der Übergang von `mastered_at` 0 auf einen Zeitstempel: `PlayerProgress.record()`
 liefert dann `true` (nur wenn die Confidence vorher unter der Schwelle lag, sonst würde
-Altbestand ohne Zeitstempel gefeiert). Der WaveRunner meldet danach `EventBus.task_mastered`
+Altbestand ohne Zeitstempel gefeiert). Die WaveForm meldet danach `EventBus.task_mastered`
 und, wenn `mastered_lexeme_of()` ein Lexem nennt, `lexeme_mastered`. Kein neues Speicherfeld.
 
 - **Anzeige** `MasteryCelebration` (`scenes/ui/mastery_celebration.tscn`) hängt nur am
   EventBus. Sie sammelt bis zum Frame-Ende und nimmt die größere Feier; jede weitere stellt
-  sich an. Solange eine ansteht (`is_busy`), hält `WaveRunner._check_end` das Wellenende
+  sich an. Solange eine ansteht (`is_busy`), hält `WaveForm._check_end` das Wellenende
   zurück — auch das letzte Monster wird gefeiert. Die Spur schreibt `mastered` und
   `word_mastered`; das Debug-Panel feiert über `celebrate()` an beidem vorbei.
 - **Anhalten** über die Baum-Pause (`get_tree().paused`), nicht über `time_scale`: die
   Effekte sind `GPUParticles2D` in der Szene, und die hängen an `delta` — bei time_scale 0
   stünden sie mit. Weiter laufen nur Knoten auf `process_mode = ALWAYS`: die Feier, die
-  Antwort-Eingabe (in `battle.tscn`) und `Sfx`. Wer einen Timer im Kampf anlegt, der in
+  Antwort-Eingabe (in `wave_form.tscn`) und `Sfx`. Wer einen Timer im Kampf anlegt, der in
   der Pause stehen soll, braucht `create_timer(t, false)` — der Standard läuft weiter
   (Spawn-Timer, Explosion). Nur die Blitze sind ein eigener Knoten (`src/fx/lightning.gd`).
-- **Antwortzeit**: der WaveRunner schiebt `spawned_at_ms` jedes Monsters auf dem Feld um die
+- **Antwortzeit**: die WaveForm schiebt `spawned_at_ms` jedes Monsters auf dem Feld um die
   Dauer der Feier. Während der Feier abgeschickte Antworten werden aufgehoben und danach
   ausgewertet (`_held_answers`).
 
 ### Standbild bei Schreibfehlern (ADR 0010)
 
 Ein Treffer, der nicht exakt oder nicht vollständig war (`verdict.exact`/`complete`),
-merkt sich in `WaveRunner._score_hit` Form und Markierungen — Schreibfehler rot
+merkt sich in `WaveForm._score_hit` Form und Markierungen — Schreibfehler rot
 (`AnswerEvaluator.spelling_marks`), fehlende Klammergruppen und Platzhalter blau
 (`AnswerEvaluator.missing_marks`) — und hält die Feier an (`MasteryCelebration.hold()`).
 Nach der Explosion spielt `SpellingFreeze` (`scenes/ui/spelling_freeze.tscn`): kurzer
 Vorlauf, dann `started(ms)` → dieselbe Baum-Pause und Verschiebung von `spawned_at_ms`
-wie bei der Feier, Kamerafahrt über `WaveRunner.spelling_zoom(camera, ziel)` (k von 0
+wie bei der Feier, Kamerafahrt über `WaveForm.spelling_zoom(camera, ziel)` (k von 0
 nach 1 und zurück, bei 0 exakt der Ausgangszustand), `finished` → Pause aus,
 `release()`, aufgehobene Antworten. Mehrere Standbilder stellen sich an; solange eines
 ansteht (`is_busy`), wartet auch das Wellenende. Ein Formschild über dem Monster gibt es
@@ -388,7 +388,7 @@ Erspielte.
 - **Die Güte kommt aus der Genauigkeit** (`WOOD`/`BRONZE`/`SILVER`/`GOLD`, perfekt = Gold)
   und wirkt als Faktor auf die Menge. Sie ist das, was in DIESER Welle besser zu machen
   war, und unabhängig davon, wie lang die Welle war.
-- **Verbucht wird im `WaveRunner`, nicht im Screen** (`_on_reward_collected` →
+- **Verbucht wird im Gerüst, nicht im Screen** (`Fight._on_reward` →
   `Wallet.earn`). Die Kiste meldet per `opened` nur, dass sie offen ist; so ist dieselbe
   Kiste später auch am Tagesziel oder nach einem Boss zu haben, ohne dass sie weiß, wem
   sie etwas gutschreibt. Einen Gesamtstand zeigt der Abschluss bewusst nicht.
@@ -439,7 +439,7 @@ Erspielte.
   die gezeichnete Münze, die aus der Schatzkiste fliegt; ihr `State` bleibt das Maß für
   beide.
 - **Kampfzeit ist Echtzeit, in der ein Kampf wirklich lief.** `BattleClock` (Kind von
-  `WaveRunner`, `BossFight`, `WritingBoss`, `Fight`) misst von Wellen- bzw. Kampfbeginn bis Ende,
+  `BossFight`, `WritingBoss`, `Fight`) misst von Wellen- bzw. Kampfbeginn bis Ende,
   Niederlage oder Verlassen und lässt den angehaltenen Baum (Pause, Feier, Rückfrage) und
   das Vorwärmen aus; die Zeitlupe zählt voll. Gemeldet wird über `battle_timed`.
   Gespeichert wird nur dieser Ursprungswert: `battle_ms` an der Sitzung (Wellen) bzw. ein
@@ -507,7 +507,7 @@ Erspielte.
   ineinander — `OverlapRow` schiebt jedes Teil um seinen Rand in das vorige, vorn liegt der
   Namensrahmen (Baumreihenfolge; die Plätze nennt `order`, kein `z_index` — der hob ihn über
   die Fenster der Plakette). Statt des Burg-Bildes der Vorlage zeigt das Medaillon die Festung
-  der Stufe aus dem Kampf: `FortressModel` baut sie für `WaveRunner` und für
+  der Stufe aus dem Kampf: `FortressModel` baut sie für `WaveForm` und für
   `src/dev/fortress_icons.gd`, das daraus `fortress/tiers/tier_<n>.webp` rendert
   (`GODOT_WINDOW=1`). Ändert sich die Festung im Kampf, die Bilder neu rendern.
   Schrift der Anzeige ist Fira Sans (OFL, `assets/fonts/`, Variationen `Fortress*`), näher am
@@ -544,7 +544,7 @@ der umgekehrten Absicht: Gold ist Beute, Erfahrung ist Lernfortschritt.
   Skillpunkte sind daraus gerechnet (`Experience`). Ein zweiter gespeicherter Zähler
   daneben könnte abweichen, und dann wäre nicht zu sagen, welcher stimmt — ein von Hand
   hochgesetztes Level in der Datei wird beim Laden verworfen.
-- **Verbucht wird im `WaveRunner`, nicht im Screen** (`_defeat` → `PlayerLevel.gain`),
+- **Verbucht wird in der `WaveForm`, nicht im Screen** (`_defeat` → `PlayerLevel.gain`),
   genau wie beim Gold. Auf die Platte kommt sie erst am Wellenende (`SaveCoordinator`,
   ADR 0024): bricht die Welle ab, zählt ihre Erfahrung nicht. Der Abschluss-Screen bekommt
   nur den Zuwachs der Welle und liest den Stand bei `PlayerLevel`.
@@ -591,7 +591,7 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   ist kein Buch herausgenommen; erst eine echte Mausbewegung oder ←/→ wählt. Das Pult hat
   `BookSelect.SLOTS` Plätze, mehr Bücher blättern die Pfeile (`slot_x`, jede Seite mittig).
 - **Kampf und Boss lesen ihren Bereich aus `RunRequest`, nie aus `UserSettings`.**
-  `WaveRunner` (Aufgabenpool, Festungsstufe, Rücksprung) und `BossFight` (Satz-Pool über
+  `WaveForm` (Aufgabenpool, Festungsstufe), `Fight` (Rücksprung) und `BossFight` (Satz-Pool über
   `RunRequest.sentence_pool`) fragen dort. Ohne Level fällt `RunRequest` auf die gespeicherte Auswahl
   zurück — das ist der Expertenmodus, der beim Öffnen `start_expert()` ruft. Ein Level
   spielt alle Aufgaben- und Wortarten seines Scopes und keine Tags.
@@ -646,9 +646,9 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   „Fortsetzen" trägt den Stand über `RunRequest.start_level(level,
   resume)` in den Kampf, der ihn einmal nimmt und den Platz verwirft. Escape mitten in der
   Welle rastet ebenfalls (ADR 0020 Nachtrag): das Feld `wave` trägt die übrigen Monster und
-  die Zähler der angefangenen Welle (`RunSave.open_wave`), und `WaveRunner._continue_wave`
-  bzw. die Form im Gerüst (`FightForm.start_wave` mit Übertrag) setzt sie fort, statt eine
-  neue zu beginnen. Die Buchkarte zeigt jede Unit mit begonnenem Lauf als 🔥, ihre
+  die Zähler der angefangenen Welle (`RunSave.open_wave`), und die Form im Gerüst
+  (`FightForm.start_wave` mit Übertrag, im Wellenkampf `WaveForm._continue_wave`) setzt sie
+  fort, statt eine neue zu beginnen. Die Buchkarte zeigt jede Unit mit begonnenem Lauf als 🔥, ihre
   Hinweiskarte nennt jeden Lauf (`BookMap.add_runs`), ihr Knopf führt zum zuletzt gerasteten.
 - **Karten kommen als Pack je Buch** (`maps-<book>`, ADR 0031), Begleiter des Sprach-Packs;
   die EXE trägt keine. Quelle ist `assets/maps/`, dort schreibt `map_lab`.
@@ -692,7 +692,7 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   färbt Boden, Hügel, Kuppen und Flecken (Schnee), Hintergrund, Umgebungslicht und
   Sonne und wählt die Deko: je Platz (`trees`, `rocks`, `grass`, `props`, `landmarks`)
   eine Liste von Modellen. Wo die Deko steht, wie viel und wie groß, gehört dem Platz im
-  `WaveRunner` — ein Modell wird für seinen Platz bemessen, nicht der Platz fürs Modell.
+  `WaveForm` — ein Modell wird für seinen Platz bemessen, nicht der Platz fürs Modell.
   Bahn, Hügelform und Festung sind überall dieselben. Dazu kann ein Thema eine graue
   Detailtextur des Bodens nennen (`ground_texture`, Kachel 8 × 8 m unter
   `assets/textures/ground/`, Shader `assets/shaders/battle_ground.gdshader`): sie moduliert
@@ -748,7 +748,7 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   mit `path_texture` eine andere nennen), Bohlen und Pflaster rechnet der Shader. Der Rand
   ist scharf mit feinem Ausfransen — weich sah der Weg verwaschen aus. Ebenfalls im Shader: Flecken in einem dritten Ton (`ground_patch`,
   `ground_patch_amount`). Der Hügelfuß weicht in Bögen nach außen zurück
-  (`WaveRunner._foot_shift`) und ist hinter dem Spawn rund — nie nach innen, das Feld
+  (`WaveForm._foot_shift`) und ist hinter dem Spawn rund — nie nach innen, das Feld
   bleibt flach (`tests/battle_ground_test.gd`).
 - **Bewuchs und Haine.** Zwischen der Streudeko wachsen kleine Halmbüschel, Blüten darin
   und Sträucher um die Bäume (`GroundCover`), je Art ein MultiMesh. Die Formen entstehen im
@@ -780,8 +780,9 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
 ### Kampfgerüst und Formen (ADR 0040)
 
 Ein Lauf ist ein Gerüst (`Fight`, `scenes/battle/fight.tscn`) mit einer Form als erstem Kind.
-Welche Form, entscheidet `RunRequest.form_scene` aus der Art des Levels; bisher ist es nur der
-Wehrgang, Wellenkampf und Boss haben noch eigene Szenen. Ein Lauf endet, wenn die Festung
+Welche Form, entscheidet `RunRequest.form_scene` aus der Art des Levels: der Wehrgang
+(`RampartForm`) für seine Level, sonst der Wellenkampf (`WaveForm`, auch im Expertenmodus und
+in der Testvorbereitung); der Boss hat noch eigene Szenen. Ein Lauf endet, wenn die Festung
 fällt oder der Spieler rastet oder geht.
 
 - Das Gerüst führt alles, was nicht Inhalt ist: `SaveCoordinator.hold`/`commit`/`release`,
@@ -807,15 +808,27 @@ fällt oder der Spieler rastet oder geht.
   Schwierigkeit), gibt sie mit `run_carry()` ab und bekommt es in `start_run` zurück.
   `run_suspended`/`run_resumed` sendet das Gerüst.
 - `FightForm` ist der Vertrag ohne Zustand: das Gerüst ruft `fortress_tier`, `show_fortress`,
-  `start_run`, `run_carry`, `start_wave`, `set_input_enabled`, `open_wave`, `warm_up`,
-  `zoom`; die Form meldet `wave_finished`, `fortress_fell` und `state_changed` (Kopfleiste neu
+  `start_run`, `run_carry`, `start_wave`, `set_input_enabled`, `open_wave`, `stop_wave`
+  (Rasten und Gehen), `warm_up`, `zoom`, dazu `is_typing` (dann ist ein bares P ein
+  Buchstabe) und `is_busy` (eine Feier, ein Standbild, der Ausbau oder der Zeitraffer läuft:
+  keine Pause, keine Einstellungen, kein Esc); die Form meldet `wave_finished`, `fortress_fell` und `state_changed` (Kopfleiste neu
   zeichnen). Das Ergebnis trägt nur Tatsachen (richtig, falsch, Punkte, Erfahrung, Schaden,
-  gespielte Aufgaben).
+  gespielte Aufgaben). Weitere Felder von `open_wave` gehören der Form: das Gerüst legt sie
+  beim Rasten unverändert in den Stand und gibt sie in `start_wave` zurück.
 - Plätze statt Schalter: Kopfleisten-Extras (`HeaderSlot`), die Leiste über der Eingabe
   (`InputBar` mit dem Pausenknopf, an der Stelle von `bar_place`) und die Wahl vor der
   nächsten Welle (`WaveStats.set_choice`). `WaveStats` fragt nie nach der Form; was sie
-  unterscheidet, steht in den Daten (`rests`, `missed_name`, `difficulty`).
-  Die Schwierigkeitswahl des Wellenkampfs ist schon ein solcher Beitrag (`DifficultyChoice`).
+  unterscheidet, steht in den Daten (`rests`, `missed_name`, `difficulty`; was die Form
+  beisteuert, unter `stats` in `presentation()`).
+- **Der Wellenkampf** (`WaveForm`, `scenes/battle/wave_form.tscn`) behält Monster, Spawns,
+  Tippen, Zauber, Kamera, Tempo und Schwierigkeit; das Ende einer Welle meldet er nur. Seine
+  Schwierigkeitswahl hängt als `DifficultyChoice` im Platz vor der nächsten Welle, sein
+  Übertrag ist die Schwierigkeit (`run_carry`, im Stand `difficulty`, in `run_ended` als
+  `difficulty_last`). Beim Rasten legt er neben den Zählern ab, was nur er kennt: tiefster
+  Festungsstand, Zauber der Welle und Knochenhaufen (`low_hp`, `pace`, `alts`, `damage`,
+  `rush`, `bones`, `bones_hold`, `piles`); der Stand ist derselbe wie vor dem Gerüst.
+  Im Zeitraffer meldet `open_wave` nichts mehr übrig, Esc rastet dann nicht. Das Debug-Panel
+  liegt in einer eigenen Ebene über der Pause.
 
 ### Wehrgang: Fachbegriffe als Multiple Choice (ADR 0035)
 
@@ -848,7 +861,7 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
   `reportable` und `max_hold_time` aus `RampartForm.presentation`), dann `WaveStats`. Das Lernziel
   kommt aus `TermQuiz.objective_line`, auch für die Hinweiskarten der Statistik.
 - `RampartStage` zeigt nur: `FortressModel` der Stufe aus `RampartForm.wall_tier`, die
-  Landschaft des Kampfs (`BattleScenery`, dieselbe wie im `WaveRunner`, Ausschnitt einer
+  Landschaft des Kampfs (`BattleScenery`, dieselbe wie in der `WaveForm`, Ausschnitt einer
   unsichtbaren Iso-Kamera, Nebel der Ich-Sicht), sieben Plätze im Bogen vor der Front ohne Deko,
   `Bow` an der Kamera, Pfeil und Bolzen. Gewählt wird per Klick auf das Monster
   (`RampartStage.slot_at`): Umriss aus den Knochen in der aktuellen Haltung. Ziehen schwenkt die
@@ -932,7 +945,7 @@ Start-Screen (`🌳 Fähigkeiten`), nicht am Kampf: gelernt wird zwischen den L�
   Punkte und die Boni sind daraus gerechnet (`SkillTree.spent`/`bonuses`) — dieselbe
   Regel, nach der `PlayerLevel` nur `total_xp` sichert. Eine Id, die die Registry nicht
   (mehr) kennt, zählt weder als Ausgabe noch als Bonus.
-- **`apply_skills` gehört unmittelbar hinter `GameState.reset()`** (`wave_runner.gd`):
+- **`apply_skills` gehört unmittelbar hinter `GameState.reset()`** (`Fight.begin`):
   der Reset stellt die Grundwerte her, erst danach dürfen die Boni darauf, und der Aufruf
   zieht den HP-Stand auf das neue Maximum nach. Beide Empfänger bekommen DASSELBE
   Dictionary — eine Quelle der Boni, nicht zwei, die auseinanderlaufen können.
@@ -952,7 +965,7 @@ Start-Screen (`🌳 Fähigkeiten`), nicht am Kampf: gelernt wird zwischen den L�
   dessen Aufgabe beim Spawn gemeistert ist
   (`PlayerProgress.is_mastered`: gesehen und über `MASTERY_CONFIDENCE`, dieselbe Regel wie
   `mastered_count`), wird nach `CATAPULT_DELAY_MIN..MAX` abgeschossen
-  (`WaveRunner._catapult_later`). Bis dahin kann der Spieler es selbst treffen, dann fliegt
+  (`WaveForm._catapult_later`). Bis dahin kann der Spieler es selbst treffen, dann fliegt
   kein Stein. Gebucht wird nur „erledigt": `EventBus.monster_catapulted` statt
   `monster_defeated`. `GameState` zählt `wave_resolved`, sonst nichts, und die Spur
   schreibt `catapult`. Es gibt keinen `PlayerProgress.record`, keine Erfahrung, keine Punkte,
@@ -961,13 +974,13 @@ Start-Screen (`🌳 Fähigkeiten`), nicht am Kampf: gelernt wird zwischen den L�
   (`FortressModel.catapults`/`fire`). Das Modell des Packs bringt Drehkranz
   und Wurfarm als eigene Knoten mit: der Kranz dreht sich zum Ziel, der Arm schlägt aus.
   Das Monster läuft dabei weiter. Gezielt wird auf den Ort, an dem es beim Einschlag steht
-  (`WaveRunner.catapult_lead`, `Monster.velocity`): Monster laufen geradeaus mit festem
+  (`WaveForm.catapult_lead`, `Monster.velocity`): Monster laufen geradeaus mit festem
   Tempo, also reicht eine Gerade. Wurf und Stein laufen deshalb in Spielzeit wie die Monster
   und anders als Pfeil und Sturmangriff, sonst stimmte der Vorhalt in der Zeitlupe nicht.
   Kommt der Stein zu spät (Monster schon an der Mauer), wird nicht geworfen. Trifft der
   Spieler vorher, schlägt der Stein ins Leere.
   Die Werkbank wirft mit `battle_theme_lab -- --catapult` oder Taste K. `CatapultStone` ist
-  Low-Poly, der Einschlag ist der `Blast` des Explosionspfeils (`WaveRunner._blast_at`).
+  Low-Poly, der Einschlag ist der `Blast` des Explosionspfeils (`WaveForm._blast_at`).
   Stein und Blast sind im Vorwärmen.
 - **Die Zeitlupe hat eine Untergrenze** (`SkillTree.MIN_SLOW_FACTOR`), sonst fröre ein
   tiefer Baum das Spiel ein. Den Stillstand gibt es nur als Einstellung des Profils
@@ -992,11 +1005,11 @@ Beide Sichten haben dieselbe Eingabe (`AnswerInput`), daran hängen Zeitlupe und
 Tasten des Kampfs:
 
 - **Zwei Zustände**: zu, bis Enter sie öffnet; Enter schickt ab und schließt, Escape
-  schließt nur (das nächste bricht über `WaveRunner._input` ab). Gesperrt und
+  schließt nur (das nächste fragt über `Fight._input`, ob der Lauf endet). Gesperrt und
   umbeschriftet statt ausgeblendet, das Feld behält seine Größe.
 - **Offen gehört jede Taste dem Wort**, auch Ziffern und P. Zu sind die Ziffern Zauber
-  (`WaveRunner.spell_key`) und das nackte P die Pause (`WaveRunner._on_pause_key`). Beide
-  fragen `AnswerInput.is_typing()` — kein Blick auf den Feldinhalt, keine Sonderregel je
+  (`WaveForm.spell_key`) und das bare P die Pause (`Fight._on_pause_key` über
+  `FightForm.is_typing`). Beide fragen `AnswerInput.is_typing()` — kein Blick auf den Feldinhalt, keine Sonderregel je
   Sicht, und eine Antwort darf mit einer Ziffer beginnen.
 - **Die Zeitlupe hält, solange die Eingabe offen ist**: das öffnende Enter sendet
   `EventBus.typing_started`, SlowMotion hält (`hold_open`), bis `typing_stopped` kommt —
@@ -1022,7 +1035,7 @@ Kamera frei; die Äste darunter heben nur das Lauftempo (`walk_speed`, Anteile a
   dort nichts Gold (`Wallet.unlimited_gold`: `spend` und `can_afford` gehen immer, nichts
   wird abgezogen, verdient und gespeichert wird das echte Gold; angezeigt wird 999.999.999). Tests am Autoload
   schalten beides ab.
-- **Der Kampf ist derselbe.** `WaveRunner` baut Boden, Deko und Festung wie immer für die
+- **Der Kampf ist derselbe.** `WaveForm` baut Boden, Deko und Festung wie immer für die
   Iso-Kamera (die bleibt in der Szene, nur nicht aktiv) und setzt `FirstPersonView`
   darauf: Nebel in der Hintergrundfarbe statt Weltrand, kleineres Gras, die größere Ausführung der
   Wortschilder (`Monster.screen_sized_label`). Wellen, Tempo, `t - c` und Auswertung
@@ -1039,7 +1052,7 @@ Kamera frei; die Äste darunter heben nur das Lauftempo (`walk_speed`, Anteile a
   ein Material für alle Schilder). Ein Schild
   steht genau dann, wenn das Monster treffbar ist (Regel darunter). In 3D ging das nicht:
   ein `Label3D` weiß nichts von den anderen.
-- **Die eine neue Regel: eine Antwort trifft nur ein Monster im Bild** (`WaveRunner._hittable`,
+- **Die eine neue Regel: eine Antwort trifft nur ein Monster im Bild** (`WaveForm._hittable`,
   `FirstPersonView.sees` — Körper oder Schild im Sichtkegel, verdeckt zählt als sichtbar).
   Eine richtige Antwort auf ein Monster außerhalb ist eine Falscheingabe; die Spur trägt
   dafür bei der Falscheingabe das Feld `unseen`. Pfeile am Bildrand (`OffscreenMarkers`)
@@ -1049,14 +1062,14 @@ Kamera frei; die Äste darunter heben nur das Lauftempo (`walk_speed`, Anteile a
   ist, den Buchstaben — die Bewegung fragt `AnswerInput.is_typing()` ausdrücklich, weil
   `Input.is_physical_key_pressed` den Fokus nicht kennt. `AnswerInput.first_person`
   beschriftet die geschlossene Eingabe mit Laufen und Maus.
-- **Ruhiger Ast des Zeitwandlers** (`monster_speed`, `spawn_gap`): `WaveRunner` nimmt die
+- **Ruhiger Ast des Zeitwandlers** (`monster_speed`, `spawn_gap`): `WaveForm` nimmt die
   Faktoren aus `SkillTree.monster_pace`/`spawn_gap_scale` und legt sie auf `plan["speed"]`
   beim Spawn und auf den Spawn-Abstand der Welle — **hinter** `WaveGenerator._build_plan`,
   nicht in `speed_scale`. Sonst sänken Punkte und Gold mit, und ein gelernter Skill
   kostete Beute. Schwierigkeit bleibt `t - c`; der Skill ist Können des Spielers wie die
   Rüstung.
 - **Sturmangriff** (`charge`): bei einem Treffer rast der Spieler auf das Monster zu
-  (`FirstPersonView.charge_at`), erst beim Aufprall platzt es (`WaveRunner._burst`).
+  (`FirstPersonView.charge_at`), erst beim Aufprall platzt es (`WaveForm._burst`).
   Gebucht wird trotzdem sofort (`_book_defeat`: Lernstand, XP, Punkte, Spur) — das Bild
   wartet, die Zahlen nicht. Das Monster steht (`Monster.halt`) und ist aus `_active`
   heraus, kann also weder die Festung erreichen noch eine zweite Antwort fangen;
@@ -1081,7 +1094,7 @@ Kamera frei; die Äste darunter heben nur das Lauftempo (`walk_speed`, Anteile a
   (`FirstPersonView.weapons`, `switch_weapon`); die Wahl gilt bis zum Beenden, gespeichert
   wird sie nicht. Pfeil und Spur sind im Vorwärmen (`FxWarmup`).
 - **Explosionspfeil** (`explosive_arrow`, `FirstPersonView.explodes_for`/`explosive`) ist
-  keine Waffe, sondern ein anderes Bild für den Bogentreffer: `WaveRunner._blast` statt
+  keine Waffe, sondern ein anderes Bild für den Bogentreffer: `WaveForm._blast` statt
   `_burst`. `Blast` (`src/fx/blast.gd`) schichtet Blitz, Feuerball, Druckwelle, Funken, Glut
   in der Wortfarbe und Rauch aus eigenen Shadern (`fireball`, `shockwave`, `spark`,
   `smoke`), alles gerechnet und ohne Textur, und weich statt Low-Poly. Nachbarn im Umkreis
@@ -1123,12 +1136,12 @@ Ein Zauber ist ein Verbrauchsgegenstand: `price` in Gold, `effect` aus
 - **Laden** (`SpellShop`, `scenes/ui/spell_shop.tscn`, je Zauber eine quadratische Kachel
   aus `spell_tile.tscn`; Beschreibung und Preis stehen im Hinweis, ein Klick kauft): über
   „Zauber" im Hauptmenü und in der Knopfreihe der kompakten Plakette, nicht im Kampf.
-- **Einsatz** (`WaveRunner._use_spell`): Ziffer 1 bis n, aber nur bei geschlossener
-  Eingabe (`WaveRunner.spell_key`, `AnswerInput.is_typing`); offen ist die Ziffer ein
+- **Einsatz** (`WaveForm._use_spell`): Ziffer 1 bis n, aber nur bei geschlossener
+  Eingabe (`WaveForm.spell_key`, `AnswerInput.is_typing`); offen ist die Ziffer ein
   Zeichen (ADR 0016). Im Bosskampf gibt es keine Zauber.
 - **Wirkung** (`SpellCaster`, ohne Bild): `can_cast` vor `cast`. Was nichts bewirken
   würde, wird nicht verbraucht, der Platz zittert (`SpellSlots.refuse`). Dazwischen nimmt
-  der WaveRunner den Zauber aus dem Vorrat und sendet `spell_activated`, damit er in der
+  die WaveForm den Zauber aus dem Vorrat und sendet `spell_activated`, damit er in der
   Spur vor seinen Folgen steht. `scope: wave` merkt sich der SpellCaster
   (`wave_pace`, `wave_alts`, `wave_damage`) und gibt es über `on_spawn` jedem neuen Monster der Welle mit.
 - **Am Monster**: Verlangsamen über `Monster.pace` (der kleinere Faktor gewinnt), nie über
@@ -1141,16 +1154,16 @@ Ein Zauber ist ein Verbrauchsgegenstand: `price` in Gold, `effect` aus
   Feuerpfeffer (`frenzy`) multipliziert Tempo (`rush` neben `pace`), `xp` und `reward`
   und lässt den Körper wachsen; für die Welle gilt `wave_rush`, ebenso im Wellenstand. Der
   Knochenhaufen (`block`) lässt `Monster.hold` zählen wie das Eis; welche Monster in einen
-  Haufen laufen, prüft `SpellCaster.block` je Physikschritt des WaveRunner, das Bild ist
+  Haufen laufen, prüft `SpellCaster.block` je Physikschritt der WaveForm, das Bild ist
   `BonePile` (Modell aus `model_forge`). Die Alternativen (`prompt_alt` der Aufgabe) zeigt das Wortschild als zweite
   Zeile (`WordPlate.alt_line`, Signal `alts_revealed`), den ersten Buchstaben der Lösung
   in der Zeile der Lösung (`WordPlate.initial_line`, Signal `initial_revealed`).
-- **Donnerschlag** nimmt jedes Monster auf dem Feld über `WaveRunner._strike` sofort vom
+- **Donnerschlag** nimmt jedes Monster auf dem Feld über `WaveForm._strike` sofort vom
   Feld (aus `_active`, angehalten) und sendet `monster_struck`; das Bild geht erst, wenn
   sein Blitz einschlägt (`SpellFx.bolt`), bis dahin hält `_underway` das Wellenende auf.
   Danach wartet es noch, bis das Bild durch ist (`SpellFx.is_busy`/`settled`, Dauern in
   `SpellFx.SETTLE` und `STRIKE_SETTLE`) — das gilt für jeden Zauber, damit die Abrechnung
-  ihn nicht verdeckt. Ebenso jede Explosion eines Treffers (`WaveRunner._settle`,
+  ihn nicht verdeckt. Ebenso jede Explosion eines Treffers (`WaveForm._settle`,
   `EXPLOSION_SETTLE`, `BLAST_SETTLE`).
   Gezählt wird wie beim Katapult: `GameState` zählt
   `wave_resolved`, die Spur schreibt `struck`, sonst nichts — kein Lernstand, keine
@@ -1252,7 +1265,7 @@ Zeile JSON.
   seit dieser Änderung die aufgelöste Aufgabe mit, `monster_reached_fortress` zusätzlich
   Aufgabe und Schaden, und `answer_judged` ist neu: es meldet JEDE abgeschickte Antwort
   samt Urteil — auch die, die auf kein Monster passte. Genau die wurde vorher restlos
-  verworfen (der `WaveRunner` verbucht sie bewusst nicht, weil sie bei mehreren Monstern
+  verworfen (die `WaveForm` verbucht sie bewusst nicht, weil sie bei mehreren Monstern
   auf dem Feld keiner Aufgabe zuzuordnen ist); die Zeile nennt sie deshalb mit leerer
   `learnable_id` und dazu die Aufgaben, die im Moment der Abweisung dastanden.
 - **Vorher/Nachher steht in zwei Zeilen**, nicht in einem mitgeführten Feld: die

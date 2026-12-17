@@ -76,13 +76,12 @@ func test_the_effect_key_is_known() -> void:
 ## Ein stehendes Monster trifft man, wo es steht; ein laufendes dort, wo es nach Drehen,
 ## Ausschlagen und Flug angekommen ist.
 func test_the_catapult_leads_a_walking_monster() -> void:
-	var WaveRunner := load("res://src/battle/wave_runner.gd")
 	var from := Vector3(15.0, 9.0, 18.0)
 	var at := Vector3(4.0, 1.0, -6.0)
-	assert_vector(WaveRunner.catapult_lead(from, at, Vector3.ZERO)).is_equal(at)
+	assert_vector(WaveForm.catapult_lead(from, at, Vector3.ZERO)).is_equal(at)
 	var velocity := Vector3(0.0, 0.0, 2.0)
-	var target: Vector3 = WaveRunner.catapult_lead(from, at, velocity)
+	var target: Vector3 = WaveForm.catapult_lead(from, at, velocity)
 	var time: float = FortressModel.CATAPULT_TURN_TIME + FortressModel.CATAPULT_SWING_TIME \
-			+ WaveRunner.catapult_flight_time(from, target)
+			+ WaveForm.catapult_flight_time(from, target)
 	assert_float(target.z).is_equal_approx(at.z + velocity.z * time, 0.05)
 	assert_float(target.x).is_equal_approx(at.x, 0.001)

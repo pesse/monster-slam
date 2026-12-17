@@ -7,7 +7,7 @@ extends GdUnitTestSuite
 ## Rüstung abtragen UND als durchgelassenes Monster zählen. Beides steht hier auf dem
 ## Prüfstand, weil beides beim nächsten Umbau leicht zusammenfällt.
 ##
-## Getestet wird über den EventBus, also auf demselben Weg, den WaveRunner nimmt.
+## Getestet wird über den EventBus, also auf demselben Weg, den der Kampf nimmt.
 ## GameState ist ein Autoload und damit geteilter Zustand -> vorher/nachher reset().
 
 const MONSTER := {"reward": 10}
@@ -26,7 +26,7 @@ func _damage(amount: int) -> void:
 
 
 ## Ein Lauf mit gelerntem Bollwerk-Baum: reset(), dann die Boni, dann die erste Welle —
-## genau die Reihenfolge aus WaveRunner._ready().
+## genau die Reihenfolge aus Fight.begin().
 func _run_with_armor(armor: int, regen: int = 0) -> void:
 	GameState.reset()
 	GameState.apply_skills({"fortress_armor": armor, "armor_regen": regen})

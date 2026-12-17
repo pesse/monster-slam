@@ -7,7 +7,7 @@ extends GdUnitTestSuite
 ## Welle, und nichts landet im Lernstand des Entwicklungsprofils. Das Autoload `Inventory`
 ## läuft für den Test auf einem `zz-`-Profil; Vorrat und Profil kommen danach zurück.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 const MONSTER_SCENE := preload("res://scenes/entities/monster.tscn")
 const NO_MATCH_TAG := "kein-tag-mit-diesem-namen"
 const TEST_PROFILE := "zz-battle-spell-test"
@@ -43,14 +43,16 @@ func after_test() -> void:
 	GameState.reset()
 
 
-func _battle() -> Node:
-	var runner := scene_runner(BATTLE_SCENE)
+func _battle() -> WaveForm:
+	var runner := scene_runner(FIGHT_SCENE)
 	await runner.simulate_frames(2)
-	var battle := runner.scene()
+	var fight := runner.scene() as Fight
 	var until := Time.get_ticks_msec() + 5000
-	while battle.get("_warming") and Time.get_ticks_msec() < until:
+	while fight.get("_warming") and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
+	var battle := fight.form
 	battle.set("_finished", false)
+	battle.set_input_enabled(true)
 	(battle.get_node("UI/AnswerInput") as LineEdit).visible = true
 	return battle
 

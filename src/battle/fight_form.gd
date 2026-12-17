@@ -11,7 +11,9 @@ extends Node
 ##   damaged: bool          ob die Festung in der Welle Schaden nahm
 ##   played: Array          die gespielten Aufgaben als Karten für `LeakReveal.play`
 ##   remaining, total: int  nur `open_wave`: Monster, die noch kommen oder stehen, und alle
-##                          der Welle; 0 übrig heißt, sie läuft schon aus
+##                          der Welle; 0 übrig heißt, sie läuft schon aus (Esc rastet dann nicht)
+## Weitere Schlüssel in `open_wave` gehören der Form: das Gerüst legt sie beim Rasten
+## unverändert ab und gibt sie in `start_wave` zurück.
 ## Der Lauf endet, wenn die Festung fällt oder der Spieler rastet oder geht (ADR 0040, Punkt 8).
 
 ## Die Welle ist geschafft, die Festung steht.
@@ -58,7 +60,8 @@ func start_run(_bonuses: Dictionary, _carry: Dictionary) -> bool:
 
 
 ## Was die Form über die Wellen hinweg trägt und beim Rasten ablegt, nur Felder, die der
-## Stand schon kennt (RunSave.build: `difficulty`); leer, wenn sie nichts trägt.
+## Stand schon kennt (RunSave.build: `difficulty`, in `run_ended` als `difficulty_last`);
+## leer, wenn sie nichts trägt.
 func run_carry() -> Dictionary:
 	return {}
 
@@ -93,10 +96,28 @@ func open_wave() -> Dictionary:
 	return {}
 
 
+## Die angefangene Welle endet ohne Ergebnis, weil der Spieler rastet oder geht: es kommt
+## nichts mehr, und was noch läuft, bucht nichts mehr.
+func stop_wave() -> void:
+	pass
+
+
+## Tippt der Spieler gerade? Dann ist ein bares P ein Buchstabe, keine Pause.
+func is_typing() -> bool:
+	return false
+
+
+## Läuft in der Form etwas, das weder Pause noch Einstellungen unterbrechen dürfen, etwa eine
+## Feier, die den Baum selbst anhält und wieder freigibt?
+func is_busy() -> bool:
+	return false
+
+
 ## Wie das Gerüst die Teile zeigt, die es für die Form führt:
 ##   reveal_title, reveal_reportable, reveal_max_hold_time  für `LeakReveal`
 ##   missed_name  die Zeile für `missed` im Abschluss
-## Fehlt ein Schlüssel, gilt der Standard des Teils.
+##   stats        weitere Felder für `WaveStats.show_stats` (`difficulty`, `mastery_done`)
+## Fehlt ein Schlüssel, gilt der Standard des Teils. Gefragt wird nach jeder Welle neu.
 func presentation() -> Dictionary:
 	_missing("presentation")
 	return {}

@@ -15,7 +15,7 @@ func test_the_scene_decides_the_area() -> void:
 	assert_int(Music.area_for_scene("res://scenes/ui/profile_menu.tscn")).is_equal(MusicSet.Area.LOBBY)
 	assert_int(Music.area_for_scene("res://scenes/ui/area_map.tscn")).is_equal(MusicSet.Area.LOBBY)
 	# Der Kampfbereich kommt vom Lauf, nicht von der Szene.
-	assert_int(Music.area_for_scene("res://scenes/battle/battle.tscn")).is_not_equal(BATTLE)
+	assert_int(Music.area_for_scene("res://scenes/battle/fight.tscn")).is_not_equal(BATTLE)
 	for path: String in Music.BOSS_SCENES:
 		assert_int(Music.area_for_scene(path)).is_equal(BOSS)
 	assert_int(Music.area_for_scene("res://scenes/dev/battle_theme_lab.tscn")).is_equal(MusicSet.Area.NONE)
@@ -32,7 +32,7 @@ func test_a_run_selects_the_battle_area_until_the_scene_changes() -> void:
 	add_child(music)
 	assert_bool(EventBus.run_started.is_connected(music.on_run_started)).is_true()
 	# Die Kampfszene allein wählt keinen Kampfbereich.
-	music._enter_scene("res://scenes/battle/battle.tscn")
+	music._enter_scene("res://scenes/battle/fight.tscn")
 	assert_int(music._area).is_equal(MusicSet.Area.LOBBY)
 	music.on_run_started(FightKinds.RAMPART)
 	assert_int(music._area).is_equal(BATTLE)

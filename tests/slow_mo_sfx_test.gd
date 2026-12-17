@@ -55,7 +55,7 @@ func test_interrupted_ramp_down_does_not_swoosh_in_again() -> void:
 
 
 func test_leaving_the_tree_stays_silent() -> void:
-	# Aufbau wie in battle.tscn: der Sfx-Node hängt UNTER der SlowMotion.
+	# Aufbau wie in wave_form.tscn: der Sfx-Node hängt UNTER der SlowMotion.
 	remove_child(_sfx)
 	var sm := SlowMotion.new()
 	sm.add_child(_sfx)

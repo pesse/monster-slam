@@ -3,31 +3,30 @@ extends GdUnitTestSuite
 ## anderer. Gezeichnet wird er im Bodenshader — hier zählt die Form, die die Streudeko und
 ## der Shader teilen.
 
-const WaveRunnerScript := preload("res://src/battle/wave_runner.gd")
 
 
 func _path(seed_value: int, kind := "trail") -> BattlePath:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	return BattlePath.make(kind, WaveRunnerScript.GOAL_Z, rng)
+	return BattlePath.make(kind, WaveForm.GOAL_Z, rng)
 
 
 ## Vor dem Tor läuft er gerade auf die Torachse zu, egal wie er gewürfelt ist.
 func test_the_path_ends_in_the_gate() -> void:
 	for s in 50:
 		var path := _path(s)
-		assert_float(path.centre_x(WaveRunnerScript.GOAL_Z)).is_equal_approx(0.0, 0.0001)
-		assert_float(path.centre_x(WaveRunnerScript.GOAL_Z - BattlePath.STRAIGHT)).is_equal_approx(0.0, 0.0001)
+		assert_float(path.centre_x(WaveForm.GOAL_Z)).is_equal_approx(0.0, 0.0001)
+		assert_float(path.centre_x(WaveForm.GOAL_Z - BattlePath.STRAIGHT)).is_equal_approx(0.0, 0.0001)
 
 
 ## Vom Spawn bis zum Tor liegt der ganze Weg in der Bahn.
 func test_the_path_stays_in_the_lane() -> void:
 	for s in 200:
 		var path := _path(s, "cobble")
-		var z: float = WaveRunnerScript.SPAWN_Z
-		while z < WaveRunnerScript.GOAL_Z:
+		var z: float = WaveForm.SPAWN_Z
+		while z < WaveForm.GOAL_Z:
 			assert_float(absf(path.centre_x(z)) + path.half_width()) \
-				.is_less_equal(WaveRunnerScript.LANE_HALF_WIDTH)
+				.is_less_equal(WaveForm.LANE_HALF_WIDTH)
 			z += 0.5
 
 
@@ -37,7 +36,7 @@ func test_the_path_is_never_steeper_than_the_shader_assumes() -> void:
 	for s in 200:
 		var path := _path(s)
 		var z := -60.0
-		while z < WaveRunnerScript.GOAL_Z:
+		while z < WaveForm.GOAL_Z:
 			assert_float(absf(path.centre_x(z + 0.05) - path.centre_x(z - 0.05)) / 0.1).is_less(1.36)
 			z += 0.5
 
@@ -62,7 +61,7 @@ func test_blocks_covers_the_path_and_not_beyond() -> void:
 	assert_bool(path.blocks(c, z)).is_true()
 	assert_bool(path.blocks(c + path.half_width() + 3.0, z)).is_false()
 	# Hinter dem Tor liegt keiner.
-	assert_bool(path.blocks(0.0, WaveRunnerScript.GOAL_Z + 3.0)).is_false()
+	assert_bool(path.blocks(0.0, WaveForm.GOAL_Z + 3.0)).is_false()
 
 
 ## Art, Farbe und Form kommen im Bodenmaterial an; ohne Weg zeichnet der Shader keinen.

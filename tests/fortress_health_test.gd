@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## Antwort heilt einen kleinen, ganzzahligen Betrag. Aufgefüllt wird nur noch nach
 ## einer verlorenen Welle (zerstörte Festung) und beim Start eines neuen Laufs.
 ##
-## Getestet wird über den EventBus, also auf demselben Weg, den WaveRunner nimmt.
+## Getestet wird über den EventBus, also auf demselben Weg, den der Kampf nimmt.
 ## GameState ist ein Autoload und damit geteilter Zustand -> vorher/nachher reset().
 
 const MONSTER := {"reward": 10}
@@ -140,7 +140,7 @@ func test_reset_refills() -> void:
 # --- Festungsstufe (Issue #21) ------------------------------------------------
 
 ## Die Stufe kommt in dasselbe Bonus-Dictionary wie die Skills und wird mit ihnen addiert
-## — eine Summe aus einer Quelle (WaveRunner._ready).
+## — eine Summe aus einer Quelle (Fight.begin).
 func test_fortress_bonus_adds_to_the_skill_bonus() -> void:
 	GameState.apply_skills({"max_health": 20 + FortressTier.health_bonus(2)})
 	assert_int(GameState.fortress_max_health).is_equal(

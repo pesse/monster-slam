@@ -357,16 +357,16 @@ func test_the_card_does_not_catch_the_mouse() -> void:
 
 
 ## Sie liegt über allem, was die Szenen selbst mitbringen — der Wellenabschluss samt
-## Schatzkiste hängt in der UI-Schicht des Kampfes.
+## Schatzkiste hängt in der UI-Schicht des Gerüsts, das Debug-Panel in einer eigenen der Form.
 func test_the_layer_lies_above_the_scenes() -> void:
-	var battle: PackedScene = load("res://scenes/battle/battle.tscn")
-	var state := battle.get_state()
-	for i in state.get_node_count():
-		if state.get_node_type(i) != &"CanvasLayer":
-			continue
-		for p in state.get_node_property_count(i):
-			if state.get_node_property_name(i, p) == &"layer":
-				assert_int(int(state.get_node_property_value(i, p))).is_less(Hints.LAYER)
+	for path: String in ["res://scenes/battle/fight.tscn", "res://scenes/battle/wave_form.tscn"]:
+		var state := (load(path) as PackedScene).get_state()
+		for i in state.get_node_count():
+			if state.get_node_type(i) != &"CanvasLayer":
+				continue
+			for p in state.get_node_property_count(i):
+				if state.get_node_property_name(i, p) == &"layer":
+					assert_int(int(state.get_node_property_value(i, p))).is_less(Hints.LAYER)
 	assert_int(Hints.LAYER).is_greater(1)
 
 

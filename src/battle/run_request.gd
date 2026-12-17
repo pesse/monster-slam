@@ -9,6 +9,8 @@ const AREA_SCENE := "res://scenes/ui/area_map.tscn"
 const TEST_SCENE := "res://scenes/ui/test_prep.tscn"
 ## Die Form je Art des Levels, die das Gerüst (`Fight`) spielt (ADR 0040, Punkt 1).
 const FORM_SCENES := {MapLevel.KIND_RAMPART: "res://scenes/battle/rampart_form.tscn"}
+## Die Form jedes anderen Kampfs: der Wellenkampf.
+const WAVE_FORM_SCENE := "res://scenes/battle/wave_form.tscn"
 
 ## Das Level von der Karte (MapLevel.levels_for), oder leer im Expertenmodus.
 static var _level: Dictionary = {}
@@ -240,9 +242,10 @@ static func unit_key() -> String:
 	return "%s/%d" % [_level.get("book", ""), int(_level.get("unit", 0))]
 
 
-## Die Szene der Form, die das Gerüst für dieses Level spielt; leer, wenn es keine gibt.
+## Die Szene der Form, die das Gerüst (`fight.tscn`) für diesen Lauf spielt; außerhalb eines
+## Levels der Wellenkampf.
 static func form_scene() -> String:
-	return str(FORM_SCENES.get(str(_level.get("kind", "")), ""))
+	return str(FORM_SCENES.get(str(_level.get("kind", "")), WAVE_FORM_SCENE))
 
 
 ## Wohin „Zurück“ nach dem Kampf führt.

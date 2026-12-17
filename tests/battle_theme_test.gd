@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## geteilten Ressourcen der Kampfszene nicht anfasst. Die Kampfszene selbst wird nicht
 ## gestartet — dafür braucht es Autoloads, Inhalte und den Fortschritt des Spielers.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const BATTLE_SCENE := "res://scenes/battle/wave_form.tscn"
 const EIGHT_BIT := 1.0 / 255.0
 
 
@@ -141,7 +141,7 @@ func test_light_from_takes_grading_and_haze() -> void:
 
 
 ## Ohne Thema sieht der Kampf aus wie die Szene: die Vorgaben der Farbkorrektur SIND die
-## des Environments in battle.tscn.
+## des Environments in wave_form.tscn.
 func test_default_grading_is_that_of_the_scene() -> void:
 	var env := _scene_environment((load(BATTLE_SCENE) as PackedScene).get_state())
 	var theme := BattleTheme.new()

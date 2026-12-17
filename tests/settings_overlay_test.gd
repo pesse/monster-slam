@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## nichts an, und danach ist alles wie vorher. Tasten gehen durch den echten Viewport.
 ## Der Kampf läuft mit leerem Pool wie in battle_pause_test; nichts wird gespeichert.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 const NO_MATCH_TAG := "kein-tag-mit-diesem-namen"
 const LINK_SCENE := "res://scenes/ui/settings_link.tscn"
 const BUTTON_SCENES := ["res://scenes/battle/boss_fight.tscn", "res://scenes/battle/writing_boss.tscn",
@@ -33,6 +33,7 @@ var _tags: PackedStringArray
 var _scope: PackedStringArray
 var _standstill := false
 var _quality := GraphicsQuality.Level.FINE
+var _fight: Fight
 
 
 func before_test() -> void:
@@ -67,18 +68,22 @@ func _probe(in_run := false, may_open := Callable()) -> Probe:
 	return probe
 
 
-func _battle() -> Node:
+## Die WaveForm im Gerüst nach Vorwärmen und Zoom, mit einer von Hand geöffneten Welle;
+## das Gerüst steht danach in `_fight`.
+func _battle() -> WaveForm:
 	UserSettings.set_selected_scope(PackedStringArray([]))
 	UserSettings.set_selected_tags(PackedStringArray([NO_MATCH_TAG]))
 	RunRequest.start_expert()
-	var battle: Node = auto_free((load(BATTLE_SCENE) as PackedScene).instantiate())
-	add_child(battle)
+	_fight = auto_free((load(FIGHT_SCENE) as PackedScene).instantiate())
+	add_child(_fight)
 	var until := Time.get_ticks_msec() + 5000
-	while (battle.get("_warming") or (battle.get_node("SceneZoom") as SceneZoom).is_running()) \
+	while (_fight.get("_warming") or (_fight.get("_scene_zoom") as SceneZoom).is_running()) \
 			and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
+	_fight.set("_in_wave", true)
+	var battle := _fight.form as WaveForm
 	battle.set("_finished", false)
-	(battle.get_node("UI/AnswerInput") as LineEdit).visible = true
+	battle.set_input_enabled(true)
 	return battle
 
 
@@ -218,14 +223,15 @@ func test_the_wave_resumes_without_counting_the_time() -> void:
 	(battle.get("_active") as Array).clear()
 	assert_int(monster.get("spawned_at_ms")).is_between(1060, 4000)
 	assert_bool(get_tree().paused).is_false()
-	assert_bool((battle.get_node("UI/AbortConfirm") as Control).visible).is_false()
+	assert_bool((_fight.get_node("%LeaveConfirm") as Control).visible).is_false()
 	assert_bool(battle.get_node("UI/AnswerInput").can_process()).is_true()
 
 
 ## Die Pause des Spielers bleibt und rechnet die Zeit allein ab.
 func test_the_players_pause_survives() -> void:
 	var battle := await _battle()
-	var overlay := battle.get_node("UI/PauseOverlay") as PauseOverlay
+	assert_object(battle).is_not_null()
+	var overlay := _fight.get_node("%PauseOverlay") as PauseOverlay
 	overlay.toggle_requested.emit(false)
 	(overlay.get_node("%SettingsButton") as Button).pressed.emit()
 	assert_bool(SettingsOverlay.is_open()).is_true()

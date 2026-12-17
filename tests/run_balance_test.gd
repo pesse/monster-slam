@@ -36,7 +36,7 @@ func test_the_counters_come_from_the_session() -> void:
 
 
 ## Nach einer Niederlage steht der Lauf in einer Welle, die noch nicht geräumt ist — die
-## kennt nur der WaveRunner.
+## kennt nur der Kampf.
 func test_the_reached_wave_can_exceed_the_cleared_ones() -> void:
 	assert_int(int(RunBalance.build(_session(), [], 4)["wave_reached"])).is_equal(4)
 	assert_int(int(RunBalance.build(_session({"wave_reached": 5}), [], 4)["wave_reached"])).is_equal(5)

@@ -91,7 +91,7 @@ func test_core_only_answer_is_correct_but_incomplete() -> void:
 	var verdict := _evaluator.evaluate(["criticize sb. (for)"], "criticize")
 	assert_bool(verdict["matched"]).is_true()
 	assert_bool(verdict["complete"]).is_false()
-	# Die Vollform in Originalschreibweise, damit der WaveRunner sie zeigen kann.
+	# Die Vollform in Originalschreibweise, damit die WaveForm sie zeigen kann.
 	assert_str(str(verdict["canonical"])).is_equal("criticize sb. (for)")
 
 

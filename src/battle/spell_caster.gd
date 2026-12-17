@@ -8,7 +8,7 @@ extends RefCounted
 ## Die Wirkungen, die es gibt — was in `effect` eines Zaubers stehen darf.
 const EFFECTS := ["reveal_alts", "reveal_initial", "recall", "weaken", "block", "slow", "freeze", "strike", "heal", "armor", "frenzy"]
 
-## Nimmt ein Monster per Blitz vom Feld (WaveRunner).
+## Nimmt ein Monster per Blitz vom Feld (WaveForm).
 var strike: Callable
 ## Wann die Welle des Zaubers ein Monster erreicht (s): das Schild geht auf (Alternativen,
 ## erster Buchstabe), der Bumerang trägt es zurück. Ohne: sofort.

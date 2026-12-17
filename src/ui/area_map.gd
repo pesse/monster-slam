@@ -7,7 +7,6 @@ extends Control
 ## setzt „Fortsetzen“ fort; Fortsetzen, Erweitern und Verwerfen regelt ADR 0020, Nachtrag
 ## „Ein Platz je Unit“, und ADR 0040, Punkt 7.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
 const WRITING_SCENE := "res://scenes/battle/writing_boss.tscn"
 ## Das Gerüst; welche Form es spielt, entscheidet RunRequest.form_scene (ADR 0040).
@@ -744,7 +743,7 @@ func _launch(level: Dictionary, resume: Dictionary = {}, scene := "") -> void:
 	if scene.is_empty() and str(level["kind"]) == MapLevel.KIND_BOSS:
 		scene = BOSS_SCENE
 	elif scene.is_empty():
-		scene = BATTLE_SCENE if RunRequest.form_scene().is_empty() else FIGHT_SCENE
+		scene = FIGHT_SCENE
 	get_tree().change_scene_to_file(scene)
 
 

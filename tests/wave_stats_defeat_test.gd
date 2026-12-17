@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## eine Welle, die der erste Treffer wieder beendet.
 ##
 ## Geprüft wird der Screen selbst (show_stats mit won=false/true) — dort sitzt die
-## Bedienungsentscheidung; den Riegel dahinter hat WaveRunner._on_next_wave_requested.
+## Bedienungsentscheidung; den Riegel dahinter hat Fight._on_next_wave.
 ## Die Wahl steht in der zweiten Stufe, deshalb wird bis dorthin durchgeklickt (siehe
 ## wave_stats_stages_test.gd für den Ablauf selbst).
 

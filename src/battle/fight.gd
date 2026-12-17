@@ -14,6 +14,15 @@ const REST_TITLE := "Rasten?"
 const REST_BODY := "Dein Lauf wird gespeichert (Welle %d). Setzt du ihn auf der Karte fort, geht die Welle mit den übrigen %d Monstern weiter."
 ## Felder des Stands (RunSave.build), die die Form über den Lauf trägt (`FightForm.run_carry`).
 const RUN_CARRY_FIELDS := ["difficulty"]
+## Ergebnisfelder der Form (`FightForm.open_wave`), die der Stand unter eigenem Namen führt;
+## jedes andere Feld legt er unverändert ab.
+const RESULT_FIELDS := ["remaining", "total", "correct", "missed", "score", "xp", "damaged",
+		"played"]
+## Felder der angefangenen Welle im Stand, die das Gerüst schreibt (`_saved_wave`).
+const SAVED_FIELDS := ["remaining", "total", "correct", "leaked", "score_gained", "xp", "played",
+		"level_at_start", "fortress_tier"]
+## Hinweis in der Pause, die ein Stocken des Spiels auslöst (FreezeWatch).
+const STALL_NOTE := "Das Spiel hat gestockt – weiter, wenn du bereit bist."
 ## `BattleClock.kind` je `kind` der Form, wo die Namen abweichen.
 const CLOCK_KINDS := {"waves": "wave"}
 
@@ -75,6 +84,7 @@ func _ready() -> void:
 	form.wave_finished.connect(_on_wave_finished)
 	form.fortress_fell.connect(_on_fortress_fell)
 	form.state_changed.connect(_hud.refresh)
+	EventBus.frame_stalled.connect(_on_frame_stalled)
 	_fill_slots()
 	_apply_presentation(form.presentation())
 	SettingsOverlay.attach(self, _may_open_settings, true)
@@ -102,7 +112,9 @@ func _ready() -> void:
 	_scene_zoom.hold()
 	_warming = true
 	AchievementToast.warm_up(FxWarmup.GLYPHS)
+	_hud.level_flare.warm_up()
 	await form.warm_up()
+	_hud.level_flare.cool_down()
 	AchievementToast.cool_down()
 	_warming = false
 	if not is_inside_tree():
@@ -333,6 +345,7 @@ func _conclude(result: Dictionary, won: bool, session: Dictionary) -> void:
 	var look := form.presentation()
 	if look.has("missed_name"):
 		data["missed_name"] = str(look["missed_name"])
+	data.merge(look.get("stats", {}))
 	_stats.show_stats(data)
 
 
@@ -419,6 +432,7 @@ func _rest(next_wave: int, open := {}) -> void:
 ## Rasten mitten in der Welle ist eine künstliche Wellengrenze: Commit wie an ihrem Ende.
 func _rest_in_wave() -> void:
 	var open := form.open_wave()
+	form.stop_wave()
 	_close_wave()
 	_rest(wave, open)
 	_report_end()
@@ -431,7 +445,7 @@ func _rest_in_wave() -> void:
 func _saved_wave(open: Dictionary) -> Dictionary:
 	if open.is_empty():
 		return {}
-	return {
+	var saved := {
 		"remaining": int(open.get("remaining", 0)),
 		"total": int(open.get("total", 0)),
 		"correct": int(open.get("correct", 0)),
@@ -442,16 +456,24 @@ func _saved_wave(open: Dictionary) -> Dictionary:
 		"level_at_start": _level_at_start,
 		"fortress_tier": _tier,
 	}
+	for field in open:
+		if not field in RESULT_FIELDS and not saved.has(field):
+			saved[field] = open[field]
+	return saved
 
 
-## Was die Form von einer gerasteten Welle zurückbekommt (FightForm.start_wave). Schaden nahm
-## die Festung, wenn etwas falsch war.
+## Was die Form von einer gerasteten Welle zurückbekommt (FightForm.start_wave), dazu ihre
+## eigenen Felder unverändert. Schaden nahm die Festung, wenn etwas falsch war.
 static func _carry_of(saved: Dictionary) -> Dictionary:
 	if saved.is_empty():
 		return {}
 	var remaining := maxi(1, int(saved.get("remaining", 1)))
 	var missed := maxi(0, int(saved.get("leaked", 0)))
-	return {
+	var carry := {}
+	for field in saved:
+		if not field in SAVED_FIELDS and not field in RESULT_FIELDS:
+			carry[field] = saved[field]
+	return carry.merged({
 		"remaining": remaining,
 		"total": maxi(remaining, int(saved.get("total", remaining))),
 		"correct": maxi(0, int(saved.get("correct", 0))),
@@ -460,16 +482,19 @@ static func _carry_of(saved: Dictionary) -> Dictionary:
 		"xp": maxi(0, int(saved.get("xp", 0))),
 		"damaged": missed > 0,
 		"played": Array(saved.get("played", [])).filter(func(card): return card is Dictionary),
-	}
+	})
 
 
-## Meldet das Ende des Laufs, einmal.
+## Meldet das Ende des Laufs, einmal; mit der Schwierigkeit zuletzt, wo die Form eine trägt.
 func _report_end() -> void:
 	if not _reported:
 		return
 	_reported = false
-	EventBus.run_ended.emit(form.describe().merged(
-			{"wave_reached": wave, "last_wave_won": _last_won}))
+	var info := {"wave_reached": wave, "last_wave_won": _last_won}
+	var carry := form.run_carry()
+	if carry.has("difficulty"):
+		info["difficulty_last"] = int(carry["difficulty"])
+	EventBus.run_ended.emit(form.describe().merged(info))
 
 
 func _commit(reason: String) -> void:
@@ -488,17 +513,26 @@ func _input(event: InputEvent) -> void:
 	_ask_leave()
 
 
-## P bzw. Strg+P, für jede Form gleich.
-func _on_pause_key(_bare: bool) -> void:
-	if _leave_confirm.visible:
+## Strg+P immer, das bare P nur, solange in der Form nicht getippt wird.
+func _on_pause_key(bare: bool) -> void:
+	if _leave_confirm.visible or (bare and form.is_typing()):
 		return
 	if _toggle_pause():
 		_pause_overlay.consume()
 
 
+## Das Spiel hat gestockt: pausieren wie mit P, mit Hinweis. Die gestockte Zeit zählt nicht
+## als Kampfzeit.
+func _on_frame_stalled(ms: int) -> void:
+	if _paused or _leave_confirm.visible or not _toggle_pause(STALL_NOTE):
+		return
+	_battle_clock.forget(ms)
+
+
 ## Pausiert oder setzt fort; false, wenn gerade keine Pause möglich ist (außerhalb einer
-## Welle, in Überblendungen, wenn der Baum schon steht).
-func _toggle_pause() -> bool:
+## Welle, in Überblendungen, wenn der Baum schon steht oder die Form beschäftigt ist).
+## `note` steht in der Pause über den Tasten.
+func _toggle_pause(note := "") -> bool:
 	if _paused:
 		_paused = false
 		_pause_overlay.hide_pause()
@@ -506,12 +540,13 @@ func _toggle_pause() -> bool:
 		if not _leave_confirm.visible:
 			form.set_input_enabled(true)
 		return true
-	if not _in_wave or _warming or _leaving or _scene_zoom.is_running() or get_tree().paused:
+	if not _in_wave or _warming or _leaving or _scene_zoom.is_running() or get_tree().paused \
+			or form.is_busy():
 		return false
 	_paused = true
 	get_tree().paused = true
 	form.set_input_enabled(false)
-	_pause_overlay.show_pause()
+	_pause_overlay.show_pause(note)
 	return true
 
 
@@ -521,13 +556,15 @@ func is_paused() -> bool:
 
 ## Esc: mitten in der Welle eines Laufs, der rasten kann, „Rasten?“; sonst hinaus, nach
 ## Rückfrage, wenn die Welle schon gebucht hat. Zwischen den Wellen rastet Stufe 2, und
-## eine Welle, die schon ausläuft, kommt gleich dort an.
+## eine Welle, die schon ausläuft oder in der die Form beschäftigt ist, kommt gleich dort an.
 func _ask_leave() -> void:
 	if _leaving or _warming or _leave_confirm.visible:
 		return
 	if not _in_wave:
 		if not (_may_rest() and _last_won and not _over):
 			_leave()
+		return
+	if form.is_busy():
 		return
 	var open := form.open_wave()
 	_asking_rest = _rests_on_escape()
@@ -583,6 +620,7 @@ func _leave() -> void:
 		_toggle_pause()
 	_leaving = true
 	_battle_clock.stop()
+	form.stop_wave()
 	form.set_input_enabled(false)
 	_show_bar(false)
 	MapSelection.zoom_out = RunRequest.is_level()
@@ -591,9 +629,9 @@ func _leave() -> void:
 	get_tree().change_scene_to_file(RunRequest.return_scene())
 
 
-## Nicht in Überblendungen.
+## Nicht in Überblendungen und nicht, solange die Form beschäftigt ist.
 func _may_open_settings() -> bool:
-	return not (_warming or _leaving or _scene_zoom.is_running())
+	return not (_warming or _leaving or _scene_zoom.is_running() or form.is_busy())
 
 
 ## Ist der Lauf vorbei? Für Tests.
