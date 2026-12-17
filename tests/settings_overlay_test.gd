@@ -7,7 +7,7 @@ const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const NO_MATCH_TAG := "kein-tag-mit-diesem-namen"
 const LINK_SCENE := "res://scenes/ui/settings_link.tscn"
 const BUTTON_SCENES := ["res://scenes/battle/boss_fight.tscn", "res://scenes/battle/writing_boss.tscn",
-		"res://scenes/battle/rampart_fight.tscn", "res://scenes/ui/wave_stats.tscn",
+		"res://scenes/ui/wave_stats.tscn",
 		"res://scenes/ui/session_setup.tscn", "res://scenes/ui/test_prep.tscn",
 		"res://scenes/ui/book_map.tscn",
 		"res://scenes/ui/area_map.tscn", "res://scenes/ui/book_select.tscn"]

@@ -29,9 +29,8 @@ noch einmal wählen oder erst ein anderes Skelett nehmen.
 **Was zählt.** Für deinen Lernstand zählt nur der **erste Versuch** an jedem Skelett.
 Wer rät, bis es passt, lernt nichts dazu. Punkte und Erfahrung gibt es wie im Kampf,
 Begriffe, die du noch nicht gut kannst, bringen mehr. Triffst du im ersten Versuch, steigt
-am Skelett „+12 XP“ auf. Nach jeder Welle steht da, wie viel Erfahrung sie gebracht hat und
-wie weit es bis zum nächsten Level ist, auch wenn die Festung gefallen ist
-([Kapitel 9](09-gold-erfahrung-level.md)).
+am Skelett „+12 XP“ auf. Nach jeder Welle steht da, wie viel Erfahrung sie gebracht hat,
+auch wenn die Festung gefallen ist ([Kapitel 9](09-gold-erfahrung-level.md)).
 
 **Deine Fähigkeiten** ([Kapitel 11](11-faehigkeiten.md)) helfen auch hier:
 
@@ -59,12 +58,18 @@ Lernziel zum Beispiel FL-2.3.1 und steht in 2.3. K1 bis K3 sagt, wie gut du das 
 Prüfung können musst: kennen, verstehen oder anwenden. Über die Frage im Spiel sagt es nichts.
 
 **Wellen und Kiste.** Die ersten beiden Wellen haben fünf Skelette, nach je zwei Wellen
-kommt eines dazu, am Ende sind es sieben. Nach jeder Welle gibt es eine
-Schatzkiste ([Kapitel 8](08-wellenabschluss.md)), die du wie gewohnt öffnest, und mit
-„Nächste Welle“ geht es weiter. Jede Frage kommt in einem Lauf nur einmal dran. Der Lauf
-endet, wenn alle Fragen gestellt sind, nach sechs Wellen oder wenn die Festung fällt.
-Mit dem Pausenknopf oder Esc gehst du vorher hinaus.
+kommt eines dazu, am Ende sind es sieben. Nach jeder Welle kommt derselbe Abschluss wie im
+Kampf ([Kapitel 8](08-wellenabschluss.md)): erst dein Ergebnis mit der Schatzkiste, dann
+die Bilanz deiner Sitzung, der Zauberladen und „Nächste Welle“. „Falsch beim ersten
+Versuch“ zählt dort die Skelette, an denen dein erster Versuch danebenging. Jede Frage kommt
+in einem Lauf nur einmal dran. Der Lauf endet, wenn alle Fragen gestellt sind, nach sechs
+Wellen oder wenn die Festung fällt; dann führt der Abschluss nur noch zurück zur Karte.
 Gespeichert wird nach jeder Welle.
+
+**Pause und Hinausgehen.** Mit P, Strg+P oder dem Pausenknopf unten rechts hältst du an wie
+im Kampf. In der Pause öffnet F10 die Einstellungen, Esc beendet den Lauf. Auch ohne Pause
+gehst du mit Esc hinaus. Hast du in der Welle schon geantwortet, fragt das Spiel vorher
+nach, denn diese Welle zählt dann nicht.
 
 **Serie und Erfolge.** Hast du mindestens eine Frage beantwortet, zählt der Tag für deine
 Tages-Serie und deine Spieltage, auch wenn du vorher hinausgehst

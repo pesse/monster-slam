@@ -136,6 +136,8 @@ var _battle_clock := BattleClock.new()
 @onready var _end_label: Label = $UI/EndLabel
 @onready var _flash: ColorRect = $UI/Flash
 @onready var _stats: PanelContainer = $UI/WaveStats
+## Die Wahl vor der nächsten Welle, im Platz des Abschlusses (ADR 0040, Punkt 3).
+@onready var _difficulty_choice: DifficultyChoice = $UI/DifficultyChoice
 @onready var _leak_reveal: Control = $UI/LeakReveal
 @onready var _answer_input: LineEdit = $UI/AnswerInput
 @onready var _slow_motion: SlowMotion = $SlowMotion
@@ -244,6 +246,7 @@ func _ready() -> void:
 		debug_panel.level_up_requested.connect(_level_flare.play)
 	if _stats.has_signal("next_wave_requested"):
 		_stats.next_wave_requested.connect(_on_next_wave_requested)
+		_stats.set_choice(_difficulty_choice)
 	if _stats.has_signal("back_to_menu_requested"):
 		_stats.back_to_menu_requested.connect(_on_back_to_menu)
 	if _stats.has_signal("review_requested"):
@@ -1934,7 +1937,10 @@ func _finish_wave(won: bool) -> void:
 			and RunRequest.missing_ids(Array(RunRequest.level().get("scope", []))).is_empty()
 	if mastery_done:
 		RunRequest.want_content(str(RunRequest.level().get("book", "")), [])
+	# Vorgewählt ist die Stufe der eben gespielten Welle.
+	_difficulty_choice.preselect(_difficulty)
 	_stats.show_stats({
+		"rests": RunRequest.keeps_run(),
 		"mastery_done": mastery_done,
 		"won": won,
 		"wave_number": _wave_number,
@@ -1987,12 +1993,12 @@ func _on_reward_collected(gold: int) -> void:
 	SaveCoordinator.commit("chest")
 
 
-## Die nächste Welle mit der gewählten Stufe `difficulty` (1..5).
-func _on_next_wave_requested(difficulty: int) -> void:
+## Die nächste Welle mit der gewählten Stufe (1..5).
+func _on_next_wave_requested() -> void:
 	# Eine gefallene Festung beendet den Lauf, auch wenn der Knopf schon fehlt.
 	if not _last_won:
 		return
-	_difficulty = clampi(difficulty, 1, 5)
+	_difficulty = clampi(_difficulty_choice.level(), 1, 5)
 	_wave_number += 1
 	_start_next_wave()
 

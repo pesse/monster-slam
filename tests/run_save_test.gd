@@ -251,10 +251,14 @@ func test_the_stage_two_button_says_rest_on_the_map() -> void:
 	var stats := auto_free(STATS_SCENE.instantiate()) as PanelContainer
 	add_child(stats)
 	var data := {"won": true, "wave_number": 2, "correct": 5, "total": 5,
-			"chest": ChestReward.for_wave(60, 5, 0)}
+			"chest": ChestReward.for_wave(60, 5, 0), "rests": RunRequest.keeps_run()}
 	stats.show_stats(data)
 	var button := stats.get_node("%MenuButton") as Button
 	assert_str(button.text).is_equal(stats.REST_TEXT)
+	data["rests"] = false
+	stats.show_stats(data)
+	assert_str(button.text).is_equal("⟵ Zurück zur Karte")
+	data["rests"] = true
 	data["won"] = false
 	stats.show_stats(data)
 	assert_str(button.text).is_equal("⟵ Zurück zur Karte")

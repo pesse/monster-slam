@@ -7,6 +7,8 @@ extends RefCounted
 const MENU_SCENE := "res://scenes/ui/profile_menu.tscn"
 const AREA_SCENE := "res://scenes/ui/area_map.tscn"
 const TEST_SCENE := "res://scenes/ui/test_prep.tscn"
+## Die Form je Art des Levels, die das Gerüst (`Fight`) spielt (ADR 0040, Punkt 1).
+const FORM_SCENES := {MapLevel.KIND_RAMPART: "res://scenes/battle/rampart_form.tscn"}
 
 ## Das Level von der Karte (MapLevel.levels_for), oder leer im Expertenmodus.
 static var _level: Dictionary = {}
@@ -236,6 +238,11 @@ static func unit_key() -> String:
 	if not is_level():
 		return ""
 	return "%s/%d" % [_level.get("book", ""), int(_level.get("unit", 0))]
+
+
+## Die Szene der Form, die das Gerüst für dieses Level spielt; leer, wenn es keine gibt.
+static func form_scene() -> String:
+	return str(FORM_SCENES.get(str(_level.get("kind", "")), ""))
 
 
 ## Wohin „Zurück“ nach dem Kampf führt.

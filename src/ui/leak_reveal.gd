@@ -5,8 +5,12 @@ extends PanelContainer
 ## auf dem Rückweg aus dem Ergebnis (Issue #52) ohne Durchlauf. Die Knöpfe haben keinen Fokus;
 ## Enter drückt „Weiter“, ←/→ blättern.
 
-## Überschrift des Fensters; leer behält die der Szene.
-@export var title := ""
+## Überschrift des Fensters; leer behält die der Szene. Auch zur Laufzeit zu setzen.
+@export var title := "":
+	set(value):
+		title = value
+		if is_node_ready() and not value.is_empty():
+			_title.text = value
 ## Ob „Melden“ erscheinen darf; aus, wo es kein Lexem zu melden gibt.
 @export var reportable := true
 ## Längste Standzeit einer Karte im Durchlauf (s); 0 heißt ohne Grenze.

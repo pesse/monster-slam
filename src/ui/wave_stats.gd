@@ -1,12 +1,15 @@
 extends PanelContainer
-## Wellenabschluss in zwei Stufen: Ergebnis (Statistik + Schatzkiste) → nächste Welle mit
-## Sitzungsbilanz. Regeln zu Kiste, Trostgold, Bilanz und fester Größe: `docs/ARCHITECTURE.md`.
+## Wellenabschluss jeder Kampfform (ADR 0040, Punkt 9) in zwei Stufen: Ergebnis (Statistik +
+## Schatzkiste) → nächste Welle mit Sitzungsbilanz. Was eine Form vor der nächsten Welle wählen
+## lässt, hängt sie mit `set_choice` in den Platz. Regeln zu Kiste, Trostgold, Bilanz und
+## fester Größe: `docs/ARCHITECTURE.md`.
 ## Jedes umbrechende Label braucht hier `custom_minimum_size.x` (CONVENTIONS „Fallen“).
 ## Enter und Rücktaste drücken auf den Knopf rechts bzw. „◂ Zurück“, erst nach
 ## `enter_grace_ms`; die Knöpfe haben `FOCUS_NONE`, sonst holt das Antwortfeld den Klick.
 
-## Der Spieler hat die nächste Welle gestartet, mit der gewählten Stufe `difficulty` (1..5).
-signal next_wave_requested(difficulty: int)
+## Der Spieler hat die nächste Welle gestartet; was er dafür gewählt hat, liest der Empfänger
+## an seinem Beitrag im Platz (`set_choice`).
+signal next_wave_requested
 
 ## Der Spieler will zurück ins Menü, auf die Karte oder zur Liste (verlässt die Partie).
 signal back_to_menu_requested
@@ -29,6 +32,11 @@ const BALANCE_WORDS := 4
 const REST_TEXT := "⟵ Rasten"
 ## Aufforderung an der Kiste, solange sie zu ist.
 const CHEST_HINT := "2 Sekunden auf die Kiste drücken\n(oder Leertaste halten)"
+## Statt der Wahl, wenn die Festung gefallen ist bzw. der Lauf nach einer geschafften Welle endet.
+const DEFEAT_TEXT := "Die Festung ist gefallen — dieser Lauf ist zu Ende. Das Gold bleibt dir."
+const DONE_TEXT := "Alles geschafft — dieser Lauf ist zu Ende. Das Gold bleibt dir."
+## Die Zeile für `leaked`, wenn das Ergebnis keine eigene nennt (`missed_name`).
+const MISSED_NAME := "Durchgelassen"
 ## Steht statt des Kistennamens, wenn kein Monster besiegt wurde; der Titel bricht nicht um.
 const CONSOLATION_TITLE := "Kein Monster besiegt –\naller Anfang ist schwer"
 ## So lange (ms) nach einem Stufenwechsel zählt Enter noch nicht, damit das Enter der
@@ -58,17 +66,17 @@ enum Stage {
 @onready var _defeat_label: Label = %DefeatLabel
 ## „Meistern“ hat alles gemeistert, die nächste Welle fragt wieder alles ab.
 @onready var _mastery_label: Label = %MasteryLabel
-@onready var _diff_label: Label = %DiffLabel
-@onready var _choice_row: HBoxContainer = %ChoiceRow
+## Der Platz für die Wahl vor der nächsten Welle (ADR 0040, Punkt 3).
+@onready var _next_choice: VBoxContainer = %NextChoice
 @onready var _start_button: Button = %StartButton
 @onready var _menu_button: Button = %MenuButton
 @onready var _shop_row: Control = %ShopRow
-@onready var _choice_buttons: Array = %ChoiceRow.get_children()
 
 var _stage: Stage = Stage.RESULT
-## Index in ChoiceRow; die Knöpfe stehen für die Stufen 1..5.
-var _selected_choice: int = 2
 var _won: bool = true
+## Geht der Lauf nach dieser Welle weiter? Nicht nach einer Niederlage und nicht, wenn die
+## Form keine Welle mehr hat (`run_over`).
+var _goes_on: bool = true
 var _wave_number: int = 0
 var _chest_gold: int = 0
 var _stage_since_ms: int = 0
@@ -76,9 +84,7 @@ var _can_review: bool = false
 
 
 func _ready() -> void:
-	for i in _choice_buttons.size():
-		(_choice_buttons[i] as Button).pressed.connect(_on_choice_pressed.bind(i))
-	_start_button.pressed.connect(_on_start_pressed)
+	_start_button.pressed.connect(func(): next_wave_requested.emit())
 	_menu_button.pressed.connect(func(): back_to_menu_requested.emit())
 	# Ein Level von der Karte führt auf die Karte zurück (RunRequest.return_scene).
 	if RunRequest.is_level():
@@ -90,17 +96,31 @@ func _ready() -> void:
 	(%ShopButton as Button).pressed.connect(func(): shop_requested.emit())
 	Hints.attach(%ShopButton as Control, "Zauberladen", "kaufen mit Gold, bevor die Welle kommt")
 	_chest.opened.connect(_on_chest_opened)
-	_update_choice_highlight()
+
+
+## Hängt den Beitrag einer Form in den Platz vor der nächsten Welle; null leert ihn.
+func set_choice(choice: Control) -> void:
+	for child in _next_choice.get_children():
+		_next_choice.remove_child(child)
+	if choice == null:
+		return
+	if choice.get_parent() != null:
+		choice.reparent(_next_choice, false)
+	else:
+		_next_choice.add_child(choice)
 
 
 ## Befüllt den Screen mit den Statistiken einer Welle und zeigt ihn an (Stufe 1).
-## Erwartete Felder in `data`: won, wave_number, difficulty, correct, leaked, total,
-## accuracy, fortress_health, mastered, fortress_tier, xp_gained, levels_gained; optional
-## review (gibt es Antworten zum Zurückblättern?), mastery_done (RunRequest.mastering ist
-## fertig, es geht mit allem weiter), chest (`ChestReward.for_wave`) und
-## session (`RunBalance.build`, leer = keine Bilanz).
+## Erwartete Felder in `data`: won, wave_number, correct, leaked, total, accuracy,
+## fortress_health, mastered, fortress_tier, xp_gained, levels_gained; optional
+## difficulty (eine Zeile dafür), missed_name (Bezeichnung für `leaked`), review (gibt es
+## Antworten zum Zurückblättern?), mastery_done (RunRequest.mastering ist fertig, es geht mit
+## allem weiter), run_over (nach dieser gewonnenen Welle kommt keine mehr), rests (der
+## Rückweg rastet, ADR 0020), chest (`ChestReward.for_wave`) und session
+## (`RunBalance.build`, leer = keine Bilanz).
 func show_stats(data: Dictionary) -> void:
 	_won = bool(data.get("won", true))
+	_goes_on = _won and not bool(data.get("run_over", false))
 	_can_review = bool(data.get("review", false))
 	_wave_number = int(data.get("wave_number", 0))
 
@@ -108,7 +128,7 @@ func show_stats(data: Dictionary) -> void:
 		_lines.remove_child(child)
 		child.queue_free()
 	_add_line("Richtig besiegt", "%d von %d" % [int(data.get("correct", 0)), int(data.get("total", 0))])
-	_add_line("Durchgelassen", str(int(data.get("leaked", 0))))
+	_add_line(str(data.get("missed_name", MISSED_NAME)), str(int(data.get("leaked", 0))))
 	_add_line("Genauigkeit", "%d %%" % int(round(float(data.get("accuracy", 0.0)))))
 	# Aus der Sitzungsbilanz, damit Stufe 1 und 2 dasselbe zählen.
 	var session_mastered := int((data.get("session", {}) as Dictionary).get("mastered", 0))
@@ -117,7 +137,8 @@ func show_stats(data: Dictionary) -> void:
 	_add_line("Festung", "%d HP" % int(data.get("fortress_health", 0)))
 	_add_line("Gemeisterte Aufgaben", str(int(data.get("mastered", 0))), "",
 			"Festungsstufe %d" % int(data.get("fortress_tier", 0)))
-	_add_line("Schwierigkeit", "%d / 5" % int(data.get("difficulty", 3)))
+	if data.has("difficulty"):
+		_add_line("Schwierigkeit", "%d / 5" % int(data["difficulty"]))
 	# Der Zuwachs kommt aus der Welle, der Stand aus `PlayerLevel`; verbucht ist er schon.
 	var progress := PlayerLevel.progress()
 	_add_line("Erfahrung", "+%d XP" % int(data.get("xp_gained", 0)), "",
@@ -148,26 +169,22 @@ func show_stats(data: Dictionary) -> void:
 	if consolation > 0:
 		consolation_collected.emit(consolation)
 
-	# Gefallene Festung = Ende des Laufs: keine Schwierigkeitswahl, nur der Weg zurück.
-	_diff_label.visible = _won
-	_choice_row.visible = _won
-	_shop_row.visible = _won
-	_defeat_label.visible = not _won
-	_mastery_label.visible = _won and bool(data.get("mastery_done", false))
-	_label_menu_button()
+	# Ende des Laufs (gefallene Festung oder keine Welle mehr): keine Wahl, nur der Weg zurück.
+	_next_choice.visible = _goes_on and _next_choice.get_child_count() > 0
+	_shop_row.visible = _goes_on
+	_defeat_label.visible = not _goes_on
+	_defeat_label.text = DEFEAT_TEXT if not _won else DONE_TEXT
+	_mastery_label.visible = _goes_on and bool(data.get("mastery_done", false))
+	_label_menu_button(bool(data.get("rests", false)))
 	_show_balance(data.get("session", {}))
-
-	# Vorgewählt ist die Stufe der eben gespielten Welle.
-	_selected_choice = clampi(int(data.get("difficulty", 3)), 1, _choice_buttons.size()) - 1
-	_update_choice_highlight()
 	_goto_stage(Stage.RESULT)
 	visible = true
 
 
-## Der Weg zurück auf Stufe 2. Ein Lauf von der Karte, dessen Festung steht, rastet dabei
-## (ADR 0020, `WaveRunner.can_rest`), außer er spielt nur Boni.
-func _label_menu_button() -> void:
-	if RunRequest.keeps_run() and _won:
+## Der Weg zurück auf Stufe 2. Ein Lauf, der rasten kann (`rests`) und weitergeht, rastet
+## dabei (ADR 0020, `WaveRunner.can_rest`).
+func _label_menu_button(rests: bool) -> void:
+	if rests and _goes_on:
 		_menu_button.text = REST_TEXT
 		Hints.attach(_menu_button, "Rasten",
 				"Der Lauf wird gespeichert, mit Festung und Welle. Auf der Karte geht er mit "
@@ -201,7 +218,7 @@ func _goto_stage(next: Stage) -> void:
 	_next_page.visible = next == Stage.NEXT
 	# Beide Stufen teilen die Fußzeile: links zurück, rechts weiter.
 	_result_continue.visible = next == Stage.RESULT
-	_start_button.visible = next == Stage.NEXT and _won
+	_start_button.visible = next == Stage.NEXT and _goes_on
 	_stage_back.disabled = next == Stage.RESULT and not _can_review
 	_title.text = _title_for(next)
 	# Nur der Ergebnis-Titel ist grün/rot eingefärbt; die Folgestufe nimmt die Theme-Farbe.
@@ -233,7 +250,7 @@ func _input(event: InputEvent) -> void:
 func _forward_button() -> Button:
 	if _stage == Stage.RESULT:
 		return _result_continue
-	return _start_button if _won else _menu_button
+	return _start_button if _goes_on else _menu_button
 
 
 func _on_stage_back() -> void:
@@ -245,7 +262,7 @@ func _on_stage_back() -> void:
 
 func _title_for(stage_value: Stage) -> String:
 	if stage_value == Stage.NEXT:
-		return "Nächste Welle" if _won else "Lauf beendet"
+		return "Nächste Welle" if _goes_on else "Lauf beendet"
 	return "Welle %d geräumt!" % _wave_number if _won \
 			else "Festung gefallen (Welle %d)" % _wave_number
 
@@ -337,18 +354,3 @@ func _on_chest_opened(gold: int) -> void:
 	_update_reward_gate()
 	reward_collected.emit(gold)
 
-
-# --- Schwierigkeitswahl -------------------------------------------------------
-
-func _on_choice_pressed(index: int) -> void:
-	_selected_choice = index
-	_update_choice_highlight()
-
-
-func _update_choice_highlight() -> void:
-	for i in _choice_buttons.size():
-		(_choice_buttons[i] as Button).set_pressed_no_signal(i == _selected_choice)
-
-
-func _on_start_pressed() -> void:
-	next_wave_requested.emit(_selected_choice + 1)

@@ -9,13 +9,18 @@ extends GdUnitTestSuite
 ## nur lesen. Er kommt deshalb ohne earn() aus — das Signal reicht als Beweis.
 
 const STATS_SCENE := preload("res://scenes/ui/wave_stats.tscn")
+const CHOICE_SCENE := preload("res://scenes/ui/difficulty_choice.tscn")
 
 var _stats: PanelContainer
+## Die Wahl des Wellenkampfs im Platz vor der nächsten Welle, wie WaveRunner sie einhängt.
+var _choice: DifficultyChoice
 
 
 func before_test() -> void:
 	_stats = auto_free(STATS_SCENE.instantiate()) as PanelContainer
 	add_child(_stats)
+	_choice = CHOICE_SCENE.instantiate() as DifficultyChoice
+	_stats.set_choice(_choice)
 
 
 func _wave_data(extra := {}) -> Dictionary:
@@ -135,10 +140,10 @@ func test_a_lost_wave_still_has_its_chest() -> void:
 ## Die nächste Welle wird erst aus der zweiten Stufe gerufen, und die Wahl ist relativ.
 func test_the_next_wave_is_requested_with_the_chosen_level() -> void:
 	var levels: Array = []
-	_stats.next_wave_requested.connect(func(level: int) -> void: levels.append(level))
+	_stats.next_wave_requested.connect(func() -> void: levels.append(_choice.level()))
 	_stats.show_stats(_wave_data({"chest": {}}))
 	_button("ResultContinue").pressed.emit()
-	var row := _stats.get_node("%ChoiceRow") as HBoxContainer
+	var row := _choice.get_node("%ChoiceRow") as HBoxContainer
 	(row.get_child(4) as Button).pressed.emit()
 	_button("StartButton").pressed.emit()
 	assert_array(levels).is_equal([5])
@@ -154,10 +159,12 @@ func test_the_shop_is_requested_from_the_choice() -> void:
 	assert_int(asked[0]).is_equal(1)
 
 
-## Die Wahl zeigt feste Stufen; vorgewählt ist die der eben gespielten Welle.
+## Die Wahl zeigt feste Stufen; vorgewählt ist die der eben gespielten Welle (WaveRunner
+## wählt sie vor dem Anzeigen vor).
 func test_the_choice_starts_at_the_level_just_played() -> void:
 	var levels: Array = []
-	_stats.next_wave_requested.connect(func(level: int) -> void: levels.append(level))
+	_stats.next_wave_requested.connect(func() -> void: levels.append(_choice.level()))
+	_choice.preselect(4)
 	_stats.show_stats(_wave_data({"chest": {}, "difficulty": 4}))
 	_button("ResultContinue").pressed.emit()
 	_button("StartButton").pressed.emit()
@@ -267,14 +274,14 @@ func test_back_and_forward_share_one_row() -> void:
 ## und dort steht noch alles — die Kiste offen, die Wahl gewählt.
 func test_the_choice_leads_back_to_the_result() -> void:
 	var levels: Array = []
-	_stats.next_wave_requested.connect(func(level: int) -> void: levels.append(level))
+	_stats.next_wave_requested.connect(func() -> void: levels.append(_choice.level()))
 	_stats.show_stats(_wave_data())
 	assert_bool(_button("StageBack").disabled).is_true()
 	var chest := _stats.get_node("%Chest") as TreasureChest
 	chest.begin_hold()
 	chest.hold(TreasureChest.HOLD_TIME)
 	_button("ResultContinue").pressed.emit()
-	(_stats.get_node("%ChoiceRow").get_child(1) as Button).pressed.emit()
+	(_choice.get_node("%ChoiceRow").get_child(1) as Button).pressed.emit()
 	assert_bool(_button("StageBack").disabled).is_false()
 	_button("StageBack").pressed.emit()
 	assert_bool(_visible("ResultPage")).is_true()
@@ -333,7 +340,7 @@ func _press_enter() -> void:
 ## ungeöffneten Kiste vorbei.
 func test_enter_goes_on_once_the_chest_is_open() -> void:
 	var levels: Array = []
-	_stats.next_wave_requested.connect(func(level: int) -> void: levels.append(level))
+	_stats.next_wave_requested.connect(func() -> void: levels.append(_choice.level()))
 	_stats.enter_grace_ms = 0
 	_stats.show_stats(_wave_data())
 	_press_enter()

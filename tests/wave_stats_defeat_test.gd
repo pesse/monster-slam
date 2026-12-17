@@ -9,6 +9,7 @@ extends GdUnitTestSuite
 ## wave_stats_stages_test.gd für den Ablauf selbst).
 
 const STATS_SCENE := preload("res://scenes/ui/wave_stats.tscn")
+const CHOICE_SCENE := preload("res://scenes/ui/difficulty_choice.tscn")
 
 
 ## Zeigt den Screen und blättert auf die zweite Stufe — ohne Kiste (kein Gold) ist der
@@ -16,6 +17,7 @@ const STATS_SCENE := preload("res://scenes/ui/wave_stats.tscn")
 func _show_last_stage(won: bool) -> PanelContainer:
 	var stats := auto_free(STATS_SCENE.instantiate()) as PanelContainer
 	add_child(stats)  # löst _ready aus
+	stats.set_choice(CHOICE_SCENE.instantiate())
 	stats.show_stats({"won": won, "wave_number": 3, "difficulty": 3})
 	(stats.get_node("%ResultContinue") as Button).pressed.emit()
 	return stats
@@ -24,8 +26,7 @@ func _show_last_stage(won: bool) -> PanelContainer:
 func test_defeat_hides_next_wave_controls() -> void:
 	var stats := _show_last_stage(false)
 	assert_bool((stats.get_node("%StartButton") as Button).visible).is_false()
-	assert_bool((stats.get_node("%ChoiceRow") as HBoxContainer).visible).is_false()
-	assert_bool((stats.get_node("%DiffLabel") as Label).visible).is_false()
+	assert_bool((stats.get_node("%NextChoice") as Control).visible).is_false()
 	# Statt der Wahl steht da, dass der Lauf zu Ende ist — eine leere Stufe wäre eine
 	# Sackgasse ohne Begründung.
 	assert_bool((stats.get_node("%DefeatLabel") as Label).visible).is_true()
@@ -42,8 +43,7 @@ func test_defeat_keeps_menu_button() -> void:
 func test_victory_offers_next_wave() -> void:
 	var stats := _show_last_stage(true)
 	assert_bool((stats.get_node("%StartButton") as Button).visible).is_true()
-	assert_bool((stats.get_node("%ChoiceRow") as HBoxContainer).visible).is_true()
-	assert_bool((stats.get_node("%DiffLabel") as Label).visible).is_true()
+	assert_bool((stats.get_node("%NextChoice") as Control).visible).is_true()
 	assert_bool((stats.get_node("%DefeatLabel") as Label).visible).is_false()
 	assert_bool((stats.get_node("%ShopRow") as Control).visible).is_true()
 

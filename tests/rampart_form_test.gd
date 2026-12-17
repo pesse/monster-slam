@@ -1,13 +1,15 @@
 extends GdUnitTestSuite
-## Der Wehrgang (scenes/battle/rampart_fight.tscn, ADR 0035) — mit erfundenen Begriffen,
-## ohne Buchung in Lernstand, Erfahrung und Wallet.
+## Der Wehrgang als Form im Gerüst (scenes/battle/rampart_form.tscn in fight.tscn, ADR 0035,
+## ADR 0040) — mit erfundenen Begriffen, ohne Buchung in Lernstand, Erfahrung und Wallet.
 
-const SCENE := "res://scenes/battle/rampart_fight.tscn"
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
+const SCENE := "res://scenes/battle/rampart_form.tscn"
 
 ## Der Platz, der in jeder Welle besetzt ist.
 const MIDDLE := 3
 
-var _fight: Control
+var _fight: Fight
+var _form: RampartForm
 ## Die gelernten Fähigkeiten des Entwicklungsprofils; jeder Test beginnt ohne.
 var _learned: PackedStringArray
 ## Namen der gesendeten Signale eines `_booked_run`.
@@ -34,25 +36,33 @@ func _terms(count := 6) -> Array:
 	return out
 
 
-func _build(tier := 0) -> void:
-	_fight = auto_free(load(SCENE).instantiate())
+## Gerüst und Form, gebucht wird nichts; der Lauf beginnt mit `_begin`.
+func _make(book := false) -> void:
+	_form = load(SCENE).instantiate()
+	_form.book_results = book
+	_fight = auto_free(load(FIGHT_SCENE).instantiate())
+	_fight.form = _form
 	_fight.auto_start = false
-	_fight.book_results = false
+	_fight.book_results = book
 	add_child(_fight)
-	_fight.begin(_terms(), tier)
-	_fight._select(MIDDLE)
+
+
+func _begin(terms: Array, tier := -1, topics: Array = []) -> void:
+	_form.use_terms(terms, tier, topics)
+	_fight.begin()
+
+
+func _build(tier := 0) -> void:
+	_make()
+	_begin(_terms(), tier)
+	_form._select(MIDDLE)
 
 
 ## Wie `_build`, aber mit einem Monster auf jedem Platz: die letzte Welle.
 func _build_full(tier := 0) -> void:
-	_fight = auto_free(load(SCENE).instantiate())
-	_fight.auto_start = false
-	_fight.book_results = false
-	add_child(_fight)
-	_fight.begin(_terms(20), tier)
-	_fight._slots.clear()
-	_fight.wave = _fight.MAX_WAVES - 1
-	_fight._start_wave()
+	_make()
+	_begin(_terms(20), tier)
+	_fight._start_wave(_form.MAX_WAVES)
 
 
 func _mouse(at: Vector2, pressed: bool) -> void:
@@ -60,7 +70,7 @@ func _mouse(at: Vector2, pressed: bool) -> void:
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = pressed
 	event.position = at
-	_fight._gui_input(event)
+	_form._on_field_input(event)
 
 
 func _drag(from: Vector2, by: Vector2) -> void:
@@ -69,13 +79,13 @@ func _drag(from: Vector2, by: Vector2) -> void:
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT
 	event.position = from + by
 	event.relative = by
-	_fight._gui_input(event)
+	_form._on_field_input(event)
 	_mouse(from + by, false)
 
 
 ## Ein Punkt auf dem Monster: zwischen Kopf und Füßen.
 func _body_of(slot: int) -> Vector2:
-	var stage: RampartStage = _fight._stage
+	var stage: RampartStage = _form._stage
 	var at: Vector2 = RampartStage.SLOTS[slot]
 	var camera: Camera3D = stage.get_node("%Camera")
 	return (stage.head_point(slot) + camera.unproject_position(Vector3(at.x, 0.0, at.y))) * 0.5
@@ -87,84 +97,78 @@ func _wait_for_turn() -> void:
 
 ## Die erste falsche, noch nicht gesperrte Karte des gewählten Monsters.
 func _wrong_index() -> int:
-	var answer := int(_fight.selected_question()["answer"])
+	var answer := int(_form.selected_question()["answer"])
 	for i in 4:
-		if i != answer and not _fight.is_locked(i):
+		if i != answer and not _form.is_locked(i):
 			return i
 	return -1
 
 
 func test_a_wave_puts_five_monsters_up() -> void:
 	_build()
-	assert_int(_fight.standing()).is_equal(5)
-	assert_int((_fight.selected_question()["options"] as Array).size()).is_equal(4)
+	assert_int(_form.standing()).is_equal(5)
+	assert_int((_form.selected_question()["options"] as Array).size()).is_equal(4)
 
 
 ## Eine neue Welle wählt kein Monster vor; erst ein Klick oder eine Pfeiltaste zeigt eine Frage.
 func test_a_new_wave_selects_no_monster() -> void:
-	_fight = auto_free(load(SCENE).instantiate())
-	_fight.auto_start = false
-	_fight.book_results = false
-	add_child(_fight)
-	_fight.begin(_terms(), 0)
-	assert_int(_fight._selected).is_equal(-1)
-	assert_dict(_fight.selected_question()).is_empty()
-	assert_int(_fight._next_slot(_fight._selected, 1)).is_equal(1)
-	assert_int(_fight._next_slot(_fight._selected, -1)).is_equal(5)
+	_make()
+	_begin(_terms(), 0)
+	assert_int(_form._selected).is_equal(-1)
+	assert_dict(_form.selected_question()).is_empty()
+	assert_int(_form._next_slot(_form._selected, 1)).is_equal(1)
+	assert_int(_form._next_slot(_form._selected, -1)).is_equal(5)
 
 
 func test_a_wrong_card_hurts_the_wall_and_the_monster_stays() -> void:
 	_build()
 	var wrong := _wrong_index()
-	await _fight.choose(wrong)
+	await _form.choose(wrong)
 	assert_int(GameState.fortress_health).is_equal(
-			GameState.fortress_max_health - _fight.MISS_DAMAGE)
-	assert_int(_fight.standing()).is_equal(5)
-	assert_array(_fight.booked).has_size(1)
-	assert_bool(_fight.booked[0]["correct"]).is_false()
+			GameState.fortress_max_health - _form.MISS_DAMAGE)
+	assert_int(_form.standing()).is_equal(5)
+	assert_array(_form.booked).has_size(1)
+	assert_bool(_form.booked[0]["correct"]).is_false()
 
 
 ## Nur der erste Versuch je Monster zählt; ein späterer Treffer bucht nichts mehr.
 func test_only_the_first_try_is_booked() -> void:
 	_build()
-	var q: Dictionary = _fight.selected_question()
+	var q: Dictionary = _form.selected_question()
 	var wrong := _wrong_index()
-	await _fight.choose(wrong)
-	assert_str(_fight.selected_question()["learnable_id"]).is_equal(q["learnable_id"])
-	assert_bool(_fight.is_locked(wrong)).is_true()
-	await _fight.choose(wrong)
-	assert_array(_fight.booked).has_size(1)
-	await _fight.choose(int(q["answer"]))
-	assert_array(_fight.booked).has_size(1)
-	assert_int(_fight.standing()).is_equal(4)
+	await _form.choose(wrong)
+	assert_str(_form.selected_question()["learnable_id"]).is_equal(q["learnable_id"])
+	assert_bool(_form.is_locked(wrong)).is_true()
+	await _form.choose(wrong)
+	assert_array(_form.booked).has_size(1)
+	await _form.choose(int(q["answer"]))
+	assert_array(_form.booked).has_size(1)
+	assert_int(_form.standing()).is_equal(4)
 
 
 func test_a_right_card_fells_the_monster() -> void:
 	_build()
-	var q: Dictionary = _fight.selected_question()
-	await _fight.choose(int(q["answer"]))
-	assert_int(_fight.standing()).is_equal(4)
-	assert_int(_fight._selected).is_equal(-1)
+	var q: Dictionary = _form.selected_question()
+	await _form.choose(int(q["answer"]))
+	assert_int(_form.standing()).is_equal(4)
+	assert_int(_form._selected).is_equal(-1)
 	assert_int(GameState.fortress_health).is_equal(GameState.fortress_max_health)
 	assert_int(GameState.monsters_defeated).is_equal(1)
-	assert_bool(_fight.booked[0]["correct"]).is_true()
+	assert_bool(_form.booked[0]["correct"]).is_true()
 
 
 func test_the_wall_falls() -> void:
 	_build()
-	GameState.fortress_health = _fight.MISS_DAMAGE
-	await _fight.choose(_wrong_index())
-	assert_bool(_fight.over()).is_true()
+	GameState.fortress_health = _form.MISS_DAMAGE
+	await _form.choose(_wrong_index())
+	assert_bool(_form.over()).is_true()
 	assert_int(GameState.fortress_health).is_equal(0)
 
 
 func test_no_terms_no_monsters() -> void:
-	_fight = auto_free(load(SCENE).instantiate())
-	_fight.auto_start = false
-	_fight.book_results = false
-	add_child(_fight)
-	_fight.begin([])
-	assert_int(_fight.standing()).is_equal(0)
+	_make()
+	_begin([])
+	assert_int(_form.standing()).is_equal(0)
 
 
 ## Jede Festungsstufe trägt den Spieler: die Kamera steht über der Festung, jedes Monster ist
@@ -173,7 +177,7 @@ func test_no_terms_no_monsters() -> void:
 func test_every_fortress_tier_gives_a_clear_view() -> void:
 	for tier in FortressTier.MAX_TIER + 1:
 		_build_full(tier)
-		var stage: RampartStage = _fight._stage
+		var stage: RampartStage = _form._stage
 		var camera: Camera3D = stage.get_node("%Camera")
 		var fortress: Node3D = stage.get_node("%Fortress")
 		var eye := camera.global_position
@@ -188,7 +192,7 @@ func test_every_fortress_tier_gives_a_clear_view() -> void:
 				assert_bool(box.intersects_segment(eye, body) != null)\
 						.override_failure_message("Stufe %d: %s verdeckt Platz %d" % [tier, mi.name, slot])\
 						.is_false()
-			_fight._select(slot)
+			_form._select(slot)
 			await _wait_for_turn()
 			var head := stage.head_point(slot)
 			assert_float(head.x).override_failure_message("Stufe %d: Kopf %d bei %s" % [tier, slot, head])\
@@ -210,20 +214,20 @@ func test_the_wall_grows_with_the_tier() -> void:
 ## Ein Klick auf ein Monster wählt es, auch in der hinteren Reihe.
 func test_a_click_on_a_monster_selects_it() -> void:
 	_build_full()
-	var stage: RampartStage = _fight._stage
+	var stage: RampartStage = _form._stage
 	for slot in RampartStage.SLOTS.size():
 		var body := _body_of(slot)
 		assert_int(stage.slot_at(body)).is_equal(slot)
 		_mouse(body, true)
 		_mouse(body, false)
-		assert_int(_fight._selected).is_equal(slot)
+		assert_int(_form._selected).is_equal(slot)
 	assert_int(stage.slot_at(Vector2(2, 2))).is_equal(-1)
 
 
 ## Der Bolzen eines Monsters startet vorn an seiner Armbrust, nicht an der Hand.
 func test_the_bolt_leaves_from_the_crossbow_muzzle() -> void:
 	_build_full()
-	var stage: RampartStage = _fight._stage
+	var stage: RampartStage = _form._stage
 	for slot in RampartStage.SLOTS.size():
 		var crossbow: Node3D = stage._on_slot[slot]["crossbow"]
 		var mesh := crossbow.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
@@ -237,7 +241,7 @@ func test_the_bolt_leaves_from_the_crossbow_muzzle() -> void:
 ## Der Umriss liegt auf dem Monster: neben ihm, auf Hüfthöhe, trifft ein Klick nichts.
 func test_a_click_beside_a_monster_misses() -> void:
 	_build_full()
-	var stage: RampartStage = _fight._stage
+	var stage: RampartStage = _form._stage
 	var camera: Camera3D = stage.get_node("%Camera")
 	for slot in RampartStage.SLOTS.size():
 		var anim: AnimationPlayer = stage._on_slot[slot]["anim"]
@@ -254,11 +258,11 @@ func test_a_click_beside_a_monster_misses() -> void:
 ## Nach je zwei Wellen steht ein Monster mehr da.
 func test_every_second_wave_adds_a_monster() -> void:
 	_build()
-	var sizes: Array = range(1, _fight.MAX_WAVES + 1).map(func(n): return _fight.wave_size(n))
+	var sizes: Array = range(1, _form.MAX_WAVES + 1).map(func(n): return _form.wave_size(n))
 	assert_array(sizes).contains_exactly([5, 5, 6, 6, 7, 7])
 	_fight.free()
 	_build_full()
-	assert_int(_fight.standing()).is_equal(7)
+	assert_int(_form.standing()).is_equal(7)
 	assert_int(GameState.wave_total).is_equal(7)
 
 
@@ -276,14 +280,14 @@ func test_every_place_is_in_front_of_the_fortress() -> void:
 ## Das Bild folgt der gezogenen Maus; gewählt wird dabei nichts, auch nicht auf einem Monster.
 func test_dragging_turns_the_camera_and_selects_nothing() -> void:
 	_build_full()
-	var camera: Camera3D = _fight._stage.get_node("%Camera")
+	var camera: Camera3D = _form._stage.get_node("%Camera")
 	await _wait_for_turn()
 	var from := _body_of(MIDDLE)
 	_drag(from, Vector2(120, 0))
-	assert_int(_fight._selected).is_equal(-1)
+	assert_int(_form._selected).is_equal(-1)
 	assert_float(_body_of(MIDDLE).x - from.x).is_between(90.0, 150.0)
 	_drag(from, Vector2(100000, 100000))
-	var home: Vector2 = _fight._stage._look_home
+	var home: Vector2 = _form._stage._look_home
 	assert_float(camera.rotation.y).is_equal_approx(home.y + RampartStage.PAN_YAW, 0.001)
 	assert_float(camera.rotation.x).is_equal_approx(home.x + RampartStage.PAN_PITCH, 0.001)
 
@@ -291,121 +295,145 @@ func test_dragging_turns_the_camera_and_selects_nothing() -> void:
 ## Der Knopf steht nur da, solange keins gewählt ist, und geht vom zuletzt gewählten weiter.
 func test_the_next_monster_button() -> void:
 	_build_full()
-	var button: Button = _fight.get_node("%NextMonster")
+	var button: Button = _form.get_node("%NextMonster")
 	assert_bool(button.visible).is_true()
 	button.pressed.emit()
-	assert_int(_fight._selected).is_equal(0)
+	assert_int(_form._selected).is_equal(0)
 	assert_bool(button.visible).is_false()
-	_fight._select(MIDDLE)
-	_fight.choose(int(_fight.selected_question()["answer"]))
+	_form._select(MIDDLE)
+	_form.choose(int(_form.selected_question()["answer"]))
 	assert_bool(button.visible).is_false()
-	await _fight._stage.impact
+	await _form._stage.impact
 	await get_tree().process_frame
 	assert_bool(button.visible).is_true()
 	button.pressed.emit()
-	assert_int(_fight._selected).is_equal(MIDDLE + 1)
+	assert_int(_form._selected).is_equal(MIDDLE + 1)
 
 
 ## Ein Thema fragt nur seine Begriffe; falsche Karten dürfen aus der ganzen Unit kommen.
 func test_a_topic_asks_only_its_terms() -> void:
-	_fight = auto_free(load(SCENE).instantiate())
-	_fight.auto_start = false
-	_fight.book_results = false
-	add_child(_fight)
+	_make()
 	var terms := _terms()
 	terms[4]["topic"] = "topic.zz.u"
 	terms[5]["topic"] = "topic.zz.u"
-	_fight.begin(terms, 0, ["topic.zz.u"])
-	assert_int(_fight._pool.size()).is_equal(4)
-	for q: Dictionary in _fight._pool:
+	_begin(terms, 0, ["topic.zz.u"])
+	assert_int(_form._pool.size()).is_equal(4)
+	for q: Dictionary in _form._pool:
 		assert_str(str(q["term"]["topic"])).is_equal("topic.zz.u")
 
 
 func _xp_popups() -> Array:
-	return _fight._stage.get_children().filter(func(n: Node) -> bool: return n is XpPopup)
+	return _form._stage.get_children().filter(func(n: Node) -> bool: return n is XpPopup)
 
 
 func test_a_first_try_hit_shows_its_xp_at_the_monster() -> void:
 	_build()
-	await _fight.choose(int(_fight.selected_question()["answer"]))
+	await _form.choose(int(_form.selected_question()["answer"]))
 	var popups := _xp_popups()
 	assert_array(popups).has_size(1)
-	assert_int(_fight._wave_xp).is_between(Experience.MONSTER_XP_MIN, Experience.MONSTER_XP_MAX)
-	assert_str((popups[0] as XpPopup).text).is_equal("+%d XP" % _fight._wave_xp)
+	assert_int(_form._wave_xp).is_between(Experience.MONSTER_XP_MIN, Experience.MONSTER_XP_MAX)
+	assert_str((popups[0] as XpPopup).text).is_equal("+%d XP" % _form._wave_xp)
 
 
 func test_a_hit_after_a_miss_shows_no_xp() -> void:
 	_build()
-	var answer := int(_fight.selected_question()["answer"])
-	await _fight.choose(_wrong_index())
-	await _fight.choose(answer)
+	var answer := int(_form.selected_question()["answer"])
+	await _form.choose(_wrong_index())
+	await _form.choose(answer)
 	assert_array(_xp_popups()).is_empty()
-	assert_int(_fight._wave_xp).is_equal(0)
+	assert_int(_form._wave_xp).is_equal(0)
 
 
-## Der Abschluss nennt die XP der Welle und den Stand im Level, einen Aufstieg nur, wenn es
-## einen gab. Das Level am Anfang der Welle wird gesetzt, gebucht wird nichts.
+func _stats() -> PanelContainer:
+	return _fight.get_node("%WaveStats")
+
+
+## Wartet, bis die Auflösung weitergehen lässt, und geht weiter zum Abschluss.
+func _finish_reveal() -> void:
+	var go_on := _reveal().get_node("%ContinueBtn") as Button
+	for i in 600:
+		if not go_on.disabled:
+			break
+		await get_tree().process_frame
+	go_on.pressed.emit()
+	await get_tree().process_frame
+
+
+## Der Abschluss (WaveStats) nennt die XP der Welle, einen Aufstieg nur, wenn es einen gab.
+## Das Level am Anfang der Welle wird gesetzt, gebucht wird nichts.
 func test_the_wave_end_names_xp_and_level() -> void:
 	_build()
-	_fight._wave_xp = 37
-	_fight._end_wave()
-	var progress := PlayerLevel.progress()
-	var label: Label = _fight.get_node("%EndXp")
-	assert_str(label.text).is_equal("+37 XP · Level %d, %d / %d XP bis Level %d" % [
-			progress["level"], progress["xp_in_level"], progress["xp_for_level_up"],
-			int(progress["level"]) + 1])
-	assert_bool((_fight.get_node("%EndLevel") as Label).visible).is_false()
+	_form._wave_xp = 37
+	_form._end_wave()
+	await get_tree().process_frame
+	assert_bool(_stats().visible).is_true()
+	assert_array(_stats().line_texts()).contains(["Erfahrung: +37 XP"])
+	assert_bool(_stats().line_texts().any(func(t: String) -> bool: return t.contains("erreicht"))) \
+			.is_false()
+	_fight._start_wave(2)
 	_fight._level_at_start = PlayerLevel.level - 1
-	_fight._end_wave()
-	assert_bool((_fight.get_node("%EndLevel") as Label).visible).is_true()
-	assert_str((_fight.get_node("%EndLevel") as Label).text) \
-			.contains("Level %d erreicht" % PlayerLevel.level).contains("Skillpunkt")
+	_form._end_wave()
+	await get_tree().process_frame
+	assert_array(_stats().line_texts()).contains(["Level %d erreicht: " % PlayerLevel.level])
 
 
 func test_a_fallen_wall_still_names_the_xp_of_the_wave() -> void:
 	_build()
-	await _fight.choose(int(_fight.selected_question()["answer"]))
-	var earned: int = _fight._wave_xp
-	_fight._select(_fight._next_slot(-1, 1))
-	GameState.fortress_health = _fight.MISS_DAMAGE
-	await _fight.choose(_wrong_index())
+	await _form.choose(int(_form.selected_question()["answer"]))
+	var earned: int = _form._wave_xp
+	_form._select(_form._next_slot(-1, 1))
+	GameState.fortress_health = _form.MISS_DAMAGE
+	_form.choose(_wrong_index())
+	await _form.fortress_fell
+	assert_bool(_form.over()).is_true()
 	assert_bool(_fight.over()).is_true()
-	assert_str((_fight.get_node("%EndXp") as Label).text).starts_with("+%d XP" % earned)
+	await _finish_reveal()
+	assert_array(_stats().line_texts()).contains(["Erfahrung: +%d XP" % earned])
+
+
+## Der Wehrgang zählt „falsch beim ersten Versuch“, nicht „durchgelassen“.
+func test_the_wave_end_names_first_try_misses() -> void:
+	_build()
+	await _form.choose(_wrong_index())
+	_form._end_wave()
+	await _finish_reveal()
+	assert_array(_stats().line_texts()).contains(["Falsch beim ersten Versuch: 1"])
+	assert_bool(_stats().line_texts().any(func(t: String) -> bool: return t.begins_with("Schwierigkeit"))) \
+			.is_false()
 
 
 ## Der höchste Abschluss (Aufstieg und Kiste) passt ins kleinste Fenster.
 func test_the_tallest_wave_end_fits_the_smallest_window() -> void:
 	_build()
 	_fight._level_at_start = PlayerLevel.level - 1
-	_fight._wave_score = 500
-	_fight._wave_correct = 5
-	_fight._end_wave()
+	_form._wave_score = 500
+	_form._wave_correct = 5
+	_form._end_wave()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_bool((_fight.get_node("%ChestRow") as Control).visible).is_true()
-	var card: Control = _fight.get_node("WaveEnd/Card")
-	assert_float(card.size.y).is_less_equal(648.0)
-	assert_float(card.size.x).is_less_equal(1152.0)
+	assert_bool((_stats().get_node("%ChestRow") as Control).visible).is_true()
+	assert_float(_stats().size.y).is_less_equal(648.0)
+	assert_float(_stats().size.x).is_less_equal(1152.0)
 
 
 func test_a_felled_monster_sounds_like_in_battle() -> void:
 	_build()
 	Sfx.last_played = &""
-	await _fight.choose(int(_fight.selected_question()["answer"]))
+	await _form.choose(int(_form.selected_question()["answer"]))
 	assert_str(String(Sfx.last_played)).is_equal("monster_kill")
 
 
 func test_a_falling_skeleton_rattles() -> void:
 	_build()
 	Sfx.last_played = &""
-	await _fight._stage.shoot(1)
+	await _form._stage.shoot(1)
 	assert_str(String(Sfx.last_played)).is_equal("skeleton_fall")
 
 
 func test_the_crossbow_sounds_on_release() -> void:
 	_build()
 	Sfx.last_played = &""
-	await _fight._stage.fire_back(1)
+	await _form._stage.fire_back(1)
 	assert_str(String(Sfx.last_played)).is_equal("crossbow_shot")
 
 
@@ -413,18 +441,19 @@ func test_the_crossbow_sounds_on_release() -> void:
 func test_a_wrong_card_sounds_before_the_bolt_hits() -> void:
 	_build()
 	Sfx.last_played = &""
-	_fight.choose(_wrong_index())
+	_form.choose(_wrong_index())
 	assert_str(String(Sfx.last_played)).is_equal("wrong_answer")
-	await _fight._stage.impact
+	await _form._stage.impact
 	await get_tree().process_frame
 	assert_str(String(Sfx.last_played)).is_equal("fortress_hit")
 
 
 func test_the_end_of_a_wave_and_of_the_wall_sound() -> void:
 	_build()
-	_fight._end_wave()
+	_form._end_wave()
 	assert_str(String(Sfx.last_played)).is_equal("wave_cleared")
-	_fight._lose()
+	_fight._start_wave(2)
+	_form._lose()
 	assert_str(String(Sfx.last_played)).is_equal("fortress_destroyed")
 
 
@@ -435,17 +464,17 @@ func test_the_clock_runs_from_wave_start_to_wave_end() -> void:
 	assert_str(clock.kind).is_equal("rampart")
 	assert_bool(clock.emit_events).is_false()
 	assert_bool(clock.is_running()).is_true()
-	_fight._end_wave()
+	_form._end_wave()
 	assert_bool(clock.is_running()).is_false()
-	_fight._start_wave()
+	_fight._start_wave(2)
 	assert_bool(clock.is_running()).is_true()
-	_fight._lose()
+	_form._lose()
 	assert_bool(clock.is_running()).is_false()
 
 
 func test_the_clock_waits_while_the_leave_question_is_open() -> void:
 	_build()
-	await _fight.choose(_wrong_index())
+	await _form.choose(_wrong_index())
 	var clock: BattleClock = _fight._battle_clock
 	_fight._ask_leave()
 	var held := clock.elapsed_ms()
@@ -458,11 +487,8 @@ func test_the_clock_waits_while_the_leave_question_is_open() -> void:
 
 
 func test_an_empty_rampart_measures_nothing() -> void:
-	_fight = auto_free(load(SCENE).instantiate())
-	_fight.auto_start = false
-	_fight.book_results = false
-	add_child(_fight)
-	_fight.begin([])
+	_make()
+	_begin([])
 	assert_bool((_fight._battle_clock as BattleClock).is_running()).is_false()
 
 
@@ -484,39 +510,39 @@ func _text(label: String) -> String:
 
 ## Beantwortet alle Monster im ersten Versuch richtig, das letzte ohne zu warten.
 func _clear_wave() -> void:
-	while _fight.standing() > 0:
-		_fight._select(_fight._next_slot(-1, 1))
-		var answer := int(_fight.selected_question()["answer"])
-		if _fight.standing() == 1:
-			_fight.choose(answer)
-			await get_tree().create_timer(_fight.LAST_XP_TIME + 3.0).timeout
+	while _form.standing() > 0:
+		_form._select(_form._next_slot(-1, 1))
+		var answer := int(_form.selected_question()["answer"])
+		if _form.standing() == 1:
+			_form.choose(answer)
+			await get_tree().create_timer(_form.LAST_XP_TIME + 3.0).timeout
 		else:
-			await _fight.choose(answer)
+			await _form.choose(answer)
 
 
 func test_a_flawless_wave_shows_every_card_before_the_chest() -> void:
 	_build()
 	await _clear_wave()
 	assert_bool(_reveal().visible).is_true()
-	assert_bool((_fight.get_node("%WaveEnd") as Control).visible).is_false()
+	assert_bool(_stats().visible).is_false()
 	assert_str((_reveal().get_node("%Progress") as Label).text).is_equal("Karte 1 / 5")
 	assert_bool((_reveal().get_node("%NextBtn") as Button).disabled).is_false()
 	assert_bool((_reveal().get_node("%FlagBtn") as Button).visible).is_false()
 	(_reveal().get_node("%ContinueBtn") as Button).pressed.emit()
 	await get_tree().process_frame
 	assert_bool(_reveal().visible).is_false()
-	assert_bool((_fight.get_node("%WaveEnd") as Control).visible).is_true()
+	assert_bool(_stats().visible).is_true()
 
 
 ## Die Karte zeigt die gestellte Frage und die richtige Antwort, nicht die gewählte.
 func test_the_card_shows_the_asked_question_and_the_right_answer() -> void:
 	_build()
-	var q: Dictionary = _fight.selected_question()
-	GameState.fortress_health = _fight.MISS_DAMAGE
-	await _fight.choose(_wrong_index())
+	var q: Dictionary = _form.selected_question()
+	GameState.fortress_health = _form.MISS_DAMAGE
+	await _form.choose(_wrong_index())
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_str(_text("Type")).is_equal(str(_fight.ASK[q["direction"]]))
+	assert_str(_text("Type")).is_equal(str(_form.ASK[q["direction"]]))
 	assert_str(_text("Prompt")).is_equal(str(q["prompt"]))
 	assert_str(_text("Primary")).is_equal(str(q["options"][q["answer"]]))
 	assert_bool((_card().get_node("%Source") as Label).visible).is_false()
@@ -525,51 +551,47 @@ func test_the_card_shows_the_asked_question_and_the_right_answer() -> void:
 ## Fällt die Mauer, kommt nur, was einen Versuch hatte; der Rest bleibt verborgen.
 func test_a_fallen_wall_reveals_only_tried_questions() -> void:
 	_build()
-	await _fight.choose(int(_fight.selected_question()["answer"]))
-	_fight._select(_fight._next_slot(-1, 1))
-	GameState.fortress_health = _fight.MISS_DAMAGE
-	await _fight.choose(_wrong_index())
+	await _form.choose(int(_form.selected_question()["answer"]))
+	_form._select(_form._next_slot(-1, 1))
+	GameState.fortress_health = _form.MISS_DAMAGE
+	await _form.choose(_wrong_index())
 	assert_bool(_reveal().visible).is_true()
-	assert_bool((_fight.get_node("%WaveEnd") as Control).visible).is_false()
-	assert_array(_fight._played).has_size(2)
-	assert_array(_fight._played.map(func(i): return i["leaked"])).contains_exactly([false, true])
+	assert_bool(_stats().visible).is_false()
+	assert_array(_form._played).has_size(2)
+	assert_array(_form._played.map(func(i): return i["leaked"])).contains_exactly([false, true])
 
 
 ## Ein zweiter Versuch macht aus einer falschen Frage keine richtige.
 func test_a_miss_stays_a_miss_in_the_reveal() -> void:
 	_build()
-	var answer := int(_fight.selected_question()["answer"])
-	await _fight.choose(_wrong_index())
-	await _fight.choose(answer)
-	assert_array(_fight._played).has_size(1)
-	assert_bool(_fight._played[0]["leaked"]).is_true()
+	var answer := int(_form.selected_question()["answer"])
+	await _form.choose(_wrong_index())
+	await _form.choose(answer)
+	assert_array(_form._played).has_size(1)
+	assert_bool(_form._played[0]["leaked"]).is_true()
 
 
 func test_a_new_wave_starts_with_no_cards() -> void:
 	_build()
-	await _fight.choose(int(_fight.selected_question()["answer"]))
-	_fight._slots.clear()
-	_fight._start_wave()
-	assert_array(_fight._played).is_empty()
+	await _form.choose(int(_form.selected_question()["answer"]))
+	_fight._start_wave(2)
+	assert_array(_form._played).is_empty()
 
 
 ## Während der Frage steht das Lernziel nirgends, auf der Karte danach schon.
 func test_the_objective_shows_only_with_the_solution() -> void:
-	_fight = auto_free(load(SCENE).instantiate())
-	_fight.auto_start = false
-	_fight.book_results = false
-	add_child(_fight)
+	_make()
 	var terms := _terms()
 	for term: Dictionary in terms:
 		term["objective_entry"] = {"id": "zz4:FL-9.9.9", "level": "K3", "title": "Beispielabschnitt"}
 		term["source"] = {"title": "Musterlehrplan", "version": "1.0"}
-	_fight.begin(terms, 0)
-	_fight._select(MIDDLE)
-	for label: Label in _fight.find_children("*", "Label", true, false):
+	_begin(terms, 0)
+	_form._select(MIDDLE)
+	for label: Label in _form.find_children("*", "Label", true, false):
 		if label.is_visible_in_tree():
 			assert_str(label.text).not_contains("FL-9.9.9")
-	GameState.fortress_health = _fight.MISS_DAMAGE
-	await _fight.choose(_wrong_index())
+	GameState.fortress_health = _form.MISS_DAMAGE
+	await _form.choose(_wrong_index())
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var source := _card().get_node("%Source") as Label
@@ -582,12 +604,12 @@ func test_the_objective_shows_only_with_the_solution() -> void:
 ## Die Pfeiltasten wählen während der Auflösung kein Monster.
 func test_keys_do_not_reach_the_field_during_the_reveal() -> void:
 	_build()
-	GameState.fortress_health = _fight.MISS_DAMAGE
-	await _fight.choose(_wrong_index())
-	var before: int = _fight._selected
-	_fight._over = false
-	_fight._step(1)
-	assert_int(_fight._selected).is_equal(before)
+	GameState.fortress_health = _form.MISS_DAMAGE
+	await _form.choose(_wrong_index())
+	var before: int = _form._selected
+	_form._over = false
+	_form._step(1)
+	assert_int(_form._selected).is_equal(before)
 
 
 # --- Fähigkeiten und Schaden je Welle (Issue #92) ----------------------------------
@@ -599,12 +621,12 @@ func _build_with(skills: Array) -> void:
 
 func test_the_damage_grows_with_the_wave() -> void:
 	_build()
-	var damages: Array = range(1, _fight.MAX_WAVES + 1).map(func(n): return _fight.miss_damage(n))
+	var damages: Array = range(1, _form.MAX_WAVES + 1).map(func(n): return _form.miss_damage(n))
 	assert_array(damages).contains_exactly([10, 14, 18, 22, 26, 30])
 	_fight.free()
 	_build_full()
-	_fight._select(MIDDLE)
-	await _fight.choose(_wrong_index())
+	_form._select(MIDDLE)
+	await _form.choose(_wrong_index())
 	assert_int(GameState.fortress_health).is_equal(GameState.fortress_max_health - 30)
 
 
@@ -612,7 +634,7 @@ func test_armor_takes_the_bolt_first() -> void:
 	_build_with(["skill.armor.root"])
 	assert_int(GameState.fortress_armor).is_equal(10)
 	GameState.fortress_armor = 4
-	await _fight.choose(_wrong_index())
+	await _form.choose(_wrong_index())
 	assert_int(GameState.fortress_armor).is_equal(0)
 	assert_int(GameState.fortress_health).is_equal(GameState.fortress_max_health - 6)
 	# Durchgelassen ist im Wehrgang keiner.
@@ -622,8 +644,7 @@ func test_armor_takes_the_bolt_first() -> void:
 func test_every_wave_repairs_the_armor() -> void:
 	_build_with(["skill.armor.root", "skill.armor.gate"])
 	GameState.fortress_armor = 0
-	_fight._slots.clear()
-	_fight._start_wave()
+	_fight._start_wave(2)
 	assert_int(GameState.fortress_armor).is_equal(GameState.fortress_armor_regen)
 	assert_int(GameState.fortress_armor).is_greater(0)
 
@@ -632,44 +653,44 @@ func test_every_wave_repairs_the_armor() -> void:
 func test_only_a_first_try_hit_heals() -> void:
 	_build()
 	GameState.fortress_health = 50
-	await _fight.choose(int(_fight.selected_question()["answer"]))
+	await _form.choose(int(_form.selected_question()["answer"]))
 	assert_int(GameState.fortress_health).is_equal(50 + GameState.FORTRESS_BASE_HEAL_PER_CORRECT)
-	_fight._select(_fight._next_slot(-1, 1))
-	var answer := int(_fight.selected_question()["answer"])
-	await _fight.choose(_wrong_index())
+	_form._select(_form._next_slot(-1, 1))
+	var answer := int(_form.selected_question()["answer"])
+	await _form.choose(_wrong_index())
 	var after_miss := GameState.fortress_health
-	await _fight.choose(answer)
+	await _form.choose(answer)
 	assert_int(GameState.fortress_health).is_equal(after_miss)
 
 
 func test_the_healing_skill_heals_more() -> void:
 	_build_with(["skill.heal.root"])
 	GameState.fortress_health = 50
-	await _fight.choose(int(_fight.selected_question()["answer"]))
+	await _form.choose(int(_form.selected_question()["answer"]))
 	assert_int(GameState.fortress_health).is_equal(50 + GameState.FORTRESS_BASE_HEAL_PER_CORRECT + 1)
 
 
 func _blasts() -> Array:
-	return _fight._stage.get_children().filter(func(n: Node) -> bool: return n is Blast)
+	return _form._stage.get_children().filter(func(n: Node) -> bool: return n is Blast)
 
 
 ## Nur das getroffene Monster fällt; die Nachbarn zucken.
 func test_the_explosive_arrow_fells_only_its_target() -> void:
 	_build_with(["skill.scout.blast"])
-	assert_bool(_fight._stage.explosive).is_true()
+	assert_bool(_form._stage.explosive).is_true()
 	await get_tree().create_timer(2.5).timeout
-	await _fight.choose(int(_fight.selected_question()["answer"]))
+	await _form.choose(int(_form.selected_question()["answer"]))
 	assert_array(_blasts()).has_size(1)
-	assert_int(_fight.standing()).is_equal(4)
+	assert_int(_form.standing()).is_equal(4)
 	for slot: int in [2, 4]:
-		var anim: AnimationPlayer = _fight._stage._on_slot[slot]["anim"]
+		var anim: AnimationPlayer = _form._stage._on_slot[slot]["anim"]
 		assert_str(str(anim.current_animation)).is_equal(str(RampartStage.HIT))
-	assert_bool(_fight._stage.has_monster(1)).is_true()
+	assert_bool(_form._stage.has_monster(1)).is_true()
 
 
 func test_without_the_skill_nothing_explodes() -> void:
 	_build()
-	await _fight.choose(int(_fight.selected_question()["answer"]))
+	await _form.choose(int(_form.selected_question()["answer"]))
 	assert_array(_blasts()).is_empty()
 
 
@@ -699,11 +720,9 @@ func _booked_run(play: Callable) -> Dictionary:
 			taps[id] = tap
 			EventBus.connect(id, tap)
 	var before := SessionLog.sessions().size()
-	_fight = auto_free(load(SCENE).instantiate())
-	_fight.auto_start = false
-	add_child(_fight)
-	_fight.begin(_terms(), 0)
-	_fight._select(MIDDLE)
+	_make(true)
+	_begin(_terms(), 0)
+	_form._select(MIDDLE)
 	await play.call()
 	_fight.free()
 	for id: String in taps:
@@ -716,11 +735,11 @@ func _booked_run(play: Callable) -> Dictionary:
 
 func test_an_aborted_run_is_a_session_and_counts_first_tries_only() -> void:
 	var session := await _booked_run(func() -> void:
-		var answer := int(_fight.selected_question()["answer"])
-		await _fight.choose(_wrong_index())
-		await _fight.choose(answer)
-		_fight._select(_fight._next_slot(-1, 1))
-		await _fight.choose(int(_fight.selected_question()["answer"])))
+		var answer := int(_form.selected_question()["answer"])
+		await _form.choose(_wrong_index())
+		await _form.choose(answer)
+		_form._select(_form._next_slot(-1, 1))
+		await _form.choose(int(_form.selected_question()["answer"])))
 	assert_str(SessionLog.kind_of(session)).is_equal(SessionLog.KIND_RAMPART)
 	assert_int(int(session["answers"])).is_equal(2)
 	assert_int(int(session["correct"])).is_equal(1)
@@ -739,7 +758,7 @@ func test_a_run_without_an_answer_is_no_session() -> void:
 func test_a_fallen_wall_ends_the_session_once() -> void:
 	var session := await _booked_run(func() -> void:
 		GameState.fortress_health = 1
-		await _fight.choose(_wrong_index()))
+		await _form.choose(_wrong_index()))
 	assert_int(int(session["answers"])).is_equal(1)
 	assert_bool(bool(session["last_wave_won"])).is_false()
 	assert_array(_seen).contains_exactly(
@@ -751,8 +770,8 @@ func test_a_fallen_wall_ends_the_session_once() -> void:
 
 func test_a_won_wave_counts_and_leaving_after_it_ends_the_session() -> void:
 	var session := await _booked_run(func() -> void:
-		await _fight.choose(int(_fight.selected_question()["answer"]))
-		_fight._end_wave())
+		await _form.choose(int(_form.selected_question()["answer"]))
+		_form._end_wave())
 	assert_int(int(session["waves_cleared"])).is_equal(1)
 	assert_bool(bool(session["last_wave_won"])).is_true()
 	assert_int(int(session["monsters_defeated"])).is_equal(0)
@@ -762,9 +781,9 @@ func test_a_won_wave_counts_and_leaving_after_it_ends_the_session() -> void:
 ## der Form (ADR 0040).
 func test_a_won_wave_sends_wave_cleared_as_a_choice() -> void:
 	await _booked_run(func() -> void:
-		await _fight.choose(_wrong_index())
-		await _fight.choose(int(_fight.selected_question()["answer"]))
-		_fight._end_wave())
+		await _form.choose(_wrong_index())
+		await _form.choose(int(_form.selected_question()["answer"]))
+		_form._end_wave())
 	assert_array(_seen).contains(["wave_cleared"])
 	var result: Dictionary = _args["wave_cleared"][1]
 	assert_str(str(_args["wave_cleared"][0])).is_equal("rampart_1")

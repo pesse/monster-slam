@@ -439,7 +439,7 @@ Erspielte.
   die gezeichnete Münze, die aus der Schatzkiste fliegt; ihr `State` bleibt das Maß für
   beide.
 - **Kampfzeit ist Echtzeit, in der ein Kampf wirklich lief.** `BattleClock` (Kind von
-  `WaveRunner`, `BossFight`, `WritingBoss`, `RampartFight`) misst von Wellen- bzw. Kampfbeginn bis Ende,
+  `WaveRunner`, `BossFight`, `WritingBoss`, `Fight`) misst von Wellen- bzw. Kampfbeginn bis Ende,
   Niederlage oder Verlassen und lässt den angehaltenen Baum (Pause, Feier, Rückfrage) und
   das Vorwärmen aus; die Zeitlupe zählt voll. Gemeldet wird über `battle_timed`.
   Gespeichert wird nur dieser Ursprungswert: `battle_ms` an der Sitzung (Wellen) bzw. ein
@@ -771,11 +771,38 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   `apply_environment` ist wiederholbar, `BattleScenery` zieht Boden, Büschel, Feuerlicht und
   Luftteilchen nach.
 
+### Kampfgerüst und Formen (ADR 0040)
+
+Ein Lauf ist ein Gerüst (`Fight`, `scenes/battle/fight.tscn`) mit einer Form als erstem Kind.
+Welche Form, entscheidet `RunRequest.form_scene` aus der Art des Levels; bisher ist es nur der
+Wehrgang, Wellenkampf und Boss haben noch eigene Szenen.
+
+- Das Gerüst führt alles, was nicht Inhalt ist: `SaveCoordinator.hold`/`commit`/`release`,
+  `GameState.reset` und `apply_skills` mit `FortressTier.health_bonus` der Stufe, die die Form
+  nennt, das Vorwärmen hinter `SceneZoom`, `BattleClock`, die Lauf- und Wellensignale mit
+  `describe()` der Form, die Pause (`PauseOverlay`, P/Strg+P, Pausenknopf, ADR 0039 für
+  die Sperren), Esc mit Rückfrage, sobald die Welle gebucht hat, und den Rückweg
+  (`RunRequest.return_scene`).
+- An der Wellengrenze: speichern, `LeakReveal` mit den gespielten Aufgaben, dann `WaveStats`
+  mit Kiste, Erfahrung und Sitzungsbilanz (`RunBalance`, vor `run_ended` gebaut); Laden,
+  Rückblick und nächste Welle kommen von dort zurück ins Gerüst.
+- `FightForm` ist der Vertrag ohne Zustand: das Gerüst ruft `start_run`, `start_wave`,
+  `set_input_enabled`, `open_wave`, `warm_up`, `zoom`; die Form meldet `wave_finished`,
+  `fortress_fell` und `state_changed` (Kopfleiste neu zeichnen). Das Ergebnis trägt nur
+  Tatsachen (richtig, falsch, Punkte, Erfahrung, Schaden, gespielte Aufgaben, letzte Welle).
+- Plätze statt Schalter: Kopfleisten-Extras (`HeaderSlot`), die Leiste über der Eingabe
+  (`InputBar` mit dem Pausenknopf, an der Stelle von `bar_place`) und die Wahl vor der
+  nächsten Welle (`WaveStats.set_choice`). `WaveStats` fragt nie nach der Form; was sie
+  unterscheidet, steht in den Daten (`run_over`, `rests`, `missed_name`, `difficulty`).
+  Die Schwierigkeitswahl des Wellenkampfs ist schon ein solcher Beitrag (`DifficultyChoice`).
+
 ### Wehrgang: Fachbegriffe als Multiple Choice (ADR 0035)
 
 Fachbegriffe sind eine eigene Kategorie `terms` (Themen mit Begriffen, nicht Lexeme) und
 zählen nicht zur Festungsstufe der Vokabeln. Jede Unit mit Begriffen hat den Kartenort `rampart`
-(`MapLevel.KIND_RAMPART`), der `scenes/battle/rampart_fight.tscn` startet. Hat die Karte für
+(`MapLevel.KIND_RAMPART`), der das Gerüst `scenes/battle/fight.tscn` mit der Form
+`RampartForm` (`scenes/battle/rampart_form.tscn`) startet; Start, Pause, Verlassen und
+Wellenabschluss sind die des Gerüsts (siehe „Kampfgerüst und Formen“). Hat die Karte für
 eines von mehreren Themen einen Punkt, kommt je Thema `rampart/<thema-id>` dazu. Das Level trägt `topics` (leer für alle), der Wehrgang
 fragt nur deren Begriffe (`TermQuiz.of_topics`).
 
@@ -783,27 +810,27 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
   (`term:term_to_def:<id>`, `term:def_to_term:<id>`), mit Fallbeispielen drei, falsche Karten aus den
   `wrong_definitions`, dann aus dem Thema, dann aus der Unit, und die Wellen gewichtet nach
   1 − c ohne Zurücklegen.
-- `RampartFight` (battle) bucht nur den ersten Versuch je Monster in `PlayerProgress`;
-  Punkte und Erfahrung aus t − c (`WaveGenerator.reward_of`, `Experience.for_monster`),
-  Gold aus `ChestReward.for_wave`. Gespeichert wird an der Wellengrenze.
+- `RampartForm` (battle) bucht nur den ersten Versuch je Monster in `PlayerProgress`;
+  Punkte und Erfahrung aus t − c (`WaveGenerator.reward_of`, `Experience.for_monster`).
+  Gold (`ChestReward.for_wave`) und Speichern an der Wellengrenze macht das Gerüst.
   Leben und Rüstung führt `GameState` (`damage_fortress`, `regen_armor`, `heal_for_correct`).
-- Lauf und Wellen melden sich wie in jeder Kampfform über `run_started`, `wave_started`,
+- Lauf und Wellen meldet das Gerüst über `run_started`, `wave_started`,
   `wave_cleared` und `run_ended` mit der Beschreibung `FightKinds.RAMPART` (`kind: "rampart"`,
   `answer_mode: "choice"`, ADR 0040); eigen bleibt nur die Antwort (`rampart_answered`).
   Daraus machen `SessionLog` eine Sitzung mit `kind: "rampart"` und `TraceLog` die Zeilen
   `rampart_start`, `rampart_wave` und `rampart_end`; Erfolge, die nur beim Tippen gelten,
   fragen nach `answer_mode`.
-- Nach der Welle zeigt `LeakReveal` (dieselbe Szene wie im Kampf, `title`, `reportable` und
-  `max_hold_time` in `rampart_fight.tscn` gesetzt) die Fragen mit einem Versuch. Das Lernziel
+- Nach der Welle zeigt das Gerüst mit `LeakReveal` die Fragen mit einem Versuch (`title`,
+  `reportable` und `max_hold_time` aus `RampartForm.presentation`), dann `WaveStats`. Das Lernziel
   kommt aus `TermQuiz.objective_line`, auch für die Hinweiskarten der Statistik.
-- `RampartStage` zeigt nur: `FortressModel` der Stufe aus `RampartFight.wall_tier`, die
+- `RampartStage` zeigt nur: `FortressModel` der Stufe aus `RampartForm.wall_tier`, die
   Landschaft des Kampfs (`BattleScenery`, dieselbe wie im `WaveRunner`, Ausschnitt einer
   unsichtbaren Iso-Kamera, Nebel der Ich-Sicht), sieben Plätze im Bogen vor der Front ohne Deko,
   `Bow` an der Kamera, Pfeil und Bolzen. Gewählt wird per Klick auf das Monster
   (`RampartStage.slot_at`): Umriss aus den Knochen in der aktuellen Haltung. Ziehen schwenkt die
-  Kamera (`pan`), die Wahl zentriert sie (`center_on`). Die Kopfleiste
-  ist `hud.tscn`, gespeist über `GameState`. Bilder prüft
-  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--wave=N] [--slot=N] [--miss | --hit | --blast | --reveal] [--outlines]`.
+  Kamera (`pan`), die Wahl zentriert sie (`center_on`). Der Platz für die Leiste über der
+  Eingabe (`bar_place`) liegt rechts neben der Frage. Bilder prüft
+  `scenes/dev/rampart_lab.tscn -- --shoot [--tier=N] [--wave=N] [--slot=N] [--miss | --hit | --blast | --reveal | --end | --lost | --next | --pause] [--outlines]`.
 - Die Stufe aus Begriffen rechnet nur `FortressTier.term_group`. Eine Unit ohne Wörter
   bekommt sie über `ContentRegistry.terms_by_unit` und `FortressTier.with_term_units` auch in
   Buchwahl, Buchkarte und Gebietskarte.

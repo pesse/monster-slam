@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://c8otnnnwnt0ei" path="res://scenes/ui/mini_boss_banner.tscn" id="25_mini_boss_banner"]
 [ext_resource type="PackedScene" uid="uid://dembpyqo8n7c3" path="res://scenes/ui/spell_banner.tscn" id="25_spell_banner"]
 [ext_resource type="PackedScene" uid="uid://4x478mex264u" path="res://scenes/ui/view_button.tscn" id="26_view_button"]
+[ext_resource type="PackedScene" uid="uid://caevbxirm6f3d" path="res://scenes/ui/difficulty_choice.tscn" id="27_difficulty"]
 
 [sub_resource type="Environment" id="Env_1"]
 background_mode = 1
@@ -120,6 +121,8 @@ anchors_preset = 2
 
 [node name="WaveStats" parent="UI" unique_id=1501544364 instance=ExtResource("5_stats")]
 anchors_preset = 8
+
+[node name="DifficultyChoice" parent="UI" unique_id=1501544365 instance=ExtResource("27_difficulty")]
 
 [node name="LeakReveal" parent="UI" unique_id=1912357747 instance=ExtResource("6_reveal")]
 anchors_preset = 8

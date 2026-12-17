@@ -9,7 +9,8 @@ extends Control
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
 const WRITING_SCENE := "res://scenes/battle/writing_boss.tscn"
-const RAMPART_SCENE := "res://scenes/battle/rampart_fight.tscn"
+## Das Gerüst; welche Form es spielt, entscheidet RunRequest.form_scene (ADR 0040).
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 ## Wo der Wehrgang steht, wenn map.json keinen Punkt für ihn hat: so weit (Anteil des Bilds)
 ## neben dem Boss.
 const RAMPART_BESIDE_BOSS := Vector2(-0.09, 0.03)
@@ -664,7 +665,7 @@ func _start() -> void:
 	if str(level["kind"]) == MapLevel.KIND_BOSS:
 		_ask_boss(level)
 	elif str(level["kind"]) == MapLevel.KIND_RAMPART:
-		_launch(level, {}, RAMPART_SCENE)
+		_launch(level, {}, FIGHT_SCENE)
 	elif not RunSave.keeps(level):
 		_launch(level)
 	elif _resumes(_selected):
