@@ -36,6 +36,8 @@ components:
   match: [src/learning/player_progress.gd]
 - name: writing-log
   match: [src/learning/writing_log.gd]
+- name: fight-kinds
+  match: [src/core/fight_kinds.gd]
 - name: battle
   match: [src/battle/**, scenes/battle/**]
 - name: content
@@ -226,6 +228,6 @@ rules:
     since: 2026-12-03
 - id: trace-log-only-event-bus
   allow: trace-log
-  only: [event-bus, user-settings, game-state, player-progress, writing-log]
+  only: [event-bus, user-settings, game-state, player-progress, writing-log, fight-kinds]
   via: imports
-  because: TraceLog wird nur vom EventBus ausgelöst und liest Zustand (Profil, GameState, PlayerProgress, WritingLog.FIELDS); es wirkt nie zurück.
+  because: TraceLog wird nur vom EventBus ausgelöst und liest Zustand (Profil, GameState, PlayerProgress, WritingLog.FIELDS) und die Beschreibungen der Kampfformen (FightKinds, ADR 0040); es wirkt nie zurück.
