@@ -61,7 +61,8 @@ Prüfung können musst: kennen, verstehen oder anwenden. Über die Frage im Spie
 **Wellen und Kiste.** Die ersten beiden Wellen haben fünf Skelette, nach je zwei Wellen
 kommt eines dazu, am Ende sind es sieben. Nach jeder Welle kommt derselbe Abschluss wie im
 Kampf ([Kapitel 8](08-wellenabschluss.md)): erst dein Ergebnis mit der Schatzkiste, dann
-die Bilanz deiner Sitzung, der Zauberladen und „Nächste Welle“. „Falsch beim ersten
+die Bilanz deiner Sitzung und „Nächste Welle“. Den Zauberladen gibt es hier nicht, denn im
+Wehrgang wirken keine Zauber. „Falsch beim ersten
 Versuch“ zählt dort die Skelette, an denen dein erster Versuch danebenging. In einer Welle
 kommt jeder Begriff höchstens einmal dran. In der nächsten Welle können Fragen wiederkommen,
 vor allem die, die du noch nicht gut kannst. Der Lauf geht weiter, solange deine Festung

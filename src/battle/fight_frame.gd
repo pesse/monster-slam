@@ -8,6 +8,8 @@ extends Node
 ## Esc, auch in der Pause, solange keine Rückfrage offen ist. Der Kampf fragt (`ask`) oder
 ## geht (`leave`).
 signal leave_requested
+## „Rasten“ in der Pause; nur, wenn `may_rest` beim Pausieren true gab.
+signal rest_requested
 ## Die Rückfrage aus `ask` ist bestätigt; der Baum läuft wieder, die Uhr steht noch.
 signal confirmed
 ## Der Kampf geht, gleich vor dem Schleier: was noch läuft, soll aufhören.
@@ -21,6 +23,8 @@ signal leaving
 
 ## Werkbank: statt Schleier und Szenenwechsel beim Verlassen. Vor `leave` setzen.
 var on_leave := Callable()
+## Ob die Pause „Rasten“ anbietet (-> bool); leer: nie. Gefragt beim Pausieren.
+var may_rest := Callable()
 
 var _clock: BattleClock
 var _is_busy := Callable()
@@ -40,6 +44,7 @@ func _ready() -> void:
 	pause_overlay.toggle_requested.connect(_on_pause_key)
 	pause_overlay.leave_requested.connect(_request_leave)
 	pause_overlay.resume_requested.connect(_on_resume_button)
+	pause_overlay.rest_requested.connect(_on_rest_button)
 	confirm.confirmed.connect(_on_confirmed)
 	confirm.cancelled.connect(_on_cancelled)
 	if pause_button != null:
@@ -113,7 +118,7 @@ func toggle_pause(note := "") -> bool:
 	_paused = true
 	get_tree().paused = true
 	_input_on(false)
-	pause_overlay.show_pause(note)
+	pause_overlay.show_pause(note, may_rest.is_valid() and bool(may_rest.call()))
 	return true
 
 
@@ -128,6 +133,11 @@ func _on_pause_key(bare: bool) -> void:
 		return
 	if toggle_pause():
 		pause_overlay.consume()
+
+
+func _on_rest_button() -> void:
+	if _paused and not confirm.visible:
+		rest_requested.emit()
 
 
 func _on_resume_button() -> void:

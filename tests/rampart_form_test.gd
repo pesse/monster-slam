@@ -936,3 +936,10 @@ func test_a_rested_rampart_leaves_the_wave_run_of_its_unit() -> void:
 	_begin(_terms(), 0)
 	assert_int(_fight.wave).is_equal(2)
 	assert_array(RunSave.all(PROFILE).keys()).contains_exactly(["zz_book/1"])
+
+
+## Im Wehrgang wirken keine Zauber, sein Abschluss zeigt keinen Laden (ADR 0040, Punkt 9).
+func test_the_rampart_has_no_spell_shop() -> void:
+	var form := RampartForm.new()
+	assert_bool(bool((form.presentation().get("stats", {}) as Dictionary).get("shop", true))).is_false()
+	form.free()

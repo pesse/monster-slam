@@ -116,7 +116,8 @@ func is_busy() -> bool:
 ## Wie das Gerüst die Teile zeigt, die es für die Form führt:
 ##   reveal_title, reveal_reportable, reveal_max_hold_time  für `LeakReveal`
 ##   missed_name  die Zeile für `missed` im Abschluss
-##   stats        weitere Felder für `WaveStats.show_stats` (`difficulty`, `mastery_done`)
+##   stats        weitere Felder für `WaveStats.show_stats` (`difficulty`, `mastery_done`,
+##                `shop`)
 ## Fehlt ein Schlüssel, gilt der Standard des Teils. Gefragt wird nach jeder Welle neu.
 func presentation() -> Dictionary:
 	_missing("presentation")

@@ -35,6 +35,18 @@ var auto_start := true
 ## Ob Lauf- und Wellensignale kommen, gespeichert und Gold gebucht wird; aus für Tests.
 ## Vor dem Einhängen setzen.
 var book_results := true
+## Bietet die Pause „Rasten“ an? In jeder Welle eines Laufs, der rasten kann, solange
+## noch Monster kommen; anders als Esc auch in der ersten.
+func _rests_from_pause() -> bool:
+	return _may_rest() and _in_wave and not _over \
+			and int(form.open_wave().get("remaining", 0)) > 0
+
+
+func _on_pause_rest() -> void:
+	if _rests_from_pause():
+		_rest_in_wave()
+
+
 ## Das Profil des Rastplatzes (RunSave); leer heißt das aktive. Für Tests.
 var profile := ""
 
@@ -84,6 +96,8 @@ func _ready() -> void:
 	frame.bind(self, _battle_clock, form.is_busy, form.is_typing, form.set_input_enabled,
 			form.zoom)
 	frame.leave_requested.connect(_ask_leave)
+	frame.may_rest = _rests_from_pause
+	frame.rest_requested.connect(_on_pause_rest)
 	frame.confirmed.connect(_on_leave_confirmed)
 	frame.leaving.connect(_on_leaving)
 	_stats.next_wave_requested.connect(_on_next_wave)
@@ -317,7 +331,6 @@ func _conclude(result: Dictionary, won: bool, session: Dictionary) -> void:
 		"accuracy": 100.0 * float(correct) / float(maxi(1, correct + missed)),
 		"score_gained": score,
 		"fortress_health": GameState.fortress_health,
-		"mastered": PlayerProgress.mastered_count(),
 		"fortress_tier": _tier,
 		"chest": ChestReward.for_wave(score, correct, missed),
 		"review": not played.is_empty(),

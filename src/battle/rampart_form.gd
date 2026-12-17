@@ -33,7 +33,7 @@ const GROWN_TIME := 1.2
 ## Wie das Gerüst Auflösung und Abschluss für den Wehrgang zeigt (`presentation`).
 const PRESENTATION := {"reveal_title": "Deine Fragen — die richtigen Antworten",
 		"reveal_reportable": false, "reveal_max_hold_time": 6.0,
-		"missed_name": "Falsch beim ersten Versuch"}
+		"missed_name": "Falsch beim ersten Versuch", "stats": {"shop": false}}
 
 ## Ob Antworten in PlayerProgress, Punkte und Erfahrung in PlayerLevel gehen und
 ## `rampart_answered` kommt; aus für Tests. Vor `start_run` setzen.

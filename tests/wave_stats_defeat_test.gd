@@ -76,7 +76,7 @@ func test_the_defeat_screen_fits_into_the_base_resolution() -> void:
 	# Mit Kiste, also die volle Ergebnisseite: die Niederlage bringt ihre Beute mit.
 	stats.show_stats({"won": false, "wave_number": 3, "difficulty": 3, "correct": 4,
 			"leaked": 2, "total": 6, "accuracy": 66.0, "score_gained": 40,
-			"score_total": 120, "fortress_health": 0, "mastered": 3, "fortress_tier": 0,
+			"score_total": 120, "fortress_health": 0, "fortress_tier": 0,
 			"chest": ChestReward.for_wave(40, 4, 2),
 			# Die Sitzungsbilanz mit einer langen Liste überlanger Einträge: die Bilanz
 			# liegt auf Stufe 2 und zählt über den PageStack auch für Stufe 1 (Issue #12).
@@ -102,7 +102,7 @@ func test_the_consolation_screen_fits_into_the_base_resolution() -> void:
 	layer.add_child(stats)
 	stats.show_stats({"won": false, "wave_number": 3, "difficulty": 3, "correct": 0,
 			"leaked": 6, "total": 6, "accuracy": 0.0, "score_gained": 0,
-			"score_total": 120, "fortress_health": 0, "mastered": 3, "fortress_tier": 0,
+			"score_total": 120, "fortress_health": 0, "fortress_tier": 0,
 			"chest": ChestReward.for_wave(0, 0, 6), "session": _long_balance()})
 	for i in 5:
 		await get_tree().process_frame
@@ -122,7 +122,7 @@ func test_the_victory_screen_fits_into_the_base_resolution() -> void:
 	layer.add_child(stats)
 	stats.show_stats({"won": true, "wave_number": 3, "difficulty": 3, "correct": 6,
 			"leaked": 0, "total": 6, "accuracy": 100.0, "fortress_health": 100,
-			"mastered": 3, "fortress_tier": 0, "levels_gained": 1,
+			"fortress_tier": 0, "levels_gained": 1,
 			"chest": ChestReward.for_wave(60, 6, 0), "session": _long_balance()})
 	for i in 5:
 		await get_tree().process_frame

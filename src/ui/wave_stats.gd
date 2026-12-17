@@ -110,10 +110,10 @@ func set_choice(choice: Control) -> void:
 
 ## Befüllt den Screen mit den Statistiken einer Welle und zeigt ihn an (Stufe 1).
 ## Erwartete Felder in `data`: won, wave_number, correct, leaked, total, accuracy,
-## fortress_health, mastered, fortress_tier, xp_gained, levels_gained; optional
+## fortress_health, fortress_tier, xp_gained, levels_gained; optional
 ## difficulty (eine Zeile dafür), missed_name (Bezeichnung für `leaked`), review (gibt es
 ## Antworten zum Zurückblättern?), mastery_done (RunRequest.mastering ist fertig, es geht mit
-## allem weiter), rests (der Rückweg rastet, ADR 0020), chest (`ChestReward.for_wave`) und session
+## allem weiter), shop (false: kein Zauberladen, wo Zauber nicht wirken), rests (der Rückweg rastet, ADR 0020), chest (`ChestReward.for_wave`) und session
 ## (`RunBalance.build`, leer = keine Bilanz).
 func show_stats(data: Dictionary) -> void:
 	_won = bool(data.get("won", true))
@@ -131,9 +131,8 @@ func show_stats(data: Dictionary) -> void:
 	var session_mastered := int((data.get("session", {}) as Dictionary).get("mastered", 0))
 	if session_mastered > 0:
 		_add_line("In dieser Sitzung gemeistert", str(session_mastered), "🏅")
-	_add_line("Festung", "%d HP" % int(data.get("fortress_health", 0)))
-	_add_line("Gemeisterte Aufgaben", str(int(data.get("mastered", 0))), "",
-			"Festungsstufe %d" % int(data.get("fortress_tier", 0)))
+	_add_line("Festung", "%d HP · Stufe %d" % [int(data.get("fortress_health", 0)),
+			int(data.get("fortress_tier", 0))])
 	if data.has("difficulty"):
 		_add_line("Schwierigkeit", "%d / 5" % int(data["difficulty"]))
 	# Der Zuwachs kommt aus der Welle, der Stand aus `PlayerLevel`; verbucht ist er schon.
@@ -168,7 +167,7 @@ func show_stats(data: Dictionary) -> void:
 
 	# Ende des Laufs (gefallene Festung): keine Wahl, nur der Weg zurück.
 	_next_choice.visible = _goes_on and _next_choice.get_child_count() > 0
-	_shop_row.visible = _goes_on
+	_shop_row.visible = _goes_on and bool(data.get("shop", true))
 	_defeat_label.visible = not _goes_on
 	_mastery_label.visible = _goes_on and bool(data.get("mastery_done", false))
 	_label_menu_button(bool(data.get("rests", false)))

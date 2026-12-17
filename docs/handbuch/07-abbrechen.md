@@ -26,6 +26,8 @@ Welle geräumt, bricht Escape nicht ab. Das Spiel fragt: „Rasten?“ Der Kampf
 - In der ersten Welle, im Expertenmodus und beim Üben für einen Test wird nicht gerastet:
   dort fragt Escape „Kampf verlassen?“ wie oben beschrieben.
 - Auch Escape in der Pause stellt diese Frage.
+- In der Pause steht „Rasten“ als Knopf unter „Weiter“, schon in der ersten Welle. Er
+  rastet ohne Rückfrage. Im Expertenmodus und beim Üben für einen Test fehlt er.
 - Auf dem Wehrgang ([Kapitel 25](25-wehrgang.md)) ist es genauso: beim Fortsetzen stehen
   die übrigen Skelette mit neuen Fragen auf dem Feld.
 

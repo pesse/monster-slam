@@ -124,8 +124,8 @@ Regeln verschieden sind.
    Stufe 1 (Ergebnis, Kiste, Erfahrung) und Stufe 2 (Sitzungsbilanz, nächste Welle, Laden,
    Rasten). Er liest das Ergebnis der Welle (Punkt 5), und was eine Form dazu zeigt, steht in
    ihrem Platz (Punkt 3). Verbesserungen am Abschluss gelten für alle Formen. Das Panel
-   `WaveEnd` des Wehrgangs fällt weg. Der Zauberladen ist auch im Wehrgang offen: Käufe gehören
-   dem Profil, auch wenn Zauber dort nicht wirken.
+   `WaveEnd` des Wehrgangs fällt weg. Den Zauberladen zeigt nur eine Form, in der Zauber wirken;
+   der Wehrgang blendet ihn aus (`presentation().stats.shop`).
 
 10. **Der Boss bleibt eine eigene Szene.** Er hat keine Wellen und keinen Lauf. Pause,
    Einstellungen und Verlassen nimmt er aus denselben Teilen wie das Gerüst, nicht aus eigener

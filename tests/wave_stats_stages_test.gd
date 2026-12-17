@@ -28,7 +28,7 @@ func _wave_data(extra := {}) -> Dictionary:
 		"won": true, "wave_number": 2, "difficulty": 3,
 		"correct": 5, "leaked": 0, "total": 5, "accuracy": 100.0,
 		"score_gained": 60, "score_total": 60, "fortress_health": 100,
-		"mastered": 1, "fortress_tier": 1,
+		"fortress_tier": 1,
 		"chest": ChestReward.for_wave(60, 5, 0),
 	}
 	data.merge(extra, true)
@@ -47,10 +47,20 @@ func test_statistics_and_chest_share_the_first_stage() -> void:
 	_stats.show_stats(_wave_data())
 	assert_bool(_visible("ResultPage")).is_true()
 	assert_bool(_visible("NextPage")).is_false()
-	# Zahlen links, Kiste rechts — beides ist das Ergebnis derselben Welle. Sieben Zeilen
+	# Zahlen links, Kiste rechts — beides ist das Ergebnis derselben Welle. Sechs Zeilen
 	# ohne Aufstieg und ohne Meisterung in der Sitzung (die bringen je eine weitere).
-	assert_int(_stats.line_texts().size()).is_equal(7)
+	assert_int(_stats.line_texts().size()).is_equal(6)
 	assert_bool(_visible("Reward")).is_true()
+
+
+## Die Festung zeigt HP und Stufe; einen Gesamtstand gemeisterter Aufgaben gibt es in der
+## Wellen-Rückmeldung nicht, die Welle zählt nur, was in ihr geschah.
+func test_the_fortress_line_shows_health_and_tier() -> void:
+	_stats.show_stats(_wave_data({"fortress_health": 92, "fortress_tier": 2}))
+	var texts: Array = _stats.line_texts()
+	assert_array(texts).contains(["Festung: 92 HP · Stufe 2"])
+	for line in texts:
+		assert_str(line).not_contains("Gemeisterte Aufgaben")
 
 
 ## Der Aufstieg bekommt eine eigene Zeile, aber nur wenn es einen gab: die Zeile ist die
@@ -157,6 +167,14 @@ func test_the_shop_is_requested_from_the_choice() -> void:
 	_button("ResultContinue").pressed.emit()
 	_button("ShopButton").pressed.emit()
 	assert_int(asked[0]).is_equal(1)
+
+
+## Eine Form ohne Zauber (der Wehrgang) zeigt keinen Laden; ohne Angabe gibt es ihn.
+func test_a_form_without_spells_hides_the_shop() -> void:
+	_stats.show_stats(_wave_data({"chest": {}}))
+	assert_bool(_visible("ShopRow")).is_true()
+	_stats.show_stats(_wave_data({"chest": {}, "shop": false}))
+	assert_bool(_visible("ShopRow")).is_false()
 
 
 ## Die Wahl zeigt feste Stufen; vorgewählt ist die der eben gespielten Welle (WaveForm

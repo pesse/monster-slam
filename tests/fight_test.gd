@@ -370,6 +370,36 @@ func test_escape_from_the_second_wave_asks_to_rest() -> void:
 	assert_dict(state["wave"]).is_equal(expected)
 
 
+func _rest_button() -> Button:
+	return _fight.get_node("%PauseOverlay").get_node("%RestButton") as Button
+
+
+## Die Pause bietet „Rasten“ an, schon in der ersten Welle; der Knopf rastet ohne Rückfrage
+## mit der angefangenen Welle.
+func test_the_pause_offers_to_rest_a_run_from_the_map() -> void:
+	RunRequest.start_level(_map_level())
+	_build()
+	_form.open = {"correct": 1, "missed": 0, "score": 10, "xp": 3, "damaged": false,
+			"played": [], "remaining": 4, "total": 5}
+	assert_bool(_fight.frame.toggle_pause()).is_true()
+	assert_bool(_rest_button().visible).is_true()
+	_rest_button().pressed.emit()
+	assert_bool(_confirm().visible).is_false()
+	assert_bool(_fight.frame.is_leaving()).is_true()
+	assert_bool(get_tree().paused).is_false()
+	var state := _saved()
+	assert_int(int(state["next_wave"])).is_equal(1)
+	assert_int(int(state["wave"]["remaining"])).is_equal(4)
+
+
+## Expertenmodus und Testvorbereitung rasten nicht: kein Knopf in der Pause.
+func test_the_pause_offers_no_rest_without_a_map_level() -> void:
+	_build()
+	_form.open = {"remaining": 4, "total": 5}
+	assert_bool(_fight.frame.toggle_pause()).is_true()
+	assert_bool(_rest_button().visible).is_false()
+
+
 ## Läuft die Welle schon aus, kommt gleich Stufe 2 und rastet dort.
 func test_escape_in_a_wave_running_out_does_nothing() -> void:
 	RunRequest.start_level(_map_level())

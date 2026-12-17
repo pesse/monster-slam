@@ -10,6 +10,8 @@ signal toggle_requested(bare: bool)
 signal leave_requested
 ## Der Knopf „Weiter": die Pause soll enden.
 signal resume_requested
+## Der Knopf „Rasten": der Lauf soll mitten in der Welle rasten (ADR 0020).
+signal rest_requested
 
 ## In der Pause ist die Eingabe weg, das nackte P beendet sie also immer.
 const KEYS := "P: weiter · F10: Einstellungen · Esc: Kampf beenden"
@@ -23,14 +25,16 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(%SettingsButton as Button).pressed.connect(SettingsOverlay.open)
 	(%ResumeButton as Button).pressed.connect(resume_requested.emit)
+	(%RestButton as Button).pressed.connect(rest_requested.emit)
 
 
 func is_shown() -> bool:
 	return _dim.visible
 
 
-## `note`: ein Satz über den Tasten, warum pausiert ist; leer ohne.
-func show_pause(note := "") -> void:
+## `note`: ein Satz über den Tasten, warum pausiert ist; leer ohne. `rests`: mit „Rasten“.
+func show_pause(note := "", rests := false) -> void:
+	(%RestButton as Button).visible = rests
 	_note.text = note
 	_note.visible = not note.is_empty()
 	_keys.text = KEYS
