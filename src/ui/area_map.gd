@@ -500,10 +500,9 @@ static func hint_lines(node: Dictionary) -> Dictionary:
 	var done := int(node.get("done", 0))
 	var total := int(node.get("total", 0))
 	if str(node.get("kind", "")) == MapLevel.KIND_RAMPART:
-		var body := ("Fachbegriffe aus %s" % str(node.get("caption", ""))) \
-				if bool(node.get("topic", false)) else "Alle Fachbegriffe"
-		body += ", ohne Zeitdruck: wähle die passende Karte.\n"
-		body += "%d von %d Begriffen gemeistert" % [done, total]
+		var body := "%d von %d Begriffen gemeistert" % [done, total]
+		if not bool(node.get("topic", false)):
+			body = "Alle Begriffe · %d von %d gemeistert" % [done, total]
 		if done >= total:
 			body += "\nAlles gemeistert ✨"
 		elif not bool(node.get("builds_fortress", false)):
