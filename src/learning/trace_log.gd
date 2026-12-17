@@ -19,6 +19,9 @@ var enabled: bool = true
 var progress: Node = null
 
 var _file: FileAccess = null
+## `kind` der Kampfform des laufenden Laufs (FightKinds), leer außerhalb eines Laufs. Der
+## Wehrgang schreibt eigene Zeilennamen (ADR 0040, Punkt 5).
+var _run_kind := ""
 
 
 func _ready() -> void:
@@ -28,12 +31,12 @@ func _ready() -> void:
 	UserSettings.active_profile_changed.connect(func(id: String) -> void:
 		switch_to(id)
 		set_enabled(UserSettings.trace_enabled(id) and not _under_test()))
-	EventBus.run_started.connect(note_run_start)
-	EventBus.run_ended.connect(note_run_end)
+	EventBus.run_started.connect(note_run_started)
+	EventBus.run_ended.connect(note_run_ended)
 	EventBus.run_suspended.connect(note_run_suspended)
 	EventBus.run_resumed.connect(note_run_resumed)
-	EventBus.wave_started.connect(func(wave_id): note_wave_start(wave_id))
-	EventBus.wave_cleared.connect(func(wave_id): note_wave_clear(wave_id))
+	EventBus.wave_started.connect(note_wave_started)
+	EventBus.wave_cleared.connect(note_wave_cleared)
 	EventBus.wave_fast_resolved.connect(note_fast_resolve)
 	EventBus.monster_spawned.connect(func(_monster, task): note_spawn(task))
 	EventBus.answer_judged.connect(note_answer)
@@ -51,10 +54,7 @@ func _ready() -> void:
 	EventBus.boss_ended.connect(note_boss_end)
 	EventBus.boss_won.connect(note_boss_won)
 	EventBus.battle_timed.connect(func(kind, _started_at, ms): note_battle_time(kind, ms))
-	EventBus.rampart_started.connect(note_rampart_start)
 	EventBus.rampart_answered.connect(note_rampart_answer)
-	EventBus.rampart_wave_ended.connect(note_rampart_wave)
-	EventBus.rampart_ended.connect(note_rampart_end)
 	EventBus.writing_submitted.connect(note_writing_submit)
 	EventBus.save_refused.connect(note_save_refused)
 	EventBus.save_restored.connect(note_save_restored)
@@ -68,6 +68,42 @@ func _exit_tree() -> void:
 # --- Erfassung ----------------------------------------------------------------
 #
 # Öffentlich, damit das Protokoll ohne EventBus prüfbar ist.
+
+## Lauf- und Wellensignale jeder Kampfform: verteilt auf die Zeilen ihrer Form.
+func note_run_started(form: Dictionary) -> void:
+	_run_kind = str(form.get("kind", ""))
+	if _is_rampart():
+		note_rampart_start()
+	else:
+		note_run_start()
+
+
+## Fiel die Mauer des Wehrgangs, kommt davor die Zeile der verlorenen Welle.
+func note_run_ended(summary: Dictionary) -> void:
+	if str(summary.get("kind", _run_kind)) == FightKinds.RAMPART["kind"]:
+		if not bool(summary.get("last_wave_won", false)) and GameState.fortress_health <= 0:
+			note_rampart_wave(int(summary.get("wave_reached", 0)), false)
+		note_rampart_end(summary)
+	else:
+		note_run_end(summary)
+	_run_kind = ""
+
+
+func note_wave_started(wave_id: String) -> void:
+	if not _is_rampart():
+		note_wave_start(wave_id)
+
+
+func note_wave_cleared(wave_id: String, result: Dictionary) -> void:
+	if str(result.get("kind", _run_kind)) == FightKinds.RAMPART["kind"]:
+		note_rampart_wave(GameState.wave_number, true)
+	else:
+		note_wave_clear(wave_id)
+
+
+func _is_rampart() -> bool:
+	return _run_kind == FightKinds.RAMPART["kind"]
+
 
 func note_run_start() -> void:
 	_write({"e": "run_start", "profile": player_id})

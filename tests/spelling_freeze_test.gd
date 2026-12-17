@@ -150,7 +150,7 @@ func test_a_second_freeze_follows_the_first() -> void:
 
 
 func test_the_battle_carries_the_freeze() -> void:
-	var state := (load("res://scenes/battle/battle.tscn") as PackedScene).get_state()
+	var state := (load("res://scenes/battle/wave_form.tscn") as PackedScene).get_state()
 	var found := false
 	for i in state.get_node_count():
 		found = found or state.get_node_name(i) == &"SpellingFreeze"

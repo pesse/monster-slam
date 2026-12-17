@@ -1,0 +1,150 @@
+[gd_scene format=3 uid="uid://iwdugumat78l"]
+
+[ext_resource type="Script" uid="uid://camndw0ux4gp4" path="res://src/battle/rampart_form.gd" id="1_form"]
+[ext_resource type="PackedScene" uid="uid://de7qljnrowsv0" path="res://scenes/battle/rampart_stage.tscn" id="2_stage"]
+[ext_resource type="Script" uid="uid://dkphjuyqlpubu" path="res://src/ui/speech_bubble.gd" id="3_bubble"]
+
+[node name="RampartForm" type="Node" unique_id=1328366243]
+script = ExtResource("1_form")
+
+[node name="Field" type="Control" parent="." unique_id=1328366244]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Stage" parent="Field" unique_id=1498681950 instance=ExtResource("2_stage")]
+unique_name_in_owner = true
+
+[node name="Flash" type="ColorRect" parent="Field" unique_id=1146729185]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9, 0.15, 0.1, 0.35)
+
+[node name="Margin" type="MarginContainer" parent="Field" unique_id=2046771848]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenMargin"
+
+[node name="Root" type="VBoxContainer" parent="Field/Margin" unique_id=1071761398]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Middle" type="Control" parent="Field/Margin/Root" unique_id=973651619]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PromptRow" type="HBoxContainer" parent="Field/Margin/Root" unique_id=1840553101]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionStack"
+
+[node name="LeftSpace" type="Control" parent="Field/Margin/Root/PromptRow" unique_id=1840553102]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PromptBubble" type="PanelContainer" parent="Field/Margin/Root/PromptRow" unique_id=870376650]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(880, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BossBubble"
+script = ExtResource("3_bubble")
+
+[node name="PromptStack" type="VBoxContainer" parent="Field/Margin/Root/PromptRow/PromptBubble" unique_id=1377618253]
+layout_mode = 2
+theme_type_variation = &"Tight"
+
+[node name="PromptHint" type="Label" parent="Field/Margin/Root/PromptRow/PromptBubble/PromptStack" unique_id=1671062384]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(840, 0)
+layout_mode = 2
+theme_type_variation = &"BubbleAccent"
+text = "Was bedeutet …"
+autowrap_mode = 3
+
+[node name="PromptText" type="Label" parent="Field/Margin/Root/PromptRow/PromptBubble/PromptStack" unique_id=541019479]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(840, 0)
+layout_mode = 2
+theme_type_variation = &"BubbleTitle"
+text = "—"
+autowrap_mode = 3
+
+[node name="NextMonster" type="Button" parent="Field/Margin/Root/PromptRow" unique_id=1840553107]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+focus_mode = 0
+theme_type_variation = &"ActionButton"
+text = "Nächstes Monster"
+
+[node name="RightSpace" type="HBoxContainer" parent="Field/Margin/Root/PromptRow" unique_id=1840553103]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 2
+
+[node name="BarPlace" type="Control" parent="Field/Margin/Root/PromptRow/RightSpace" unique_id=1840553110]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Answers" type="GridContainer" parent="Field/Margin/Root" unique_id=250572095]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionStack"
+columns = 2
+
+[node name="Answer1" type="Button" parent="Field/Margin/Root/Answers" unique_id=2022882789]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+autowrap_mode = 3
+
+[node name="Answer2" type="Button" parent="Field/Margin/Root/Answers" unique_id=2066965155]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+autowrap_mode = 3
+
+[node name="Answer3" type="Button" parent="Field/Margin/Root/Answers" unique_id=905723350]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+autowrap_mode = 3
+
+[node name="Answer4" type="Button" parent="Field/Margin/Root/Answers" unique_id=2072114684]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+autowrap_mode = 3

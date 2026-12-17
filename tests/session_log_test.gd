@@ -499,10 +499,10 @@ func test_an_old_log_is_backfilled_from_the_trace_once() -> void:
 # --- Wehrgang (Issue #93) -----------------------------------------------------------
 
 func test_a_rampart_session_is_marked_and_a_battle_is_not() -> void:
-	_log.begin(SESSION_LOG.KIND_RAMPART)
+	_log.begin(SESSION_LOG.kind_of_form(FightKinds.RAMPART))
 	_log.note_answer(true)
 	_log.end()
-	_log.begin()
+	_log.begin(SESSION_LOG.kind_of_form(FightKinds.WAVES))
 	_log.note_answer(true)
 	_log.end()
 	var kinds: Array = _log.sessions().map(func(e): return _log.kind_of(e))

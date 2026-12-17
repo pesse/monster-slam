@@ -22,16 +22,16 @@ Ist keins gewählt, bringt dich der Knopf **Nächstes Monster** zum nächsten.
 **Richtig:** Das Bild leuchtet grün, du spannst den Bogen, der Pfeil trifft, das Skelett
 fällt um. Danach wählst du das nächste Skelett.
 **Falsch:** Das Skelett schießt zurück und trifft deine Festung. In der ersten Welle kostet
-das 10 Lebenspunkte, in jeder weiteren 4 mehr, in der sechsten also 30. Das Skelett
+das 10 Lebenspunkte, in jeder weiteren 4 mehr, in der sechsten also 30, in der zehnten 46.
+Das Skelett
 bleibt stehen und bleibt ausgewählt, die falsche Karte ist gesperrt. Du kannst gleich
 noch einmal wählen oder erst ein anderes Skelett nehmen.
 
 **Was zählt.** Für deinen Lernstand zählt nur der **erste Versuch** an jedem Skelett.
 Wer rät, bis es passt, lernt nichts dazu. Punkte und Erfahrung gibt es wie im Kampf,
 Begriffe, die du noch nicht gut kannst, bringen mehr. Triffst du im ersten Versuch, steigt
-am Skelett „+12 XP“ auf. Nach jeder Welle steht da, wie viel Erfahrung sie gebracht hat und
-wie weit es bis zum nächsten Level ist, auch wenn die Festung gefallen ist
-([Kapitel 9](09-gold-erfahrung-level.md)).
+am Skelett „+12 XP“ auf. Nach jeder Welle steht da, wie viel Erfahrung sie gebracht hat,
+auch wenn die Festung gefallen ist ([Kapitel 9](09-gold-erfahrung-level.md)).
 
 **Deine Fähigkeiten** ([Kapitel 11](11-faehigkeiten.md)) helfen auch hier:
 
@@ -59,12 +59,30 @@ Lernziel zum Beispiel FL-2.3.1 und steht in 2.3. K1 bis K3 sagt, wie gut du das 
 Prüfung können musst: kennen, verstehen oder anwenden. Über die Frage im Spiel sagt es nichts.
 
 **Wellen und Kiste.** Die ersten beiden Wellen haben fünf Skelette, nach je zwei Wellen
-kommt eines dazu, am Ende sind es sieben. Nach jeder Welle gibt es eine
-Schatzkiste ([Kapitel 8](08-wellenabschluss.md)), die du wie gewohnt öffnest, und mit
-„Nächste Welle“ geht es weiter. Jede Frage kommt in einem Lauf nur einmal dran. Der Lauf
-endet, wenn alle Fragen gestellt sind, nach sechs Wellen oder wenn die Festung fällt.
-Mit dem Pausenknopf oder Esc gehst du vorher hinaus.
-Gespeichert wird nach jeder Welle.
+kommt eines dazu, am Ende sind es sieben. Nach jeder Welle kommt derselbe Abschluss wie im
+Kampf ([Kapitel 8](08-wellenabschluss.md)): erst dein Ergebnis mit der Schatzkiste, dann
+die Bilanz deiner Sitzung und „Nächste Welle“. Den Zauberladen gibt es hier nicht, denn im
+Wehrgang wirken keine Zauber. „Falsch beim ersten
+Versuch“ zählt dort die Skelette, an denen dein erster Versuch danebenging. In einer Welle
+kommt jeder Begriff höchstens einmal dran. In der nächsten Welle können Fragen wiederkommen,
+vor allem die, die du noch nicht gut kannst. Der Lauf geht weiter, solange deine Festung
+steht; fällt sie, führt der Abschluss nur noch zurück zur Karte. Gespeichert wird nach jeder
+Welle. Wächst deine Festung in einer Welle eine Stufe, wird sie am Ende der Welle ausgebaut
+und leuchtet kurz golden auf, mit mehr Lebenspunkten ([Kapitel 10](10-festung.md)).
+
+**Rasten.** Wie im Kampf kannst du nach einer gewonnenen Welle mit **„⟵ Rasten“** aufhören
+und den Lauf später auf der Gebietskarte fortsetzen
+([Kapitel 10](10-festung.md#rasten-und-weiterspielen)). Ab der zweiten Welle fragt auch
+Escape mitten in der Welle „Rasten?“ ([Kapitel 7](07-abbrechen.md)): Die Welle geht dann
+mit den übrigen Skeletten weiter, sie tragen neue Fragen. Was du schon richtig oder falsch
+hattest, zählt am Ende mit. Dein Wehrgang-Lauf und dein Kampf-Lauf in derselben Unit
+lassen einander liegen.
+
+**Pause und Hinausgehen.** Mit P, Strg+P oder dem Pausenknopf unten rechts hältst du an wie
+im Kampf. In der Pause öffnet F10 die Einstellungen, „Weiter“ setzt fort. Esc in der ersten Welle (oder im
+Expertenmodus) bringt dich hinaus; hast du in der Welle schon geantwortet, fragt das Spiel
+vorher nach, denn diese Welle zählt dann nicht. Ab der zweiten Welle eines Laufs von der
+Karte fragt Esc stattdessen, ob du rasten willst (siehe oben).
 
 **Serie und Erfolge.** Hast du mindestens eine Frage beantwortet, zählt der Tag für deine
 Tages-Serie und deine Spieltage, auch wenn du vorher hinausgehst

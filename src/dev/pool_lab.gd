@@ -120,7 +120,7 @@ func _refresh() -> void:
 
 
 ## Spielt `SimCount` Spawns einer Welle durch: jeder Pick sieht die vorherigen als schon
-## gezeigt (wie WaveRunner._wave_shown), beantwortet wird nichts.
+## gezeigt (wie WaveForm._wave_shown), beantwortet wird nichts.
 func _simulate() -> void:
 	_clear(_sim_list)
 	var shown := {}

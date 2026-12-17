@@ -3,13 +3,14 @@ extends Control
 ## Gebietskarte: die Level einer Unit — T1 … T4, Gesamt, Boni, Wehrgang, Boss (ADR 0006,
 ## ADR 0035, MapLevel).
 ## Ein Klick markiert Orte (MapLevel.toggle), „Spielen“ startet die Auswahl als ein Level
-## (MapLevel.combine, RunRequest). Der begonnene Lauf der Unit (RunSave) ist beim Öffnen
-## markiert; Fortsetzen, Erweitern und Verwerfen regelt ADR 0020, Nachtrag „Ein Platz je Unit“.
+## (MapLevel.combine, RunRequest). Begonnene Läufe der Unit (RunSave, einer je Kampfform)
+## setzt „Fortsetzen“ fort; Fortsetzen, Erweitern und Verwerfen regelt ADR 0020, Nachtrag
+## „Ein Platz je Unit“, und ADR 0040, Punkt 7.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
 const WRITING_SCENE := "res://scenes/battle/writing_boss.tscn"
-const RAMPART_SCENE := "res://scenes/battle/rampart_fight.tscn"
+## Das Gerüst; welche Form es spielt, entscheidet RunRequest.form_scene (ADR 0040).
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 ## Wo der Wehrgang steht, wenn map.json keinen Punkt für ihn hat: so weit (Anteil des Bilds)
 ## neben dem Boss.
 const RAMPART_BESIDE_BOSS := Vector2(-0.09, 0.03)
@@ -48,12 +49,16 @@ const PART_LABELS := {"pres": "Präsens", "impf": "Imperfekt", "perf": "Perfekt"
 		"pqp": "Plusquamperfekt", "imp": "Imperativ", "passe_compose": "Passé composé",
 		"conditionnel": "Conditionnel", "past_simple": "Simple Past",
 		"past_participle": "Past Participle"}
+## Wie ein begonnener Lauf heißt, der nicht der Wellenkampf ist: FightKinds `kind` -> Name.
+const FORM_NAMES := {"rampart": "Wehrgang"}
 
 var _levels: Array = []
 ## Die markierten Orte (Schlüssel aus MapLevel.levels_for), in Spielreihenfolge.
 var _selected: Array = []
-## Der begonnene Lauf dieses Buchs (RunSave), oder leer.
-var _saved: Dictionary = {}
+## Die begonnenen Läufe dieser Unit: Form (FightKinds `kind`) -> Stand (RunSave.in_unit).
+var _runs: Dictionary = {}
+## Kommt die Karte aus einem Kampf zurück? Dann ist markiert, was er gespielt hat.
+var _from_fight := false
 ## Was die offene Rückfrage bei „Ja" tut.
 var _on_confirmed: Callable
 ## Wurde beim Öffnen ein unspielbarer begonnener Lauf verworfen? (`_check_saved`)
@@ -67,6 +72,7 @@ var _rambler_ready := false
 
 
 func _ready() -> void:
+	_from_fight = MapSelection.zoom_out and RunRequest.is_level()
 	SettingsOverlay.attach(self, func() -> bool: return not _canvas.is_zooming())
 	SettingsOverlay.progress_replaced.connect(func() -> void: get_tree().reload_current_scene())
 	(%BackButton as Button).pressed.connect(_back)
@@ -281,12 +287,20 @@ func _fill() -> void:
 	_select(_initial_selection(nodes))
 
 
-## Was beim Öffnen markiert ist: der begonnene Lauf, sonst die Auswahl des letzten Laufs
-## in dieser Unit, sonst nichts.
+## Was beim Öffnen markiert ist: aus einem Kampf zurück, was er gespielt hat; sonst der
+## zuletzt gerastete Lauf der Unit, sonst die Auswahl des letzten Laufs in dieser Unit.
 func _initial_selection(nodes: Array) -> Array:
-	var saved := _saved_keys()
-	if not saved.is_empty():
-		return saved
+	var last := _last_played(nodes)
+	if _from_fight and not last.is_empty():
+		return last
+	var resting := _latest_run()
+	if not resting.is_empty():
+		return _keys_of(resting)
+	return last
+
+
+## Die Orte des letzten Laufs, wenn er in dieser Unit war und sie noch offen sind.
+func _last_played(nodes: Array) -> Array:
 	if not RunRequest.is_level():
 		return []
 	var last := RunRequest.level()
@@ -560,12 +574,15 @@ func _select(keys: Array) -> void:
 	var resumes := _resumes(keys)
 	_play.text = "Fortsetzen" if resumes else "Spielen"
 	_discard_run.visible = resumes
-	var note := ""
-	if (boss or rampart or not RunSave.keeps(level)) and not level.is_empty() \
-			and not _saved.is_empty():
-		note = "Dein begonnener Lauf (%s) bleibt liegen." % saved_label(_saved)
-	elif not _saved.is_empty() and not resumes:
-		note = "Begonnener Lauf: %s" % saved_label(_saved)
+	var run := _run_for(level)
+	var notes: Array = []
+	if not run.is_empty() and not resumes:
+		notes.append("Begonnener Lauf: %s" % saved_label(run))
+	if not level.is_empty():
+		for state: Dictionary in _runs.values():
+			if state != run:
+				notes.append("Dein begonnener Lauf (%s) bleibt liegen." % saved_label(state))
+	var note := "\n".join(notes)
 	if nothing and WaveGenerator.CONTENT_MASTER in _content.values():
 		Hints.attach(_play, "Spielen", "Hier ist schon alles gemeistert.",
 				"Wähle unter „Meistern ▾“ etwas anderes oder ein anderes Level.")
@@ -577,46 +594,72 @@ func _select(keys: Array) -> void:
 				"Mehrere Teile und Boni lassen sich zusammen markieren; Gesamt und Boss stehen allein.")
 	elif resumes:
 		var added := _added_labels(keys)
-		Hints.attach(_play, "Fortsetzen", "Der begonnene Lauf geht weiter: %s." % saved_label(_saved),
+		Hints.attach(_play, "Fortsetzen", "Der begonnene Lauf geht weiter: %s." % saved_label(run),
 				"" if added.is_empty() else "Neu dabei: %s" % ", ".join(added))
 	else:
 		Hints.attach(_play, "Spielen", str(level["label"]), note)
 
 
-## Setzt diese Auswahl den begonnenen Lauf fort, auch erweitert?
+## Setzt diese Auswahl den begonnenen Lauf ihrer Form fort, auch erweitert?
 func _resumes(keys: Array) -> bool:
-	return RunSave.continues(_saved, MapSelection.unit, keys, _levels)
+	return RunSave.continues(_run_for(MapLevel.combine(_levels, keys)), MapSelection.unit, keys,
+			_levels)
 
 
 ## Die Namen der Orte, um die die Auswahl den begonnenen Lauf erweitert.
 func _added_labels(keys: Array) -> Array:
-	var added := RunSave.added(_saved, keys, _levels)
+	var added := RunSave.added(_run_for(MapLevel.combine(_levels, keys)), keys, _levels)
 	return _levels.filter(func(l): return str(l["key"]) in added) \
 			.map(func(l): return str(l["label"]))
 
 
-func _saved_keys() -> Array:
-	if _saved.is_empty():
-		return []
-	return Array((_saved["level"] as Dictionary).get("keys", []))
+## Der begonnene Lauf, den `level` fortsetzen oder verwerfen würde: der Platz seiner Form.
+## Leer ohne Auswahl, am Boss und bei einem Lauf nur aus Boni, die keinen Platz haben.
+func _run_for(level: Dictionary) -> Dictionary:
+	if level.is_empty() or str(level["kind"]) == MapLevel.KIND_BOSS or not RunSave.keeps(level):
+		return {}
+	return _runs.get(str(MapLevel.form_of(level)["kind"]), {})
 
 
-## „Unit 4, Welle 23" — wo der begonnene Lauf steht.
+## Der zuletzt gerastete Lauf der Unit, leer ohne.
+func _latest_run() -> Dictionary:
+	var latest := {}
+	for state: Dictionary in _runs.values():
+		if latest.is_empty() or int(state.get("saved_at", 0)) > int(latest.get("saved_at", 0)):
+			latest = state
+	return latest
+
+
+static func _keys_of(state: Dictionary) -> Array:
+	return Array((state.get("level", {}) as Dictionary).get("keys", []))
+
+
+## „Unit 4, Welle 23", „Unit 4, Wehrgang, Welle 3" — wo der begonnene Lauf steht.
 static func saved_label(state: Dictionary) -> String:
 	var level: Dictionary = state.get("level", {})
-	return "%s, Welle %d" % [BookNaming.unit_label(str(level.get("book", "")),
-			int(level.get("unit", 0))), int(state.get("next_wave", 1))]
+	return "%s, %s" % [BookNaming.unit_label(str(level.get("book", "")),
+			int(level.get("unit", 0))), run_label(state)]
 
 
-## Liest den begonnenen Lauf dieser Unit. Lässt er sich nicht mehr spielen (ein Ort ist weg,
-## die App zu alt), wird er verworfen, und die Karte sagt es (`_check_saved`).
+## „Welle 23", „Wehrgang, Welle 3" — der begonnene Lauf ohne seine Unit.
+static func run_label(state: Dictionary) -> String:
+	var form := str(MapLevel.form_of(state.get("level", {}))["kind"])
+	var wave := "Welle %d" % int(state.get("next_wave", 1))
+	return "%s, %s" % [FORM_NAMES[form], wave] if FORM_NAMES.has(form) else wave
+
+
+## Liest die begonnenen Läufe dieser Unit. Lässt sich einer nicht mehr spielen (ein Ort ist
+## weg, die App zu alt), wird er verworfen, und die Karte sagt es (`_check_saved`).
 func _load_saved() -> void:
-	_saved = RunSave.of_unit(MapSelection.book, MapSelection.unit, UserSettings.active_profile())
-	if _saved_keys().is_empty() or not RunSave.resumable_level(_saved, _levels).is_empty():
-		return
-	RunSave.discard(MapSelection.book, MapSelection.unit, UserSettings.active_profile())
-	_saved = {}
-	_pending_notice = true
+	var profile := UserSettings.active_profile()
+	_runs = RunSave.in_unit(MapSelection.book, MapSelection.unit, profile)
+	for form: String in _runs.keys():
+		var state: Dictionary = _runs[form]
+		if _keys_of(state).is_empty() or not RunSave.resumable_level(state, _levels).is_empty():
+			continue
+		RunSave.discard(MapSelection.book, MapSelection.unit, profile, form)
+		_runs.erase(form)
+		_pending_notice = true
 
 
 ## Sagt, dass ein begonnener Lauf verworfen wurde, sobald die Karte steht.
@@ -631,15 +674,22 @@ func _check_saved() -> void:
 
 
 func _ask_discard() -> void:
-	if _saved.is_empty():
+	var run := _run_for(MapLevel.combine(_levels, _selected))
+	if run.is_empty():
 		return
 	_on_confirmed = func() -> void:
-		RunSave.discard(MapSelection.book, MapSelection.unit, UserSettings.active_profile())
-		_saved = {}
+		_discard(run)
 		_select(_selected)
 	_confirm.ask("Lauf verwerfen?",
-			"Dein begonnener Lauf (%s) geht verloren." % saved_label(_saved),
+			"Dein begonnener Lauf (%s) geht verloren." % saved_label(run),
 			"Verwerfen", "Behalten")
+
+
+## Verwirft den begonnenen Lauf `run`; die der anderen Formen bleiben.
+func _discard(run: Dictionary) -> void:
+	var form := str(MapLevel.form_of(run["level"])["kind"])
+	RunSave.discard(MapSelection.book, MapSelection.unit, UserSettings.active_profile(), form)
+	_runs.erase(form)
 
 
 ## Am Boss-Ort: der eine Boss, den die Unit hergibt, oder die Wahl zwischen beiden.
@@ -661,26 +711,22 @@ func _start() -> void:
 	var level := MapLevel.combine(_levels, _selected)
 	if level.is_empty() or _canvas.is_zooming() or _confirm.visible or _boss_choice.visible:
 		return
+	var run := _run_for(level)
 	if str(level["kind"]) == MapLevel.KIND_BOSS:
 		_ask_boss(level)
-	elif str(level["kind"]) == MapLevel.KIND_RAMPART:
-		_launch(level, {}, RAMPART_SCENE)
-	elif not RunSave.keeps(level):
+	elif run.is_empty():
 		_launch(level)
 	elif _resumes(_selected):
-		var resume := _saved.duplicate(true)
-		resume["added"] = RunSave.added(_saved, _selected, _levels)
+		var resume := run.duplicate(true)
+		resume["added"] = RunSave.added(run, _selected, _levels)
 		_launch(level, resume)
-	elif not _saved.is_empty():
+	else:
 		_on_confirmed = func() -> void:
-			RunSave.discard(MapSelection.book, MapSelection.unit, UserSettings.active_profile())
-			_saved = {}
+			_discard(run)
 			_launch(level)
 		_confirm.ask("Neuer Lauf?",
 				"Dies startet einen neuen Lauf. Dein begonnener Lauf (%s) geht verloren."
-				% saved_label(_saved), "Neuer Lauf", "Zurück")
-	else:
-		_launch(level)
+				% saved_label(run), "Neuer Lauf", "Zurück")
 
 
 ## Startet den Kampf mit `level`; `resume` ist der begonnene Lauf, den er fortsetzt.
@@ -694,8 +740,10 @@ func _launch(level: Dictionary, resume: Dictionary = {}, scene := "") -> void:
 	_fade_out_hud()
 	await _canvas.zoom_finished
 	await _present_dark()
-	if scene.is_empty():
-		scene = BOSS_SCENE if str(level["kind"]) == MapLevel.KIND_BOSS else BATTLE_SCENE
+	if scene.is_empty() and str(level["kind"]) == MapLevel.KIND_BOSS:
+		scene = BOSS_SCENE
+	elif scene.is_empty():
+		scene = FIGHT_SCENE
 	get_tree().change_scene_to_file(scene)
 
 

@@ -36,6 +36,8 @@ components:
   match: [src/learning/player_progress.gd]
 - name: writing-log
   match: [src/learning/writing_log.gd]
+- name: fight-kinds
+  match: [src/core/fight_kinds.gd]
 - name: battle
   match: [src/battle/**, scenes/battle/**]
 - name: content
@@ -212,20 +214,16 @@ rules:
     owner: pesse
     because: RunRequest ist die Laufanfrage selbst; im Expertenmodus liest sie die Auswahl des Profils (ADR 0006).
     since: 2026-12-03
-  - witness: "gd-imp: src/battle/wave_runner.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
+  - witness: "gd-imp: src/battle/wave_form.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
     owner: pesse
-    because: Liest nur Profil, Tempo, Startschwierigkeit und Tipp-Stillstand, keinen Scope.
+    because: Liest nur Tempo, Startschwierigkeit und Tipp-Stillstand, keinen Scope.
     since: 2026-12-03
   - witness: "gd-imp: src/battle/boss_fight.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
     owner: pesse
-    because: Liest nur Profil und die Cloud-Zustimmung (ADR 0025), keinen Scope.
-    since: 2026-12-03
-  - witness: "gd-imp: src/battle/writing_boss.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
-    owner: pesse
-    because: Liest nur das Profil, keinen Scope.
+    because: Liest nur die Cloud-Zustimmung (ADR 0025), keinen Scope.
     since: 2026-12-03
 - id: trace-log-only-event-bus
   allow: trace-log
-  only: [event-bus, user-settings, game-state, player-progress, writing-log]
+  only: [event-bus, user-settings, game-state, player-progress, writing-log, fight-kinds]
   via: imports
-  because: TraceLog wird nur vom EventBus ausgelöst und liest Zustand (Profil, GameState, PlayerProgress, WritingLog.FIELDS); es wirkt nie zurück.
+  because: TraceLog wird nur vom EventBus ausgelöst und liest Zustand (Profil, GameState, PlayerProgress, WritingLog.FIELDS) und die Beschreibungen der Kampfformen (FightKinds, ADR 0040); es wirkt nie zurück.

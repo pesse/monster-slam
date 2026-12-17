@@ -4,11 +4,12 @@ extends GdUnitTestSuite
 ## eine Welle, die der erste Treffer wieder beendet.
 ##
 ## Geprüft wird der Screen selbst (show_stats mit won=false/true) — dort sitzt die
-## Bedienungsentscheidung; den Riegel dahinter hat WaveRunner._on_next_wave_requested.
+## Bedienungsentscheidung; den Riegel dahinter hat Fight._on_next_wave.
 ## Die Wahl steht in der zweiten Stufe, deshalb wird bis dorthin durchgeklickt (siehe
 ## wave_stats_stages_test.gd für den Ablauf selbst).
 
 const STATS_SCENE := preload("res://scenes/ui/wave_stats.tscn")
+const CHOICE_SCENE := preload("res://scenes/ui/difficulty_choice.tscn")
 
 
 ## Zeigt den Screen und blättert auf die zweite Stufe — ohne Kiste (kein Gold) ist der
@@ -16,6 +17,7 @@ const STATS_SCENE := preload("res://scenes/ui/wave_stats.tscn")
 func _show_last_stage(won: bool) -> PanelContainer:
 	var stats := auto_free(STATS_SCENE.instantiate()) as PanelContainer
 	add_child(stats)  # löst _ready aus
+	stats.set_choice(CHOICE_SCENE.instantiate())
 	stats.show_stats({"won": won, "wave_number": 3, "difficulty": 3})
 	(stats.get_node("%ResultContinue") as Button).pressed.emit()
 	return stats
@@ -24,8 +26,7 @@ func _show_last_stage(won: bool) -> PanelContainer:
 func test_defeat_hides_next_wave_controls() -> void:
 	var stats := _show_last_stage(false)
 	assert_bool((stats.get_node("%StartButton") as Button).visible).is_false()
-	assert_bool((stats.get_node("%ChoiceRow") as HBoxContainer).visible).is_false()
-	assert_bool((stats.get_node("%DiffLabel") as Label).visible).is_false()
+	assert_bool((stats.get_node("%NextChoice") as Control).visible).is_false()
 	# Statt der Wahl steht da, dass der Lauf zu Ende ist — eine leere Stufe wäre eine
 	# Sackgasse ohne Begründung.
 	assert_bool((stats.get_node("%DefeatLabel") as Label).visible).is_true()
@@ -42,8 +43,7 @@ func test_defeat_keeps_menu_button() -> void:
 func test_victory_offers_next_wave() -> void:
 	var stats := _show_last_stage(true)
 	assert_bool((stats.get_node("%StartButton") as Button).visible).is_true()
-	assert_bool((stats.get_node("%ChoiceRow") as HBoxContainer).visible).is_true()
-	assert_bool((stats.get_node("%DiffLabel") as Label).visible).is_true()
+	assert_bool((stats.get_node("%NextChoice") as Control).visible).is_true()
 	assert_bool((stats.get_node("%DefeatLabel") as Label).visible).is_false()
 	assert_bool((stats.get_node("%ShopRow") as Control).visible).is_true()
 
@@ -76,7 +76,7 @@ func test_the_defeat_screen_fits_into_the_base_resolution() -> void:
 	# Mit Kiste, also die volle Ergebnisseite: die Niederlage bringt ihre Beute mit.
 	stats.show_stats({"won": false, "wave_number": 3, "difficulty": 3, "correct": 4,
 			"leaked": 2, "total": 6, "accuracy": 66.0, "score_gained": 40,
-			"score_total": 120, "fortress_health": 0, "mastered": 3, "fortress_tier": 0,
+			"score_total": 120, "fortress_health": 0, "fortress_tier": 0,
 			"chest": ChestReward.for_wave(40, 4, 2),
 			# Die Sitzungsbilanz mit einer langen Liste überlanger Einträge: die Bilanz
 			# liegt auf Stufe 2 und zählt über den PageStack auch für Stufe 1 (Issue #12).
@@ -102,7 +102,7 @@ func test_the_consolation_screen_fits_into_the_base_resolution() -> void:
 	layer.add_child(stats)
 	stats.show_stats({"won": false, "wave_number": 3, "difficulty": 3, "correct": 0,
 			"leaked": 6, "total": 6, "accuracy": 0.0, "score_gained": 0,
-			"score_total": 120, "fortress_health": 0, "mastered": 3, "fortress_tier": 0,
+			"score_total": 120, "fortress_health": 0, "fortress_tier": 0,
 			"chest": ChestReward.for_wave(0, 0, 6), "session": _long_balance()})
 	for i in 5:
 		await get_tree().process_frame
@@ -122,7 +122,7 @@ func test_the_victory_screen_fits_into_the_base_resolution() -> void:
 	layer.add_child(stats)
 	stats.show_stats({"won": true, "wave_number": 3, "difficulty": 3, "correct": 6,
 			"leaked": 0, "total": 6, "accuracy": 100.0, "fortress_health": 100,
-			"mastered": 3, "fortress_tier": 0, "levels_gained": 1,
+			"fortress_tier": 0, "levels_gained": 1,
 			"chest": ChestReward.for_wave(60, 6, 0), "session": _long_balance()})
 	for i in 5:
 		await get_tree().process_frame

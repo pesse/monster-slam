@@ -9,8 +9,10 @@
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="8_confirm"]
 [ext_resource type="PackedScene" uid="uid://cw22emvppdi21" path="res://scenes/ui/scene_zoom.tscn" id="20_zoom"]
 [ext_resource type="Script" uid="uid://dkphjuyqlpubu" path="res://src/ui/speech_bubble.gd" id="21_bubble"]
+[ext_resource type="Script" uid="uid://butxcdhfdm16" path="res://src/battle/fight_frame.gd" id="fight_frame"]
 [ext_resource type="PackedScene" uid="uid://badeio0oospuy" path="res://scenes/ui/handbook_link.tscn" id="handbook_link"]
-[ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
+[ext_resource type="PackedScene" uid="uid://dg68lc8px8081" path="res://scenes/ui/pause_button.tscn" id="pause_button"]
+[ext_resource type="PackedScene" uid="uid://cbqtlirg40f2x" path="res://scenes/ui/pause_overlay.tscn" id="pause_overlay"]
 
 [node name="WritingBoss" type="Control" unique_id=1484728553]
 layout_mode = 3
@@ -123,8 +125,10 @@ horizontal_alignment = 1
 layout_mode = 2
 chapter = "22-schreib-boss.md"
 
-[node name="SettingsLink" parent="Margin/Root/Header" unique_id=1078470850 instance=ExtResource("settings_link")]
+[node name="PauseButton" parent="Margin/Root/Header" unique_id=1078470850 instance=ExtResource("pause_button")]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 
 [node name="Body" type="Control" parent="Margin/Root" unique_id=318977322]
 layout_mode = 2
@@ -203,8 +207,20 @@ unique_name_in_owner = true
 wait_time = 0.35
 one_shot = true
 
-[node name="ConfirmDialog" parent="." unique_id=1292216418 instance=ExtResource("8_confirm")]
+[node name="PauseOverlay" parent="." unique_id=1292216420 instance=ExtResource("pause_overlay")]
+layout_mode = 1
+
+[node name="LeaveConfirm" parent="." unique_id=1292216418 instance=ExtResource("8_confirm")]
 unique_name_in_owner = true
+process_mode = 3
 layout_mode = 1
 
 [node name="SceneZoom" parent="." unique_id=1299535109 instance=ExtResource("20_zoom")]
+
+[node name="Frame" type="Node" parent="." unique_id=1292216422 node_paths=PackedStringArray("pause_overlay", "confirm", "scene_zoom", "pause_button")]
+unique_name_in_owner = true
+script = ExtResource("fight_frame")
+pause_overlay = NodePath("../PauseOverlay")
+confirm = NodePath("../LeaveConfirm")
+scene_zoom = NodePath("../SceneZoom")
+pause_button = NodePath("../Margin/Root/Header/PauseButton")

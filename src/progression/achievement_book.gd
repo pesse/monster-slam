@@ -21,7 +21,8 @@ var _readable := true
 ## Fakten, die am Frame-Ende geprüft werden (Schlüssel wie in Achievements.FIXED).
 var _pending: Dictionary = {}
 var _flush_queued := false
-## Moment-Erfolge: gewonnene Wellen des Laufs ohne Schaden (-1 nach dem ersten Schaden),
+## Moment-Erfolge: gewonnene Wellen des Laufs ohne Schaden (-1 nach dem ersten Schaden, auch
+## in einem Lauf, für den die Wellen-Erfolge nicht gelten),
 ## bewertete und verfehlte Antworten des laufenden Bosskampfs.
 var _untouched_waves := 0
 var _boss_judged := 0
@@ -53,18 +54,13 @@ func _connect_triggers() -> void:
 		request("best_medal")
 		request("boss_books")
 		request("boss_books_gold"))
-	EventBus.run_started.connect(func() -> void:
+	EventBus.run_started.connect(func(_form) -> void:
 		request("best_streak")
 		request("play_days"))
-	# Erst am Wellenende: eine abgebrochene Welle im Wehrgang verliert ihren Lernstand.
-	EventBus.rampart_wave_ended.connect(func(_wave, _won) -> void:
-		request("terms_mastered")
-		request("best_rampart_tier")
-		request("best_streak")
-		request("play_days"))
-	EventBus.rampart_ended.connect(func(_summary) -> void:
-		request("best_streak")
-		request("play_days"))
+	# Erst an der Wellengrenze: eine abgebrochene Welle verliert ihren Lernstand. Das Laufende
+	# deckt die verlorene Welle ab.
+	EventBus.wave_cleared.connect(func(_wave_id, _result) -> void: _request_run_facts())
+	EventBus.run_ended.connect(func(_summary) -> void: _request_run_facts())
 	EventBus.badge_earned.connect(func(_id, _tier) -> void:
 		request("badge_kinds")
 		request("elephant"))
@@ -74,12 +70,19 @@ func _connect_triggers() -> void:
 		request("skills")
 		request("branches"))
 	EventBus.run_started.connect(on_run_started)
-	EventBus.fortress_damaged.connect(on_fortress_damaged)
 	EventBus.wave_cleared.connect(on_wave_cleared)
 	EventBus.boss_started.connect(on_boss_started)
 	EventBus.boss_answer_judged.connect(on_boss_answer)
 	EventBus.boss_won.connect(on_boss_won)
 	EventBus.secret_found.connect(on_secret_found)
+
+
+## Was sich in einem Lauf an der Wellengrenze ändert.
+func _request_run_facts() -> void:
+	request("terms_mastered")
+	request("best_rampart_tier")
+	request("best_streak")
+	request("play_days")
 
 
 ## Prüft am Frame-Ende die Erfolge des Fakts `key` („words“ steht für alle Sprachen).
@@ -130,18 +133,22 @@ func unlock(id: String) -> bool:
 
 # --- Moment-Erfolge ------------------------------------------------------------
 
-func on_run_started() -> void:
-	_untouched_waves = 0
+## „Unberührt“ und „Am seidenen Faden“ gelten nur, wenn getippt wird (ADR 0040, Punkt 4).
+func on_run_started(form: Dictionary = {}) -> void:
+	_untouched_waves = 0 if counts_wave_moments(form) else -1
 
 
-func on_fortress_damaged(amount: int) -> void:
-	if amount > 0:
+static func counts_wave_moments(form: Dictionary) -> bool:
+	return form.get("answer_mode") == FightKinds.TYPED
+
+
+## Eine gewonnene Welle; `result` wie bei EventBus.wave_cleared. Öffentlich für Tests.
+func on_wave_cleared(_wave_id: String, result: Dictionary) -> void:
+	if not counts_wave_moments(result):
+		return
+	if bool(result.get("damaged", false)):
 		_untouched_waves = -1
-
-
-## Eine gewonnene Welle; `fortress_health` danach. Öffentlich für Tests.
-func on_wave_cleared(_wave_id: Variant = null, fortress_health := -1) -> void:
-	var hp := GameState.fortress_health if fortress_health < 0 else fortress_health
+	var hp := int(result.get("fortress_health", 0))
 	if hp > 0 and hp <= Achievements.THREAD_HP:
 		unlock("wave_last_hp")
 	if _untouched_waves >= 0:

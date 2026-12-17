@@ -1,14 +1,14 @@
-extends Node3D
-## Der Wellenkampf in 3D: spawnt Monster, gleicht Spielerantworten gegen aktive Monster ab
-## und erkennt das Wellenende.
+class_name WaveForm
+extends FightForm
+## Der Wellenkampf als Form im Gerüst `Fight` (ADR 0040): spawnt Monster in 3D, gleicht
+## getippte Antworten gegen sie ab und erkennt das Wellenende. Die Szene hat einen Node3D als
+## Wurzel; `_world` ist sie mit diesem Typ.
 
 const MONSTER_SCENE := preload("res://scenes/entities/monster.tscn")
 const FIRST_PERSON_SCENE := preload("res://scenes/battle/first_person_view.tscn")
 const GOAL_Z := BattleScenery.GOAL_Z
 const SPAWN_Z := BattleScenery.SPAWN_Z
 const LANE_HALF_WIDTH := 8.0
-## Hinweis in der Pause, die ein Stocken des Spiels auslöst (FreezeWatch).
-const STALL_NOTE := "Das Spiel hat gestockt – weiter, wenn du bereit bist."
 const TYPING_POLL := 0.1       # s, so oft prüft der Spawn, ob die lange Antwort erledigt ist
 const VIEW_CENTER_Z := BattleScenery.VIEW_CENTER_Z
 
@@ -40,8 +40,6 @@ var _wave_leaked_tasks: Array[Dictionary] = []  # deren Aufgaben (prompt + accep
 var _wave_played_tasks: Array[Dictionary] = []  # alle gespielten Aufgaben der Welle, richtig und falsch
 var _score_at_start: int = 0       # Punktestand zu Wellenbeginn (für "+X" im Screen)
 var _wave_xp: int = 0              # in dieser Welle verdiente Erfahrung (für den Screen)
-var _level_at_start: int = 1       # Spielerlevel zu Wellenbeginn (für "Aufgestiegen!")
-var _last_won: bool = true         # Ausgang der zuletzt beendeten Welle
 # Bricht Spawn-Coroutinen einer alten Welle ab; _finished allein setzt die neue zurück.
 var _wave_gen: int = 0
 ## Läuft der Rest der Welle gerade im Zeitraffer (siehe _fast_resolve_wave)?
@@ -74,7 +72,8 @@ var _shake_mag: float = SHAKE_MAGNITUDE
 var _rng := RandomNumberGenerator.new()
 
 var _fortress: Node3D = null
-## Festungsstufe des Laufs: die schwächste Unit im gespielten Bereich (FortressTier.run_tier).
+## Die Stufe, die die Festung zeigt (`show_fortress`); ab FortressModel.CATAPULT_TIER wirft das
+## Wachkatapult.
 var _fortress_tier: int = -1
 var _cutscene: bool = false   # läuft gerade die Ausbau-Cutscene? (unterdrückt Kamera-Wackeln)
 ## Die Ich-Sicht, oder null für die Iso-Kamera; die einzige Auskunft über die Sicht.
@@ -124,49 +123,42 @@ const CATAPULT_LIFT := 0.3
 ## Worauf der Stein zielt: die Körpermitte, nicht die Füße.
 const CATAPULT_AIM := Vector3(0.0, 1.0, 0.0)
 
+@onready var _world := (self as Node) as Node3D
 @onready var _monsters: Node3D = $Monsters
 @onready var _camera: Camera3D = $CameraPivot/Camera3D
-@onready var _scene_zoom: SceneZoom = $SceneZoom
-## Der Zoom hinaus läuft: ein zweites Escape wechselt nicht noch einmal.
-var _leaving := false
-## Hinter dem Schleier wird noch vorgewärmt; solange bricht Escape nicht ab.
+## Die Bildgröße der Iso-Kamera im Kampfblick; `zoom` teilt sie.
+var _view_size := 0.0
+## Hinter dem Schleier wird noch vorgewärmt (`warm_up`); solange wirkt keine Taste.
 var _warming := false
-## Kampfzeit der laufenden Welle (SessionLog); steht zwischen den Wellen.
-var _battle_clock := BattleClock.new()
+## Ob das Gerüst die Eingabe freigibt (`set_input_enabled`).
+var _input_enabled := false
+## Seit wann die Eingabe gesperrt ist (Echtzeit, ms), -1 ohne Sperre: so lange zählt keine
+## Bedenkzeit der Monster.
+var _held_since_ms := -1
 @onready var _end_label: Label = $UI/EndLabel
 @onready var _flash: ColorRect = $UI/Flash
-@onready var _stats: PanelContainer = $UI/WaveStats
-@onready var _leak_reveal: Control = $UI/LeakReveal
+## Die Wahl vor der nächsten Welle, im Platz des Abschlusses (ADR 0040, Punkt 3).
+@onready var _difficulty_choice: DifficultyChoice = $UI/DifficultyChoice
+## Steht die Wahl seit dem Ende einer gewonnenen Welle? Dann gilt sie für die nächste.
+var _choice_open := false
+## Hat die letzte Welle „Meistern“ abgeschlossen (WaveStats `mastery_done`)?
+var _mastery_done := false
 @onready var _answer_input: LineEdit = $UI/AnswerInput
 @onready var _slow_motion: SlowMotion = $SlowMotion
 @onready var _fast_resolve_button: Button = $UI/FastResolveButton
 @onready var _fast_resolve_confirm: ConfirmDialog = $UI/FastResolveConfirm
-## Rückfrage vor dem Abbruch eines Laufs, der etwas wert ist (ADR 0020, `_request_abort`).
-@onready var _abort_confirm: ConfirmDialog = $UI/AbortConfirm
-@onready var _pause_overlay: PauseOverlay = $UI/PauseOverlay
-@onready var _pause_button: Button = $UI/PauseButton
 @onready var _view_button: Button = $UI/ViewButton
+@onready var _bar_place: Control = $UI/BarPlace
 @onready var _word_plates: WordPlates = $UI/WordPlates
 ## Fing die Ich-Sicht die Maus, als die Einstellungen aufgingen?
 var _view_was_active := false
-## Seit wann der Spieler pausiert hat (Echtzeit, ms); -1 ohne Spielerpause.
-var _paused_since_ms := -1
 @onready var _celebration: MasteryCelebration = $UI/MasteryCelebration
 @onready var _spelling: SpellingFreeze = $UI/SpellingFreeze
-@onready var _level_flare: LevelFlare = $UI/HUD.level_flare
 @onready var _spell_slots: SpellSlots = $UI/SpellSlots
 @onready var _spell_banner: SpellBanner = $UI/SpellBanner
 @onready var _mini_boss_banner: MiniBossBanner = $UI/MiniBossBanner
 ## Was ein Zauber aus dem Vorrat tut (ADR 0014); wie es aussieht, macht `_spell_fx`.
 var _spells := SpellCaster.new()
-## Setzt dieser Kampf einen begonnenen Lauf fort (RunSave, ADR 0020)?
-var _resumed := false
-## Die gerastete Welle (RunSave.open_wave), bis `_start_next_wave` sie nimmt.
-var _open_wave: Dictionary = {}
-## Beginn des Laufs (SessionLog `started_at`), bei einem fortgesetzten der des ersten Teils.
-var _run_started_at := 0
-## Hat die Abbruch-Rückfrage selbst pausiert? Dann hebt „Weiterspielen“ die Pause auf.
-var _abort_paused_here := false
 var _spell_fx := SpellFx.new()
 ## Der wievielte Blitz des laufenden Donnerschlags als nächster fällt (`_strike`).
 var _strike_index := 0
@@ -174,64 +166,44 @@ var _strike_index := 0
 var _badges := Badges.new()
 ## Tiefster HP-Stand der laufenden Welle — für das Comeback.
 var _wave_low_hp := 0
+## Ob die Festung in der laufenden Welle Schaden nahm (Ergebnis von `wave_cleared`).
+var _wave_damaged := false
 ## Monster.seconds_left des Treffers, der das Feld zuletzt geleert hat (Badges.wave_won).
 var _last_left := INF
 ## Sind die Plaketten der gewonnenen Welle schon gemeldet? _check_end kommt zweimal.
 var _wave_badges_done := false
 ## Ist die Feier für „Meistern“ (RunRequest.mastering) in diesem Lauf schon gelaufen?
 var _level_mastered := false
-## Ob der Ausgang schon gespeichert hat (Rückweg oder Abbruch) — sonst verwirft _exit_tree.
-var _saved_on_exit := false
 ## Die nächste Beispiel-Plakette des Debug-Panels.
 var _debug_badge := 0
 
 
 func _ready() -> void:
 	_rng.randomize()
-	SettingsOverlay.attach(self, _may_open_settings, true)
 	SettingsOverlay.opened.connect(_on_settings_opened)
 	SettingsOverlay.closed.connect(_on_settings_closed)
 	_view_selectable = RunRequest.first_person_selectable()
 	_setup_view()
 	# Gelände für den weitesten Blick (SceneZoom), Teilchen nur für den Kampfblick.
-	var view_size := _camera.size
+	_view_size = _camera.size
 	var air_area := BattleScenery.visible_ground_area(_camera)
-	_camera.size = BattleScenery.widest_size(view_size)
+	_camera.size = BattleScenery.widest_size(_view_size)
 	# Das Thema vor Boden und Ich-Sicht: beide nehmen seine Farben.
 	_theme = BattleTheme.for_level(RunRequest.theme_level())
 	_theme.apply($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
 	GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment)
 	EventBus.graphics_quality_changed.connect(func() -> void:
 			GraphicsQuality.apply_environment($WorldEnvironment as WorldEnvironment))
-	_scenery = BattleScenery.new(self, $Ground as MeshInstance3D, _camera, _theme, _rng)
+	_scenery = BattleScenery.new(_world, $Ground as MeshInstance3D, _camera, _theme, _rng)
 	_scenery.build()
 	_sun_cycle = SunCycle.attach(self, $Sun as DirectionalLight3D, $CameraPivot as Node3D)
 	_scenery.add_air(air_area, func() -> bool: return _fp != null)
-	# Den Speicherstand schon hier: eine gerastete Welle steht mit ihrer alten Festung da.
-	var resume := RunRequest.take_resume()
-	_build_fortress(int(RunSave.open_wave(resume).get("fortress_tier", -1)))
 	_cam_base = _camera.position
-	GameState.reset()
-	# Skills direkt nach reset(); ein Dictionary für alle, mit dem HP-Bonus der Festungsstufe.
-	var skill_bonuses := SkillBook.bonuses().duplicate()
-	skill_bonuses["max_health"] = int(skill_bonuses.get("max_health", 0)) \
-			+ FortressTier.health_bonus(_fortress_tier)
-	GameState.apply_skills(skill_bonuses)
-	_catapult = float(skill_bonuses.get("auto_catapult", 0.0)) > 0.0
-	_monster_pace = SkillTree.monster_pace(skill_bonuses)
-	_spawn_gap_scale = SkillTree.spawn_gap_scale(skill_bonuses)
-	_skill_bonuses = skill_bonuses
-	_apply_typing_speed()
-	if RunRequest.first_person():
-		_setup_first_person()
-	# Gespeichert wird ab hier nur an der Wellengrenze (ADR 0024).
-	SaveCoordinator.hold()
 	SaveCoordinator.register(_badges)
-	# Der Lauf beginnt hier, nicht mit der ersten Welle.
-	EventBus.run_started.emit()
 	EventBus.answer_submitted.connect(_on_answer_submitted)
+	# Vor dem Gerüst verbunden: die gestockte Zeit fällt aus der Bedenkzeit, bevor es pausiert.
 	EventBus.frame_stalled.connect(_on_frame_stalled)
-	var debug_panel := $UI/DebugPanel
+	var debug_panel := $UI/DebugLayer/DebugPanel
 	if debug_panel.has_signal("fortress_tier_selected"):
 		debug_panel.fortress_tier_selected.connect(_on_debug_tier_selected)
 	if debug_panel.has_signal("celebration_requested"):
@@ -239,32 +211,13 @@ func _ready() -> void:
 	if debug_panel.has_signal("badge_requested"):
 		debug_panel.badge_requested.connect(_on_debug_badge)
 	if debug_panel.has_signal("level_up_requested"):
-		debug_panel.level_up_requested.connect(_level_flare.play)
-	if _stats.has_signal("next_wave_requested"):
-		_stats.next_wave_requested.connect(_on_next_wave_requested)
-	if _stats.has_signal("back_to_menu_requested"):
-		_stats.back_to_menu_requested.connect(_on_back_to_menu)
-	if _stats.has_signal("review_requested"):
-		_stats.review_requested.connect(_on_review_requested)
-	if _stats.has_signal("shop_requested"):
-		_stats.shop_requested.connect(_on_shop_requested)
-	if _stats.has_signal("reward_collected"):
-		_stats.reward_collected.connect(_on_reward_collected)
-	if _stats.has_signal("consolation_collected"):
-		_stats.consolation_collected.connect(func(gold: int) -> void:
-				Wallet.earn(gold)
-				SaveCoordinator.commit("chest"))
+		# Nur die Kopfleiste des Gerüsts hört darauf: ihr Aufleuchten, ohne Erfahrung.
+		debug_panel.level_up_requested.connect(func() -> void:
+				PlayerLevel.leveled_up.emit(PlayerLevel.level, 0))
 	_fast_resolve_button.pressed.connect(_on_fast_resolve_pressed)
 	_fast_resolve_confirm.confirmed.connect(_fast_resolve_wave)
 	_fast_resolve_confirm.cancelled.connect(_on_fast_resolve_cancelled)
-	_pause_overlay.toggle_requested.connect(_on_pause_key)
-	# Esc in der Pause beendet den Kampf mit derselben Rückfrage.
-	_pause_overlay.leave_requested.connect(_request_abort)
-	_abort_confirm.confirmed.connect(_on_abort_confirmed)
-	_abort_confirm.cancelled.connect(_on_abort_cancelled)
-	_pause_button.pressed.connect(_toggle_pause)
 	_view_button.pressed.connect(_toggle_view)
-	_view_button.set_pressed_no_signal(_fp != null)
 	_celebration.started.connect(_on_celebration_started)
 	_celebration.finished.connect(_on_celebration_finished)
 	_celebration.cut_short.connect(func(remaining_ms: int) -> void:
@@ -284,32 +237,75 @@ func _ready() -> void:
 	_spells.back_speed = _spell_fx.sweep_speed()
 	_spell_fx.fortress = Vector3(0.0, 0.0, GOAL_Z + 2.0 * BattleScenery.FORTRESS_GROW)
 	add_child(_spell_fx)
-	_difficulty = UserSettings.default_difficulty()
-	_resume_run(resume)
-	add_child(_battle_clock)
-	_battle_clock.hold(true)
-	_start_next_wave()
-	# Hinter dem Schleier vorwärmen (FxWarmup).
-	_scene_zoom.hold()
-	_warming = true
-	await _warm_up()
-	_warming = false
-	_battle_clock.hold(false)
-	_scene_zoom.reveal(func(k: float) -> void:
-		_camera.size = view_size / lerpf(SceneZoom.FROM, 1.0, k))
+	_finished = true
+	_set_controls(false)
+
+
+func _exit_tree() -> void:
+	SaveCoordinator.unregister(_badges)
+
+
+# --- FightForm --------------------------------------------------------------------
+
+func describe() -> Dictionary:
+	return FightKinds.WAVES
+
+
+## Die schwächste Unit für Scope und Tags des Laufs (FortressTier.run_tier). Ein Bonus zählt
+## nur über bonus_units (ADR 0013).
+func fortress_tier() -> int:
+	var scope := RunRequest.scope()
+	var plain := scope.filter(func(key): return not str(key).begins_with(ContentRegistry.BONUS_PREFIX))
+	var scoped: Array = [] if plain.is_empty() and not scope.is_empty() \
+			else ContentRegistry.lexemes_scoped(plain, RunRequest.tags())
+	var units := FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
+			PlayerProgress.mastered_lexemes(), FortressTier.drop_of(SkillBook.bonuses()))
+	return FortressTier.run_tier(scoped, units, ContentRegistry.bonus_units(RunRequest.scope()))
+
+
+## Beim Start steht die Festung still da, gewachsen kommt die Ausbau-Cutscene.
+func show_fortress(tier: int, grown_hp: int) -> void:
+	_fortress_tier = tier
+	if grown_hp > 0:
+		await _play_upgrade_cutscene(tier, grown_hp)
+		return
+	if is_instance_valid(_fortress):
+		_fortress.queue_free()
+	_spawn_fortress(tier)
+
+
+## Boni des Laufs, Ich-Sicht und Schwierigkeit (`carry`, sonst die des Profils). Ohne
+## spielbare Aufgabe steht der Hinweis da, und Esc führt zurück.
+func start_run(bonuses: Dictionary, carry: Dictionary) -> bool:
+	_skill_bonuses = bonuses
+	_catapult = float(bonuses.get("auto_catapult", 0.0)) > 0.0
+	_monster_pace = SkillTree.monster_pace(bonuses)
+	_spawn_gap_scale = SkillTree.spawn_gap_scale(bonuses)
+	_apply_typing_speed()
+	if RunRequest.first_person() and _fp == null:
+		_setup_first_person()
+	_difficulty = clampi(int(carry.get("difficulty", UserSettings.default_difficulty())), 1, 5)
+	if _nothing_playable(_generate_wave(_difficulty, 1)):
+		_show_no_content()
+		return false
+	return true
+
+
+## Die Schwierigkeit der zuletzt gespielten Welle.
+func run_carry() -> Dictionary:
+	return {"difficulty": _difficulty}
 
 
 ## Vorwärmen (FxWarmup); die feste Bildgröße der Ich-Sicht ist eine eigene Shader-Variante.
-func _warm_up() -> void:
+func warm_up() -> void:
+	_warming = true
 	var xp := XpPopup.new(FxWarmup.GLYPHS)
 	if _fp != null:
 		xp.fix_on_screen()
 	var at := FxWarmup.point_in_view(get_viewport().get_camera_3d(),
 			Vector3(0.0, 1.0, VIEW_CENTER_Z))
 	_celebration.warm_up(FxWarmup.GLYPHS)
-	AchievementToast.warm_up(FxWarmup.GLYPHS)
 	_spelling.warm_up(FxWarmup.GLYPHS)
-	_level_flare.warm_up()
 	var extras: Array[Node3D] = [xp]
 	# Pfeil und Schild der Ich-Sicht auch von oben, wenn die Sicht umschaltbar ist.
 	var explosive := FirstPersonView.explodes_for(_skill_bonuses)
@@ -337,51 +333,107 @@ func _warm_up() -> void:
 	extras.append_array(SpellFx.specimens(at))
 	# Das Zeichen des Mini-Bosses (ADR 0034) kommt spätestens in Welle 5.
 	extras.append(BossAura.new())
-	await FxWarmup.run(self, at, FxWarmup.monster_defs(), extras, _fp != null)
+	await FxWarmup.run(_world, at, FxWarmup.monster_defs(), extras, _fp != null)
 	_celebration.cool_down()
-	AchievementToast.cool_down()
 	_spelling.cool_down()
-	_level_flare.cool_down()
+	_warming = false
 
 
-## Zurück auf die Karte oder ins Menü, als Zoom hinaus (MapSelection.zoom_out).
-func _leave_battle() -> void:
-	if _leaving:
+## Die Iso-Kamera rückt heran; die Ich-Sicht bleibt, wo sie ist.
+func zoom(factor: float) -> void:
+	_camera.size = _view_size / factor
+
+
+func set_input_enabled(on: bool) -> void:
+	if on == _input_enabled:
 		return
-	_leaving = true
-	_set_view_active(false)
-	MapSelection.zoom_out = RunRequest.is_level()
-	var view_size := _camera.size
-	_scene_zoom.cover(func(k: float) -> void:
-		_camera.size = view_size / lerpf(1.0, SceneZoom.FROM, k))
-	await _scene_zoom.finished
-	get_tree().change_scene_to_file(RunRequest.return_scene())
+	_input_enabled = on
+	if not on:
+		_held_since_ms = Time.get_ticks_msec()
+		_set_controls(false)
+		return
+	# Die gesperrte Zeit zählt nicht als Bedenkzeit.
+	if _held_since_ms >= 0:
+		var duration := Time.get_ticks_msec() - _held_since_ms
+		for monster in _active:
+			monster.spawned_at_ms += duration
+	_held_since_ms = -1
+	_set_controls(not _finished)
+
+
+## Was die Welle hinter sich hat; dazu, was nur der Wellenkampf beim Rasten ablegt (ADR 0020,
+## Nachtrag, Punkt 3): tiefster Stand, Zauber der Welle und Knochenhaufen. Läuft sie im
+## Zeitraffer aus, ist nichts mehr übrig.
+func open_wave() -> Dictionary:
+	var played: Array = []
+	for task in _wave_played_tasks:
+		played.append(task)
+	return {
+		"remaining": 0 if _fast_resolving else maxi(0, _total - _spawned) + _active.size(),
+		"total": _total,
+		"correct": _wave_correct,
+		"missed": _wave_leaked,
+		"score": GameState.score - _score_at_start,
+		"xp": _wave_xp,
+		"damaged": _wave_damaged,
+		"played": played,
+		"low_hp": _wave_low_hp,
+		"pace": _spells.wave_pace,
+		"alts": _spells.wave_alts,
+		"damage": _spells.wave_damage,
+		"rush": _spells.wave_rush,
+		"bones": _spells.bones_left,
+		"bones_hold": _spells.bones_hold,
+		"piles": _spells.piles.map(func(pile: Dictionary) -> Array:
+			return [pile["at"].x, pile["at"].z]),
+	}
+
+
+## Auflösung und Pause wie im Gerüst vorgegeben; der Abschluss nennt die Schwierigkeit.
+func presentation() -> Dictionary:
+	return {"stats": {"difficulty": _difficulty, "mastery_done": _mastery_done}}
+
+
+func slot_content(slot: StringName) -> Control:
+	return _difficulty_choice if slot == SLOT_NEXT_WAVE else null
+
+
+func bar_place() -> Control:
+	return _bar_place
+
+
+func is_typing() -> bool:
+	return _answer_input.is_typing()
+
+
+## Feier, Standbild und Ausbau geben den Baum selbst wieder frei; der Zeitraffer und seine
+## Rückfrage laufen ohne Pause zu Ende.
+func is_busy() -> bool:
+	return _cutscene or _fast_resolving or _fast_resolve_confirm.visible \
+			or _celebration.is_busy() or _celebration.is_playing() or _spelling.is_busy()
+
+
+## Spawns und Zeitlupe enden; was noch läuft, bucht nichts mehr.
+func stop_wave() -> void:
+	_finished = true
+	_wave_gen += 1
+	_fast_resolve_confirm.hide()
+	_slow_motion.stop()
+	_set_controls(false)
+
+
+## Eingabe, Knöpfe und der Mausfang der Ich-Sicht; im Zeitraffer wird nur noch gelaufen.
+func _set_controls(on: bool) -> void:
+	var typing := on and not _fast_resolving
+	_answer_input.visible = typing
+	_fast_resolve_button.disabled = not typing
+	_view_button.disabled = not typing
+	_set_view_active(on)
 
 
 ## Festung aus dem KayKit Medieval Hexagon Pack (CC0, Kay Lousberg), siehe FortressModel.
 const FORTRESS_SCALE := FortressModel.SCALE
 const WALL_YAW := FortressModel.WALL_YAW   # für battle_theme_lab
-
-## `cap` (ab 0): die Stufe, mit der eine gerastete Welle begonnen hat. Ein Wachstum seitdem
-## kommt wie sonst am Ende der Welle (`_finish_wave`).
-func _build_fortress(cap := -1) -> void:
-	_fortress_tier = _current_fortress_tier()
-	if cap >= 0:
-		_fortress_tier = mini(_fortress_tier, cap)
-	_spawn_fortress(_fortress_tier)
-
-
-## Die Festungsstufe für Scope und Tags des Laufs (FortressTier.run_tier). Ein Bonus zählt
-## nur über bonus_units (ADR 0013).
-func _current_fortress_tier() -> int:
-	var scope := RunRequest.scope()
-	var plain := scope.filter(func(key): return not str(key).begins_with(ContentRegistry.BONUS_PREFIX))
-	var scoped: Array = [] if plain.is_empty() and not scope.is_empty() \
-			else ContentRegistry.lexemes_scoped(plain, RunRequest.tags())
-	var units := FortressTier.unit_tiers(ContentRegistry.lexemes.values(),
-			PlayerProgress.mastered_lexemes(), FortressTier.drop_of(SkillBook.bonuses()))
-	return FortressTier.run_tier(scoped, units, ContentRegistry.bonus_units(RunRequest.scope()))
-
 
 ## Baut die Festung zur Stufe (0..4) neu auf; die Mauerfront ist die Ziel-Linie der Monster.
 func _spawn_fortress(tier: int) -> void:
@@ -510,9 +562,8 @@ func _process(delta: float) -> void:
 		_camera.position = _cam_base + Vector3(offset.x, offset.y, 0.0)
 
 
-## Escape bricht den Kampf ab (bei offener Eingabe schließt AnswerInput erst diese). In
-## `_input`, weil eine LineEdit Escape sonst verbraucht. Ziffern zaubern nur bei
-## geschlossener Eingabe.
+## Ziffern zaubern, V wechselt die Sicht, F löst schnell auf, nur bei geschlossener Eingabe
+## (Strg+F immer). Esc führt das Gerüst.
 func _input(event: InputEvent) -> void:
 	var slot := spell_key(event)
 	if slot >= 0 and not _answer_input.is_typing():
@@ -527,17 +578,6 @@ func _input(event: InputEvent) -> void:
 	if fast != 0 and (fast == 2 or not _answer_input.is_typing()):
 		get_viewport().set_input_as_handled()
 		_on_fast_resolve_key()
-		return
-	if not event.is_action_pressed("ui_cancel"):
-		return
-	# Nach dem Wellenende führen Auflösung und Statistik zurück, nur der Hinweis braucht das.
-	if _finished and not _no_content:
-		return
-	if _warming:
-		return
-	# accept_event() gibt es nur an Control, der WaveRunner ist ein Node3D.
-	get_viewport().set_input_as_handled()
-	_request_abort()
 
 
 ## Platz des Zaubervorrats zu `event`: Ziffern 1–9 als 0–8, sonst -1.
@@ -557,7 +597,7 @@ static func spell_key(event: InputEvent) -> int:
 func _use_spell(index: int) -> void:
 	if index >= Inventory.slot_count():
 		return
-	if _finished or _fast_resolving or _warming or _leaving \
+	if _finished or _fast_resolving or _warming or not _input_enabled \
 			or _celebration.is_busy() or _spelling.is_busy():
 		return
 	var id := str(Inventory.slot(index).get("id", ""))
@@ -604,119 +644,19 @@ func _dismiss(monster: Monster) -> void:
 	monster.queue_free()
 
 
-## Escape mitten in der Welle (ADR 0020): ein Lauf von der Karte ab Welle 2 rastet nach
-## einer Rückfrage (`_rest_in_wave`), sonst endet der Kampf sofort, ohne _finish_wave. Was
-## die angefangene Welle verdient hat, verfällt dann (ADR 0024).
-func _request_abort() -> void:
-	if _leaving or _abort_confirm.visible:
-		return
-	var from_pause := _paused_since_ms >= 0
-	var rests := escape_rests(RunRequest.keeps_run(), _wave_number)
-	# Läuft die Welle schon aus, rastet gleich ihr Abschluss.
-	if rests and (_fast_resolving or (_spawned >= _total and _active.is_empty())):
-		return
-	if not rests:
-		# Der Zoom hinaus braucht den laufenden Baum, also erst die Pause aufheben.
-		if from_pause:
-			_toggle_pause()
-		_abort_battle()
-		return
-	_abort_paused_here = not from_pause and _toggle_pause()
-	_answer_input.visible = false
-	_set_view_active(false)
-	var remaining := maxi(0, _total - _spawned) + _active.size()
-	_abort_confirm.ask("Rasten?",
-			("Dein Lauf wird gespeichert (Welle %d). Setzt du ihn auf der Karte fort, geht "
-			+ "die Welle mit den übrigen %d Monstern weiter.") % [_wave_number, remaining],
-			"Rasten", "Weiterspielen")
-
-
-## Rastet Escape mitten in der Welle? Nur ein Lauf von der Karte, ab der zweiten Welle.
-static func escape_rests(is_level: bool, wave_number: int) -> bool:
-	return is_level and wave_number > 1
-
-
-func _on_abort_confirmed() -> void:
-	if _paused_since_ms >= 0:
-		_toggle_pause()
-	_rest_in_wave()
-
-
-## Rasten mitten in der Welle (ADR 0020): eine künstliche Wellengrenze. Gespeichert wird wie
-## an ihrem Ende, dazu, was sie schon hinter sich hat (`_open_wave_state`).
-func _rest_in_wave() -> void:
-	var wave := _open_wave_state()
-	_finished = true
-	_battle_clock.stop()
-	_wave_gen += 1   # bindet laufende Spawn-Coroutinen ab (siehe _run_spawn_batch)
-	_rest(_wave_number, wave)
-	_report_run_ended()
-	SaveCoordinator.commit("wave_rest")
-	_saved_on_exit = true
-	_slow_motion.stop()
-	_leave_battle()
-
-
-func _on_abort_cancelled() -> void:
-	if _abort_paused_here:
-		_abort_paused_here = false
-		_toggle_pause()
-	elif _paused_since_ms < 0 and not _finished and not _fast_resolving:
-		_answer_input.visible = true
-		_set_view_active(true)
-
-
-func _abort_battle() -> void:
-	_finished = true
-	_battle_clock.stop()
-	SaveCoordinator.discard_uncommitted()
-	_report_run_ended()
-	SaveCoordinator.commit("run_abort")
-	_saved_on_exit = true
-	_wave_gen += 1   # bindet laufende Spawn-Coroutinen ab (siehe _run_spawn_batch)
-	_slow_motion.stop()
-	_leave_battle()
-
-
 ## Die Ich-Sicht fängt die Maus nur, solange gekämpft wird.
 func _set_view_active(on: bool) -> void:
 	if _fp != null:
 		_fp.set_active(on)
 
 
-func _exit_tree() -> void:
-	# Die Pause einer Feier darf nicht in die nächste Szene mit.
-	get_tree().paused = false
-	# Auch an Rückweg und Abbruch vorbei kommt keine halbe Welle auf die Platte.
-	if not _saved_on_exit:
-		SaveCoordinator.discard_uncommitted()
-	SaveCoordinator.unregister(_badges)
-	SaveCoordinator.release()
-
-
-## Strg+P immer, das nackte P nur, solange nicht getippt wird.
-func _on_pause_key(bare: bool) -> void:
-	if bare and _answer_input.is_typing():
-		return
-	if _abort_confirm.visible:
-		return
-	if _toggle_pause():
-		_pause_overlay.consume()
-
-
-## Das Spiel hat gestockt: pausieren wie mit P, mit Hinweis. Die gestockte Zeit zählt nicht
-## als Bedenk- und Kampfzeit.
+## Das Spiel hat gestockt (das Gerüst pausiert): die gestockte Zeit zählt nicht als
+## Bedenkzeit.
 func _on_frame_stalled(ms: int) -> void:
-	if _paused_since_ms >= 0 or _abort_confirm.visible or not _toggle_pause(STALL_NOTE):
+	if not _input_enabled or _finished:
 		return
-	_paused_since_ms -= ms
-	_battle_clock.forget(ms)
-
-
-## Nicht, solange etwas läuft, das den Baum selbst wieder freigibt, und nicht in Überblendungen.
-func _may_open_settings() -> bool:
-	return not (_warming or _leaving or _cutscene or _scene_zoom.is_running()
-			or _celebration.is_busy() or _celebration.is_playing() or _spelling.is_busy())
+	for monster in _active:
+		monster.spawned_at_ms += ms
 
 
 func _on_settings_opened() -> void:
@@ -724,10 +664,10 @@ func _on_settings_opened() -> void:
 	_set_view_active(false)
 
 
-## Die Zeit in den Einstellungen zählt nicht als Bedenkzeit; in der Pause des Spielers
-## rechnet `_toggle_pause` sie ab.
+## Die Zeit in den Einstellungen zählt nicht als Bedenkzeit; bei gesperrter Eingabe rechnet
+## `set_input_enabled` sie ab.
 func _on_settings_closed(duration_ms: int) -> void:
-	if _paused_since_ms < 0:
+	if _input_enabled:
 		for monster in _active:
 			monster.spawned_at_ms += duration_ms
 	_set_view_active(_view_was_active)
@@ -739,35 +679,6 @@ func _apply_typing_speed() -> void:
 	_slow_motion.apply_skills(_skill_bonuses)
 	if UserSettings.typing_standstill():
 		_slow_motion.stand_still()
-
-
-## Pausiert oder setzt fort; false, wenn gerade keine Pause möglich ist. Die Pausenzeit
-## zählt nicht als Bedenkzeit der Monster. `note` steht in der Pause über den Tasten.
-func _toggle_pause(note := "") -> bool:
-	if _paused_since_ms >= 0:
-		var duration := Time.get_ticks_msec() - _paused_since_ms
-		_paused_since_ms = -1
-		for monster in _active:
-			monster.spawned_at_ms += duration
-		_pause_overlay.hide_pause()
-		get_tree().paused = false
-		_answer_input.visible = true
-		_fast_resolve_button.disabled = false
-		_view_button.disabled = false
-		_set_view_active(true)
-		return true
-	# Feier, Standbild, Rückfrage und Wellenende geben den Baum selbst wieder frei.
-	if _finished or _warming or _leaving or _fast_resolving or get_tree().paused \
-			or _fast_resolve_confirm.visible:
-		return false
-	_paused_since_ms = Time.get_ticks_msec()
-	get_tree().paused = true
-	_answer_input.visible = false
-	_fast_resolve_button.disabled = true
-	_view_button.disabled = true
-	_set_view_active(false)
-	_pause_overlay.show_pause(note)
-	return true
 
 
 ## „Schnell auflösen“ fragt erst nach. Solange die Frage steht, ist die Eingabe weg, sonst
@@ -795,16 +706,15 @@ static func fast_resolve_key(event: InputEvent) -> int:
 ## Die Taste wirkt nur, wenn der Knopf gerade drückbar wäre und nicht schon gefragt wird.
 func _on_fast_resolve_key() -> void:
 	if not _fast_resolve_button.visible or _fast_resolve_button.disabled \
-			or _fast_resolve_confirm.visible or _warming or _leaving or _cutscene \
+			or _fast_resolve_confirm.visible or _warming or _cutscene \
 			or get_tree().paused:
 		return
 	_on_fast_resolve_pressed()
 
 
 func _on_fast_resolve_cancelled() -> void:
-	if not _finished and not _fast_resolving:
-		_answer_input.visible = true
-		_set_view_active(true)
+	if _input_enabled and not _finished and not _fast_resolving:
+		_set_controls(true)
 
 
 ## Spult den Rest der Welle vor und tut sonst nichts: jedes Monster kommt über den
@@ -813,18 +723,19 @@ func _fast_resolve_wave() -> void:
 	if _finished or _fast_resolving:
 		return
 	_fast_resolving = true
-	_answer_input.visible = false
-	_fast_resolve_button.disabled = true
-	_pause_button.disabled = true
-	_view_button.disabled = true
 	# Ich-Sicht: die Frage hat die Maus freigegeben, zurück zum Laufen.
-	_set_view_active(true)
+	_set_controls(_input_enabled)
 	EventBus.wave_fast_resolved.emit(maxi(0, _total - _spawned), _active.size())
 	_slow_motion.fast_forward()
 
 
-## Startet die nächste prozedural erzeugte Welle mit der gewählten Schwierigkeit.
-func _start_next_wave() -> void:
+## Startet die Welle `number`, nach einer gewonnenen mit der Stufe aus der Wahl. `carry`
+## (FightForm.start_wave) setzt eine gerastete fort.
+func start_wave(number: int, carry: Dictionary) -> void:
+	if _choice_open:
+		_difficulty = clampi(_difficulty_choice.level(), 1, 5)
+		_choice_open = false
+	_wave_number = number
 	_wave_gen += 1
 	var gen := _wave_gen
 	_clear_active_monsters()
@@ -843,12 +754,10 @@ func _start_next_wave() -> void:
 	_wave_leaked_tasks.clear()
 	_wave_played_tasks.clear()
 	_score_at_start = GameState.score
-	# Nur der Stand zu Wellenbeginn, für den Zuwachs im Abschluss.
 	_wave_xp = 0
-	_level_at_start = PlayerLevel.level
+	_mastery_done = false
+	_held_since_ms = -1
 	_end_label.visible = false
-	_stats.hide_stats()
-	_answer_input.visible = true
 	_fast_resolving = false
 	_held_answers.clear()
 	# Ein Pfeil zu einem Monster mit Standbild kann die Feier über das Wellenende gehalten haben.
@@ -856,19 +765,16 @@ func _start_next_wave() -> void:
 	_celebration.release()
 	_badges.new_wave()
 	_wave_low_hp = GameState.fortress_health
+	_wave_damaged = false
 	_last_left = INF
 	_wave_badges_done = false
 	_fast_resolve_button.visible = true
-	_fast_resolve_button.disabled = false
 	_spells.reset_wave()
 	_spell_fx.haze(false)
 	_spell_fx.clear_piles()
 	_spell_slots.visible = true
-	_pause_button.visible = true
-	_pause_button.disabled = false
 	_view_button.visible = _view_selectable
-	_view_button.disabled = false
-	_set_view_active(true)
+	_set_controls(_input_enabled)
 
 	GameState.current_wave = "procedural_%d" % _wave_number
 	GameState.wave_number = _wave_number
@@ -876,31 +782,25 @@ func _start_next_wave() -> void:
 	_generator.speed_scale = _difficulty_to_speed(_difficulty) * UserSettings.base_speed()
 	_generator.damage_scale = WaveGenerator.wave_damage_scale(_wave_number)
 	var spawns := _generate_wave(_difficulty, _wave_number)
-	# Ohne Spielbares gar nicht anfangen: ein Spawn ohne Plan zählt nicht, die Welle endete nie.
+	# `start_run` hat den Pool geprüft; ist er seither leer, endet die Welle ohne Monster.
 	if _nothing_playable(spawns):
-		_show_no_content()
+		push_warning("WaveForm: keine spielbare Aufgabe im Pool, Welle %d leer" % _wave_number)
+		EventBus.wave_totals.emit(0)
+		_check_end.call_deferred()
 		return
 	_plan_playlist(spawns)
 	for entry in spawns:
 		_total += int(entry.get("count", 0))
 	# Die Aufzählung jetzt, nicht beim ersten Spawn: der stünde sonst kurz still.
 	_generator.candidates(spawns[0].get("task_pool", {}))
-	var open := _open_wave
-	_open_wave = {}
 	# Eine fortgesetzte Welle bringt ihn nicht mit: wer rastet, findet ihn als normales Monster.
 	_mini_boss = _plan_mini_boss(spawns[-1].get("task_pool", {})) \
-			if open.is_empty() and MiniBoss.due(_wave_number) else {}
+			if carry.is_empty() and MiniBoss.due(_wave_number) else {}
 	if not _mini_boss.is_empty():
 		spawns[-1]["mini_boss"] = true
 		_total += 1
-	var armor := GameState.fortress_armor
-	if not open.is_empty():
-		_continue_wave(open, spawns)
-	# Die Festungs-HP bleiben dabei, sie gelten über die Wellen hinweg.
-	EventBus.wave_started.emit(GameState.current_wave)
-	_battle_clock.start()
-	if not open.is_empty():
-		GameState.continue_wave(_spawned, armor)
+	if not carry.is_empty():
+		_continue_wave(carry, spawns)
 	# Kein Sprung auf den Morgen, solange Monster laufen (_finish_wave gibt ihn frei).
 	if _sun_cycle != null:
 		_sun_cycle.hold = true
@@ -911,65 +811,38 @@ func _start_next_wave() -> void:
 
 ## Setzt eine gerastete Welle fort (ADR 0020): es kommen nur ihre übrigen Monster, ihr
 ## Abschluss zählt weiter, wo er stand. Die erledigten gelten als erschienen (`_spawned`).
-func _continue_wave(open: Dictionary, spawns: Array) -> void:
-	var remaining := maxi(1, int(open.get("remaining", 1)))
-	_total = maxi(remaining, int(open.get("total", remaining)))
+## `carry` mit den Feldern von `open_wave`.
+func _continue_wave(carry: Dictionary, spawns: Array) -> void:
+	var remaining := maxi(1, int(carry.get("remaining", 1)))
+	_total = maxi(remaining, int(carry.get("total", remaining)))
 	_spawned = _total - remaining
 	_open_from = _spawned
 	_wave_endings = 0
 	spawns[0]["count"] = remaining
-	_wave_correct = int(open.get("correct", 0))
-	_wave_leaked = int(open.get("leaked", 0))
-	_score_at_start = GameState.score - int(open.get("score_gained", 0))
-	_wave_xp = int(open.get("xp", 0))
-	_level_at_start = int(open.get("level_at_start", _level_at_start))
-	_wave_low_hp = mini(_wave_low_hp, int(open.get("low_hp", _wave_low_hp)))
-	_spells.wave_pace = clampf(float(open.get("pace", 1.0)), 0.0, 1.0)
-	_spells.wave_alts = bool(open.get("alts", false))
-	_spells.wave_damage = clampf(float(open.get("damage", 1.0)), 0.0, 1.0)
-	_spells.wave_rush = maxf(1.0, float(open.get("rush", 1.0)))
-	_spells.bones_left = maxi(0, int(open.get("bones", 0)))
-	_spells.bones_hold = float(open.get("bones_hold", _spells.bones_hold))
-	for at in open.get("piles", []):
+	_wave_correct = int(carry.get("correct", 0))
+	_wave_leaked = int(carry.get("missed", 0))
+	_wave_damaged = _wave_leaked > 0
+	_score_at_start = GameState.score - int(carry.get("score", 0))
+	_wave_xp = int(carry.get("xp", 0))
+	_wave_low_hp = mini(_wave_low_hp, int(carry.get("low_hp", _wave_low_hp)))
+	_spells.wave_pace = clampf(float(carry.get("pace", 1.0)), 0.0, 1.0)
+	_spells.wave_alts = bool(carry.get("alts", false))
+	_spells.wave_damage = clampf(float(carry.get("damage", 1.0)), 0.0, 1.0)
+	_spells.wave_rush = maxf(1.0, float(carry.get("rush", 1.0)))
+	_spells.bones_left = maxi(0, int(carry.get("bones", 0)))
+	_spells.bones_hold = float(carry.get("bones_hold", _spells.bones_hold))
+	for at in carry.get("piles", []):
 		if at is Array and at.size() == 2:
 			var spot := Vector3(float(at[0]), 0.0, float(at[1]))
 			_spells.piles.append({"at": spot, "held": []})
 			_spell_fx.pile(spot, false)
 	if _spells.wave_pace < 1.0:
 		_spell_fx.haze(true)
-	for task in open.get("played", []):
+	for task in carry.get("played", []):
 		if task is Dictionary:
 			_wave_played_tasks.append(task)
 			if bool(task.get("leaked", false)):
 				_wave_leaked_tasks.append(task)
-
-
-## Stand der angefangenen Welle fürs Rasten (RunSave.build, Feld `wave`). Monster auf dem
-## Feld zählen nicht als erledigt, sie kommen mit neuem Wort wieder.
-func _open_wave_state() -> Dictionary:
-	var played: Array = []
-	for task in _wave_played_tasks:
-		played.append(task)
-	return {
-		"remaining": maxi(0, _total - _spawned) + _active.size(),
-		"total": _total,
-		"correct": _wave_correct,
-		"leaked": _wave_leaked,
-		"score_gained": GameState.score - _score_at_start,
-		"xp": _wave_xp,
-		"level_at_start": _level_at_start,
-		"low_hp": _wave_low_hp,
-		"fortress_tier": _fortress_tier,
-		"pace": _spells.wave_pace,
-		"alts": _spells.wave_alts,
-		"damage": _spells.wave_damage,
-		"rush": _spells.wave_rush,
-		"bones": _spells.bones_left,
-		"bones_hold": _spells.bones_hold,
-		"piles": _spells.piles.map(func(pile: Dictionary) -> Array:
-			return [pile["at"].x, pile["at"].z]),
-		"played": played,
-	}
 
 
 ## Pläne für Boss und Splitter aus dem Pool (MiniBoss.choose), {} wenn kein Wort passt.
@@ -1030,7 +903,7 @@ func _plan_playlist(spawns: Array) -> void:
 			PlayerProgress.last_correct, round_start)
 	if open.is_empty() or round_start <= 0:
 		list["round_started_at"] = int(Time.get_unix_time_from_system())
-		RunRequest.update_test(TestLists.store(list, UserSettings.active_profile()))
+		RunRequest.update_test(TestLists.store(list, PlayerProgress.player_id))
 		open = words.keys()
 	_playlist_order = TestPlaylist.wave_order(open, words.keys(), _previous_shown)
 
@@ -1066,15 +939,12 @@ func _nothing_playable(spawns: Array) -> bool:
 func _show_no_content() -> void:
 	_no_content = true
 	_finished = true
-	_set_view_active(false)
-	_answer_input.visible = false
+	_set_controls(false)
 	_fast_resolve_button.visible = false
-	_pause_button.visible = false
 	_view_button.visible = false
-	_stats.hide_stats()
 	_end_label.text = "Keine spielbaren Aufgaben.\n\nFilter prüfen oder über „Inhalte“\neinen Vokabel-Pack installieren.\n\n[Esc] zurück ins Menü"
 	_end_label.visible = true
-	push_warning("WaveRunner: keine spielbare Aufgabe im Pool — Welle nicht gestartet")
+	push_warning("WaveForm: keine spielbare Aufgabe im Pool, kein Lauf")
 
 
 ## Entfernt noch aktive Monster vom Feld.
@@ -1119,7 +989,7 @@ func _spawn(entry: Dictionary) -> float:
 	if plan.is_empty():
 		# Kein Plan heißt „nichts Spielbares im Pool“ (pick() lässt die active_sources-Sperre
 		# zuletzt fallen). Der Spawn fällt aus dem Soll, sonst wartete _check_end() ewig.
-		push_warning("WaveRunner: keine spielbare Aufgabe für Pool %s" % str(entry.get("task_pool", {})))
+		push_warning("WaveForm: keine spielbare Aufgabe für Pool %s" % str(entry.get("task_pool", {})))
 		_total = maxi(0, _total - 1)
 		EventBus.wave_totals.emit(_total)
 		_check_end()
@@ -1348,8 +1218,8 @@ func _teardown_first_person() -> void:
 ## Nicht, solange ein Pfeil, Anlauf oder Stein unterwegs ist: der hängt an seiner Sicht.
 ## Der Wechsel gilt auch für den nächsten Kampf (RunRequest).
 func _toggle_view() -> bool:
-	if not _view_selectable or _finished or _warming or _leaving or _fast_resolving \
-			or _cutscene or _underway > 0 or _paused_since_ms >= 0 or get_tree().paused \
+	if not _view_selectable or _finished or _warming or _fast_resolving or not _input_enabled \
+			or _cutscene or _underway > 0 or get_tree().paused \
 			or _fast_resolve_confirm.visible or _answer_input.is_typing():
 		_view_button.set_pressed_no_signal(_fp != null)
 		return false
@@ -1533,7 +1403,7 @@ func _on_spelling_finished() -> void:
 ## Debug-Panel: feiert mit dem Wort des ersten Monsters, an Lernstand und Spur vorbei.
 ## Nicht in der Pause: die Feier gäbe am Ende den Baum frei.
 func _on_debug_celebration(word: bool) -> void:
-	if _paused_since_ms >= 0:
+	if not _input_enabled:
 		return
 	var task: Dictionary = _active[0].task if not _active.is_empty() else {}
 	if word:
@@ -1564,7 +1434,7 @@ func _check_level_mastered() -> void:
 
 ## Debug-Panel: zeigt reihum je eine Plakette jeder Art, ohne Spur und Datei.
 func _on_debug_badge() -> void:
-	if _paused_since_ms >= 0:
+	if not _input_enabled:
 		return
 	var samples := Badges.samples()
 	_celebration.announce(samples[_debug_badge % samples.size()])
@@ -1832,6 +1702,8 @@ func _on_monster_reached_goal(monster: Monster) -> void:
 	# 0 ms: ein durchgelassenes Monster hat keine gemessene Antwortzeit.
 	EventBus.item_reviewed.emit(task_id, false, 0)
 	EventBus.fortress_damaged.emit(monster.damage)
+	if monster.damage > 0:
+		_wave_damaged = true
 	_wave_low_hp = mini(_wave_low_hp, GameState.fortress_health)
 	if GameState.fortress_health <= 0:
 		_finish_wave(false)
@@ -1872,173 +1744,36 @@ func _check_end() -> void:
 			var low := float(_wave_low_hp) / float(maxi(1, GameState.fortress_max_health))
 			if _announce_badges(_badges.wave_won(low, _last_left)):
 				return
-		EventBus.wave_cleared.emit(GameState.current_wave)
 		_finish_wave(true)
 
 
-## Beendet die Welle und zeigt den Statistik-Screen (Sieg oder Niederlage).
+## Beendet die Welle und meldet ihr Ergebnis dem Gerüst. Ausbau, Auflösung und Abschluss
+## zeigt das Gerüst, immer in Normaltempo.
 func _finish_wave(won: bool) -> void:
 	if _finished:
 		return
+	var result := open_wave()
 	_finished = true
-	_last_won = won
-	_battle_clock.stop()
-	# Die Wellengrenze (ADR 0024). Nach wave_cleared, damit das Sitzungs-Log die Welle zählt.
-	SaveCoordinator.commit("wave_end")
 	if _sun_cycle != null:
 		_sun_cycle.hold = false
-	_set_view_active(false)
-	_answer_input.visible = false
+	_set_controls(false)
 	_fast_resolve_button.visible = false
 	_spell_slots.visible = false
 	_spells.reset_wave()
 	_spell_fx.haze(false)
 	_spell_fx.clear_piles()
-	_pause_button.visible = false
 	_view_button.visible = false
-	# Eine offene Rückfrage erledigt sich: nach dem Wellenende führt Stufe 2 weiter.
 	_fast_resolve_confirm.hide()
-	_abort_confirm.hide()
-	_abort_paused_here = false
-	# Cutscene, Auflösung und Statistik immer in Normaltempo.
 	_slow_motion.stop()
-	# Vor der Cutscene: die Fanfare kündigt den Festungsausbau an, statt mit ihm zu kollidieren.
-	Sfx.play(&"wave_cleared" if won else &"fortress_destroyed")
-	# Festungsausbau nach gewonnener Welle, vor der Statistik. Die HP wachsen vor der
-	# Cutscene, das Banner nennt sie schon.
-	if won:
-		var new_tier := _current_fortress_tier()
-		if new_tier > _fortress_tier:
-			var bonus := FortressTier.health_bonus(new_tier - _fortress_tier)
-			_fortress_tier = new_tier
-			GameState.grow_fortress(bonus)
-			await _play_upgrade_cutscene(new_tier, bonus)
-	# Auflösung vor der Statistik, bei Sieg wie Niederlage, mit der vollen Liste.
-	if not _wave_played_tasks.is_empty():
-		await _leak_reveal.play(_wave_played_tasks)
-	var total := _wave_correct + _wave_leaked
-	var accuracy := 100.0 * float(_wave_correct) / float(max(1, total))
-	# Belohnung (ChestReward): die Punkte tragen die Schwierigkeit, die Güte der Kiste kommt
-	# aus der Genauigkeit. Gerechnet wird hier, nicht im Screen.
-	var score_gained := GameState.score - _score_at_start
 	# Nach „Meistern“ fragt das Level ab der nächsten Welle wieder alles ab.
-	var mastery_done := RunRequest.mastering() \
+	_mastery_done = RunRequest.mastering() \
 			and RunRequest.missing_ids(Array(RunRequest.level().get("scope", []))).is_empty()
-	if mastery_done:
+	if _mastery_done:
 		RunRequest.want_content(str(RunRequest.level().get("book", "")), [])
-	_stats.show_stats({
-		"mastery_done": mastery_done,
-		"won": won,
-		"wave_number": _wave_number,
-		"difficulty": _difficulty,
-		"correct": _wave_correct,
-		"leaked": _wave_leaked,
-		"total": total,
-		"accuracy": accuracy,
-		"score_gained": score_gained,
-		"fortress_health": GameState.fortress_health,
-		"mastered": PlayerProgress.mastered_count(),
-		"fortress_tier": _fortress_tier,
-		"chest": ChestReward.for_wave(score_gained, _wave_correct, _wave_leaked),
-		# Nur der Zuwachs dieser Welle; den Gesamtstand liest der Screen bei PlayerLevel.
-		"review": not _wave_played_tasks.is_empty(),
-		"xp_gained": _wave_xp,
-		"levels_gained": PlayerLevel.level - _level_at_start,
-		# Sitzungsbilanz für Stufe 2: jetzt, denn SessionLog.end() leert die Sitzung.
-		"session": RunBalance.build(SessionLog.current(),
-				PlayerProgress.records_for_display(), _wave_number),
-	})
-
-
-## „◂ Zurück“ auf dem Ergebnis: die Antworten der Welle noch einmal, ohne Durchlauf. Der
-## Screen wird nur ausgeblendet, Kiste und Wahl bleiben.
-func _on_review_requested() -> void:
-	if _wave_played_tasks.is_empty():
-		return
-	_stats.hide_stats()
-	await _leak_reveal.play(_wave_played_tasks, true)
-	_stats.resume()
-
-
-## Der Zauberladen zwischen zwei Wellen (ADR 0014): der Screen tritt zur Seite, bis der
-## Laden zu ist; Käufe werden an dieser Wellengrenze gleich gespeichert.
-func _on_shop_requested() -> void:
-	_stats.hide_stats()
-	var shop := (load(ProfileBadge.SHOP_SCENE) as PackedScene).instantiate() as SpellShop
-	shop.closed.connect(func() -> void:
-		shop.queue_free()
-		SaveCoordinator.commit("shop")
-		_stats.resume())
-	$UI.add_child(shop)
-
-
-## Die Schatzkiste ist offen: Gold ins Wallet, sofort gespeichert, damit ein Absturz die
-## Kiste nicht rückgängig macht.
-func _on_reward_collected(gold: int) -> void:
-	Wallet.earn(gold, true)
-	SaveCoordinator.commit("chest")
-
-
-## Die nächste Welle mit der gewählten Stufe `difficulty` (1..5).
-func _on_next_wave_requested(difficulty: int) -> void:
-	# Eine gefallene Festung beendet den Lauf, auch wenn der Knopf schon fehlt.
-	if not _last_won:
-		return
-	_difficulty = clampi(difficulty, 1, 5)
-	_wave_number += 1
-	_start_next_wave()
-
-
-## Vom Statistik-Screen ins Menü: rasten, Lauf beenden, Sitzungs-Log speichern.
-func _on_back_to_menu() -> void:
-	if can_rest(RunRequest.keeps_run(), _last_won):
-		_rest(_wave_number + 1)
-	_report_run_ended()
-	SaveCoordinator.commit("run_end")
-	_saved_on_exit = true
-	_leave_battle()
-
-
-## Ob der Rückweg von Stufe 2 rastet (ADR 0020): nur ein Lauf von der Karte, dessen
-## Festung steht. Expertenmodus und Testvorbereitung rasten nicht.
-static func can_rest(is_level: bool, last_won: bool) -> bool:
-	return is_level and last_won
-
-
-## Legt den Lauf auf den Platz seines Buchs: an der Wellengrenze mit der nächsten Welle und
-## der zuletzt gespielten Schwierigkeit, mitten in der Welle mit der angefangenen. Ein Lauf
-## nur aus Boni rastet nicht (RunSave.keeps).
-func _rest(next_wave: int, wave := {}) -> void:
-	if not RunSave.keeps(RunRequest.level()):
-		return
-	RunSave.store(RunSave.build(RunRequest.level(), next_wave, _difficulty,
-			GameState.run_snapshot(), _run_started_at, int(Time.get_unix_time_from_system()),
-			wave), UserSettings.active_profile())
-	EventBus.run_suspended.emit(next_wave, int(wave.get("remaining", 0)))
-
-
-## Setzt einen Lauf fort (`state` aus RunRequest.take_resume) oder merkt sich einen neuen.
-## Nach `apply_skills` und `run_started`, der Speicherstand ist danach verbraucht.
-func _resume_run(state: Dictionary) -> void:
-	_run_started_at = int(SessionLog.current().get("started_at", 0))
-	if state.is_empty():
-		return
-	GameState.restore_run(state.get("run", {}))
-	_wave_number = maxi(1, int(state.get("next_wave", 1)))
-	_difficulty = clampi(int(state.get("difficulty", _difficulty)), 1, 5)
-	_resumed = true
-	_open_wave = RunSave.open_wave(state)
-	_run_started_at = int(state.get("run_started_at", _run_started_at))
-	var saved_level: Dictionary = state.get("level", {})
-	RunSave.discard(str(saved_level.get("book", "")), int(saved_level.get("unit", 0)),
-			UserSettings.active_profile())
-	EventBus.run_resumed.emit(_wave_number, _run_started_at, Array(state.get("added", [])))
-
-
-## Meldet das Ende des Laufs, bei Rückweg wie Abbruch; doppelt schadet nicht.
-func _report_run_ended() -> void:
-	EventBus.run_ended.emit({
-		"wave_reached": _wave_number,
-		"difficulty_last": _difficulty,
-		"last_wave_won": _last_won,
-	})
+	# Vorgewählt ist die Stufe der eben gespielten Welle.
+	_difficulty_choice.preselect(_difficulty)
+	_choice_open = won
+	if won:
+		wave_finished.emit(result)
+	else:
+		fortress_fell.emit(result)

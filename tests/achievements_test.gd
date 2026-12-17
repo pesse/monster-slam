@@ -213,27 +213,42 @@ func test_every_secret_feeds_a_hidden_achievement() -> void:
 
 # --- Moment-Erfolge -----------------------------------------------------------
 
+## Das Ergebnis einer gewonnenen Welle wie bei EventBus.wave_cleared.
+func _cleared(hp: int, damaged := false, form := FightKinds.WAVES) -> Dictionary:
+	return form.merged({"fortress_health": hp, "damaged": damaged, "correct": 5, "missed": 0})
+
+
 func test_a_wave_won_on_a_thread() -> void:
 	var book := _book()
-	book.on_wave_cleared("w", Achievements.THREAD_HP + 1)
+	book.on_run_started(FightKinds.WAVES)
+	book.on_wave_cleared("w", _cleared(Achievements.THREAD_HP + 1, true))
 	assert_bool(book.is_unlocked("wave_last_hp")).is_false()
-	book.on_wave_cleared("w", Achievements.THREAD_HP)
+	book.on_wave_cleared("w", _cleared(Achievements.THREAD_HP, true))
 	assert_bool(book.is_unlocked("wave_last_hp")).is_true()
 
 
 func test_untouched_needs_waves_without_any_damage() -> void:
 	var book := _book()
-	book.on_run_started()
-	book.on_wave_cleared("1", 100)
-	book.on_fortress_damaged(4)
-	book.on_wave_cleared("2", 96)
-	book.on_wave_cleared("3", 96)
+	book.on_run_started(FightKinds.WAVES)
+	book.on_wave_cleared("1", _cleared(100))
+	book.on_wave_cleared("2", _cleared(96, true))
+	book.on_wave_cleared("3", _cleared(96))
 	assert_bool(book.is_unlocked("run_untouched")).is_false()
-	book.on_run_started()
+	book.on_run_started(FightKinds.WAVES)
 	for wave in Achievements.UNTOUCHED_WAVES:
-		book.on_fortress_damaged(0)
-		book.on_wave_cleared(str(wave), 100)
+		book.on_wave_cleared(str(wave), _cleared(100))
 	assert_bool(book.is_unlocked("run_untouched")).is_true()
+
+
+## Beide gelten nur beim Tippen (ADR 0040): Karten wählen zählt nicht, auch ohne Schaden.
+func test_choosing_cards_earns_neither_wave_moment() -> void:
+	var book := _book()
+	book.on_run_started(FightKinds.RAMPART)
+	for wave in Achievements.UNTOUCHED_WAVES + 1:
+		book.on_wave_cleared(str(wave), _cleared(100, false, FightKinds.RAMPART))
+	book.on_wave_cleared("last", _cleared(Achievements.THREAD_HP, true, FightKinds.RAMPART))
+	assert_bool(book.is_unlocked("run_untouched")).is_false()
+	assert_bool(book.is_unlocked("wave_last_hp")).is_false()
 
 
 func test_flawless_boss_needs_judged_answers_and_no_miss() -> void:

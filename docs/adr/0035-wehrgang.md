@@ -33,7 +33,7 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    Reihenfolge, vorneweg die aus `confused_with`. Die vier
    Karten werden einmal gemischt und bleiben am Monster, bis es fällt (`TermQuiz`).
 4. **Nur der erste Versuch zählt.** Eine falsche Wahl: Das Monster schießt mit der Armbrust,
-   die Burg nimmt Schaden (`RampartFight.miss_damage`, Punkt 6), und das Monster bleibt stehen. Die gewählte Karte ist
+   die Burg nimmt Schaden (`RampartForm.miss_damage`, Punkt 6), und das Monster bleibt stehen. Die gewählte Karte ist
    danach gesperrt, die Lösung wird nicht verraten. Der Spieler kann es später erneut
    anwählen. Verbucht wird nur der erste Versuch je Monster: Ein Treffer beim zweiten
    Anlauf erledigt das Monster, zählt für den Lernstand aber nichts. Sonst ließe sich

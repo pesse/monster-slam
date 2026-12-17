@@ -11,7 +11,6 @@ extends GdUnitTestSuite
 ## den Boden zu messen, hieße Autoloads, Inhalte und den Fortschritt des Spielers
 ## anzufassen.
 
-const WaveRunnerScript := preload("res://src/battle/wave_runner.gd")
 
 ## Seitenverhältnisse, unter denen das Bild stehen kann: das Vollbild auf 16:9 ist der
 ## SCHMALSTE Fall (siehe docs/CONVENTIONS.md), ein maximiertes Fenster ist breiter, und bis
@@ -74,11 +73,11 @@ func test_the_ground_covers_the_whole_view() -> void:
 ## gewachsen ist die Kulisse, nicht das Spielfeld.
 func test_the_playfield_stays_flat() -> void:
 	var noise: FastNoiseLite = BattleScenery.terrain_noise(4711)
-	var lane: float = WaveRunnerScript.LANE_HALF_WIDTH
+	var lane: float = WaveForm.LANE_HALF_WIDTH
 	for i in 60:
 		var x := lerpf(-lane, lane, i / 59.0)
 		for j in 60:
-			var z := lerpf(WaveRunnerScript.SPAWN_Z, WaveRunnerScript.GOAL_Z, j / 59.0)
+			var z := lerpf(WaveForm.SPAWN_Z, WaveForm.GOAL_Z, j / 59.0)
 			assert_float(BattleScenery.terrain_height(x, z, noise)).is_equal(0.0)
 
 
@@ -90,7 +89,7 @@ func test_the_hill_foot_is_not_a_straight_line() -> void:
 	var flat := 0
 	var hill := 0
 	for j in 80:
-		var z := lerpf(WaveRunnerScript.SPAWN_Z, WaveRunnerScript.GOAL_Z, j / 79.0)
+		var z := lerpf(WaveForm.SPAWN_Z, WaveForm.GOAL_Z, j / 79.0)
 		if BattleScenery.terrain_height(x, z, noise) == 0.0:
 			flat += 1
 		else:

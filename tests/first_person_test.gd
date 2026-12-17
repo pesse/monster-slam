@@ -4,7 +4,6 @@ extends GdUnitTestSuite
 ## und die Eingabe für sich (kein Test fährt eine ganze Welle).
 
 const AnswerInputScene := preload("res://scenes/ui/answer_input.tscn")
-const WaveRunnerScript := preload("res://src/battle/wave_runner.gd")
 
 
 func after_test() -> void:
@@ -68,24 +67,24 @@ static func _key(code: Key, ctrl := false, echo := false) -> InputEventKey:
 
 ## V wechselt die Sicht; Strg+V, gehaltene Taste und andere Buchstaben nicht.
 func test_v_switches_the_view() -> void:
-	assert_bool(WaveRunnerScript.view_key(_key(KEY_V))).is_true()
-	assert_bool(WaveRunnerScript.view_key(_key(KEY_V, true))).is_false()
-	assert_bool(WaveRunnerScript.view_key(_key(KEY_V, false, true))).is_false()
-	assert_bool(WaveRunnerScript.view_key(_key(KEY_P))).is_false()
+	assert_bool(WaveForm.view_key(_key(KEY_V))).is_true()
+	assert_bool(WaveForm.view_key(_key(KEY_V, true))).is_false()
+	assert_bool(WaveForm.view_key(_key(KEY_V, false, true))).is_false()
+	assert_bool(WaveForm.view_key(_key(KEY_P))).is_false()
 	var up := _key(KEY_V)
 	up.pressed = false
-	assert_bool(WaveRunnerScript.view_key(up)).is_false()
+	assert_bool(WaveForm.view_key(up)).is_false()
 
 
 ## F fragt „Schnell auflösen" (Strg+F auch bei offener Eingabe); Tab bleibt der Waffe.
 func test_f_asks_for_fast_resolve() -> void:
-	assert_int(WaveRunnerScript.fast_resolve_key(_key(KEY_F))).is_equal(1)
-	assert_int(WaveRunnerScript.fast_resolve_key(_key(KEY_F, true))).is_equal(2)
-	assert_int(WaveRunnerScript.fast_resolve_key(_key(KEY_F, false, true))).is_equal(0)
-	assert_int(WaveRunnerScript.fast_resolve_key(_key(KEY_TAB))).is_equal(0)
+	assert_int(WaveForm.fast_resolve_key(_key(KEY_F))).is_equal(1)
+	assert_int(WaveForm.fast_resolve_key(_key(KEY_F, true))).is_equal(2)
+	assert_int(WaveForm.fast_resolve_key(_key(KEY_F, false, true))).is_equal(0)
+	assert_int(WaveForm.fast_resolve_key(_key(KEY_TAB))).is_equal(0)
 	var shifted := _key(KEY_F)
 	shifted.shift_pressed = true
-	assert_int(WaveRunnerScript.fast_resolve_key(shifted)).is_equal(0)
+	assert_int(WaveForm.fast_resolve_key(shifted)).is_equal(0)
 
 
 ## Das Auge steht neben der Pause, berührt weder sie noch „Schnell auflösen" und bleibt
@@ -141,12 +140,12 @@ func test_the_leak_freeze_keeps_the_view() -> void:
 	var camera := auto_free(Camera3D.new()) as Camera3D
 	add_child(camera)
 	var behind := Vector3(0.0, 0.0, 10.0)
-	var still := WaveRunnerScript.spelling_zoom(camera, behind, 0.0)
+	var still := WaveForm.spelling_zoom(camera, behind, 0.0)
 	still.call(1.0)
 	assert_vector(-camera.global_basis.z).is_equal_approx(Vector3.FORWARD, Vector3.ONE * 0.001)
 	assert_float(camera.fov).is_less(70.0)
 	still.call(0.0)
-	var turning := WaveRunnerScript.spelling_zoom(camera, Vector3(10.0, 0.0, 0.0))
+	var turning := WaveForm.spelling_zoom(camera, Vector3(10.0, 0.0, 0.0))
 	turning.call(1.0)
 	assert_float((-camera.global_basis.z).x).is_greater(0.1)
 
@@ -305,7 +304,7 @@ func test_a_hit_aims_at_the_head() -> void:
 		add_child(monster)
 		var head := monster.head_height()
 		assert_float(head).override_failure_message("%s: Kopf bei %.2f" % [def.get("id"), head]) \
-				.is_greater(preload("res://src/battle/wave_runner.gd").ARROW_AIM_Y + 1.0)
+				.is_greater(WaveForm.ARROW_AIM_Y + 1.0)
 		assert_float(head).override_failure_message("%s: Kopf bei %.2f" % [def.get("id"), head]) \
 				.is_less(7.0)
 

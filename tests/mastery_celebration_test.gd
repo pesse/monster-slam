@@ -144,7 +144,7 @@ func test_the_celebration_runs_while_paused() -> void:
 
 
 func test_the_answer_input_runs_while_paused() -> void:
-	var state := (load("res://scenes/battle/battle.tscn") as PackedScene).get_state()
+	var state := (load("res://scenes/battle/wave_form.tscn") as PackedScene).get_state()
 	var mode := -1
 	for i in state.get_node_count():
 		if state.get_node_name(i) != &"AnswerInput":

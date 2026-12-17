@@ -14,6 +14,8 @@ const KIND_BONUS := "bonus"
 const KIND_RAMPART := "rampart"
 ## Schlüssel des Wehrgangs über alle Themen; ein Thema hängt seine Id an („rampart/<id>“).
 const RAMPART_KEY := "rampart"
+## Die Kampfform (FightKinds) je Art eines Levels, die nicht der Wellenkampf ist (ADR 0040).
+const FORMS := {KIND_RAMPART: FightKinds.RAMPART}
 
 
 ## Die Level einer Unit in Spielreihenfolge: [{ key, kind, book, unit, part, scope, label }].
@@ -182,6 +184,17 @@ static func _multi(level: Dictionary) -> bool:
 
 static func _is_rampart(level: Dictionary) -> bool:
 	return str(level.get("kind", "")) == KIND_RAMPART
+
+
+## Die Kampfform (FightKinds), die ein Level spielt. Ein gespeichertes Level (RunSave) kennt
+## nur seine Orte; dann entscheidet der Schlüssel.
+static func form_of(level: Dictionary) -> Dictionary:
+	var kind := str(level.get("kind", ""))
+	if kind.is_empty():
+		for key in level.get("keys", [level.get("key", "")]):
+			if str(key) == RAMPART_KEY or str(key).begins_with(RAMPART_KEY + "/"):
+				kind = KIND_RAMPART
+	return FORMS.get(kind, FightKinds.WAVES)
 
 
 static func _find(levels: Array, key: String) -> Dictionary:

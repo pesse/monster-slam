@@ -143,6 +143,53 @@ func test_every_event_becomes_one_line() -> void:
 			["run_start", "wave_start", "spawn", "answer", "wave_clear", "run_end"])
 
 
+## Lauf- und Wellensignale sind für alle Kampfformen gleich (ADR 0040); die Zeilen des
+## Wellenkampfs bleiben, wie sie waren.
+func _kinds_of_lines() -> Array:
+	var kinds: Array = []
+	for line in _lines():
+		kinds.append(line["e"])
+	return kinds
+
+
+func test_the_wave_fight_keeps_its_lines() -> void:
+	_log.note_run_started(FightKinds.WAVES)
+	_log.note_wave_started("procedural_1")
+	_log.note_wave_cleared("procedural_1", FightKinds.WAVES.merged({"fortress_health": 80}))
+	_log.note_wave_started("procedural_2")
+	GameState.fortress_health = 0
+	_log.note_run_ended(FightKinds.WAVES.merged({"wave_reached": 2, "last_wave_won": false}))
+	assert_array(_kinds_of_lines()).is_equal(
+			["run_start", "wave_start", "wave_clear", "wave_start", "run_end"])
+
+
+## Der Wehrgang schreibt seine Zeilen wie zuvor: auch die verlorene Welle, aber keine
+## Zeile für den Wellenbeginn.
+func test_the_rampart_keeps_its_lines_and_the_lost_wave() -> void:
+	_log.note_run_started(FightKinds.RAMPART)
+	_log.note_wave_started("rampart_1")
+	GameState.wave_number = 1
+	_log.note_wave_cleared("rampart_1", FightKinds.RAMPART.merged({"fortress_health": 80}))
+	_log.note_wave_started("rampart_2")
+	GameState.wave_number = 2
+	GameState.fortress_health = 0
+	_log.note_run_ended(FightKinds.RAMPART.merged({"wave_reached": 2, "last_wave_won": false}))
+	var lines := _lines()
+	assert_array(_kinds_of_lines()).is_equal(
+			["rampart_start", "rampart_wave", "rampart_wave", "rampart_end"])
+	assert_array([int(lines[1]["wave"]), lines[1]["won"]]).is_equal([1, true])
+	assert_array([int(lines[2]["wave"]), lines[2]["won"]]).is_equal([2, false])
+	assert_array([int(lines[3]["wave_reached"]), lines[3]["won"]]).is_equal([2, false])
+
+
+## Ein Abbruch mitten in der Welle schreibt keine Wellenzeile.
+func test_an_aborted_rampart_writes_no_wave_line() -> void:
+	_log.note_run_started(FightKinds.RAMPART)
+	_log.note_wave_started("rampart_1")
+	_log.note_run_ended(FightKinds.RAMPART.merged({"wave_reached": 1, "last_wave_won": false}))
+	assert_array(_kinds_of_lines()).is_equal(["rampart_start", "rampart_end"])
+
+
 ## Die dokumentierten Schlüssel der spawn-Zeile — ohne sie ist die Spur nicht auswertbar.
 func test_the_spawn_line_carries_the_lexeme() -> void:
 	_log.note_spawn(TASK)
@@ -312,6 +359,11 @@ func test_the_event_bus_carries_the_arguments_the_log_needs() -> void:
 		"monster_spawned": ["monster", "task"],
 		"monster_reached_fortress": ["monster", "task", "damage"],
 		"answer_judged": ["text", "verdict"],
+		"run_started": ["form"],
+		"run_ended": ["summary"],
+		"wave_started": ["wave_id"],
+		"wave_cleared": ["wave_id", "result"],
+		"rampart_answered": ["learnable_id", "correct"],
 	}
 	var found := {}
 	for entry in EventBus.get_signal_list():

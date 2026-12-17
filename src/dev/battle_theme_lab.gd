@@ -1,6 +1,6 @@
 extends Node3D
 ## Werkbank: das Schlachtfeld in jedem BattleTheme, ohne Kampf, Lernstand und Spur.
-## Kamera und Boden kommen aus denselben statischen Funktionen wie im WaveRunner.
+## Kamera und Boden kommen aus denselben statischen Funktionen wie in der WaveForm.
 ## Headless gibt es keinen Renderer, deshalb immer GODOT_WINDOW=1:
 ##     GODOT_WINDOW=1 tools/godot.sh res://scenes/dev/battle_theme_lab.tscn [-- <Argumente>]
 ##
@@ -11,7 +11,7 @@ extends Node3D
 ## Regler-Reiter: Ansicht, Bahn, Licht, HUD, Bewuchs, Schreibweise (ADR 0010), Zauber
 ## (ADR 0014), Feiern. Alles wirkt nur im Speicher. „Werte kopieren“ legt die Regler als
 ## Konstanten in die Zwischenablage. Der flache Boden wächst nicht mit der Festungsgröße
-## (FLAT_HALF_X ist eine Konstante des WaveRunners).
+## (FLAT_HALF_X ist eine Konstante der WaveForm).
 ##
 ## Anfang: --tier=<0..4>, --view=first, --hour=<6..18>, --size=<m>,
 ## --quality=fine|medium|fast, --theme=<name>[,<name>…]; --monsters stellt dazu Monster vor
@@ -30,6 +30,11 @@ extends Node3D
 ##     --plates       sieben Monster dicht: Wortschilder dürfen sich nicht überdecken
 ##     --mastered     gemeisterte Monster in beiden Sichten
 ##     --spells [--spell=<name>]  jeder Zauber in Schritten nach dem Wirken
+## Bilder des Wellenkampfs im Gerüst (Fight, Expertenmodus des Profils, ohne Buchung und Spur)
+## nach reports/battle_themes/:
+##     --fight [--pause | --end | --next]  laufende Welle, Pause, Abschluss Stufe 1 oder 2
+## Bilder der Bosse (erfundener Satz und erfundene Aufgabe, ohne Dienst und Spur):
+##     --boss[=writing] [--pause | --leave]  Satzmeister oder The Rambler, Pause, Rückfrage
 ## Messen (Ausgabe in der Konsole):
 ##     --hitches [--warm]  längster Frame beim ersten Auftritt jedes Kampfeffekts, in ms;
 ##                         --warm wärmt vor wie FxWarmup. Ein Lauf je Messung.
@@ -38,8 +43,27 @@ extends Node3D
 ## Schrittbilder (--blast, --catapult, --levelup, --spells) lösen je Schritt einen eigenen
 ## Effekt aus, weil das Speichern eines Bilds länger dauert als der Effekt.
 
-const WaveRunnerScript := preload("res://src/battle/wave_runner.gd")
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const BATTLE_SCENE := "res://scenes/battle/wave_form.tscn"
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
+## Wie lange (s) die Welle bei --fight läuft, bevor das Bild entsteht: Monster auf dem Feld.
+const FIGHT_SETTLE := 4.0
+## Wie lange (s) nach dem Wellenende das Bild bei --end und --next entsteht: Abschluss steht.
+const FIGHT_END_DELAY := 1.5
+## Treffer, Punkte und Erfahrung, mit denen --end und --next den Abschluss zeigen.
+const FIGHT_END_CORRECT := 5
+const FIGHT_END_SCORE := 500
+const FIGHT_END_XP := 62
+const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
+## Erfundener Boss, Satz und Schreibaufgabe für --boss.
+const BOSS_SHOT_GOLEM := {"id": "boss.zz_lab", "name": "Der Satzmeister", "hp": 3}
+const BOSS_SHOT_SENTENCE := {"id": "sen.zz.lab", "source_text": "Gestern haben wir das Riff gesehen.",
+		"reference_translation": "Yesterday we saw the reef.", "grammar_tags": ["past_simple"]}
+const BOSS_SHOT_WRITER := {"id": "boss.zz_lab_rambler", "name": "The Rambler",
+		"writing_rule": {"kind": "summary"}}
+const BOSS_SHOT_TASK := {"id": "writing.zz.lab", "kind": "summary", "title": "The Lighthouse Cat",
+		"author": "Mara Linden", "genre": "short story", "target_words": [60, 120],
+		"text": "An old keeper and his cat look after a lighthouse on a stormy island."}
+const BOSS_SHOT_TEXT := "In the story The Lighthouse Cat by Mara Linden, an old keeper looks after a lighthouse."
 const CELEBRATION_SCENE := preload("res://scenes/ui/mastery_celebration.tscn")
 const SHOT_DIR := "res://reports/battle_themes"
 ## Fester Samen: dieselben Hügel und dieselbe Deko in jedem Thema.
@@ -52,7 +76,7 @@ const QUALITY_NAMES := {GraphicsQuality.Level.FINE: "Schön", GraphicsQuality.Le
 const QUALITY_ARGS := {"fine": GraphicsQuality.Level.FINE, "medium": GraphicsQuality.Level.MEDIUM,
 		"fast": GraphicsQuality.Level.FAST}
 
-## Skalierung je Deko-Platz, wie im WaveRunner (_decorate, _decorate_outskirts).
+## Skalierung je Deko-Platz, wie in der WaveForm (_decorate, _decorate_outskirts).
 const SLOT_SCALE := {"trees": [0.8, 1.4], "rocks": [1.6, 3.2], "grass": [1.2, 2.0],
 		"props": [1.0, 1.0], "landmarks": [0.8, 1.2]}
 ## Die gekauften Vergleichsstücke vor jeder Nahaufnahme, mit ihrem Platz.
@@ -104,10 +128,10 @@ var _tier := 4
 ## Die Ich-Sicht, oder null für die Iso-Kamera.
 var _fp: FirstPersonView
 ## Verschiebbare Maße, in Weltkoordinaten des Kampfs.
-var _goal_z: float = WaveRunnerScript.GOAL_Z
-var _spawn_z: float = WaveRunnerScript.SPAWN_Z
-var _view_z: float = WaveRunnerScript.VIEW_CENTER_Z
-var _lane_half: float = WaveRunnerScript.LANE_HALF_WIDTH
+var _goal_z: float = WaveForm.GOAL_Z
+var _spawn_z: float = WaveForm.SPAWN_Z
+var _view_z: float = WaveForm.VIEW_CENTER_Z
+var _lane_half: float = WaveForm.LANE_HALF_WIDTH
 var _fortress_scale: float = FortressModel.SCALE
 var _monster_speed: float = WaveGenerator.REFERENCE_SPEED
 ## Ausschnitt (m) und Neigung (Grad) der Iso-Kamera, wie BattleScenery.setup_view.
@@ -139,6 +163,12 @@ var _celebration: MasteryCelebration
 
 
 func _ready() -> void:
+	if _has_arg("fight"):
+		_shoot_fight.call_deferred()
+		return
+	if _has_arg("boss") or _arg("boss") != "":
+		_shoot_boss.call_deferred()
+		return
 	_scene_env = _battle_environment()
 	BattleScenery.setup_view(_pivot, _camera, _sun)
 	_cam_size = _camera.size
@@ -404,7 +434,7 @@ func _fill_spelling_controls() -> void:
 	_judge_spelling()
 
 
-## Wie der Kampf die Antwort wertet (WaveRunner.best_hit, nachsichtig).
+## Wie der Kampf die Antwort wertet (WaveForm.best_hit, nachsichtig).
 func _spelling_verdict() -> Dictionary:
 	return AnswerEvaluator.new().evaluate([%SpellWord.text], %SpellTyped.text, true)
 
@@ -442,7 +472,7 @@ func _judge_spelling() -> void:
 	%SpellVerdict.text = text
 
 
-## Ein Monster platzt, dann das Standbild wie in WaveRunner._on_spelling_started. Nur bei
+## Ein Monster platzt, dann das Standbild wie in WaveForm._on_spelling_started. Nur bei
 ## einem nachsichtigen oder unvollständigen Treffer.
 func _play_spelling() -> void:
 	_judge_spelling()
@@ -474,14 +504,14 @@ func _play_spelling() -> void:
 	monster.halt()
 	await get_tree().create_timer(0.6).timeout
 	var fx := Explosion.new()
-	# Wie WaveRunner._burst nach einem Treffer.
+	# Wie WaveForm._burst nach einem Treffer.
 	fx.setup(Color(0.7, 1.0, 0.4), 1.5)
 	fx.position = at + Vector3(0.0, 1.0, 0.0)
 	add_child(fx)
 	Sfx.play(&"monster_kill")
 	monster.queue_free()
 	var camera := _fp.camera if _fp != null else _camera
-	_spelling.play(form, marks, WaveRunnerScript.spelling_zoom(camera, at + Vector3(0.0, 1.0, 0.0)),
+	_spelling.play(form, marks, WaveForm.spelling_zoom(camera, at + Vector3(0.0, 1.0, 0.0)),
 			missing)
 
 
@@ -501,7 +531,7 @@ func _set_quality(level: GraphicsQuality.Level) -> void:
 	_show(_index)
 
 
-## Ein Monster wie WaveRunner._spawn im Grundtempo. Erreicht es die Festung, meldet es das
+## Ein Monster wie WaveForm._spawn im Grundtempo. Erreicht es die Festung, meldet es das
 ## dem EventBus und die Spur schriebe mit; deshalb nimmt `_process` es kurz davor vom Feld.
 func _spawn_monster() -> void:
 	var defs := FxWarmup.monster_defs()
@@ -518,7 +548,7 @@ func _spawn_monster() -> void:
 			"lexeme_type": WordTypePalette.COLORS.keys().pick_random()}, _goal() + 1000.0,
 			_monster_speed)
 	monster.screen_sized_label = _fp != null
-	monster.position = Vector3(randf_range(-_lane_half, _lane_half), 0.0, WaveRunnerScript.SPAWN_Z)
+	monster.position = Vector3(randf_range(-_lane_half, _lane_half), 0.0, WaveForm.SPAWN_Z)
 	_walkers.add_child(monster)
 	# Was für die ganze Welle gewirkt wurde (Schwere Luft, Orakelblick), wie im Kampf.
 	_spell_fx.on_spawn(monster, _caster.on_spawn(monster))
@@ -530,7 +560,7 @@ func _process(delta: float) -> void:
 		return
 	for monster: Node3D in _walkers.get_children():
 		if monster.position.z >= _goal() and not monster.is_queued_for_deletion():
-			# Wie WaveRunner._on_monster_reached_goal, ohne Schaden und Spur.
+			# Wie WaveForm._on_monster_reached_goal, ohne Schaden und Spur.
 			var fx := Explosion.new()
 			fx.setup(Color(1.0, 0.45, 0.12), 2.6)
 			fx.position = monster.position + Vector3(0.0, 1.0, 0.0)
@@ -557,10 +587,10 @@ func _real_hour_now() -> float:
 	return fposmod(SunCycle.local_unix(), 86400.0) / 3600.0
 
 
-## Der Spawn bleibt auf WaveRunner.SPAWN_Z, weil die Hügel (terrain_height) daran hängen;
+## Der Spawn bleibt auf WaveForm.SPAWN_Z, weil die Hügel (terrain_height) daran hängen;
 ## Festung und Bildmitte rücken um diesen Unterschied mit.
 func _shift() -> float:
-	return _spawn_z - WaveRunnerScript.SPAWN_Z
+	return _spawn_z - WaveForm.SPAWN_Z
 
 
 ## Wie BattleScenery.FORTRESS_GROW, für die eingestellte Festungsgröße.
@@ -612,7 +642,7 @@ func _apply_light() -> void:
 
 func _copy_layout() -> void:
 	var text := "\n".join([
-		"# src/battle/wave_runner.gd",
+		"# src/battle/wave_form.gd",
 		"const GOAL_Z := %.1f" % _goal_z,
 		"const SPAWN_Z := %.1f" % _spawn_z,
 		"const VIEW_CENTER_Z := %.1f" % _view_z,
@@ -622,7 +652,7 @@ func _copy_layout() -> void:
 		"const SCALE := %.2f" % _fortress_scale,
 		"# src/battle/wave_generator.gd",
 		"const REFERENCE_SPEED := %.1f" % _monster_speed,
-		"# src/battle/wave_runner.gd (Licht)",
+		"# src/battle/wave_form.gd (Licht)",
 		"const SHADOW_DISTANCE := %.1f" % _shadow_distance,
 		"# setup_view: sun.shadow_bias = %.2f, sun.shadow_normal_bias = %.2f, sun.shadow_blur = %.2f"
 				% [_shadow_bias, _normal_bias, _shadow_blur],
@@ -815,7 +845,7 @@ func _shoot_plates() -> void:
 	# Platzhalter verschiedener Länge, keine Vokabeln.
 	var prompts := ["Wort", "Platzhalter", "ein langer Platzhaltertext", "abc", "noch ein Wort",
 			"Beispiel", "zwei Wörter"]
-	var mid := (WaveRunnerScript.SPAWN_Z + _goal()) / 2.0
+	var mid := (WaveForm.SPAWN_Z + _goal()) / 2.0
 	var spots := [Vector3(-1.0, 0.0, mid), Vector3(0.5, 0.0, mid + 0.8), Vector3(1.5, 0.0, mid - 1.0),
 			Vector3(-2.5, 0.0, mid + 2.0), Vector3(3.0, 0.0, mid + 0.3), Vector3(0.0, 0.0, mid - 2.5),
 			Vector3(-0.5, 0.0, mid + 4.0)]
@@ -1020,7 +1050,7 @@ func _shoot_catapult() -> void:
 	_tier = 4
 	_build_decor(_noise, _theme)
 	var at := Vector3(6.0, 0.0, _goal() - 16.0)
-	await FxWarmup.run(self, at + WaveRunnerScript.CATAPULT_AIM, [],
+	await FxWarmup.run(self, at + WaveForm.CATAPULT_AIM, [],
 			[CatapultStone.new(), Blast.new()])
 	await get_tree().create_timer(1.0).timeout
 	var turrets := FortressModel.catapults(_decor)
@@ -1034,7 +1064,7 @@ func _shoot_catapult() -> void:
 		var turret := _nearest_turret(turrets, monster.global_position)
 		turret.rotation.y = 0.0
 		(turret.get_node(FortressModel.CATAPULT_ARM) as Node3D).rotation.x = 0.0
-		_throw(turret, monster, monster.global_position + WaveRunnerScript.CATAPULT_AIM)
+		_throw(turret, monster, monster.global_position + WaveForm.CATAPULT_AIM)
 		await get_tree().create_timer(ms / 1000.0).timeout
 		await RenderingServer.frame_post_draw
 		var path := "%s/catapult_%04d.png" % [dir, ms]
@@ -1080,7 +1110,7 @@ func _throw_at_lane() -> void:
 		print("battle_theme_lab: Katapulte erst ab Stufe %d (Taste 4)" % FortressModel.CATAPULT_TIER)
 		return
 	var target := Vector3(randf_range(-6.0, 6.0), 0.0, _goal() - randf_range(8.0, 20.0)) \
-			+ WaveRunnerScript.CATAPULT_AIM
+			+ WaveForm.CATAPULT_AIM
 	var monster: Monster = null
 	if is_instance_valid(_walkers):
 		for i in range(_walkers.get_child_count() - 1, -1, -1):
@@ -1088,24 +1118,24 @@ func _throw_at_lane() -> void:
 			if walker != null and not walker.is_queued_for_deletion() \
 					and not walker.has_meta(&"targeted"):
 				monster = walker
-				target = walker.global_position + WaveRunnerScript.CATAPULT_AIM
+				target = walker.global_position + WaveForm.CATAPULT_AIM
 				break
 	_throw(_nearest_turret(turrets, target), monster, target)
 
 
-## Ein Wurf wie WaveRunner._catapult_later: mit Vorhalt auf `monster`, das beim Einschlag
+## Ein Wurf wie WaveForm._catapult_later: mit Vorhalt auf `monster`, das beim Einschlag
 ## platzt, ohne Monster auf `at`. Keine Spur, kein Lernstand.
 func _throw(turret: Node3D, monster: Monster, at: Vector3) -> void:
 	var target := at
 	if monster != null:
 		monster.set_meta(&"targeted", true)
-		target = WaveRunnerScript.catapult_lead(turret.global_position, at, monster.velocity())
+		target = WaveForm.catapult_lead(turret.global_position, at, monster.velocity())
 	var from := await FortressModel.fire(turret, target)
 	var stone := CatapultStone.new()
 	add_child(stone)
 	stone.global_position = from
-	await stone.fly(target, from.distance_to(target) * WaveRunnerScript.CATAPULT_LIFT,
-			WaveRunnerScript.catapult_flight_time(from, target))
+	await stone.fly(target, from.distance_to(target) * WaveForm.CATAPULT_LIFT,
+			WaveForm.catapult_flight_time(from, target))
 	stone.queue_free()
 	var fx := Blast.new()
 	if monster != null and is_instance_valid(monster) and not monster.is_queued_for_deletion():
@@ -1115,13 +1145,13 @@ func _throw(turret: Node3D, monster: Monster, at: Vector3) -> void:
 		for other: Node in _walkers.get_children():
 			var walker := other as Monster
 			if walker != null and walker != monster and walker.position.distance_to(
-					monster.position) <= WaveRunnerScript.BLAST_FLINCH_RADIUS:
+					monster.position) <= WaveForm.BLAST_FLINCH_RADIUS:
 				walker.flinch(monster.global_position)
 		Sfx.play(&"monster_kill")
 		monster.queue_free()
 	else:
 		fx.setup(Color(0.75, 0.72, 0.66), 0.6)
-		fx.position = target - WaveRunnerScript.CATAPULT_AIM
+		fx.position = target - WaveForm.CATAPULT_AIM
 	add_child(fx)
 
 
@@ -1189,7 +1219,7 @@ func _fill_celebration_controls() -> void:
 		_celebration_node().announce(Badges.catalog()[%BadgeSelect.selected]))
 
 
-## Die Meister-Feier wie in WaveRunner._on_celebration_started, mit einem beliebigen
+## Die Meister-Feier wie in WaveForm._on_celebration_started, mit einem beliebigen
 ## geladenen Wort. Lernstand und Spur bleiben unberührt.
 func _celebrate(kind: MasteryCelebration.Kind) -> void:
 	var lexemes := ContentRegistry.all("lexemes")
@@ -1296,7 +1326,7 @@ func _shoot_spelling() -> void:
 		fx.position = at
 		add_child(fx)
 		freeze.play(word, AnswerEvaluator.spelling_marks(word, shot[2]),
-				WaveRunnerScript.spelling_zoom(camera, at + Vector3(0.0, 1.0, 0.0)),
+				WaveForm.spelling_zoom(camera, at + Vector3(0.0, 1.0, 0.0)),
 				AnswerEvaluator.missing_marks(word, shot[2]), shot[4])
 		await get_tree().create_timer(
 				(SpellingFreeze.LEAD_MS + SpellingFreeze.ZOOM_IN_MS + 300) / 1000.0, true, false, true).timeout
@@ -1560,12 +1590,12 @@ func _build_decor(noise: FastNoiseLite, theme: BattleTheme) -> void:
 					_place_from(theme, "trees", p.x, p.y, noise, rng)
 	for i in 28:
 		var x := rng.randf_range(-11.0, 11.0)
-		var z := rng.randf_range(WaveRunnerScript.SPAWN_Z, _goal() - 2.0)
+		var z := rng.randf_range(WaveForm.SPAWN_Z, _goal() - 2.0)
 		_place_from(theme, "grass" if i % 4 != 0 else "rocks", x, z, noise, rng)
 	for i in 12:
 		var x := (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(9.5, 12.5)
 		# Wie im Kampf (_decorate): Abstand zu den Ecktürmen, der mit der Festung wächst.
-		var z := rng.randf_range(WaveRunnerScript.SPAWN_Z,
+		var z := rng.randf_range(WaveForm.SPAWN_Z,
 				_goal() - 3.0 * _grow())
 		_place_from(theme, "landmarks" if i == 5 else "props" if i % 4 == 0 else "trees", x, z, noise, rng)
 	# Die Festung, wie sie im Kampf steht (FortressModel), in der gewählten Stufe.
@@ -1700,7 +1730,7 @@ func _setup_spells() -> void:
 	%ClearFieldButton.pressed.connect(_clear_field)
 
 
-## Wirkt `spell` auf alle laufenden Monster wie WaveRunner._use_spell, ohne Vorrat und Spur.
+## Wirkt `spell` auf alle laufenden Monster wie WaveForm._use_spell, ohne Vorrat und Spur.
 ## Ein leeres Feld wird erst gefüllt. `short_frost`: Frost taut nach 3 s.
 func _cast_spell(spell: Dictionary, short_frost := false) -> void:
 	var effect := str(spell.get("effect", ""))
@@ -1839,6 +1869,112 @@ func _shoot_spells() -> void:
 			print("battle_theme_lab: ", path)
 			# Der Zauber zu Ende, bevor der nächste anfängt.
 			await get_tree().create_timer(1.5).timeout
+	get_tree().quit()
+
+
+## Der Wellenkampf im Gerüst statt der Werkbank: ein Bild, dann Ende.
+func _shoot_fight() -> void:
+	set_process(false)
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+	for child in get_children():
+		child.queue_free()
+	TraceLog.enabled = false
+	var fight := (load(FIGHT_SCENE) as PackedScene).instantiate() as Fight
+	fight.auto_start = false
+	fight.book_results = false
+	add_child(fight)
+	fight.begin()
+	fight.form.zoom(1.0)
+	await get_tree().create_timer(FIGHT_SETTLE).timeout
+	var name := "fight"
+	if _has_arg("pause"):
+		fight.frame.toggle_pause()
+		name += "_pause"
+	elif _has_arg("end") or _has_arg("next"):
+		var form := fight.form as WaveForm
+		# Keine weiteren Spawns, kein Monster mehr auf dem Feld.
+		form._wave_gen += 1
+		form._clear_active_monsters()
+		form._wave_correct = FIGHT_END_CORRECT
+		form._wave_xp = FIGHT_END_XP
+		form._score_at_start = GameState.score - FIGHT_END_SCORE
+		fight._level_at_start = PlayerLevel.level - 1
+		form._finish_wave(true)
+		await get_tree().create_timer(FIGHT_END_DELAY).timeout
+		if _has_arg("next"):
+			var chest := fight.get_node("%WaveStats").get_node("%Chest") as TreasureChest
+			if chest.visible and not chest.is_open():
+				chest.begin_hold()
+				chest.hold(TreasureChest.HOLD_TIME)
+			(fight.get_node("%WaveStats").get_node("%ResultContinue") as Button).pressed.emit()
+			await get_tree().create_timer(FIGHT_END_DELAY).timeout
+		name += "_next" if _has_arg("next") else "_end"
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var dir := ProjectSettings.globalize_path(SHOT_DIR)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := "%s/%s.png" % [dir, name]
+	get_viewport().get_texture().get_image().save_png(path)
+	print("battle_theme_lab: ", path)
+	get_tree().paused = false
+	get_tree().quit()
+
+
+## Ein Bosskampf statt der Werkbank: ein Bild, dann Ende. Der Satz und die Aufgabe sind
+## erfunden, damit kein Satz aus den Sprachdaten im Bild steht.
+func _shoot_boss() -> void:
+	set_process(false)
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+	for child in get_children():
+		child.queue_free()
+	TraceLog.enabled = false
+	var writing := _arg("boss") == "writing"
+	var fight: Control
+	if writing:
+		var rambler := (load(WritingBoss.SELF_SCENE) as PackedScene).instantiate() as WritingBoss
+		rambler.record = false
+		rambler.emit_events = false
+		rambler.fake_backend = func(_t: Dictionary, _x: String, _done: Callable) -> void: pass
+		fight = rambler
+	else:
+		fight = (load(BOSS_SCENE) as PackedScene).instantiate()
+		fight.set("start_service", false)
+		fight.set("record_wins", false)
+		fight.set("fake_backend", func(_s: Dictionary, _a: String, _done: Callable) -> void: pass)
+		(fight.get("_battle_clock") as BattleClock).emit_events = false
+	add_child(fight)
+	if writing:
+		fight.call("begin", BOSS_SHOT_WRITER, BOSS_SHOT_TASK)
+		fight.call("goto", WritingBoss.Phase.WRITING)
+		var edit := fight.get_node("%Writing").get_node("%TextEdit") as TextEdit
+		edit.text = BOSS_SHOT_TEXT
+		edit.text_changed.emit()
+	else:
+		fight.call("begin", BOSS_SHOT_GOLEM, [BOSS_SHOT_SENTENCE])
+		(fight.get_node("%AnswerEdit") as LineEdit).text = BOSS_SHOT_SENTENCE["reference_translation"]
+		(fight.get_node("%SubmitButton") as Button).pressed.emit()
+	var frame := fight.get_node("%Frame") as FightFrame
+	frame.on_leave = func() -> void: pass
+	while frame.is_warming() or frame.scene_zoom.is_running():
+		await get_tree().process_frame
+	await get_tree().create_timer(FIGHT_END_DELAY).timeout
+	var name := "boss_writing" if writing else "boss"
+	if _has_arg("pause"):
+		frame.toggle_pause()
+		name += "_pause"
+	elif _has_arg("leave"):
+		frame.leave_requested.emit()
+		name += "_leave"
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var dir := ProjectSettings.globalize_path(SHOT_DIR)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := "%s/%s.png" % [dir, name]
+	get_viewport().get_texture().get_image().save_png(path)
+	print("battle_theme_lab: ", path)
+	get_tree().paused = false
 	get_tree().quit()
 
 

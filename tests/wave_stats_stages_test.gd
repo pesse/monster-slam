@@ -9,13 +9,18 @@ extends GdUnitTestSuite
 ## nur lesen. Er kommt deshalb ohne earn() aus — das Signal reicht als Beweis.
 
 const STATS_SCENE := preload("res://scenes/ui/wave_stats.tscn")
+const CHOICE_SCENE := preload("res://scenes/ui/difficulty_choice.tscn")
 
 var _stats: PanelContainer
+## Die Wahl des Wellenkampfs im Platz vor der nächsten Welle, wie das Gerüst sie einhängt.
+var _choice: DifficultyChoice
 
 
 func before_test() -> void:
 	_stats = auto_free(STATS_SCENE.instantiate()) as PanelContainer
 	add_child(_stats)
+	_choice = CHOICE_SCENE.instantiate() as DifficultyChoice
+	_stats.set_choice(_choice)
 
 
 func _wave_data(extra := {}) -> Dictionary:
@@ -23,7 +28,7 @@ func _wave_data(extra := {}) -> Dictionary:
 		"won": true, "wave_number": 2, "difficulty": 3,
 		"correct": 5, "leaked": 0, "total": 5, "accuracy": 100.0,
 		"score_gained": 60, "score_total": 60, "fortress_health": 100,
-		"mastered": 1, "fortress_tier": 1,
+		"fortress_tier": 1,
 		"chest": ChestReward.for_wave(60, 5, 0),
 	}
 	data.merge(extra, true)
@@ -42,10 +47,20 @@ func test_statistics_and_chest_share_the_first_stage() -> void:
 	_stats.show_stats(_wave_data())
 	assert_bool(_visible("ResultPage")).is_true()
 	assert_bool(_visible("NextPage")).is_false()
-	# Zahlen links, Kiste rechts — beides ist das Ergebnis derselben Welle. Sieben Zeilen
+	# Zahlen links, Kiste rechts — beides ist das Ergebnis derselben Welle. Sechs Zeilen
 	# ohne Aufstieg und ohne Meisterung in der Sitzung (die bringen je eine weitere).
-	assert_int(_stats.line_texts().size()).is_equal(7)
+	assert_int(_stats.line_texts().size()).is_equal(6)
 	assert_bool(_visible("Reward")).is_true()
+
+
+## Die Festung zeigt HP und Stufe; einen Gesamtstand gemeisterter Aufgaben gibt es in der
+## Wellen-Rückmeldung nicht, die Welle zählt nur, was in ihr geschah.
+func test_the_fortress_line_shows_health_and_tier() -> void:
+	_stats.show_stats(_wave_data({"fortress_health": 92, "fortress_tier": 2}))
+	var texts: Array = _stats.line_texts()
+	assert_array(texts).contains(["Festung: 92 HP · Stufe 2"])
+	for line in texts:
+		assert_str(line).not_contains("Gemeisterte Aufgaben")
 
 
 ## Der Aufstieg bekommt eine eigene Zeile, aber nur wenn es einen gab: die Zeile ist die
@@ -135,16 +150,16 @@ func test_a_lost_wave_still_has_its_chest() -> void:
 ## Die nächste Welle wird erst aus der zweiten Stufe gerufen, und die Wahl ist relativ.
 func test_the_next_wave_is_requested_with_the_chosen_level() -> void:
 	var levels: Array = []
-	_stats.next_wave_requested.connect(func(level: int) -> void: levels.append(level))
+	_stats.next_wave_requested.connect(func() -> void: levels.append(_choice.level()))
 	_stats.show_stats(_wave_data({"chest": {}}))
 	_button("ResultContinue").pressed.emit()
-	var row := _stats.get_node("%ChoiceRow") as HBoxContainer
+	var row := _choice.get_node("%ChoiceRow") as HBoxContainer
 	(row.get_child(4) as Button).pressed.emit()
 	_button("StartButton").pressed.emit()
 	assert_array(levels).is_equal([5])
 
 
-## Der Laden öffnet nicht der Screen selbst, er meldet nur — den Laden zeigt WaveRunner.
+## Der Laden öffnet nicht der Screen selbst, er meldet nur — den Laden zeigt das Gerüst (Fight).
 func test_the_shop_is_requested_from_the_choice() -> void:
 	var asked := [0]
 	_stats.shop_requested.connect(func() -> void: asked[0] += 1)
@@ -154,10 +169,20 @@ func test_the_shop_is_requested_from_the_choice() -> void:
 	assert_int(asked[0]).is_equal(1)
 
 
-## Die Wahl zeigt feste Stufen; vorgewählt ist die der eben gespielten Welle.
+## Eine Form ohne Zauber (der Wehrgang) zeigt keinen Laden; ohne Angabe gibt es ihn.
+func test_a_form_without_spells_hides_the_shop() -> void:
+	_stats.show_stats(_wave_data({"chest": {}}))
+	assert_bool(_visible("ShopRow")).is_true()
+	_stats.show_stats(_wave_data({"chest": {}, "shop": false}))
+	assert_bool(_visible("ShopRow")).is_false()
+
+
+## Die Wahl zeigt feste Stufen; vorgewählt ist die der eben gespielten Welle (WaveForm
+## wählt sie vor dem Anzeigen vor).
 func test_the_choice_starts_at_the_level_just_played() -> void:
 	var levels: Array = []
-	_stats.next_wave_requested.connect(func(level: int) -> void: levels.append(level))
+	_stats.next_wave_requested.connect(func() -> void: levels.append(_choice.level()))
+	_choice.preselect(4)
 	_stats.show_stats(_wave_data({"chest": {}, "difficulty": 4}))
 	_button("ResultContinue").pressed.emit()
 	_button("StartButton").pressed.emit()
@@ -267,14 +292,14 @@ func test_back_and_forward_share_one_row() -> void:
 ## und dort steht noch alles — die Kiste offen, die Wahl gewählt.
 func test_the_choice_leads_back_to_the_result() -> void:
 	var levels: Array = []
-	_stats.next_wave_requested.connect(func(level: int) -> void: levels.append(level))
+	_stats.next_wave_requested.connect(func() -> void: levels.append(_choice.level()))
 	_stats.show_stats(_wave_data())
 	assert_bool(_button("StageBack").disabled).is_true()
 	var chest := _stats.get_node("%Chest") as TreasureChest
 	chest.begin_hold()
 	chest.hold(TreasureChest.HOLD_TIME)
 	_button("ResultContinue").pressed.emit()
-	(_stats.get_node("%ChoiceRow").get_child(1) as Button).pressed.emit()
+	(_choice.get_node("%ChoiceRow").get_child(1) as Button).pressed.emit()
 	assert_bool(_button("StageBack").disabled).is_false()
 	_button("StageBack").pressed.emit()
 	assert_bool(_visible("ResultPage")).is_true()
@@ -287,7 +312,7 @@ func test_the_choice_leads_back_to_the_result() -> void:
 
 
 ## Vom Ergebnis geht es zurück zu den Antworten (Issue #52) — auch an einer noch
-## geschlossenen Kiste: sie bleibt, wie sie ist. Den Weg geht der WaveRunner; der Screen
+## geschlossenen Kiste: sie bleibt, wie sie ist. Den Weg geht das Gerüst (Fight); der Screen
 ## meldet nur und kommt mit resume() unverändert zurück.
 func test_the_result_leads_back_to_the_answers() -> void:
 	var asked: Array = []
@@ -333,7 +358,7 @@ func _press_enter() -> void:
 ## ungeöffneten Kiste vorbei.
 func test_enter_goes_on_once_the_chest_is_open() -> void:
 	var levels: Array = []
-	_stats.next_wave_requested.connect(func(level: int) -> void: levels.append(level))
+	_stats.next_wave_requested.connect(func() -> void: levels.append(_choice.level()))
 	_stats.enter_grace_ms = 0
 	_stats.show_stats(_wave_data())
 	_press_enter()

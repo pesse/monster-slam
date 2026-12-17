@@ -142,11 +142,13 @@ func _watch() -> void:
 
 
 func _listen() -> void:
-	EventBus.run_started.connect(func() -> void: note("Lauf beginnt"))
+	EventBus.run_started.connect(func(form: Dictionary) -> void:
+			note("Lauf beginnt (%s)" % str(form.get("kind", "?"))))
 	EventBus.run_ended.connect(func(_s: Dictionary) -> void: note("Lauf endet"))
 	EventBus.run_suspended.connect(func(_w: int, _r: int) -> void: note("Rast"))
 	EventBus.wave_started.connect(func(id: String) -> void: note("Welle %s" % id))
-	EventBus.wave_cleared.connect(func(_id: String) -> void: note("Welle geschafft"))
+	EventBus.wave_cleared.connect(func(_id: String, _result: Dictionary) -> void:
+			note("Welle geschafft"))
 	EventBus.monster_spawned.connect(func(_m: Dictionary, task: Dictionary) -> void:
 			note("Monster %s" % str(task.get("type", "?"))))
 	EventBus.answer_submitted.connect(func(_t: String) -> void: note("Antwort"))

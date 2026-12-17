@@ -77,16 +77,32 @@ func test_a_wave_asks_each_term_once() -> void:
 			assert_int(ids.count(id)).is_equal(1)
 
 
-func test_used_questions_are_not_asked_again() -> void:
+## Was die Welle schon hatte, kommt nicht wieder, auch nicht in der anderen Richtung.
+func test_used_questions_and_their_terms_are_not_asked_again() -> void:
 	var pool := TermQuiz.questions(_terms())
 	var used := {}
 	for q: Dictionary in pool:
-		if q["direction"] == TermQuiz.TERM_TO_DEF:
+		if q["direction"] == TermQuiz.TERM_TO_DEF and str(q["term"]["id"]) in ["term.zz.a", "term.zz.b"]:
 			used[q["learnable_id"]] = true
-	var wave := TermQuiz.pick_wave(pool, used, 5, func(_id: String) -> float: return -1.0, _rng())
-	assert_array(wave.map(func(q): return q["direction"])).contains_same(
-			[TermQuiz.DEF_TO_TERM, TermQuiz.DEF_TO_TERM, TermQuiz.DEF_TO_TERM,
-					TermQuiz.DEF_TO_TERM, TermQuiz.DEF_TO_TERM])
+	for seed_value in 10:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var wave := TermQuiz.pick_wave(pool, used, 8, func(_id: String) -> float: return -1.0, rng)
+		var terms: Array = wave.map(func(q): return str(q["term"]["id"]))
+		assert_array(terms).not_contains(["term.zz.a", "term.zz.b"])
+		assert_int(wave.size()).is_equal(3)
+
+
+## Über den Lauf zieht jede Welle aus dem ganzen Pool: was dran war, kommt wieder.
+func test_every_wave_draws_from_the_whole_pool() -> void:
+	var pool := TermQuiz.questions(_terms())
+	var seen := {}
+	for seed_value in 30:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		for q in TermQuiz.pick_wave(pool, {}, 5, func(_id: String) -> float: return -1.0, rng):
+			seen[str(q["learnable_id"])] = true
+	assert_int(seen.size()).is_equal(pool.size())
 
 
 func test_scenarios_add_a_third_question() -> void:

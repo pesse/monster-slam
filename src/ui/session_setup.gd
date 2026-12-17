@@ -6,7 +6,7 @@ extends Control
 ## Der Schreib-Boss (ADR 0023) ist unsichtbar statt gesperrt, solange `WritingBoss.can_start`
 ## nicht gilt.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
 const WRITING_SCENE := "res://scenes/battle/writing_boss.tscn"
 const BossFight := preload("res://src/battle/boss_fight.gd")
@@ -53,7 +53,7 @@ func _ready() -> void:
 	SettingsOverlay.attach(self)
 	# Der Expertenmodus spielt die gespeicherte Auswahl, nicht ein Level der Karte.
 	RunRequest.start_expert()
-	_start_button.pressed.connect(func(): get_tree().change_scene_to_file(BATTLE_SCENE))
+	_start_button.pressed.connect(func(): get_tree().change_scene_to_file(FIGHT_SCENE))
 	_boss_start_button.pressed.connect(func(): get_tree().change_scene_to_file(BOSS_SCENE))
 	_writing_start_button.pressed.connect(func(): get_tree().change_scene_to_file(WRITING_SCENE))
 	Hints.attach(_writing_start_button, "The Rambler",

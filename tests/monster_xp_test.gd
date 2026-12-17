@@ -7,7 +7,7 @@ extends GdUnitTestSuite
 ## überhaupt mitbringt und dass sie aus der Schwierigkeit der Aufgabe kommt und nicht aus
 ## der der Welle.
 ##
-## Was hier bewusst NICHT geprüft wird: das Verbuchen im WaveRunner. `PlayerLevel` ist
+## Was hier bewusst NICHT geprüft wird: das Verbuchen in der WaveForm. `PlayerLevel` ist
 ## Autoload und damit die echte Erfahrung des Spielers — eine gespielte Welle im Test
 ## würde sie hochschreiben. Das Verbuchen ist eine Zeile in `_defeat`; die Regeln
 ## dahinter sind einzeln geprüft (siehe experience_test.gd, player_level_test.gd).

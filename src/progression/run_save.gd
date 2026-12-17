@@ -1,10 +1,10 @@
 class_name RunSave
 extends RefCounted
-## Begonnene Läufe von der Karte, ein Platz je Unit (ADR 0020 mit Nachträgen). Ein Stand
-## trägt nur Ursprungswerte; fest sitzt der Bereich (`keys`), nicht der Inhalt.
-## Boni sind Beiwerk: sie stehen nie im Stand, ein Lauf nur aus Boni wird nicht gespeichert
-## und lässt den begonnenen liegen.
-## Ablage: user://progress/<profil>_runs.json als { "runs": { <book>/<unit>: <stand> } }.
+## Begonnene Läufe von der Karte, ein Platz je Unit und Kampfform (ADR 0020 mit Nachträgen,
+## ADR 0040). Ein Stand trägt nur Ursprungswerte; fest sitzt der Bereich (`keys`), nicht der
+## Inhalt. Boni sind Beiwerk: sie stehen nie im Stand, ein Lauf nur aus Boni wird nicht
+## gespeichert und lässt den begonnenen liegen.
+## Ablage: user://progress/<profil>_runs.json als { "runs": { <platz>: <stand> } }, `slot`.
 ## Statisch mit Profil-Argument, damit Tests auf einem `zz-`-Profil laufen.
 
 const SAVE_DIR := "user://progress"
@@ -16,7 +16,7 @@ static func path(profile: String) -> String:
 	return "%s/%s_runs.json" % [SAVE_DIR, profile]
 
 
-## Alle begonnenen Läufe des Profils: "<book>/<unit>" -> Stand.
+## Alle begonnenen Läufe des Profils: Platz (`slot`) -> Stand.
 static func all(profile: String) -> Dictionary:
 	var read := SaveStore.read(path(profile))
 	if int(read["status"]) == SaveStore.Status.CORRUPT:
@@ -42,17 +42,34 @@ static func all(profile: String) -> Dictionary:
 	return out
 
 
-## Der Platz eines Stands: "<book>/<unit>" wie RunRequest.unit_key(), oder "" ohne Buch.
+## Der Platz eines Laufs der Form `form` (FightKinds `kind`): "<book>/<unit>" wie
+## RunRequest.unit_key() für den Wellenkampf, "<book>/<unit>/<form>" für jede andere.
+static func slot(book: String, unit: int, form: String = FightKinds.WAVES["kind"]) -> String:
+	var key := "%s/%d" % [book, unit]
+	return key if form == FightKinds.WAVES["kind"] else "%s/%s" % [key, form]
+
+
+## Der Platz eines Stands (`slot`, die Form aus seinen Orten), oder "" ohne Buch.
 static func key_of(state: Dictionary) -> String:
 	var level: Dictionary = state.get("level", {})
 	var book := str(level.get("book", ""))
 	if book.is_empty():
 		return ""
-	return "%s/%d" % [book, int(level.get("unit", 0))]
+	return slot(book, int(level.get("unit", 0)), str(MapLevel.form_of(level)["kind"]))
 
 
-static func of_unit(book: String, unit: int, profile: String) -> Dictionary:
-	return all(profile).get("%s/%d" % [book, unit], {})
+static func of_unit(book: String, unit: int, profile: String,
+		form: String = FightKinds.WAVES["kind"]) -> Dictionary:
+	return all(profile).get(slot(book, unit, form), {})
+
+
+## Die begonnenen Läufe einer Unit, je Form einer: Form (FightKinds `kind`) -> Stand.
+static func in_unit(book: String, unit: int, profile: String) -> Dictionary:
+	var out := {}
+	for state in of_book(book, profile):
+		if int((state.get("level", {}) as Dictionary).get("unit", 0)) == unit:
+			out[str(MapLevel.form_of(state["level"])["kind"])] = state
+	return out
 
 
 ## Die begonnenen Läufe eines Buchs, der zuletzt gerastete zuerst.
@@ -66,7 +83,7 @@ static func of_book(book: String, profile: String) -> Array:
 	return out
 
 
-## Legt `state` auf den Platz seiner Unit (`key_of`) und ersetzt, was dort lag.
+## Legt `state` auf seinen Platz (`key_of`) und ersetzt, was dort lag.
 static func store(state: Dictionary, profile: String) -> void:
 	var key := key_of(state)
 	if key.is_empty():
@@ -76,9 +93,10 @@ static func store(state: Dictionary, profile: String) -> void:
 	_write(runs, profile)
 
 
-static func discard(book: String, unit: int, profile: String) -> void:
+static func discard(book: String, unit: int, profile: String,
+		form: String = FightKinds.WAVES["kind"]) -> void:
 	var runs := all(profile)
-	var key := "%s/%d" % [book, unit]
+	var key := slot(book, unit, form)
 	if not runs.has(key):
 		return
 	runs.erase(key)
@@ -118,14 +136,17 @@ static func open_wave(state: Dictionary) -> Dictionary:
 	return wave
 
 
-## Ob die Auswahl `keys` in Unit `unit` den begonnenen Lauf fortsetzt: sie muss jeden
-## gespeicherten Ort enthalten und darf weitere dazunehmen. Gesamt deckt alle Teile ab.
-## Ein Boss setzt nie fort. `levels` sind die heutigen Level der Unit (MapLevel.levels_for).
+## Ob die Auswahl `keys` in Unit `unit` den begonnenen Lauf fortsetzt: dieselbe Form, jeder
+## gespeicherte Ort und gern weitere dazu. Gesamt deckt alle Teile ab, der Wehrgang über alle
+## die Wehrgänge der Themen. Ein Boss setzt nie fort. `levels` sind die heutigen Level der
+## Unit (MapLevel.levels_for).
 static func continues(state: Dictionary, unit: int, keys: Array, levels: Array) -> bool:
 	if state.is_empty() or int((state.get("level", {}) as Dictionary).get("unit", 0)) != unit:
 		return false
 	var level := MapLevel.combine(levels, keys)
 	if level.is_empty() or str(level.get("kind", "")) == MapLevel.KIND_BOSS or not keeps(level):
+		return false
+	if MapLevel.form_of(level) != MapLevel.form_of(state.get("level", {})):
 		return false
 	var chosen := _covered(keys, levels)
 	for key in _covered(_saved_keys(state), levels):
@@ -161,11 +182,13 @@ static func keeps(level: Dictionary) -> bool:
 	return not main_keys(Array(level.get("keys", [level.get("key", "")]))).is_empty()
 
 
-## Die Orte, die eine Auswahl abdeckt: jeder gewählte Ort, Gesamt als alle Teile der Unit.
+## Die Orte, die eine Auswahl abdeckt: jeder gewählte Ort, Gesamt als alle Teile der Unit,
+## der Wehrgang über alle als die Wehrgänge der Themen.
 static func _covered(keys: Array, levels: Array) -> Dictionary:
 	var wanted := {}
 	for key in keys:
 		wanted[str(key)] = true
+	var walls := wanted.has(MapLevel.RAMPART_KEY)
 	var whole := false
 	for level in levels:
 		if str(level["kind"]) == MapLevel.KIND_ALL and wanted.has(str(level["key"])):
@@ -173,10 +196,12 @@ static func _covered(keys: Array, levels: Array) -> Dictionary:
 	var out := {}
 	for level in levels:
 		var kind := str(level["kind"])
-		if kind == MapLevel.KIND_ALL:
+		var key := str(level["key"])
+		if kind == MapLevel.KIND_ALL or key == MapLevel.RAMPART_KEY:
 			continue
-		if wanted.has(str(level["key"])) or (whole and kind == MapLevel.KIND_PART):
-			out[str(level["key"])] = true
+		if wanted.has(key) or (whole and kind == MapLevel.KIND_PART) \
+				or (walls and kind == MapLevel.KIND_RAMPART):
+			out[key] = true
 	return out
 
 

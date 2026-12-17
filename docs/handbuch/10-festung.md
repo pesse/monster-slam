@@ -153,12 +153,15 @@ Du kannst auch **mitten in einer Welle** rasten: drück Escape und wähle „Ras
 gelten für die ganze Welle, auch für den Teil vor der Rast. Ist die Festung in der ersten
 Hälfte gewachsen, wird sie am Ende der Welle ausgebaut wie sonst.
 
-- **Je Unit ein begonnener Lauf.** Du kannst in Unit 1 rasten und in Unit 2 einen neuen Lauf
-  beginnen, ohne dass der erste verloren geht. Auf der Buchkarte trägt jede Unit mit einem
-  begonnenen Lauf ein 🔥, und ihre Hinweiskarte nennt die Welle.
+- **Je Unit ein begonnener Lauf, auf dem Wehrgang noch einer.** Du kannst in Unit 1 rasten
+  und in Unit 2 einen neuen Lauf beginnen, ohne dass der erste verloren geht. Ein Lauf auf
+  dem Wehrgang ([Kapitel 25](25-wehrgang.md)) wartet neben dem Kampf derselben Unit: der
+  eine lässt den anderen liegen. Auf der Buchkarte trägt jede Unit mit einem begonnenen Lauf
+  ein 🔥, und ihre Hinweiskarte nennt jeden Lauf mit seiner Welle.
 - **Weiterspielen:** Auf der Buchkarte steht unten rechts „Lauf fortsetzen · Unit 4, Welle 23“
   für den Lauf, in dem du zuletzt gerastet hast. Der Knopf öffnet die Unit, und die Orte des
-  Laufs sind markiert. Die anderen erreichst du über ihre Unit. Auf der Gebietskarte
+  Laufs sind markiert. Die anderen erreichst du über ihre Unit. Kommst du aus einem Kampf
+  zurück, ist markiert, was du gerade gespielt hast. Auf der Gebietskarte
   heißt „Spielen“ dann **„Fortsetzen“**. Damit geht der Lauf mit der nächsten Welle weiter.
 - **Hast du inzwischen Fähigkeiten gelernt** oder ist die Festung gewachsen, hat sie beim
   Fortsetzen das neue Maximum. Die HP bleiben, wie sie beim Rasten waren.
@@ -166,7 +169,8 @@ Hälfte gewachsen, wird sie am Ende der Welle ausgebaut wie sonst.
   nächsten Mal Teil 1 und 2, dann Gesamt. „Fortsetzen“ bleibt stehen, und der Lauf geht mit
   den neuen Wörtern weiter. Rastest du danach, gehören die neuen Orte fest zum Lauf.
 - **Wegnehmen** startet einen neuen Lauf: Fehlt ein Ort des Laufs in deiner Auswahl, fragt
-  das Spiel vorher nach, denn der begonnene Lauf dieser Unit geht dabei verloren.
+  das Spiel vorher nach, denn der begonnene Lauf dieser Unit geht dabei verloren. Ein Kampf
+  ersetzt dabei nur einen Kampf, ein Wehrgang nur einen Wehrgang.
 - **Der Bosskampf gehört zu keinem Lauf.** Du kannst ihn jederzeit spielen, der begonnene
   Lauf bleibt liegen.
 - **Boni gehören zu keinem Lauf.** Einen Bonus allein kannst du jederzeit üben, der begonnene

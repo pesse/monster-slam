@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## sind erfundene Pläne ohne Erfahrung und Punkte. Gebucht wird über `_book_defeat`, nicht
 ## über eine Antwort: so landet nichts im Lernstand des Entwicklungsprofils.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 const NO_MATCH_TAG := "kein-tag-mit-diesem-namen"
 
 var _tags: PackedStringArray
@@ -26,14 +26,16 @@ func after_test() -> void:
 	GameState.reset()
 
 
-func _battle() -> Node:
-	var runner := scene_runner(BATTLE_SCENE)
+func _battle() -> WaveForm:
+	var runner := scene_runner(FIGHT_SCENE)
 	await runner.simulate_frames(2)
-	var battle := runner.scene()
+	var fight := runner.scene() as Fight
 	var until := Time.get_ticks_msec() + 5000
-	while battle.get("_warming") and Time.get_ticks_msec() < until:
+	while fight.frame.is_warming() and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
+	var battle := fight.form
 	battle.set("_finished", false)
+	battle.set_input_enabled(true)
 	return battle
 
 

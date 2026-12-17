@@ -724,6 +724,22 @@ func test_every_unit_with_a_run_rests_at_its_point() -> void:
 	assert_str(str(BookMap.hint_lines(nodes[2], "B")["body"])).not_contains("Lauf")
 
 
+## Ein Wehrgang rastet neben dem Wellenlauf derselben Unit: ein Lagerfeuer, beide Läufe in
+## der Hinweiskarte, das Feuer nennt den zuletzt gerasteten (ADR 0040, Punkt 7).
+func test_a_unit_with_a_wave_run_and_a_rampart_names_both() -> void:
+	var units := [{"key": "b/1", "unit": 1, "done": 0, "total": 5, "tier": 0}]
+	var nodes := BookMap.nodes_for("b", units, {}, {})
+	BookMap.add_runs(nodes, [
+			{"level": {"book": "b", "unit": 1, "keys": ["rampart"]}, "next_wave": 3},
+			{"level": {"book": "b", "unit": 1, "keys": ["t1"]}, "next_wave": 23}])
+	assert_int(int(nodes[0]["resting"])).is_equal(3)
+	var body := str(BookMap.hint_lines(nodes[0], "B")["body"])
+	assert_str(body).contains("Begonnener Lauf: Wehrgang, Welle 3")
+	assert_str(body).contains("Begonnener Lauf: Welle 23")
+	assert_str(AreaMap.saved_label({"level": {"book": "b", "unit": 1, "keys": ["rampart/x"]},
+			"next_wave": 3})).ends_with("Wehrgang, Welle 3")
+
+
 func test_the_book_hint_shows_words_boss_wins_and_a_preview_but_no_fortress() -> void:
 	var lines := BookMap.hint_lines(
 			{"key": "access4/2", "unit": 2, "done": 14, "total": 40, "tier": 2, "wins": 2}, "Access 4")

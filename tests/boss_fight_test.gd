@@ -211,3 +211,99 @@ func _assert_fits(margin: Control) -> void:
 	var need := margin.get_combined_minimum_size()
 	assert_float(need.x).is_less_equal(1152.0)
 	assert_float(need.y).is_less_equal(648.0)
+
+
+# --- Pause, Einstellungen, Verlassen (FightFrame, ADR 0040 Punkt 10) --------------------
+
+func after_test() -> void:
+	SettingsOverlay.close()
+	get_tree().paused = false
+
+
+## Nach Vorwärmen und Einzoomen; Verlassen bleibt in der Szene.
+func _settle() -> FightFrame:
+	var frame := _fight.get_node("%Frame") as FightFrame
+	frame.on_leave = func() -> void: pass
+	var until := Time.get_ticks_msec() + 5000
+	while (frame.is_warming() or frame.scene_zoom.is_running()) and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	return frame
+
+
+func test_ctrl_p_and_the_button_pause_the_golem() -> void:
+	_build(false)
+	var frame := await _settle()
+	frame.pause_overlay.toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_true()
+	assert_bool(frame.pause_overlay.is_shown()).is_true()
+	frame.pause_overlay.toggle_requested.emit(true)
+	assert_bool(get_tree().paused).is_false()
+	(_fight.get_node("%PauseButton") as Button).pressed.emit()
+	assert_bool(frame.is_paused()).is_true()
+
+
+## In der Antwortzeile ist ein bares P ein Buchstabe, Strg+P pausiert.
+func test_bare_p_types_in_the_answer() -> void:
+	_build(false)
+	var frame := await _settle()
+	(_fight.get_node("%AnswerEdit") as LineEdit).grab_focus()
+	assert_bool(_fight.is_typing()).is_true()
+	frame.pause_overlay.toggle_requested.emit(true)
+	assert_bool(get_tree().paused).is_false()
+	frame.pause_overlay.toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_true()
+
+
+## Während das Modell urteilt: keine Pause, keine Einstellungen.
+func test_the_verdict_locks_pause_and_settings() -> void:
+	_build(true)
+	var frame := await _settle()
+	_answer("Yesterday, we have been at the reef.")
+	assert_bool(_fight.is_busy()).is_true()
+	frame.pause_overlay.toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(SettingsOverlay.open()).is_false()
+	_verdict_to.call({"quality": 1.0, "verdict": "correct"})
+	assert_bool(SettingsOverlay.open()).is_true()
+
+
+## F10 öffnet die Einstellungen über dem Kampf, der Baum steht so lange.
+func test_f10_opens_the_settings_over_the_golem() -> void:
+	_build(false)
+	await _settle()
+	assert_bool(SettingsOverlay.open()).is_true()
+	assert_bool(get_tree().paused).is_true()
+	SettingsOverlay.close()
+	assert_bool(get_tree().paused).is_false()
+
+
+## Vor dem ersten Urteil geht Esc sofort, danach fragt es; die Rückfrage hält den Baum an.
+func test_escape_asks_once_a_sentence_is_judged() -> void:
+	_build(false)
+	var frame := await _settle()
+	_answer("Yesterday we saw the reef.")
+	frame.leave_requested.emit()
+	assert_bool(frame.is_asking()).is_true()
+	assert_bool(get_tree().paused).is_true()
+	(frame.confirm.get_node("%CancelButton") as Button).pressed.emit()
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(frame.is_leaving()).is_false()
+	frame.leave_requested.emit()
+	(frame.confirm.get_node("%ActionButton") as Button).pressed.emit()
+	assert_bool(frame.is_leaving()).is_true()
+
+
+func test_escape_before_any_answer_leaves_at_once() -> void:
+	_build(false)
+	var frame := await _settle()
+	frame.leave_requested.emit()
+	assert_bool(frame.is_asking()).is_false()
+	assert_bool(frame.is_leaving()).is_true()
+
+
+## Ist der Kampf vorbei, gibt es keine Pause mehr.
+func test_no_pause_after_the_fight() -> void:
+	_build(false, [])
+	var frame := await _settle()
+	frame.pause_overlay.toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_false()

@@ -212,7 +212,7 @@ func test_the_pepper_doubles_pace_and_rewards_for_the_wave() -> void:
 	assert_array(Array(_caster.on_spawn(_monster()))).not_contains(["frenzy"])
 
 
-## Der Donnerschlag gibt jedes Monster auf dem Feld an den WaveRunner (`strike`).
+## Der Donnerschlag gibt jedes Monster auf dem Feld an die WaveForm (`strike`).
 func test_the_strike_hands_over_every_monster() -> void:
 	var struck: Array = []
 	var field := _field([_monster(), _monster()])
@@ -262,20 +262,19 @@ func test_armor_needs_armor_to_restore() -> void:
 
 
 func test_digits_pick_a_slot() -> void:
-	var WaveRunner := load("res://src/battle/wave_runner.gd")
 	var key := InputEventKey.new()
 	key.pressed = true
 	key.keycode = KEY_1
-	assert_int(WaveRunner.spell_key(key)).is_equal(0)
+	assert_int(WaveForm.spell_key(key)).is_equal(0)
 	key.keycode = KEY_KP_4
-	assert_int(WaveRunner.spell_key(key)).is_equal(3)
+	assert_int(WaveForm.spell_key(key)).is_equal(3)
 	key.keycode = KEY_A
-	assert_int(WaveRunner.spell_key(key)).is_equal(-1)
+	assert_int(WaveForm.spell_key(key)).is_equal(-1)
 	key.keycode = KEY_0
-	assert_int(WaveRunner.spell_key(key)).is_equal(-1)
+	assert_int(WaveForm.spell_key(key)).is_equal(-1)
 	key.keycode = KEY_2
 	key.echo = true
-	assert_int(WaveRunner.spell_key(key)).is_equal(-1)
+	assert_int(WaveForm.spell_key(key)).is_equal(-1)
 
 
 ## Der Knochenhaufen: die nächsten drei besiegten Monster hinterlassen einen Haufen; wer

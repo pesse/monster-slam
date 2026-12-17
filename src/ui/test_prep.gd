@@ -5,7 +5,7 @@ extends Control
 ## (ADR 0032) sind eigene Zeilen und kommen nur markiert mit. Gespielt wird über `RunRequest.start_test`, die Reihenfolge
 ## entscheidet `TestPlaylist`.
 
-const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 
 enum Col { MARK, FOREIGN, GERMAN, PLACE, TYPE, STATE }
 
@@ -602,4 +602,4 @@ func _start() -> void:
 		return
 	var list := _save()
 	RunRequest.start_test(list)
-	get_tree().change_scene_to_file(BATTLE_SCENE)
+	get_tree().change_scene_to_file(FIGHT_SCENE)

@@ -2,7 +2,7 @@ class_name Monster
 extends Node3D
 ## Ein normales Monster in 3D: trägt eine aufgelöste Aufgabe (siehe TaskResolver), deren
 ## Prompt sein Wortschild zeigt (WordPlates), und läuft entlang +Z auf die Festung zu.
-## Nur Darstellung und Bewegung; die Kampflogik liegt im WaveRunner.
+## Nur Darstellung und Bewegung; die Kampflogik liegt in der WaveForm.
 
 ## Das Monster hat die Festung erreicht.
 signal reached_goal(monster: Monster)
