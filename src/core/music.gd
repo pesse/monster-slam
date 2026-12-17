@@ -1,11 +1,10 @@
 extends Node
-## Hintergrundmusik (Autoload `Music`, ADR 0033). Der Bereich folgt der laufenden Szene,
-## das Stück dem Musik-Set des Profils. Zwei Player überblenden; Pause und Zeitlupe
-## dämpfen nur, das Stück läuft weiter. Die Lautstärke des Busses setzt `Sfx`.
+## Hintergrundmusik (Autoload `Music`, ADR 0033). Der Bereich folgt der laufenden Szene, im
+## Kampf dem Lauf (ADR 0040), das Stück dem Musik-Set des Profils. Zwei Player überblenden;
+## Pause und Zeitlupe dämpfen nur, das Stück läuft weiter. Die Lautstärke des Busses setzt `Sfx`.
 
 const MUSIC_DIR := "res://assets/audio/music/"
 const SET_FILE := "set.tres"
-const BATTLE_SCENES := ["res://scenes/battle/battle.tscn", "res://scenes/battle/rampart_fight.tscn"]
 ## Bosskampf-Szenen; ihr Stück kommt erst mit `EventBus.boss_started`, das die Boss-Id trägt.
 const BOSS_SCENES := ["res://scenes/battle/boss_fight.tscn", "res://scenes/battle/writing_boss.tscn"]
 ## Werkbänke bleiben still.
@@ -53,6 +52,7 @@ func _ready() -> void:
 		player.finished.connect(_on_finished.bind(i))
 		add_child(player)
 		_players.append(player)
+	EventBus.run_started.connect(on_run_started)
 	EventBus.boss_started.connect(_on_boss_started)
 	# Die Sieges-Fanfare steht allein.
 	EventBus.boss_ended.connect(func(_id: String, _won: bool) -> void: _play(null))
@@ -80,12 +80,11 @@ func _process(_delta: float) -> void:
 			player.stop()
 
 
-## Bereich einer Szene; unbekannte Szenen gehören zur Lobby.
+## Bereich einer Szene; unbekannte Szenen gehören zur Lobby. Den Kampfbereich setzt der Lauf
+## (`on_run_started`), nicht die Szene.
 static func area_for_scene(path: String) -> MusicSet.Area:
 	if path.is_empty() or path.begins_with(DEV_DIR):
 		return MusicSet.Area.NONE
-	if path in BATTLE_SCENES:
-		return MusicSet.Area.BATTLE
 	if path in BOSS_SCENES:
 		return MusicSet.Area.BOSS
 	return MusicSet.Area.LOBBY
@@ -162,7 +161,11 @@ func _follow_scene() -> void:
 	if scene == null or scene.get_instance_id() == _scene_id:
 		return
 	_scene_id = scene.get_instance_id()
-	var area := area_for_scene(scene.scene_file_path)
+	_enter_scene(scene.scene_file_path)
+
+
+func _enter_scene(path: String) -> void:
+	var area := area_for_scene(path)
 	# Menü → Buchwahl → Karte: dasselbe Stück läuft weiter.
 	if area == _area and area != MusicSet.Area.BOSS:
 		return
@@ -172,6 +175,19 @@ func _follow_scene() -> void:
 		_play(null)
 	else:
 		_play(pick(_pool(), null))
+
+
+## Ein Lauf beginnt: Kampfbereich bis zum nächsten Szenenwechsel. Die Kämpfe senden
+## `run_started` aus ihrem `_ready`; dann ist die neue Szene schon `current_scene`, und
+## `_follow_scene` sieht danach keinen Wechsel mehr. Läuft das Kampfstück schon, bleibt es.
+func on_run_started(_form: Dictionary = {}) -> void:
+	var scene := get_tree().current_scene
+	_scene_id = scene.get_instance_id() if scene != null else 0
+	_boss_id = ""
+	if _area == MusicSet.Area.BATTLE:
+		return
+	_area = MusicSet.Area.BATTLE
+	_play(pick(_pool(), null))
 
 
 ## Kommt aus dem `_ready` der Boss-Szene, vor dem nächsten `_process`: erst der Szene folgen,

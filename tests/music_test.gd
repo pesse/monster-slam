@@ -14,16 +14,32 @@ func _stream() -> AudioStream:
 func test_the_scene_decides_the_area() -> void:
 	assert_int(Music.area_for_scene("res://scenes/ui/profile_menu.tscn")).is_equal(MusicSet.Area.LOBBY)
 	assert_int(Music.area_for_scene("res://scenes/ui/area_map.tscn")).is_equal(MusicSet.Area.LOBBY)
-	for path: String in Music.BATTLE_SCENES:
-		assert_int(Music.area_for_scene(path)).is_equal(BATTLE)
+	# Der Kampfbereich kommt vom Lauf, nicht von der Szene.
+	assert_int(Music.area_for_scene("res://scenes/battle/battle.tscn")).is_not_equal(BATTLE)
 	for path: String in Music.BOSS_SCENES:
 		assert_int(Music.area_for_scene(path)).is_equal(BOSS)
 	assert_int(Music.area_for_scene("res://scenes/dev/battle_theme_lab.tscn")).is_equal(MusicSet.Area.NONE)
 
 
 func test_the_boss_scenes_exist() -> void:
-	for path: String in Music.BATTLE_SCENES + Music.BOSS_SCENES:
+	for path: String in Music.BOSS_SCENES:
 		assert_bool(ResourceLoader.exists(path)).is_true()
+
+
+## Jede Kampfform beginnt ihren Lauf (ADR 0040): ab da Kampfbereich, bis die Szene wechselt.
+func test_a_run_selects_the_battle_area_until_the_scene_changes() -> void:
+	var music: Node = auto_free(load("res://src/core/music.gd").new())
+	add_child(music)
+	assert_bool(EventBus.run_started.is_connected(music.on_run_started)).is_true()
+	# Die Kampfszene allein wählt keinen Kampfbereich.
+	music._enter_scene("res://scenes/battle/battle.tscn")
+	assert_int(music._area).is_equal(MusicSet.Area.LOBBY)
+	music.on_run_started(FightKinds.RAMPART)
+	assert_int(music._area).is_equal(BATTLE)
+	music._follow_scene()
+	assert_int(music._area).is_equal(BATTLE)
+	music._enter_scene("res://scenes/ui/area_map.tscn")
+	assert_int(music._area).is_equal(MusicSet.Area.LOBBY)
 
 
 func test_pick_avoids_the_last_track() -> void:
