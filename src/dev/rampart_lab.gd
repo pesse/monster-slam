@@ -13,6 +13,11 @@ extends Control
 ##                                 (Aufstieg, Kiste) oder nach der Niederlage
 ##   -- --shoot --next             Bild der zweiten Stufe des Abschlusses (Sitzungsbilanz)
 ##   -- --shoot --pause            Bild der Pause
+##   -- --rest                     spielt wie ein Lauf von der Karte, der rasten darf (Profil
+##                                 `zz-rampart-lab`; rastet nur, wer „Rasten“ wählt)
+##   -- --shoot --rest --next      Stufe 2 mit „⟵ Rasten“
+##   -- --shoot --rest --ask       Bild der Rückfrage „Rasten?“ (Esc mitten in Welle 2)
+##   -- --shoot --grow             Bild des Festungsausbaus an der Wellengrenze
 ##   -- --shoot --reveal           Bild der Auflösung mit der längsten Karte des Buchs
 ##   -- --wave=<n>                 beginnt mit Welle n (mehr Monster ab 3 und 5)
 ##   -- --slot=<0..6>              wählt das Monster auf diesem Platz (Vorgabe bei --miss,
@@ -26,6 +31,10 @@ const FORM_SCENE := preload("res://scenes/battle/rampart_form.tscn")
 const SHOT_DIR := "res://reports/rampart"
 ## Wie lange vor der Aufnahme gewartet wird (s): Monster steigen aus dem Boden.
 const SETTLE := 2.5
+## Rastplatz der Werkbank mit --rest; leer, solange niemand „Rasten“ wählt.
+const REST_PROFILE := "zz-rampart-lab"
+## Wie lange (s) nach dem Ausbau das Bild bei --grow entsteht: Aufleuchten noch sichtbar.
+const GROW_SHOT_DELAY := 0.1
 
 ## Wie lange (s) nach der richtigen Wahl das Bild bei --hit entsteht: Bogen gespannt.
 const HIT_SHOT_DELAY := 0.3
@@ -71,12 +80,17 @@ func _restart() -> void:
 	_fight.form = _form
 	_fight.auto_start = false
 	_fight.book_results = false
-	add_child(_fight)
-	move_child(_fight, 0)
 	var books := ContentRegistry.term_books()
 	var book := _arg("book", books[0] if not books.is_empty() else "")
 	var units := ContentRegistry.term_units(book)
 	var unit := int(_arg("unit", str(units.front()) if not units.is_empty() else "0"))
+	if _has_arg("rest"):
+		_fight.profile = REST_PROFILE
+		RunRequest.start_level(MapLevel.combine(MapLevel.levels_for(book, unit, 0, [],
+				ContentRegistry.term_topics(book, unit), false),
+				[MapLevel.RAMPART_KEY]))
+	add_child(_fight)
+	move_child(_fight, 0)
 	_form.use_terms(ContentRegistry.terms_of(book, unit), _tier)
 	_fight.begin()
 	if _has_arg("explosive") or _has_arg("blast"):
@@ -158,11 +172,21 @@ func _shoot() -> void:
 	elif _has_arg("pause"):
 		_fight._toggle_pause()
 		name += "_pause"
+	elif _has_arg("ask"):
+		_fight._ask_leave()
+		await RenderingServer.frame_post_draw
+		name += "_ask"
+	elif _has_arg("grow"):
+		_form.show_fortress(mini(_form.tier + 1, FortressTier.MAX_TIER), FortressTier.health_bonus(1))
+		await get_tree().create_timer(GROW_SHOT_DELAY).timeout
+		name += "_grow"
 	elif _has_arg("reveal"):
 		_form._played.assign([_longest_card()])
 		_form._end_wave()
 		await get_tree().create_timer(XP_SHOT_DELAY).timeout
 		name += "_reveal_%dx%d" % [get_window().size.x, get_window().size.y]
+	if _has_arg("rest"):
+		name += "_rest"
 	if _outlines != null:
 		name += "_outlines"
 	await RenderingServer.frame_post_draw

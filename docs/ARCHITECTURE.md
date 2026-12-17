@@ -632,18 +632,24 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   dieselben Schwellen wie die Festung. Gespeichert wird nur, was sich nicht ableiten
   lässt: der Boss-Sieg. Nur ein Sieg mit `RunRequest.unit_key()` zählt; er geht über
   `EventBus.boss_won` auch in die Spur.
-- **Rasten** (ADR 0020): ein Lauf von der Karte, dessen Festung steht, wird auf Stufe 2
-  gerastet (`RunSave`, ein Platz je Unit). Gespeichert sind die Orte (`keys`), Welle,
+- **Rasten** (ADR 0020, ADR 0040 Punkt 7): ein Lauf von der Karte, dessen Festung steht,
+  wird auf Stufe 2 gerastet (`RunSave`, ein Platz je Unit und Kampfform: `<book>/<unit>` für
+  den Wellenkampf, `<book>/<unit>/rampart` für den Wehrgang; die Form kommt aus den Orten,
+  `MapLevel.form_of`). Gespeichert sind die Orte (`keys`), Welle,
   Schwierigkeit und `GameState.run_snapshot()`; Scope und Maxima werden beim Fortsetzen
   neu gerechnet (`RunSave.resumable_level`, `GameState.restore_run`). Die Gebietskarte
   markiert die Orte; eine Auswahl, die sie alle enthält, setzt fort und darf weitere Orte
-  der Unit dazunehmen (`RunSave.continues`, Gesamt zählt als alle Teile, der Boss nie).
+  der Unit dazunehmen (`RunSave.continues`, nur in derselben Form; Gesamt zählt als alle
+  Teile, der Wehrgang über alle als die Wehrgänge der Themen, der Boss nie). Ein Lauf der
+  einen Form lässt den der anderen liegen. Aus einem Kampf zurück markiert die Karte, was er
+  gespielt hat, sonst den zuletzt gerasteten Lauf der Unit (`AreaMap._initial_selection`).
   „Fortsetzen" trägt den Stand über `RunRequest.start_level(level,
   resume)` in den Kampf, der ihn einmal nimmt und den Platz verwirft. Escape mitten in der
   Welle rastet ebenfalls (ADR 0020 Nachtrag): das Feld `wave` trägt die übrigen Monster und
   die Zähler der angefangenen Welle (`RunSave.open_wave`), und `WaveRunner._continue_wave`
-  setzt sie fort, statt eine neue zu beginnen. Die Buchkarte zeigt jeden begonnenen Lauf
-  als 🔥 an seiner Unit (`BookMap.add_runs`), ihr Knopf führt zum zuletzt gerasteten.
+  bzw. die Form im Gerüst (`FightForm.start_wave` mit Übertrag) setzt sie fort, statt eine
+  neue zu beginnen. Die Buchkarte zeigt jede Unit mit begonnenem Lauf als 🔥, ihre
+  Hinweiskarte nennt jeden Lauf (`BookMap.add_runs`), ihr Knopf führt zum zuletzt gerasteten.
 - **Karten kommen als Pack je Buch** (`maps-<book>`, ADR 0031), Begleiter des Sprach-Packs;
   die EXE trägt keine. Quelle ist `assets/maps/`, dort schreibt `map_lab`.
   Punkte stehen in Anteilen des Bildes (0..1). Fehlt Bild oder
@@ -775,25 +781,40 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
 
 Ein Lauf ist ein Gerüst (`Fight`, `scenes/battle/fight.tscn`) mit einer Form als erstem Kind.
 Welche Form, entscheidet `RunRequest.form_scene` aus der Art des Levels; bisher ist es nur der
-Wehrgang, Wellenkampf und Boss haben noch eigene Szenen.
+Wehrgang, Wellenkampf und Boss haben noch eigene Szenen. Ein Lauf endet, wenn die Festung
+fällt oder der Spieler rastet oder geht.
 
 - Das Gerüst führt alles, was nicht Inhalt ist: `SaveCoordinator.hold`/`commit`/`release`,
   `GameState.reset` und `apply_skills` mit `FortressTier.health_bonus` der Stufe, die die Form
   nennt, das Vorwärmen hinter `SceneZoom`, `BattleClock`, die Lauf- und Wellensignale mit
   `describe()` der Form, die Pause (`PauseOverlay`, P/Strg+P, Pausenknopf, ADR 0039 für
-  die Sperren), Esc mit Rückfrage, sobald die Welle gebucht hat, und den Rückweg
-  (`RunRequest.return_scene`).
-- An der Wellengrenze: speichern, `LeakReveal` mit den gespielten Aufgaben, dann `WaveStats`
-  mit Kiste, Erfahrung und Sitzungsbilanz (`RunBalance`, vor `run_ended` gebaut); Laden,
-  Rückblick und nächste Welle kommen von dort zurück ins Gerüst.
-- `FightForm` ist der Vertrag ohne Zustand: das Gerüst ruft `start_run`, `start_wave`,
-  `set_input_enabled`, `open_wave`, `warm_up`, `zoom`; die Form meldet `wave_finished`,
-  `fortress_fell` und `state_changed` (Kopfleiste neu zeichnen). Das Ergebnis trägt nur
-  Tatsachen (richtig, falsch, Punkte, Erfahrung, Schaden, gespielte Aufgaben, letzte Welle).
+  die Sperren), Esc mit Rückfrage und den Rückweg (`RunRequest.return_scene`).
+- An der Wellengrenze: speichern, Festungsausbau, `LeakReveal` mit den gespielten Aufgaben,
+  dann `WaveStats` mit Kiste, Erfahrung und Sitzungsbilanz (`RunBalance`, vor `run_ended`
+  gebaut); Laden, Rückblick, Rasten und nächste Welle kommen von dort zurück ins Gerüst.
+  Steigt `fortress_tier()` der Form nach einer gewonnenen Welle, wächst die Festung um den
+  HP-Bonus des Unterschieds (`GameState.grow_fortress`), und `show_fortress(stufe, hp)` lässt
+  die Form den Ausbau zeigen (dieselbe Methode stellt beim Start die Festung auf, mit 0 HP).
+- **Rasten** (ADR 0020, ADR 0040 Punkt 7) ist Sache des Gerüsts, für jede Form und nur in
+  einem Lauf mit `RunRequest.keeps_run`: „Rasten“ auf Stufe 2 legt den Stand mit der nächsten
+  Welle ab, Esc ab der zweiten Welle (oder in einem fortgesetzten Lauf) fragt „Rasten?“
+  (Vorgabe Weiterspielen, die Rückfrage hält den Baum an). Rasten mitten in der Welle ist
+  eine künstliche Wellengrenze (Commit `wave_rest`); den Stand der Welle liefert
+  `open_wave()` mit `remaining` und `total`, das Gerüst legt ihn mit den Feldnamen aus
+  ADR 0020 ab (`leaked`, `score_gained`, dazu `level_at_start`, `fortress_tier`) und gibt ihn
+  beim Fortsetzen als Übertrag an `start_wave(nummer, übertrag)` zurück; die Festung beginnt
+  dann mit der gespeicherten Stufe. Was die Form über den Lauf trägt (beim Wellenkampf die
+  Schwierigkeit), gibt sie mit `run_carry()` ab und bekommt es in `start_run` zurück.
+  `run_suspended`/`run_resumed` sendet das Gerüst.
+- `FightForm` ist der Vertrag ohne Zustand: das Gerüst ruft `fortress_tier`, `show_fortress`,
+  `start_run`, `run_carry`, `start_wave`, `set_input_enabled`, `open_wave`, `warm_up`,
+  `zoom`; die Form meldet `wave_finished`, `fortress_fell` und `state_changed` (Kopfleiste neu
+  zeichnen). Das Ergebnis trägt nur Tatsachen (richtig, falsch, Punkte, Erfahrung, Schaden,
+  gespielte Aufgaben).
 - Plätze statt Schalter: Kopfleisten-Extras (`HeaderSlot`), die Leiste über der Eingabe
   (`InputBar` mit dem Pausenknopf, an der Stelle von `bar_place`) und die Wahl vor der
   nächsten Welle (`WaveStats.set_choice`). `WaveStats` fragt nie nach der Form; was sie
-  unterscheidet, steht in den Daten (`run_over`, `rests`, `missed_name`, `difficulty`).
+  unterscheidet, steht in den Daten (`rests`, `missed_name`, `difficulty`).
   Die Schwierigkeitswahl des Wellenkampfs ist schon ein solcher Beitrag (`DifficultyChoice`).
 
 ### Wehrgang: Fachbegriffe als Multiple Choice (ADR 0035)
@@ -809,7 +830,10 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
 - `TermQuiz` (learning) baut die Fragen: je Begriff zwei Aufgaben
   (`term:term_to_def:<id>`, `term:def_to_term:<id>`), mit Fallbeispielen drei, falsche Karten aus den
   `wrong_definitions`, dann aus dem Thema, dann aus der Unit, und die Wellen gewichtet nach
-  1 − c ohne Zurücklegen.
+  1 − c ohne Zurücklegen innerhalb der Welle, nie zwei Fragen zu einem Begriff; über den Lauf
+  kommt wieder, was fällig ist (ADR 0040, Punkt 8). Der Wehrgang läuft, bis die Mauer fällt;
+  der Schaden eines Bolzens wächst je Welle ohne Deckel, die Zahl der Monster bis zu den
+  sieben Plätzen.
 - `RampartForm` (battle) bucht nur den ersten Versuch je Monster in `PlayerProgress`;
   Punkte und Erfahrung aus t − c (`WaveGenerator.reward_of`, `Experience.for_monster`).
   Gold (`ChestReward.for_wave`) und Speichern an der Wellengrenze macht das Gerüst.

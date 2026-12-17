@@ -52,7 +52,7 @@ func _setup_resume() -> void:
 	button.visible = not runs.is_empty()
 	if runs.is_empty():
 		return
-	# Je Unit ein Lauf: der Knopf führt zum zuletzt gerasteten, die anderen zeigt `add_runs`.
+	# Der Knopf führt zum zuletzt gerasteten Lauf, die anderen zeigt `add_runs`.
 	var saved: Dictionary = runs[0]
 	var level: Dictionary = saved["level"]
 	button.text = "Lauf fortsetzen · %s" % AreaMap.saved_label(saved)
@@ -193,15 +193,22 @@ static func add_bonuses(nodes: Array, book: String, layout: Dictionary, is_maste
 			node["bonus_lines"] = lines
 
 
-## Markiert jede Unit mit begonnenem Lauf (RunSave.of_book): `resting` ist die Welle, mit
-## der er weitergeht. MapCanvas zeichnet dafür ein Lagerfeuer an den Ort.
+## Markiert jede Unit mit begonnenem Lauf (RunSave.of_book, der zuletzt gerastete zuerst):
+## `resting` ist die Welle, mit der der erste weitergeht, `resting_runs` nennt jeden Lauf der
+## Unit (AreaMap.run_label), einen je Kampfform. MapCanvas zeichnet ein Lagerfeuer an den Ort.
 static func add_runs(nodes: Array, runs: Array) -> void:
-	var waves := {}
+	var by_unit := {}
 	for state in runs:
-		waves[int((state.get("level", {}) as Dictionary).get("unit", 0))] = int(state.get("next_wave", 1))
+		var unit := int((state.get("level", {}) as Dictionary).get("unit", 0))
+		if not by_unit.has(unit):
+			by_unit[unit] = []
+		by_unit[unit].append(state)
 	for node in nodes:
-		if waves.has(int(node["unit"])) and not bool(node.get("missing", false)):
-			node["resting"] = waves[int(node["unit"])]
+		if not by_unit.has(int(node["unit"])) or bool(node.get("missing", false)):
+			continue
+		var unit_runs: Array = by_unit[int(node["unit"])]
+		node["resting"] = int(unit_runs[0].get("next_wave", 1))
+		node["resting_runs"] = unit_runs.map(func(state): return AreaMap.run_label(state))
 
 
 ## Die Karte am Zeiger für eine Unit: Stand, Bonus, Boss-Siege, Lauf und ihre Gebietskarte.
@@ -217,8 +224,8 @@ static func hint_lines(unit: Dictionary, book_name: String) -> Dictionary:
 	var wins := int(unit.get("wins", 0))
 	if wins > 0:
 		body += "\n👑 Boss %d× besiegt" % wins
-	if int(unit.get("resting", 0)) > 0:
-		body += "\n🔥 Begonnener Lauf: Welle %d" % int(unit["resting"])
+	for run in unit.get("resting_runs", []):
+		body += "\n🔥 Begonnener Lauf: %s" % str(run)
 	return {
 		"title": "%s, %s" % [book_name, unit_label],
 		"image": MapLayout.unit_texture(book, int(unit["unit"])) if not book.is_empty() else null,

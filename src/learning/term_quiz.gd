@@ -168,15 +168,19 @@ static func question(term: Dictionary, direction: String, terms: Array,
 	}
 
 
-## Die Fragen einer Welle: bis zu `size` aus `pool` (questions), die nicht in `used` stehen
-## (learnable_id -> true), nie zwei zum selben Begriff. Gezogen wird gewichtet ohne
-## Zurücklegen (ADR 0018): Gewicht 1 − c, mindestens MIN_WEIGHT, ein ungesehenes 1.
-## `confidence` ist (learnable_id) -> c oder -1 für ungesehen.
+## Die Fragen einer Welle: bis zu `size` aus `pool` (questions), nie zwei zum selben Begriff.
+## `used` (learnable_id -> true) sind die Fragen, die diese Welle schon hatte; ihre Begriffe
+## kommen nicht noch einmal. Gezogen wird gewichtet ohne Zurücklegen (ADR 0018, ADR 0040
+## Punkt 8): Gewicht 1 − c, mindestens MIN_WEIGHT, ein ungesehenes 1. `confidence` ist
+## (learnable_id) -> c oder -1 für ungesehen.
 static func pick_wave(pool: Array, used: Dictionary, size: int, confidence: Callable,
 		rng: RandomNumberGenerator) -> Array:
-	var open: Array = pool.filter(func(q): return not used.has(str(q["learnable_id"])))
 	var out: Array = []
 	var terms_in_wave := {}
+	for q in pool:
+		if used.has(str(q["learnable_id"])):
+			terms_in_wave[str((q["term"] as Dictionary)["id"])] = true
+	var open: Array = pool.filter(func(q): return not used.has(str(q["learnable_id"])))
 	while out.size() < size:
 		var candidates: Array = open.filter(func(q): return not terms_in_wave.has(
 				str((q["term"] as Dictionary)["id"])))

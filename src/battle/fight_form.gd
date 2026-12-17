@@ -10,7 +10,9 @@ extends Node
 ##   score, xp: int         Punkte und verbuchte Erfahrung der Welle
 ##   damaged: bool          ob die Festung in der Welle Schaden nahm
 ##   played: Array          die gespielten Aufgaben als Karten für `LeakReveal.play`
-##   last: bool             nur `wave_finished`: danach kommt keine Welle mehr
+##   remaining, total: int  nur `open_wave`: Monster, die noch kommen oder stehen, und alle
+##                          der Welle; 0 übrig heißt, sie läuft schon aus
+## Der Lauf endet, wenn die Festung fällt oder der Spieler rastet oder geht (ADR 0040, Punkt 8).
 
 ## Die Welle ist geschafft, die Festung steht.
 signal wave_finished(result: Dictionary)
@@ -40,11 +42,25 @@ func fortress_tier() -> int:
 	return 0
 
 
-## Stellt den Lauf auf, nach `GameState.apply_skills` mit denselben `bonuses`. false: es
-## gibt nichts zu spielen, dann kommt keine Welle.
-func start_run(_bonuses: Dictionary) -> bool:
+## Zeigt die Festung in Stufe `tier`: beim Start, wo `grown_hp` 0 ist, und an der
+## Wellengrenze, wenn sie um `grown_hp` HP gewachsen ist; dann zeigt die Form den Ausbau.
+## Die HP bucht das Gerüst. Awaitbar.
+func show_fortress(_tier: int, _grown_hp: int) -> void:
+	_missing("show_fortress")
+
+
+## Stellt den Lauf auf, nach `GameState.apply_skills` mit denselben `bonuses`. `carry` ist,
+## was `run_carry` beim Rasten ablegte, leer bei einem neuen Lauf. false: es gibt nichts zu
+## spielen, dann kommt keine Welle.
+func start_run(_bonuses: Dictionary, _carry: Dictionary) -> bool:
 	_missing("start_run")
 	return false
+
+
+## Was die Form über die Wellen hinweg trägt und beim Rasten ablegt, nur Felder, die der
+## Stand schon kennt (RunSave.build: `difficulty`); leer, wenn sie nichts trägt.
+func run_carry() -> Dictionary:
+	return {}
 
 
 ## Zeigt hinter dem geschlossenen Schleier alles einmal, was im Lauf erscheinen kann
@@ -58,8 +74,9 @@ func zoom(_factor: float) -> void:
 	_missing("zoom")
 
 
-## Beginnt die Welle `number` (ab 1). `carry`: was eine gerastete Welle schon hinter sich hat
-## (Punkt 7), sonst leer. Setzt Wellennummer, -id und -größe in `GameState`.
+## Beginnt die Welle `number` (ab 1). `carry`: was eine gerastete Welle schon hinter sich hat,
+## wie `open_wave` es gab (Punkt 7); dann kommen nur ihre übrigen Monster, als neue. Sonst
+## leer. Setzt Wellennummer, -id und -größe in `GameState`.
 func start_wave(_number: int, _carry: Dictionary) -> void:
 	_missing("start_wave")
 
@@ -69,7 +86,8 @@ func set_input_enabled(_on: bool) -> void:
 	_missing("set_input_enabled")
 
 
-## Was die angefangene Welle schon hinter sich hat, als Ergebnis; Grundlage zum Rasten.
+## Was die angefangene Welle schon hinter sich hat, als Ergebnis mit `remaining` und
+## `total`; Grundlage zum Rasten. Ein Monster auf dem Feld zählt nicht als erledigt.
 func open_wave() -> Dictionary:
 	_missing("open_wave")
 	return {}

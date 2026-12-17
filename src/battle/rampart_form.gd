@@ -1,15 +1,15 @@
 class_name RampartForm
 extends FightForm
 ## Der Wehrgang als Form im Gerüst `Fight` (ADR 0035, ADR 0040): Fachbegriffe als Multiple
-## Choice ohne Zeitdruck. Wellen aus TermQuiz.pick_wave; gebucht wird nur der erste Versuch
-## je Monster. Eine falsche Karte kostet die Mauer `miss_damage`, das Monster bleibt stehen.
-## Leben und Rüstung stehen nur in GameState. Karten per Maus, Ziehen schwenkt die Kamera;
-## ←/→ und Tab wechseln das Monster.
+## Choice ohne Zeitdruck. Wellen aus TermQuiz.pick_wave, bis die Mauer fällt (ADR 0040,
+## Punkt 8); gebucht wird nur der erste Versuch je Monster. Eine falsche Karte kostet die
+## Mauer `miss_damage`, das Monster bleibt stehen. Leben und Rüstung stehen nur in GameState.
+## Karten per Maus, Ziehen schwenkt die Kamera; ←/→ und Tab wechseln das Monster.
 
-## Monster in der ersten Welle; nach je WAVES_PER_EXTRA Wellen kommt eines dazu.
+## Monster in der ersten Welle; nach je WAVES_PER_EXTRA Wellen kommt eines dazu, bis jeder
+## Platz der Bühne besetzt ist.
 const WAVE_SIZE := 5
 const WAVES_PER_EXTRA := 2
-const MAX_WAVES := 6
 ## Schaden eines Bolzens in der ersten Welle und der Zuwachs je weiterer Welle (HP).
 const MISS_DAMAGE := 10
 const MISS_DAMAGE_PER_WAVE := 4
@@ -27,6 +27,9 @@ const EMPTY_TEXT := "Diese Unit hat keine Fachbegriffe."
 ## Aufleuchten nach einer Wahl: richtig, falsch.
 const HIT_FLASH := Color(0.2, 0.85, 0.35, 0.3)
 const MISS_FLASH := Color(0.9, 0.15, 0.1, 0.35)
+## Aufleuchten der gewachsenen Mauer und wie lange (s) der Ausbau steht, bevor es weitergeht.
+const GROWN_FLASH := Color(1.0, 0.85, 0.3, 0.4)
+const GROWN_TIME := 1.2
 ## Wie das Gerüst Auflösung und Abschluss für den Wehrgang zeigt (`presentation`).
 const PRESENTATION := {"reveal_title": "Deine Fragen — die richtigen Antworten",
 		"reveal_reportable": false, "reveal_max_hold_time": 6.0,
@@ -38,9 +41,11 @@ var book_results := true
 ## Was gebucht wurde: [{ learnable_id, correct }], für Tests.
 var booked: Array = []
 
-## Die Festungsstufe dieses Laufs (0..4).
+## Die Festungsstufe, die die Mauer zeigt (0..4; `show_fortress`).
 var tier := 0
 var wave := 0
+## Die feste Stufe aus `use_terms`, unter 0 aus dem Lernstand.
+var _fixed_tier := -1
 ## Platz -> { question, tried: bool, locked: Array[int] }
 var _slots: Dictionary = {}
 var _selected := -1
@@ -54,8 +59,9 @@ var _has_terms := false
 var _terms: Array = []
 var _topics: Array = []
 var _pool: Array = []
-var _used: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+## Monster der laufenden Welle, auch die schon gefallenen.
+var _wave_total := 0
 ## Ein Schuss fliegt; solange zählt keine Karte.
 var _busy := false
 var _over := false
@@ -93,13 +99,13 @@ func _ready() -> void:
 
 ## Setzt die Begriffe einer Unit (wie ContentRegistry.terms_of) vor dem Start; gefragt
 ## werden die der Themen `topics`, leer alle. Falsche Karten kommen aus der ganzen Unit, die
-## Stufe auch; `fortress_tier` unter 0 nimmt sie aus dem Lernstand (wall_tier). Ohne Aufruf
-## kommen die Begriffe aus dem Level von RunRequest.
+## Stufe auch; `fortress_tier` unter 0 nimmt sie aus dem Lernstand (wall_tier), nach jeder
+## Welle neu. Ohne Aufruf kommen die Begriffe aus dem Level von RunRequest.
 func use_terms(terms: Array, fortress_tier := -1, topics: Array = []) -> void:
 	_has_terms = true
 	_terms = terms
 	_topics = topics
-	tier = fortress_tier if fortress_tier >= 0 else wall_tier(terms)
+	_fixed_tier = fortress_tier
 
 
 ## Die Festungsstufe zu den Begriffen einer Unit, gerechnet wie auf den Karten.
@@ -108,13 +114,14 @@ static func wall_tier(terms: Array) -> int:
 			FortressTier.drop_of(SkillBook.bonuses()))["tier"])
 
 
-## Wie viele Monster die Welle `number` (ab 1) stellt, so viele Plätze die Bühne hat.
+## Wie viele Monster die Welle `number` (ab 1) stellt, höchstens so viele, wie die Bühne
+## Plätze hat.
 static func wave_size(number: int) -> int:
 	@warning_ignore("integer_division")
 	return mini(WAVE_SIZE + (number - 1) / WAVES_PER_EXTRA, RampartStage.SLOTS.size())
 
 
-## Schaden (HP) eines Bolzens in der Welle `number` (ab 1).
+## Schaden (HP) eines Bolzens in der Welle `number` (ab 1), ohne Deckel.
 static func miss_damage(number: int) -> int:
 	return MISS_DAMAGE + MISS_DAMAGE_PER_WAVE * (number - 1)
 
@@ -130,14 +137,21 @@ func fortress_tier() -> int:
 		var level := RunRequest.level()
 		use_terms(ContentRegistry.terms_of(str(level.get("book", "")), int(level.get("unit", 0))),
 				-1, level.get("topics", []))
-	return tier
+	return _fixed_tier if _fixed_tier >= 0 else wall_tier(_terms)
 
 
-func start_run(bonuses: Dictionary) -> bool:
+## Die Mauer wird in ihrer Stufe neu gebaut; gewachsen leuchtet sie golden auf.
+func show_fortress(new_tier: int, grown_hp: int) -> void:
+	tier = new_tier
+	_stage.raise_fortress(tier)
+	if grown_hp > 0:
+		_flash_once(GROWN_FLASH)
+		await get_tree().create_timer(GROWN_TIME, false).timeout
+
+
+func start_run(bonuses: Dictionary, _carry: Dictionary) -> bool:
 	fortress_tier()
 	_pool = TermQuiz.questions(TermQuiz.of_topics(_terms, _topics))
-	_used.clear()
-	_stage.raise_fortress(tier)
 	_stage.explosive = FirstPersonView.explodes_for(bonuses)
 	wave = 0
 	_over = false
@@ -159,32 +173,42 @@ func zoom(factor: float) -> void:
 	_field.scale = Vector2(factor, factor)
 
 
-func start_wave(number: int, _carry: Dictionary) -> void:
+## Eine gerastete Welle (`carry`) bringt ihre Zähler und gespielten Fragen mit; ihre übrigen
+## Monster kommen mit neu gezogenen Fragen, keine zu einem Begriff, den sie schon hatte.
+func start_wave(number: int, carry: Dictionary) -> void:
 	wave = number
-	_wave_score = 0
-	_wave_correct = 0
-	_wave_missed = 0
-	_wave_damaged = false
-	_played.clear()
-	_wave_xp = 0
+	_wave_score = int(carry.get("score", 0))
+	_wave_correct = int(carry.get("correct", 0))
+	_wave_missed = int(carry.get("missed", 0))
+	_wave_damaged = bool(carry.get("damaged", false))
+	_played = Array(carry.get("played", [])).duplicate(true)
+	_wave_xp = int(carry.get("xp", 0))
 	for slot: int in _slots:
 		_stage.clear(slot)
 	_slots.clear()
-	var picks := TermQuiz.pick_wave(_pool, _used, wave_size(wave), _confidence, _rng)
+	var used := {}
+	for card in _played:
+		used[str(card.get("learnable_id", ""))] = true
+	var picks := TermQuiz.pick_wave(_pool, used,
+			int(carry.get("remaining", wave_size(wave))), _confidence, _rng)
 	var places := RampartStage.slots_for(picks.size())
+	var done := int(carry.get("total", picks.size())) - int(carry.get("remaining", picks.size()))
+	_wave_total = done + picks.size()
 	GameState.wave_number = wave
 	GameState.current_wave = "rampart_%d" % wave
-	GameState.wave_total = picks.size()
+	GameState.wave_total = _wave_total
 	GameState.wave_resolved = 0
 	for i in picks.size():
 		var pick: Dictionary = picks[i]
-		_used[str(pick["learnable_id"])] = true
 		var question := TermQuiz.question(pick["term"], str(pick["direction"]), _terms, _rng)
 		_slots[places[i]] = {"question": question, "tried": false, "locked": []}
 		_stage.spawn(places[i])
 	_last = -1
 	_select(-1)
 	_stage.look_home()
+	# Eine fortgesetzte Welle, deren Begriffe alle schon dran waren, ist schon geschafft.
+	if picks.is_empty():
+		_end_wave.call_deferred()
 
 
 func set_input_enabled(on: bool) -> void:
@@ -196,7 +220,8 @@ func set_input_enabled(on: bool) -> void:
 
 func open_wave() -> Dictionary:
 	return {"correct": _wave_correct, "missed": _wave_missed, "score": _wave_score,
-			"xp": _wave_xp, "damaged": _wave_damaged, "played": _played.duplicate()}
+			"xp": _wave_xp, "damaged": _wave_damaged, "played": _played.duplicate(),
+			"remaining": _slots.size(), "total": _wave_total}
 
 
 func presentation() -> Dictionary:
@@ -437,17 +462,10 @@ func _flash_once(color: Color) -> void:
 	tw.tween_property(_flash, "modulate:a", 0.0, 0.35)
 
 
-func _remaining() -> int:
-	return _pool.filter(func(q): return not _used.has(str(q["learnable_id"]))).size()
-
-
-## Alle Monster sind gefallen. Der Lauf endet nach MAX_WAVES Wellen oder wenn jede Frage dran war.
+## Alle Monster sind gefallen.
 func _end_wave() -> void:
-	var result := open_wave()
-	result["last"] = wave >= MAX_WAVES or _remaining() == 0
-	_over = result["last"]
 	_show_cards([])
-	wave_finished.emit(result)
+	wave_finished.emit(open_wave())
 
 
 func _lose() -> void:

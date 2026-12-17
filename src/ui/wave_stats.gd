@@ -34,7 +34,6 @@ const REST_TEXT := "⟵ Rasten"
 const CHEST_HINT := "2 Sekunden auf die Kiste drücken\n(oder Leertaste halten)"
 ## Statt der Wahl, wenn die Festung gefallen ist bzw. der Lauf nach einer geschafften Welle endet.
 const DEFEAT_TEXT := "Die Festung ist gefallen — dieser Lauf ist zu Ende. Das Gold bleibt dir."
-const DONE_TEXT := "Alles geschafft — dieser Lauf ist zu Ende. Das Gold bleibt dir."
 ## Die Zeile für `leaked`, wenn das Ergebnis keine eigene nennt (`missed_name`).
 const MISSED_NAME := "Durchgelassen"
 ## Steht statt des Kistennamens, wenn kein Monster besiegt wurde; der Titel bricht nicht um.
@@ -74,8 +73,7 @@ enum Stage {
 
 var _stage: Stage = Stage.RESULT
 var _won: bool = true
-## Geht der Lauf nach dieser Welle weiter? Nicht nach einer Niederlage und nicht, wenn die
-## Form keine Welle mehr hat (`run_over`).
+## Geht der Lauf nach dieser Welle weiter? Nicht nach einer Niederlage.
 var _goes_on: bool = true
 var _wave_number: int = 0
 var _chest_gold: int = 0
@@ -115,12 +113,11 @@ func set_choice(choice: Control) -> void:
 ## fortress_health, mastered, fortress_tier, xp_gained, levels_gained; optional
 ## difficulty (eine Zeile dafür), missed_name (Bezeichnung für `leaked`), review (gibt es
 ## Antworten zum Zurückblättern?), mastery_done (RunRequest.mastering ist fertig, es geht mit
-## allem weiter), run_over (nach dieser gewonnenen Welle kommt keine mehr), rests (der
-## Rückweg rastet, ADR 0020), chest (`ChestReward.for_wave`) und session
+## allem weiter), rests (der Rückweg rastet, ADR 0020), chest (`ChestReward.for_wave`) und session
 ## (`RunBalance.build`, leer = keine Bilanz).
 func show_stats(data: Dictionary) -> void:
 	_won = bool(data.get("won", true))
-	_goes_on = _won and not bool(data.get("run_over", false))
+	_goes_on = _won
 	_can_review = bool(data.get("review", false))
 	_wave_number = int(data.get("wave_number", 0))
 
@@ -169,11 +166,10 @@ func show_stats(data: Dictionary) -> void:
 	if consolation > 0:
 		consolation_collected.emit(consolation)
 
-	# Ende des Laufs (gefallene Festung oder keine Welle mehr): keine Wahl, nur der Weg zurück.
+	# Ende des Laufs (gefallene Festung): keine Wahl, nur der Weg zurück.
 	_next_choice.visible = _goes_on and _next_choice.get_child_count() > 0
 	_shop_row.visible = _goes_on
 	_defeat_label.visible = not _goes_on
-	_defeat_label.text = DEFEAT_TEXT if not _won else DONE_TEXT
 	_mastery_label.visible = _goes_on and bool(data.get("mastery_done", false))
 	_label_menu_button(bool(data.get("rests", false)))
 	_show_balance(data.get("session", {}))
@@ -182,7 +178,7 @@ func show_stats(data: Dictionary) -> void:
 
 
 ## Der Weg zurück auf Stufe 2. Ein Lauf, der rasten kann (`rests`) und weitergeht, rastet
-## dabei (ADR 0020, `WaveRunner.can_rest`).
+## dabei (ADR 0020).
 func _label_menu_button(rests: bool) -> void:
 	if rests and _goes_on:
 		_menu_button.text = REST_TEXT

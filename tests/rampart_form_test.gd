@@ -7,6 +7,10 @@ const SCENE := "res://scenes/battle/rampart_form.tscn"
 
 ## Der Platz, der in jeder Welle besetzt ist.
 const MIDDLE := 3
+## Eine Welle, in der jeder Platz besetzt ist und ein Bolzen 30 HP kostet.
+const FULL_WAVE := 6
+## Der Rastplatz der Tests (RunSave).
+const PROFILE := "zz-rampart-rest"
 
 var _fight: Fight
 var _form: RampartForm
@@ -26,6 +30,8 @@ func before_test() -> void:
 func after_test() -> void:
 	SkillBook.unlocked = _learned
 	GameState.reset()
+	DirAccess.remove_absolute(RunSave.path(PROFILE))
+	RunRequest.start_expert()
 
 
 func _terms(count := 6) -> Array:
@@ -58,11 +64,11 @@ func _build(tier := 0) -> void:
 	_form._select(MIDDLE)
 
 
-## Wie `_build`, aber mit einem Monster auf jedem Platz: die letzte Welle.
+## Wie `_build`, aber mit einem Monster auf jedem Platz.
 func _build_full(tier := 0) -> void:
 	_make()
 	_begin(_terms(20), tier)
-	_fight._start_wave(_form.MAX_WAVES)
+	_fight._start_wave(FULL_WAVE)
 
 
 func _mouse(at: Vector2, pressed: bool) -> void:
@@ -255,11 +261,11 @@ func test_a_click_beside_a_monster_misses() -> void:
 					.override_failure_message("Platz %d, Seite %d" % [slot, side]).is_equal(-1)
 
 
-## Nach je zwei Wellen steht ein Monster mehr da.
+## Nach je zwei Wellen steht ein Monster mehr da, bis jeder Platz besetzt ist.
 func test_every_second_wave_adds_a_monster() -> void:
 	_build()
-	var sizes: Array = range(1, _form.MAX_WAVES + 1).map(func(n): return _form.wave_size(n))
-	assert_array(sizes).contains_exactly([5, 5, 6, 6, 7, 7])
+	var sizes: Array = range(1, 10).map(func(n): return _form.wave_size(n))
+	assert_array(sizes).contains_exactly([5, 5, 6, 6, 7, 7, 7, 7, 7])
 	_fight.free()
 	_build_full()
 	assert_int(_form.standing()).is_equal(7)
@@ -621,8 +627,8 @@ func _build_with(skills: Array) -> void:
 
 func test_the_damage_grows_with_the_wave() -> void:
 	_build()
-	var damages: Array = range(1, _form.MAX_WAVES + 1).map(func(n): return _form.miss_damage(n))
-	assert_array(damages).contains_exactly([10, 14, 18, 22, 26, 30])
+	var damages: Array = range(1, 10).map(func(n): return _form.miss_damage(n))
+	assert_array(damages).contains_exactly([10, 14, 18, 22, 26, 30, 34, 38, 42])
 	_fight.free()
 	_build_full()
 	_form._select(MIDDLE)
@@ -793,3 +799,140 @@ func test_a_won_wave_sends_wave_cleared_as_a_choice() -> void:
 	assert_int(int(result["correct"])).is_equal(0)
 	assert_int(int(result["missed"])).is_equal(1)
 	assert_int(int(result["fortress_health"])).is_equal(GameState.fortress_health)
+
+
+# --- Ein Lauf ohne Grenzen, Rasten (ADR 0040, Punkte 7 und 8) ------------------------
+
+## Die Begriffe der stehenden Monster und der schon gespielten Fragen dieser Welle.
+func _wave_terms() -> Array:
+	var out: Array = []
+	for slot: int in _form._slots:
+		out.append(str(_form._slots[slot]["question"]["term_id"]))
+	for card: Dictionary in _form.open_wave()["played"]:
+		out.append(str(card["learnable_id"]).get_slice(":", 2))
+	return out
+
+
+func _rampart_level() -> Dictionary:
+	var levels := MapLevel.levels_for("zz_book", 1, 2, [], [{"id": "topic.zz.t", "title": "T"}])
+	return MapLevel.combine(levels, [MapLevel.RAMPART_KEY])
+
+
+## Wie `_make`, mit dem Rastplatz der Tests.
+func _make_resting() -> void:
+	_make()
+	_fight.profile = PROFILE
+
+
+func test_the_run_goes_past_six_waves_and_past_an_asked_pool() -> void:
+	_make()
+	_begin(_terms(3), 0)
+	for number in range(1, 10):
+		_fight._start_wave(number)
+		assert_int(_form.standing()).is_equal(3)
+	_form._end_wave()
+	await get_tree().process_frame
+	assert_bool(_fight.over()).is_false()
+	_stats_next()
+	assert_int(_fight.wave).is_equal(10)
+	assert_int(_form.standing()).is_equal(3)
+
+
+func _stats_next() -> void:
+	(_fight.get_node("%WaveStats") as PanelContainer).next_wave_requested.emit()
+
+
+func test_no_wave_asks_two_questions_on_one_term() -> void:
+	_make()
+	_begin(_terms(8), 0)
+	for number in range(1, 9):
+		_fight._start_wave(number)
+		var terms := _wave_terms()
+		for term in terms:
+			assert_int(terms.count(term)).override_failure_message("Welle %d: %s" % [number, terms]) \
+					.is_equal(1)
+
+
+## Was die Welle hinter sich hat, geht über den Stand (JSON) in die fortgesetzte Welle: nur
+## die übrigen Monster, mit neuen Fragen zu Begriffen, die sie noch nicht hatte.
+func test_the_open_wave_round_trips() -> void:
+	_make()
+	_begin(_terms(20), 0)
+	_form._select(MIDDLE)
+	await _form.choose(int(_form.selected_question()["answer"]))
+	_form._select(_form._next_slot(-1, 1))
+	await _form.choose(_wrong_index())
+	var open := _form.open_wave()
+	assert_int(int(open["remaining"])).is_equal(4)
+	assert_int(int(open["total"])).is_equal(5)
+	var played: Array = open["played"]
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(_fight._saved_wave(open)))
+	_fight._start_wave(1, saved)
+	assert_int(_form.standing()).is_equal(4)
+	assert_int(GameState.wave_total).is_equal(5)
+	assert_int(GameState.wave_resolved).is_equal(1)
+	var again := _form.open_wave()
+	assert_int(int(again["correct"])).is_equal(1)
+	assert_int(int(again["missed"])).is_equal(1)
+	assert_bool(bool(again["damaged"])).is_true()
+	assert_int(int(again["xp"])).is_equal(int(open["xp"]))
+	assert_array(again["played"]).has_size(2)
+	var terms := _wave_terms()
+	for card: Dictionary in played:
+		assert_int(terms.count(str(card["learnable_id"]).get_slice(":", 2))).is_equal(1)
+
+
+## Esc in Welle 3 rastet mitten in der Welle; Fortsetzen bringt dieselbe Welle mit ihrem
+## Ergebnis und den übrigen Monstern zurück und verbraucht den Stand.
+func test_a_rest_in_the_wave_carries_its_result() -> void:
+	RunRequest.start_level(_rampart_level())
+	_make_resting()
+	_begin(_terms(20), 0)
+	_fight._start_wave(3)
+	_form._select(MIDDLE)
+	await _form.choose(int(_form.selected_question()["answer"]))
+	_form._select(_form._next_slot(-1, 1))
+	await _form.choose(_wrong_index())
+	var health := GameState.fortress_health
+	_fight._ask_leave()
+	(_fight.get_node("%LeaveConfirm/%ActionButton") as Button).pressed.emit()
+	var state := RunSave.of_unit("zz_book", 1, PROFILE, FightKinds.RAMPART["kind"])
+	assert_int(int(state["next_wave"])).is_equal(3)
+	assert_int(int(state["wave"]["remaining"])).is_equal(5)
+	_fight.free()
+	RunRequest.start_level(_rampart_level(), state)
+	_make_resting()
+	_begin(_terms(20), 0)
+	assert_dict(RunSave.all(PROFILE)).is_empty()
+	assert_int(_fight.wave).is_equal(3)
+	assert_int(_form.standing()).is_equal(5)
+	assert_int(GameState.fortress_health).is_equal(health)
+	var open := _form.open_wave()
+	assert_int(int(open["correct"])).is_equal(1)
+	assert_int(int(open["missed"])).is_equal(1)
+	assert_int(int(open["total"])).is_equal(6)
+	assert_array(open["played"]).has_size(2)
+
+
+## Ein Platz je Unit und Form: der Wehrgang rastet neben dem Wellenlauf derselben Unit, und
+## sein Fortsetzen nimmt nur seinen Platz.
+func test_a_rested_rampart_leaves_the_wave_run_of_its_unit() -> void:
+	var waves := MapLevel.combine(MapLevel.levels_for("zz_book", 1, 2), ["t1"])
+	RunSave.store(RunSave.build(waves, 9, 3, {}, 1, 2), PROFILE)
+	RunRequest.start_level(_rampart_level())
+	_make_resting()
+	_begin(_terms(), 0)
+	_form._end_wave()
+	await get_tree().process_frame
+	(_fight.get_node("%WaveStats") as PanelContainer).back_to_menu_requested.emit()
+	assert_array(RunSave.all(PROFILE).keys()).contains_exactly_in_any_order(
+			["zz_book/1", "zz_book/1/rampart"])
+	var runs := RunSave.in_unit("zz_book", 1, PROFILE)
+	assert_int(int(runs["waves"]["next_wave"])).is_equal(9)
+	assert_int(int(runs["rampart"]["next_wave"])).is_equal(2)
+	_fight.free()
+	RunRequest.start_level(_rampart_level(), runs["rampart"])
+	_make_resting()
+	_begin(_terms(), 0)
+	assert_int(_fight.wave).is_equal(2)
+	assert_array(RunSave.all(PROFILE).keys()).contains_exactly(["zz_book/1"])

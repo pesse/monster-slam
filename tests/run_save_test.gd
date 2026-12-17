@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Rasten und Fortsetzen (ADR 0020): ein Platz je Buch, fester Bereich, gerechnete Maxima.
+## Rasten und Fortsetzen (ADR 0020, ADR 0040 Punkt 7): ein Platz je Unit und Kampfform,
+## fester Bereich, gerechnete Maxima.
 ##
 ## RunSave läuft auf einem `zz-`-Profil; GameState ist Autoload und geteilter Zustand,
 ## deshalb vorher und nachher reset(). RunRequest ist statisch und wird hinterher geleert.
@@ -334,3 +335,66 @@ func test_the_trace_tells_a_rest_in_the_wave() -> void:
 			"remaining": 17})
 	assert_str(str(at_end["text"])).contains("weiter mit Welle 24")
 	assert_str(str(in_wave["text"])).contains("noch 17 Monster")
+
+
+# --- Ein Platz je Unit und Form (ADR 0040, Punkt 7) ---------------------------------
+
+func _wall_levels() -> Array:
+	return MapLevel.levels_for("zz_book", 1, 2, [], [{"id": "zz.a", "title": "A"},
+			{"id": "zz.b", "title": "B"}])
+
+
+func _wall_state(keys: Array, next_wave := 3, saved_at := 3000) -> Dictionary:
+	return RunSave.build(MapLevel.combine(_wall_levels(), keys), next_wave, 0,
+			{"fortress_health": 50}, 1000, saved_at)
+
+
+func test_the_rampart_has_its_own_slot_beside_the_wave_run() -> void:
+	RunSave.store(_state(["t1"]), PROFILE)
+	RunSave.store(_wall_state(["rampart"]), PROFILE)
+	assert_array(RunSave.all(PROFILE).keys()).contains_exactly_in_any_order(
+			["zz_book/1", "zz_book/1/rampart"])
+	assert_str(RunSave.key_of(_wall_state(["rampart/zz.a"]))).is_equal("zz_book/1/rampart")
+	assert_int(int(RunSave.of_unit("zz_book", 1, PROFILE)["next_wave"])).is_equal(7)
+	assert_int(int(RunSave.of_unit("zz_book", 1, PROFILE, "rampart")["next_wave"])).is_equal(3)
+	assert_array(RunSave.in_unit("zz_book", 1, PROFILE).keys()).contains_exactly_in_any_order(
+			["waves", "rampart"])
+	assert_array(RunSave.of_book("zz_book", PROFILE)).has_size(2)
+	# Ein neuer Wehrgang ersetzt nur seinen Platz, Verwerfen ebenso.
+	RunSave.store(_wall_state(["rampart"], 5), PROFILE)
+	assert_int(int(RunSave.of_unit("zz_book", 1, PROFILE)["next_wave"])).is_equal(7)
+	RunSave.discard("zz_book", 1, PROFILE, "rampart")
+	assert_array(RunSave.all(PROFILE).keys()).contains_exactly(["zz_book/1"])
+	RunSave.store(_wall_state(["rampart"]), PROFILE)
+	RunSave.discard("zz_book", 1, PROFILE)
+	assert_array(RunSave.all(PROFILE).keys()).contains_exactly(["zz_book/1/rampart"])
+
+
+## Eine Datei von vor dem Wehrgang-Platz liest sich unverändert, ihr Stand bleibt ein
+## Wellenlauf.
+func test_an_older_file_reads_unchanged() -> void:
+	DirAccess.make_dir_recursive_absolute(RunSave.SAVE_DIR)
+	SaveStore.write(RunSave.path(PROFILE), {"runs": {"zz_book/1": _state(["t1", "t2"], 1, 6)}})
+	assert_array(RunSave.all(PROFILE).keys()).contains_exactly(["zz_book/1"])
+	assert_array(RunSave.in_unit("zz_book", 1, PROFILE).keys()).contains_exactly(["waves"])
+	assert_int(int(RunSave.build({}, 1, 1, {}, 0, 0)["format"])).is_equal(1)
+
+
+func test_a_form_continues_only_its_own_run() -> void:
+	var levels := _wall_levels()
+	var wall := _wall_state(["rampart/zz.a"])
+	assert_bool(RunSave.continues(wall, 1, ["rampart/zz.a"], levels)).is_true()
+	assert_bool(RunSave.continues(wall, 1, ["t1"], levels)).is_false()
+	assert_bool(RunSave.continues(_state(["t1"]), 1, ["rampart/zz.a"], levels)).is_false()
+	assert_bool(RunSave.continues(wall, 1, ["rampart/zz.b"], levels)).is_false()
+	assert_dict(RunSave.resumable_level(wall, levels)).contains_keys(["topics"])
+
+
+## Der Wehrgang über alle Themen erweitert einen über eines, wie Gesamt die Teile.
+func test_the_whole_rampart_extends_a_topic_rampart() -> void:
+	var levels := _wall_levels()
+	var wall := _wall_state(["rampart/zz.a"])
+	assert_bool(RunSave.continues(wall, 1, ["rampart"], levels)).is_true()
+	assert_array(RunSave.added(wall, ["rampart"], levels)).is_equal(["rampart/zz.b"])
+	assert_bool(RunSave.continues(_wall_state(["rampart"]), 1, ["rampart/zz.a"], levels)).is_false()
+	assert_bool(RunSave.continues(_wall_state(["rampart"]), 1, ["rampart"], levels)).is_true()

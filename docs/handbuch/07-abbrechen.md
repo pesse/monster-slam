@@ -24,6 +24,8 @@ Welle geräumt, bricht Escape nicht ab. Das Spiel fragt: „Rasten?“ Der Kampf
 - In der ersten Welle, im Expertenmodus und beim Üben für einen Test gibt es keine
   Rückfrage: dort bricht Escape sofort ab wie oben beschrieben.
 - Auch Escape in der Pause stellt diese Frage.
+- Auf dem Wehrgang ([Kapitel 25](25-wehrgang.md)) ist es genauso: beim Fortsetzen stehen
+  die übrigen Skelette mit neuen Fragen auf dem Feld.
 
 ---
 
