@@ -20,6 +20,11 @@ Sprechblase oben, deine Antwort tippst du unten in deine eigene. Es gibt **keine
 - Andere Wörter als die Musterlösung sind erlaubt, solange der Satz dasselbe sagt und die
   geübte Form trägt. Steht der deutsche Satz im Passiv („wurde gebaut“), muss auch die
   Übersetzung im Passiv stehen.
+- **Pause:** Strg+P oder der Pausenknopf oben rechts; das bare P, wenn du gerade nicht
+  tippst. In der Pause öffnet „Einstellungen“ (oder F10) die Einstellungen, P geht weiter.
+  Solange der Satzmeister urteilt, gibt es keine Pause.
+- **Verlassen:** Escape oder „← Zurück“. Hast du schon einen Satz beantwortet, fragt das
+  Spiel erst: „Kampf verlassen?“ Der Kampf zählt dann nicht.
 - Der Bosskampf bringt bisher kein Gold und keine Erfahrung und ändert den Lernstand nicht.
   Ein Sieg von der Landkarte zählt aber für die Medaille dieser Unit ([Kapitel 10](10-festung.md)).
 

@@ -1,8 +1,9 @@
 class_name Fight
 extends Node
 ## Das Gerüst eines Laufs (scenes/battle/fight.tscn, ADR 0040): Start hinter dem Schleier,
-## Wellengrenze mit Speichern, Festungsausbau, Auflösung und Abschluss, Pause, Einstellungen,
-## Verlassen, Rasten und Fortsetzen (ADR 0020) und die Lauf- und Wellensignale. Die Form
+## Wellengrenze mit Speichern, Festungsausbau, Auflösung und Abschluss, Rasten und
+## Fortsetzen (ADR 0020) und die Lauf- und Wellensignale; Pause, Einstellungen und Verlassen
+## über `FightFrame`. Die Form
 ## (`FightForm`, aus `RunRequest.form_scene`) ist ein Kind und führt ihre Wellen; sie meldet
 ## sich mit Signalen. Ihre Beiträge hängen in Plätzen.
 
@@ -56,24 +57,17 @@ var _resumed := false
 var _run_started_at := 0
 ## Ist die offene Rückfrage „Rasten?“ (sonst „Kampf verlassen?“)?
 var _asking_rest := false
-## Hat die Rückfrage den Baum angehalten? Dann gibt ihr Ende ihn wieder frei.
-var _dialog_paused := false
-var _warming := false
-var _leaving := false
-## Die Pause des Spielers läuft.
-var _paused := false
 var _battle_clock := BattleClock.new()
+
+## Pause, Einstellungen, Rückfrage und Verlassen.
+@onready var frame: FightFrame = %Frame
 
 @onready var _hud: Control = %HUD
 @onready var _header_slot: HBoxContainer = %HeaderSlot
 @onready var _input_bar: HBoxContainer = %InputBar
 @onready var _bar_slot: HBoxContainer = %BarSlot
-@onready var _pause_button: Button = %PauseButton
 @onready var _stats: PanelContainer = %WaveStats
 @onready var _leak_reveal: Control = %LeakReveal
-@onready var _pause_overlay: PauseOverlay = %PauseOverlay
-@onready var _leave_confirm: ConfirmDialog = %LeaveConfirm
-@onready var _scene_zoom: SceneZoom = $SceneZoom
 
 
 func _ready() -> void:
@@ -87,12 +81,11 @@ func _ready() -> void:
 	EventBus.frame_stalled.connect(_on_frame_stalled)
 	_fill_slots()
 	_apply_presentation(form.presentation())
-	SettingsOverlay.attach(self, _may_open_settings, true)
-	_pause_button.pressed.connect(_toggle_pause)
-	_pause_overlay.toggle_requested.connect(_on_pause_key)
-	_pause_overlay.leave_requested.connect(_ask_leave)
-	_leave_confirm.confirmed.connect(_on_leave_confirmed)
-	_leave_confirm.cancelled.connect(_on_leave_cancelled)
+	frame.bind(self, _battle_clock, form.is_busy, form.is_typing, form.set_input_enabled,
+			form.zoom)
+	frame.leave_requested.connect(_ask_leave)
+	frame.confirmed.connect(_on_leave_confirmed)
+	frame.leaving.connect(_on_leaving)
 	_stats.next_wave_requested.connect(_on_next_wave)
 	_stats.back_to_menu_requested.connect(_on_back_to_menu)
 	_stats.review_requested.connect(_on_review)
@@ -107,20 +100,14 @@ func _ready() -> void:
 	SaveCoordinator.hold()
 	if not auto_start:
 		return
-	_battle_clock.hold(true)
 	begin()
-	_scene_zoom.hold()
-	_warming = true
-	AchievementToast.warm_up(FxWarmup.GLYPHS)
+	frame.open(_warm_up)
+
+
+func _warm_up() -> void:
 	_hud.level_flare.warm_up()
 	await form.warm_up()
 	_hud.level_flare.cool_down()
-	AchievementToast.cool_down()
-	_warming = false
-	if not is_inside_tree():
-		return
-	_battle_clock.hold(false)
-	_scene_zoom.reveal(func(k: float) -> void: form.zoom(lerpf(SceneZoom.FROM, 1.0, k)))
 
 
 func _exit_tree() -> void:
@@ -204,6 +191,7 @@ func _start_wave(number: int, open := {}) -> void:
 	_hud.refresh()
 	_show_bar(true)
 	form.set_input_enabled(true)
+	frame.set_active(true)
 	_battle_clock.start()
 
 
@@ -236,7 +224,6 @@ func _apply_presentation(look: Dictionary) -> void:
 ## Die Leiste über der Eingabe steht nur in der Welle, an der Stelle, die die Form dafür hat.
 func _show_bar(on: bool) -> void:
 	_input_bar.visible = on
-	_pause_button.disabled = not on
 	var place := form.bar_place() if form != null else null
 	if place != null:
 		place.custom_minimum_size = _input_bar.get_combined_minimum_size()
@@ -301,10 +288,7 @@ func _on_fortress_fell(result: Dictionary) -> void:
 func _close_wave() -> void:
 	_in_wave = false
 	_battle_clock.stop()
-	if _paused:
-		_toggle_pause()
-	_leave_confirm.hide()
-	_release_dialog()
+	frame.set_active(false)
 	form.set_input_enabled(false)
 	_show_bar(false)
 
@@ -395,7 +379,7 @@ func _on_back_to_menu() -> void:
 		_rest(wave + 1)
 	_report_end()
 	_commit("run_end")
-	_leave()
+	frame.leave()
 
 
 # --- Rasten (ADR 0020, ADR 0040 Punkt 7) ------------------------------------------------
@@ -437,7 +421,7 @@ func _rest_in_wave() -> void:
 	_rest(wave, open)
 	_report_end()
 	_commit("wave_rest")
-	_leave()
+	frame.leave()
 
 
 ## Die angefangene Welle im Stand, mit den Feldnamen aus ADR 0020 (Nachtrag, Punkt 3);
@@ -503,66 +487,29 @@ func _commit(reason: String) -> void:
 	_saved_on_exit = true
 
 
-# --- Pause und Verlassen --------------------------------------------------------------
-
-## Esc außerhalb der Pause; in der Pause meldet `PauseOverlay.leave_requested`.
-func _input(event: InputEvent) -> void:
-	if _leave_confirm.visible or not event.is_action_pressed("ui_cancel"):
-		return
-	get_viewport().set_input_as_handled()
-	_ask_leave()
-
-
-## Strg+P immer, das bare P nur, solange in der Form nicht getippt wird.
-func _on_pause_key(bare: bool) -> void:
-	if _leave_confirm.visible or (bare and form.is_typing()):
-		return
-	if _toggle_pause():
-		_pause_overlay.consume()
-
+# --- Pause und Verlassen (FightFrame) ------------------------------------------------
 
 ## Das Spiel hat gestockt: pausieren wie mit P, mit Hinweis. Die gestockte Zeit zählt nicht
 ## als Kampfzeit.
 func _on_frame_stalled(ms: int) -> void:
-	if _paused or _leave_confirm.visible or not _toggle_pause(STALL_NOTE):
+	if frame.is_paused() or frame.is_asking() or not frame.toggle_pause(STALL_NOTE):
 		return
 	_battle_clock.forget(ms)
 
 
-## Pausiert oder setzt fort; false, wenn gerade keine Pause möglich ist (außerhalb einer
-## Welle, in Überblendungen, wenn der Baum schon steht oder die Form beschäftigt ist).
-## `note` steht in der Pause über den Tasten.
-func _toggle_pause(note := "") -> bool:
-	if _paused:
-		_paused = false
-		_pause_overlay.hide_pause()
-		get_tree().paused = false
-		if not _leave_confirm.visible:
-			form.set_input_enabled(true)
-		return true
-	if not _in_wave or _warming or _leaving or _scene_zoom.is_running() or get_tree().paused \
-			or form.is_busy():
-		return false
-	_paused = true
-	get_tree().paused = true
-	form.set_input_enabled(false)
-	_pause_overlay.show_pause(note)
-	return true
-
-
 func is_paused() -> bool:
-	return _paused
+	return frame.is_paused()
 
 
 ## Esc: mitten in der Welle eines Laufs, der rasten kann, „Rasten?“; sonst hinaus, nach
 ## Rückfrage, wenn die Welle schon gebucht hat. Zwischen den Wellen rastet Stufe 2, und
 ## eine Welle, die schon ausläuft oder in der die Form beschäftigt ist, kommt gleich dort an.
 func _ask_leave() -> void:
-	if _leaving or _warming or _leave_confirm.visible:
+	if frame.is_leaving() or frame.is_warming() or frame.is_asking():
 		return
 	if not _in_wave:
 		if not (_may_rest() and _last_won and not _over):
-			_leave()
+			frame.leave()
 		return
 	if form.is_busy():
 		return
@@ -571,67 +518,26 @@ func _ask_leave() -> void:
 	if _asking_rest:
 		if int(open.get("remaining", 0)) <= 0:
 			return
-		_hold_for_dialog()
-		_leave_confirm.ask(REST_TITLE, REST_BODY % [wave, int(open["remaining"])], "Rasten",
+		frame.ask(REST_TITLE, REST_BODY % [wave, int(open["remaining"])], "Rasten",
 				"Weiterspielen")
 		return
 	if int(open.get("correct", 0)) + int(open.get("missed", 0)) == 0:
-		_leave()
+		frame.leave()
 		return
-	_hold_for_dialog()
-	_leave_confirm.ask(LEAVE_TITLE, LEAVE_BODY, "Verlassen", "Weiterspielen")
-
-
-## Die Rückfrage hält Uhr, Eingabe und Baum an.
-func _hold_for_dialog() -> void:
-	_battle_clock.hold(true)
-	form.set_input_enabled(false)
-	_dialog_paused = not get_tree().paused
-	if _dialog_paused:
-		get_tree().paused = true
-
-
-func _release_dialog() -> void:
-	if _dialog_paused:
-		_dialog_paused = false
-		get_tree().paused = false
+	frame.ask(LEAVE_TITLE, LEAVE_BODY, "Verlassen", "Weiterspielen")
 
 
 func _on_leave_confirmed() -> void:
-	_release_dialog()
 	if _asking_rest and _in_wave:
 		_rest_in_wave()
 	else:
-		_leave()
+		frame.leave()
 
 
-func _on_leave_cancelled() -> void:
-	_release_dialog()
-	_battle_clock.hold(false)
-	if _in_wave and not _paused:
-		form.set_input_enabled(true)
-
-
-func _leave() -> void:
-	if _scene_zoom.is_running() or _warming or _leaving:
-		return
-	# Der Zoom hinaus braucht den laufenden Baum.
-	if _paused:
-		_toggle_pause()
-	_leaving = true
-	_battle_clock.stop()
+func _on_leaving() -> void:
 	form.stop_wave()
 	form.set_input_enabled(false)
 	_show_bar(false)
-	MapSelection.zoom_out = RunRequest.is_level()
-	_scene_zoom.cover(func(k: float) -> void: form.zoom(lerpf(1.0, SceneZoom.FROM, k)))
-	await _scene_zoom.finished
-	get_tree().change_scene_to_file(RunRequest.return_scene())
-
-
-## Nicht in Überblendungen und nicht, solange die Form beschäftigt ist.
-func _may_open_settings() -> bool:
-	return not (_warming or _leaving or _scene_zoom.is_running() or form.is_busy())
 
 
 ## Ist der Lauf vorbei? Für Tests.

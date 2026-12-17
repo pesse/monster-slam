@@ -4,6 +4,7 @@ extends Control
 ## die Musterlösung kommt nach jedem Urteil, nie nach einem leeren Versuch. Der Dienst
 ## (LocalModelServer, ein Kind dieser Szene) läuft vom Betreten bis zum Verlassen. Blasen
 ## ploppen über `scale` und `modulate`, nie über die Größe, damit das Layout stillsteht.
+## Pause, Einstellungen und Verlassen kommen aus `FightFrame` (ADR 0040, Punkt 10).
 
 const SELF_SCENE := "res://scenes/battle/boss_fight.tscn"
 const BOSS_ID := "boss.grammar_golem"
@@ -40,6 +41,9 @@ const NO_MODEL_NOTE := "Ohne Sprachmodell zählt nur, was als Lösung hinterlegt
 const MODEL_NOTE := "Das Sprachmodell läuft auf diesem Rechner; nichts verlässt ihn."
 const FAILED_MODEL_NOTE := "Das Sprachmodell ließ sich nicht starten — es zählt nur, was als Lösung hinterlegt ist."
 const CLOUD_NOTE := "Übersetzungen, die nicht als Lösung hinterlegt sind, bewertet ein Modell bei Anthropic."
+## Rückfrage beim Verlassen, wenn schon ein Satz geurteilt ist.
+const LEAVE_TITLE := "Kampf verlassen?"
+const LEAVE_BODY := "Der Kampf zählt dann nicht. Beim nächsten Mal beginnt er von vorn."
 
 ## Ob beim Betreten der lokale Dienst gestartet wird; aus für Tests. Vor dem Einhängen setzen.
 var start_service := true
@@ -58,7 +62,7 @@ var index := 0
 var hits := 0
 
 @onready var _stage: BossStage = %Stage
-@onready var _scene_zoom: SceneZoom = $SceneZoom
+@onready var _frame: FightFrame = %Frame
 @onready var _boss_bubble: SpeechBubble = %BossBubble
 @onready var _result_bubble: SpeechBubble = %ResultBubble
 @onready var _player_bubble: SpeechBubble = %PlayerBubble
@@ -92,15 +96,11 @@ var _answer := ""
 var _hp_tween: Tween
 var _shout_tween: Tween
 var _result_shown := false
-## Hinter dem Schleier wird noch vorgewärmt; solange führt kein Weg hinaus, sonst liefe
-## das Einblenden über das Ausblenden.
-var _warming := false
 ## Kampfzeit (SessionLog), von `boss_started` bis zum Ende oder Verlassen.
 var _battle_clock := BattleClock.new()
 
 
 func _ready() -> void:
-	SettingsOverlay.attach(self, func() -> bool: return not (_warming or _scene_zoom.is_running()), true)
 	_judge = SentenceJudge.new()
 	add_child(_judge)
 	_judge.refined.connect(_on_refined)
@@ -108,39 +108,32 @@ func _ready() -> void:
 	_judge.explained.connect(_on_explained)
 	_judge.gave_up.connect(_on_gave_up)
 
-	_back_button.pressed.connect(_leave)
+	_back_button.pressed.connect(_ask_leave)
 	_submit_button.pressed.connect(_submit)
 	_answer_edit.text_submitted.connect(func(_t: String): _submit())
 	_next_button.pressed.connect(_next)
 
 	add_child(_battle_clock)
-	_battle_clock.hold(true)
+	_frame.bind(self, _battle_clock, is_busy, is_typing, Callable(), _scale_to)
+	_frame.leave_requested.connect(_ask_leave)
+	_frame.confirmed.connect(_frame.leave)
+	_frame.leaving.connect(_judge.cancel)
 	var chosen := ContentRegistry.get_entry("bosses", BOSS_ID)
 	begin(chosen, pick_sentences(chosen))
 	_attach_stage_one()
-	# Erst hinter dem Schleier vorwärmen (FxWarmup), dann einblenden.
-	_scene_zoom.hold()
-	await _warm_up()
-	if not is_inside_tree():
-		return
-	_battle_clock.hold(false)
-	_scene_zoom.reveal(func(k: float) -> void: _scale_to(lerpf(SceneZoom.FROM, 1.0, k)))
+	_frame.open(_warm_up)
 
 
 ## Bühne und Ausruf einmal zeigen, solange der Schleier zu ist. Der Ausruf bekommt danach
 ## seine Größe zurück, sonst bliebe er so breit wie der lange Text.
 func _warm_up() -> void:
-	_warming = true
 	var shout_size := _shout.size
 	_shout.text = HIT_SHOUT + MISS_SHOUT + WON_SHOUT
 	_shout.modulate.a = 1.0
-	AchievementToast.warm_up(FxWarmup.GLYPHS)
 	await _stage.warm_up()
-	AchievementToast.cool_down()
 	_shout.modulate.a = 0.0
 	_shout.text = ""
 	_shout.size = shout_size
-	_warming = false
 
 
 func _scale_to(factor: float) -> void:
@@ -156,11 +149,14 @@ func _process(_delta: float) -> void:
 		_result_bubble.point_at(mouth)
 
 
-func _input(event: InputEvent) -> void:
-	# Escape führt zurück.
-	if event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		_leave()
+## Wartet der Satzmeister auf ein Urteil? Dann keine Pause und keine Einstellungen.
+func is_busy() -> bool:
+	return _judge.pending()
+
+
+## Wird gerade die Antwort getippt? Dann ist ein bares P ein Buchstabe.
+func is_typing() -> bool:
+	return _answer_edit.editable and _answer_edit.has_focus()
 
 
 ## Die Sätze des Kampfes: aus der Regel des Bosses über dem Bereich des Laufs, ohne
@@ -197,6 +193,7 @@ func begin(the_boss: Dictionary, the_sentences: Array) -> void:
 	_show_result(false)
 	if sentences.is_empty():
 		_over = true
+		_frame.set_active(false)
 		_golem_line.text = EMPTY_POOL_TEXT
 		_round_label.text = ""
 		_source_text.text = "—"
@@ -206,6 +203,7 @@ func begin(the_boss: Dictionary, the_sentences: Array) -> void:
 	EventBus.boss_started.emit(str(boss.get("id", "")))
 	_battle_clock.kind = str(boss.get("id", BOSS_ID))
 	_battle_clock.start()
+	_frame.set_active(true)
 	_present()
 
 
@@ -276,7 +274,7 @@ func _log_cloud(sentence_id: String, reply: Dictionary) -> void:
 		"cw": int(usage.get("cache_creation_input_tokens", 0)),
 		"s": snappedf(float(usage.get("seconds", 0.0)), 0.1),
 		"failed": (reply.get("result", {}) as Dictionary).is_empty(),
-	}, UserSettings.active_profile())
+	}, PlayerProgress.player_id)
 
 
 ## Zeigt den aktuellen Satz.
@@ -432,6 +430,7 @@ func _next() -> void:
 
 func _finish() -> void:
 	_over = true
+	_frame.set_active(false)
 	var won := hp == 0
 	_golem_line.text = WON_TEXT if won else LOST_TEXT
 	_round_label.text = "%d von %d Sätzen getroffen" % [hits, index + 1]
@@ -462,7 +461,7 @@ func _record_win() -> void:
 	var unit := RunRequest.unit_key()
 	if unit.is_empty() or not record_wins:
 		return
-	BossRecord.record_win(unit, UserSettings.active_profile())
+	BossRecord.record_win(unit, PlayerProgress.player_id)
 	# Der Sieg steht schon in seiner Datei; der Commit legt die Sicherung dazu (ADR 0024).
 	SaveCoordinator.commit("boss_end")
 	EventBus.boss_won.emit(str(boss.get("id", "")), unit)
@@ -525,14 +524,13 @@ func _line(lines: Array) -> String:
 	return str(lines[randi() % lines.size()])
 
 
-func _leave() -> void:
-	if _scene_zoom.is_running() or _warming:
+## Esc und „Zurück“: nach Rückfrage, sobald ein Satz geurteilt ist und der Kampf noch läuft.
+## Auch während eines Urteils: das Warten auf den Dienst hält niemanden fest.
+func _ask_leave() -> void:
+	if _over or (index == 0 and not _decided):
+		_frame.leave()
 		return
-	_judge.cancel()
-	MapSelection.zoom_out = RunRequest.is_level()
-	_scene_zoom.cover(func(k: float) -> void: _scale_to(lerpf(1.0, SceneZoom.FROM, k)))
-	await _scene_zoom.finished
-	get_tree().change_scene_to_file(RunRequest.return_scene())
+	_frame.ask(LEAVE_TITLE, LEAVE_BODY, "Verlassen", "Weiterkämpfen")
 
 
 ## Ist der Kampf vorbei? Für Tests und für die Anzeige.

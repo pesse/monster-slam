@@ -2,11 +2,11 @@
 
 **F10** öffnet die Einstellungen überall, auch mitten im Kampf, als Fenster über dem, was
 gerade zu sehen ist. Im Hauptmenü geht das auch mit „Einstellungen“, sonst mit dem
-Zahnrad. Im Wellenkampf steht der Knopf in der Pause. „✕“ oben rechts, **Esc** oder noch
+Zahnrad. In Kämpfen, auch bei den Bossen, steht der Knopf in der Pause. „✕“ oben rechts, **Esc** oder noch
 einmal **F10** schließt das Fenster. Danach geht es genau dort weiter, wo du warst.
 
-Das Fenster hat vier Reiter. Nur während einer Überblendung, einer Feier und bei „Wer
-spielt?“ lässt es sich nicht öffnen.
+Das Fenster hat vier Reiter. Nur während einer Überblendung, einer Feier, solange ein Boss
+urteilt, und bei „Wer spielt?“ lässt es sich nicht öffnen.
 
 Alle Einstellungen gelten nur für das Profil, das gerade spielt. Wechselst du das Profil,
 stellt sich das Spiel auf dessen Einstellungen um, auch Grafik, Menügröße und Vollbild.

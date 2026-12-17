@@ -33,7 +33,7 @@ func _fight() -> Fight:
 	await runner.simulate_frames(2)
 	var fight := runner.scene() as Fight
 	var until := Time.get_ticks_msec() + 5000
-	while (fight.get("_warming") or (fight.get("_scene_zoom") as SceneZoom).is_running()) \
+	while (fight.frame.is_warming() or fight.frame.scene_zoom.is_running()) \
 			and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 	_open_wave(fight)
@@ -42,6 +42,7 @@ func _fight() -> Fight:
 
 static func _open_wave(fight: Fight) -> void:
 	fight.set("_in_wave", true)
+	fight.frame.set_active(true)
 	fight.form.set("_finished", false)
 	fight.form.set_input_enabled(true)
 
@@ -137,8 +138,8 @@ func test_fast_resolve_locks_pause_and_escape() -> void:
 	assert_bool(get_tree().paused).is_false()
 	fight._ask_leave()
 	assert_bool((fight.get_node("%LeaveConfirm") as ConfirmDialog).visible).is_false()
-	assert_bool(fight.get("_leaving")).is_false()
-	assert_bool(fight._may_open_settings()).is_false()
+	assert_bool(fight.frame.is_leaving()).is_false()
+	assert_bool(fight.frame.may_open_settings()).is_false()
 	fight.form.set("_fast_resolving", false)
 
 

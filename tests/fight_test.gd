@@ -173,7 +173,7 @@ func test_leaving_an_untouched_wave_asks_nothing() -> void:
 	_build()
 	_fight._ask_leave()
 	assert_bool((_fight.get_node("%LeaveConfirm") as Control).visible).is_false()
-	assert_bool(_fight._leaving).is_true()
+	assert_bool(_fight.frame.is_leaving()).is_true()
 
 
 func test_leaving_a_booked_wave_asks_first() -> void:
@@ -183,12 +183,12 @@ func test_leaving_a_booked_wave_asks_first() -> void:
 	var confirm: ConfirmDialog = _fight.get_node("%LeaveConfirm")
 	assert_bool(confirm.visible).is_true()
 	assert_bool(_form.input_on).is_false()
-	assert_bool(_fight._leaving).is_false()
+	assert_bool(_fight.frame.is_leaving()).is_false()
 	(confirm.get_node("%CancelButton") as Button).pressed.emit()
 	assert_bool(_form.input_on).is_true()
 	_fight._ask_leave()
 	(confirm.get_node("%ActionButton") as Button).pressed.emit()
-	assert_bool(_fight._leaving).is_true()
+	assert_bool(_fight.frame.is_leaving()).is_true()
 	assert_bool((_fight.get_node("SceneZoom") as SceneZoom).is_running()).is_true()
 
 
@@ -334,7 +334,7 @@ func test_escape_in_the_first_wave_does_not_rest() -> void:
 	_build()
 	_fight._ask_leave()
 	assert_bool(_confirm().visible).is_false()
-	assert_bool(_fight._leaving).is_true()
+	assert_bool(_fight.frame.is_leaving()).is_true()
 	assert_dict(_saved()).is_empty()
 
 
@@ -359,7 +359,7 @@ func test_escape_from_the_second_wave_asks_to_rest() -> void:
 	_fight._ask_leave()
 	(_confirm().get_node("%ActionButton") as Button).pressed.emit()
 	assert_bool(get_tree().paused).is_false()
-	assert_bool(_fight._leaving).is_true()
+	assert_bool(_fight.frame.is_leaving()).is_true()
 	var state := _saved()
 	assert_int(int(state["next_wave"])).is_equal(2)
 	# Wie gespeichert: JSON macht aus Zahlen Floats.
@@ -378,7 +378,7 @@ func test_escape_in_a_wave_running_out_does_nothing() -> void:
 	_form.open["remaining"] = 0
 	_fight._ask_leave()
 	assert_bool(_confirm().visible).is_false()
-	assert_bool(_fight._leaving).is_false()
+	assert_bool(_fight.frame.is_leaving()).is_false()
 
 
 ## Zwischen den Wellen rastet Stufe 2; Esc verwirft den Lauf dort nicht.
@@ -388,7 +388,7 @@ func test_escape_between_waves_keeps_the_run() -> void:
 	_form.wave_finished.emit(_form.open_wave())
 	await get_tree().process_frame
 	_fight._ask_leave()
-	assert_bool(_fight._leaving).is_false()
+	assert_bool(_fight.frame.is_leaving()).is_false()
 
 
 ## Fortsetzen nimmt die angefangene Welle, wie sie gespeichert wurde (über JSON), und

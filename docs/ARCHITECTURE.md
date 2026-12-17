@@ -782,14 +782,35 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
 Ein Lauf ist ein Gerüst (`Fight`, `scenes/battle/fight.tscn`) mit einer Form als erstem Kind.
 Welche Form, entscheidet `RunRequest.form_scene` aus der Art des Levels: der Wehrgang
 (`RampartForm`) für seine Level, sonst der Wellenkampf (`WaveForm`, auch im Expertenmodus und
-in der Testvorbereitung); der Boss hat noch eigene Szenen. Ein Lauf endet, wenn die Festung
+in der Testvorbereitung); der Boss hat eigene Szenen ohne Wellen und Lauf (siehe unten).
+Ein Lauf endet, wenn die Festung
 fällt oder der Spieler rastet oder geht.
 
 - Das Gerüst führt alles, was nicht Inhalt ist: `SaveCoordinator.hold`/`commit`/`release`,
   `GameState.reset` und `apply_skills` mit `FortressTier.health_bonus` der Stufe, die die Form
   nennt, das Vorwärmen hinter `SceneZoom`, `BattleClock`, die Lauf- und Wellensignale mit
-  `describe()` der Form, die Pause (`PauseOverlay`, P/Strg+P, Pausenknopf, ADR 0039 für
-  die Sperren), Esc mit Rückfrage und den Rückweg (`RunRequest.return_scene`).
+  `describe()` der Form; Pause, Einstellungen, Rückfrage und Rückweg über `FightFrame`
+  (unten), was Esc heißt (Rasten, Verlassen, nichts), entscheidet das Gerüst.
+- **`FightFrame`** (`src/battle/fight_frame.gd`, ein Knoten `%Frame` in `fight.tscn`,
+  `boss_fight.tscn` und `writing_boss.tscn`) ist der Rahmen jedes Kampfs, ADR 0040 Punkt 10:
+  Start hinter dem Schleier (`open(warm)`: Uhr halten, `FxWarmup`, Einzoomen), Pause
+  (`PauseOverlay`, Strg+P immer, das bare P nur, wenn nicht getippt wird, Pausenknopf),
+  Einstellungen (`SettingsOverlay.attach` mit `in_run`), die Rückfrage (`ask`: hält Uhr,
+  Eingabe und Baum an) und das Verlassen (`leave`: Uhr stoppen, `leaving`, Auszoomen,
+  `RunRequest.return_scene`). Der Kampf meldet sich mit `bind(host, uhr, is_busy, is_typing,
+  set_input, zoom)` an und schaltet mit `set_active` (Gerüst: in der Welle, Boss: bis zum
+  Ende), wann pausiert werden darf; Esc meldet `leave_requested`, und der Kampf antwortet mit
+  `ask` oder `leave`. `is_busy` sperrt Pause und Einstellungen. Die Teile auf dem Bildschirm
+  liegen in der Szene des Kampfs und hängen als Exporte am Rahmen; keine Vererbung zwischen
+  Gerüst und Boss.
+- **Die Bosse** (`BossFight`, `WritingBoss`) bleiben eigener Ablauf ohne Wellen, ohne
+  `run_started`/`run_ended` (nur `boss_started`/`boss_ended`) und ohne Speichern an einer
+  Wellengrenze. Den Rahmen nehmen sie aus `FightFrame`: der Pausenknopf steht in ihrer
+  Kopfleiste, das Zahnrad in der Pause. Beschäftigt ist der Satzmeister, solange Stufe 1
+  urteilt, The Rambler, solange er urteilt oder der Angriff spielt; getippt wird in der
+  Antwortzeile bzw. im Schreibfeld. Esc fragt, sobald etwas verloren ginge (ein geurteilter
+  Satz, ein geschriebener Text), auch während eines Urteils. Bilder:
+  `battle_theme_lab -- --boss[=writing] [--pause | --leave]`.
 - An der Wellengrenze: speichern, Festungsausbau, `LeakReveal` mit den gespielten Aufgaben,
   dann `WaveStats` mit Kiste, Erfahrung und Sitzungsbilanz (`RunBalance`, vor `run_ended`
   gebaut); Laden, Rückblick, Rasten und nächste Welle kommen von dort zurück ins Gerüst.

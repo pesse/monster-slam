@@ -33,6 +33,8 @@ extends Node3D
 ## Bilder des Wellenkampfs im Gerüst (Fight, Expertenmodus des Profils, ohne Buchung und Spur)
 ## nach reports/battle_themes/:
 ##     --fight [--pause | --end | --next]  laufende Welle, Pause, Abschluss Stufe 1 oder 2
+## Bilder der Bosse (erfundener Satz und erfundene Aufgabe, ohne Dienst und Spur):
+##     --boss[=writing] [--pause | --leave]  Satzmeister oder The Rambler, Pause, Rückfrage
 ## Messen (Ausgabe in der Konsole):
 ##     --hitches [--warm]  längster Frame beim ersten Auftritt jedes Kampfeffekts, in ms;
 ##                         --warm wärmt vor wie FxWarmup. Ein Lauf je Messung.
@@ -51,6 +53,17 @@ const FIGHT_END_DELAY := 1.5
 const FIGHT_END_CORRECT := 5
 const FIGHT_END_SCORE := 500
 const FIGHT_END_XP := 62
+const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
+## Erfundener Boss, Satz und Schreibaufgabe für --boss.
+const BOSS_SHOT_GOLEM := {"id": "boss.zz_lab", "name": "Der Satzmeister", "hp": 3}
+const BOSS_SHOT_SENTENCE := {"id": "sen.zz.lab", "source_text": "Gestern haben wir das Riff gesehen.",
+		"reference_translation": "Yesterday we saw the reef.", "grammar_tags": ["past_simple"]}
+const BOSS_SHOT_WRITER := {"id": "boss.zz_lab_rambler", "name": "The Rambler",
+		"writing_rule": {"kind": "summary"}}
+const BOSS_SHOT_TASK := {"id": "writing.zz.lab", "kind": "summary", "title": "The Lighthouse Cat",
+		"author": "Mara Linden", "genre": "short story", "target_words": [60, 120],
+		"text": "An old keeper and his cat look after a lighthouse on a stormy island."}
+const BOSS_SHOT_TEXT := "In the story The Lighthouse Cat by Mara Linden, an old keeper looks after a lighthouse."
 const CELEBRATION_SCENE := preload("res://scenes/ui/mastery_celebration.tscn")
 const SHOT_DIR := "res://reports/battle_themes"
 ## Fester Samen: dieselben Hügel und dieselbe Deko in jedem Thema.
@@ -152,6 +165,9 @@ var _celebration: MasteryCelebration
 func _ready() -> void:
 	if _has_arg("fight"):
 		_shoot_fight.call_deferred()
+		return
+	if _has_arg("boss") or _arg("boss") != "":
+		_shoot_boss.call_deferred()
 		return
 	_scene_env = _battle_environment()
 	BattleScenery.setup_view(_pivot, _camera, _sun)
@@ -1873,7 +1889,7 @@ func _shoot_fight() -> void:
 	await get_tree().create_timer(FIGHT_SETTLE).timeout
 	var name := "fight"
 	if _has_arg("pause"):
-		fight._toggle_pause()
+		fight.frame.toggle_pause()
 		name += "_pause"
 	elif _has_arg("end") or _has_arg("next"):
 		var form := fight.form as WaveForm
@@ -1894,6 +1910,63 @@ func _shoot_fight() -> void:
 			(fight.get_node("%WaveStats").get_node("%ResultContinue") as Button).pressed.emit()
 			await get_tree().create_timer(FIGHT_END_DELAY).timeout
 		name += "_next" if _has_arg("next") else "_end"
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var dir := ProjectSettings.globalize_path(SHOT_DIR)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := "%s/%s.png" % [dir, name]
+	get_viewport().get_texture().get_image().save_png(path)
+	print("battle_theme_lab: ", path)
+	get_tree().paused = false
+	get_tree().quit()
+
+
+## Ein Bosskampf statt der Werkbank: ein Bild, dann Ende. Der Satz und die Aufgabe sind
+## erfunden, damit kein Satz aus den Sprachdaten im Bild steht.
+func _shoot_boss() -> void:
+	set_process(false)
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+	for child in get_children():
+		child.queue_free()
+	TraceLog.enabled = false
+	var writing := _arg("boss") == "writing"
+	var fight: Control
+	if writing:
+		var rambler := (load(WritingBoss.SELF_SCENE) as PackedScene).instantiate() as WritingBoss
+		rambler.record = false
+		rambler.emit_events = false
+		rambler.fake_backend = func(_t: Dictionary, _x: String, _done: Callable) -> void: pass
+		fight = rambler
+	else:
+		fight = (load(BOSS_SCENE) as PackedScene).instantiate()
+		fight.set("start_service", false)
+		fight.set("record_wins", false)
+		fight.set("fake_backend", func(_s: Dictionary, _a: String, _done: Callable) -> void: pass)
+		(fight.get("_battle_clock") as BattleClock).emit_events = false
+	add_child(fight)
+	if writing:
+		fight.call("begin", BOSS_SHOT_WRITER, BOSS_SHOT_TASK)
+		fight.call("goto", WritingBoss.Phase.WRITING)
+		var edit := fight.get_node("%Writing").get_node("%TextEdit") as TextEdit
+		edit.text = BOSS_SHOT_TEXT
+		edit.text_changed.emit()
+	else:
+		fight.call("begin", BOSS_SHOT_GOLEM, [BOSS_SHOT_SENTENCE])
+		(fight.get_node("%AnswerEdit") as LineEdit).text = BOSS_SHOT_SENTENCE["reference_translation"]
+		(fight.get_node("%SubmitButton") as Button).pressed.emit()
+	var frame := fight.get_node("%Frame") as FightFrame
+	frame.on_leave = func() -> void: pass
+	while frame.is_warming() or frame.scene_zoom.is_running():
+		await get_tree().process_frame
+	await get_tree().create_timer(FIGHT_END_DELAY).timeout
+	var name := "boss_writing" if writing else "boss"
+	if _has_arg("pause"):
+		frame.toggle_pause()
+		name += "_pause"
+	elif _has_arg("leave"):
+		frame.leave_requested.emit()
+		name += "_leave"
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var dir := ProjectSettings.globalize_path(SHOT_DIR)

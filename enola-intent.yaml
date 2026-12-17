@@ -220,11 +220,7 @@ rules:
     since: 2026-12-03
   - witness: "gd-imp: src/battle/boss_fight.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
     owner: pesse
-    because: Liest nur Profil und die Cloud-Zustimmung (ADR 0025), keinen Scope.
-    since: 2026-12-03
-  - witness: "gd-imp: src/battle/writing_boss.gd -> src/core/user_settings.gd -> src/core/user_settings.gd via imports"
-    owner: pesse
-    because: Liest nur das Profil, keinen Scope.
+    because: Liest nur die Cloud-Zustimmung (ADR 0025), keinen Scope.
     since: 2026-12-03
 - id: trace-log-only-event-bus
   allow: trace-log

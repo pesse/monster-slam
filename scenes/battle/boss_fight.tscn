@@ -4,7 +4,10 @@
 [ext_resource type="PackedScene" uid="uid://bbxyvek2revq7" path="res://scenes/battle/boss_stage.tscn" id="2_stage"]
 [ext_resource type="Script" uid="uid://dkphjuyqlpubu" path="res://src/ui/speech_bubble.gd" id="3_bubble"]
 [ext_resource type="PackedScene" uid="uid://cw22emvppdi21" path="res://scenes/ui/scene_zoom.tscn" id="20_zoom"]
-[ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
+[ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="confirm"]
+[ext_resource type="Script" uid="uid://butxcdhfdm16" path="res://src/battle/fight_frame.gd" id="fight_frame"]
+[ext_resource type="PackedScene" uid="uid://dg68lc8px8081" path="res://scenes/ui/pause_button.tscn" id="pause_button"]
+[ext_resource type="PackedScene" uid="uid://cbqtlirg40f2x" path="res://scenes/ui/pause_overlay.tscn" id="pause_overlay"]
 
 [node name="BossFight" type="Control" unique_id=1202301006]
 layout_mode = 3
@@ -116,9 +119,10 @@ theme_type_variation = &"SectionTitle"
 text = "Satz 1 von 5"
 horizontal_alignment = 1
 
-[node name="SettingsLink" parent="Margin/Root/Header" unique_id=1678079067 instance=ExtResource("settings_link")]
+[node name="PauseButton" parent="Margin/Root/Header" unique_id=1678079067 instance=ExtResource("pause_button")]
+unique_name_in_owner = true
 layout_mode = 2
-hinted = false
+size_flags_vertical = 4
 
 [node name="BossBubble" type="PanelContainer" parent="Margin/Root" unique_id=1434585577]
 unique_name_in_owner = true
@@ -259,4 +263,20 @@ theme_type_variation = &"Shout"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="PauseOverlay" parent="." unique_id=1841661420 instance=ExtResource("pause_overlay")]
+layout_mode = 1
+
+[node name="LeaveConfirm" parent="." unique_id=1841661421 instance=ExtResource("confirm")]
+unique_name_in_owner = true
+process_mode = 3
+layout_mode = 1
+
 [node name="SceneZoom" parent="." unique_id=1841661418 instance=ExtResource("20_zoom")]
+
+[node name="Frame" type="Node" parent="." unique_id=1841661422 node_paths=PackedStringArray("pause_overlay", "confirm", "scene_zoom", "pause_button")]
+unique_name_in_owner = true
+script = ExtResource("fight_frame")
+pause_overlay = NodePath("../PauseOverlay")
+confirm = NodePath("../LeaveConfirm")
+scene_zoom = NodePath("../SceneZoom")
+pause_button = NodePath("../Margin/Root/Header/PauseButton")

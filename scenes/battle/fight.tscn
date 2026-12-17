@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dg68lc8px8081" path="res://scenes/ui/pause_button.tscn" id="6_pause_button"]
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="7_confirm"]
 [ext_resource type="PackedScene" uid="uid://cw22emvppdi21" path="res://scenes/ui/scene_zoom.tscn" id="8_zoom"]
+[ext_resource type="Script" uid="uid://butxcdhfdm16" path="res://src/battle/fight_frame.gd" id="9_frame"]
 
 [node name="Fight" type="Node" unique_id=1715200001]
 script = ExtResource("1_fight")
@@ -72,3 +73,11 @@ unique_name_in_owner = true
 process_mode = 3
 
 [node name="SceneZoom" parent="." unique_id=1715200012 instance=ExtResource("8_zoom")]
+
+[node name="Frame" type="Node" parent="." unique_id=1715200013 node_paths=PackedStringArray("pause_overlay", "confirm", "scene_zoom", "pause_button")]
+unique_name_in_owner = true
+script = ExtResource("9_frame")
+pause_overlay = NodePath("../UI/PauseOverlay")
+confirm = NodePath("../UI/LeaveConfirm")
+scene_zoom = NodePath("../SceneZoom")
+pause_button = NodePath("../UI/InputBar/PauseButton")

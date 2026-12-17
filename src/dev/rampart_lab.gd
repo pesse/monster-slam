@@ -170,7 +170,7 @@ func _shoot() -> void:
 		await get_tree().create_timer(XP_SHOT_DELAY).timeout
 		name += "_lost" if _has_arg("lost") else "_next" if _has_arg("next") else "_end"
 	elif _has_arg("pause"):
-		_fight._toggle_pause()
+		_fight.frame.toggle_pause()
 		name += "_pause"
 	elif _has_arg("ask"):
 		_fight._ask_leave()

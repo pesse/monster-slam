@@ -6,11 +6,14 @@ extends GdUnitTestSuite
 const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 const NO_MATCH_TAG := "kein-tag-mit-diesem-namen"
 const LINK_SCENE := "res://scenes/ui/settings_link.tscn"
-const BUTTON_SCENES := ["res://scenes/battle/boss_fight.tscn", "res://scenes/battle/writing_boss.tscn",
-		"res://scenes/ui/wave_stats.tscn",
+const BUTTON_SCENES := ["res://scenes/ui/wave_stats.tscn",
 		"res://scenes/ui/session_setup.tscn", "res://scenes/ui/test_prep.tscn",
 		"res://scenes/ui/book_map.tscn",
 		"res://scenes/ui/area_map.tscn", "res://scenes/ui/book_select.tscn"]
+## Kämpfe: das Zahnrad steht in der Pause (PauseOverlay unter FightFrame).
+const FIGHT_SCENES := ["res://scenes/battle/fight.tscn", "res://scenes/battle/boss_fight.tscn",
+		"res://scenes/battle/writing_boss.tscn"]
+const PAUSE_SCENE := "res://scenes/ui/pause_overlay.tscn"
 
 
 ## Ein Screen, der mitschreibt, was bei ihm ankommt.
@@ -77,10 +80,11 @@ func _battle() -> WaveForm:
 	_fight = auto_free((load(FIGHT_SCENE) as PackedScene).instantiate())
 	add_child(_fight)
 	var until := Time.get_ticks_msec() + 5000
-	while (_fight.get("_warming") or (_fight.get("_scene_zoom") as SceneZoom).is_running()) \
+	while (_fight.frame.is_warming() or _fight.frame.scene_zoom.is_running()) \
 			and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 	_fight.set("_in_wave", true)
+	_fight.frame.set_active(true)
 	var battle := _fight.form as WaveForm
 	battle.set("_finished", false)
 	battle.set_input_enabled(true)
@@ -198,7 +202,8 @@ func test_outside_a_run_the_savegame_is_free() -> void:
 	assert_bool((window.get_node("%SaveImport") as Button).disabled).is_false()
 
 
-## Jeder Screen trägt den Knopf; der Wellenkampf hat ihn in Pause und Abschluss.
+## Jeder Screen trägt den Knopf; Kämpfe haben ihn in der Pause (FightFrame), das Gerüst auch
+## im Abschluss.
 func test_every_screen_has_a_button() -> void:
 	for path: String in BUTTON_SCENES:
 		var state := (load(path) as PackedScene).get_state()
@@ -208,6 +213,23 @@ func test_every_screen_has_a_button() -> void:
 			if part != null and part.resource_path == LINK_SCENE:
 				links += 1
 		assert_int(links).override_failure_message(path).is_equal(1)
+
+
+func test_every_fight_has_the_pause() -> void:
+	for path: String in FIGHT_SCENES:
+		var state := (load(path) as PackedScene).get_state()
+		var frame_paths := {}
+		var pauses := 0
+		for i in state.get_node_count():
+			var part := state.get_node_instance(i)
+			if part != null and part.resource_path == PAUSE_SCENE:
+				pauses += 1
+			if state.get_node_name(i) == &"Frame":
+				for p in state.get_node_property_count(i):
+					frame_paths[state.get_node_property_name(i, p)] = state.get_node_property_value(i, p)
+		assert_int(pauses).override_failure_message(path).is_equal(1)
+		for key in ["pause_overlay", "confirm", "scene_zoom", "pause_button"]:
+			assert_bool(frame_paths.has(key)).override_failure_message(path + " " + key).is_true()
 
 
 func test_the_wave_resumes_without_counting_the_time() -> void:

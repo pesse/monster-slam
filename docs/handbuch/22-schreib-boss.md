@@ -33,6 +33,10 @@ Satzmeister. Es gibt **keinen Zeitdruck**.
    dorthin. Ändere, was du ändern willst, und gib erneut ab – das ist der nächste
    Angriff. Wie oft du überarbeitest, ist nicht begrenzt.
 
+**Pause** gibt es mit Strg+P oder dem Pausenknopf oben rechts, mit dem baren P nur, wenn der
+Cursor nicht im Schreibfeld steht. In der Pause öffnen „Einstellungen“ oder F10 die
+Einstellungen. Während des Angriffs gibt es keine Pause.
+
 Fällt der letzte Stapel, ist The Rambler besiegt. **Ein gefallener Stapel kommt nicht
 zurück**: Was einmal erfüllt war, bleibt erfüllt, auch wenn du danach weiterschreibst.
 
@@ -79,8 +83,8 @@ Spielernummer oder irgendetwas aus der Spur.
 
 **Ohne Netz oder bei einem Fehler des Dienstes** gibt es kein Urteil. Dein Text bleibt
 stehen, der Grund steht dabei, und die Abgabe zählt nicht – du kannst einfach noch einmal
-abgeben. Nur wenn du den Kampf mit „← Zurück“ verlässt, ist der Text weg; davor fragt das
-Spiel nach.
+abgeben. Nur wenn du den Kampf mit „← Zurück“ oder Escape verlässt, ist der Text weg; davor
+fragt das Spiel nach.
 
 **Für Eltern und Lehrkräfte:** Das Modell irrt sich manchmal – es übersieht einen Fehler
 oder hält einen Punkt für erfasst, der nur angedeutet ist. Jede Stelle, die es nennt, muss

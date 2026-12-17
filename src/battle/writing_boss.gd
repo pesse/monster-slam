@@ -15,7 +15,8 @@ extends Control
 ## Dienst, bleibt er stehen, und `reply.note` nennt den Grund.
 ##
 ## Je gewertete Abgabe ein Eintrag in WritingLog und `EventBus.writing_submitted`; ein Sieg
-## über einen Boss von der Karte zählt in BossRecord (ADR 0006).
+## über einen Boss von der Karte zählt in BossRecord (ADR 0006). Pause, Einstellungen und
+## Verlassen kommen aus `FightFrame` (ADR 0040, Punkt 10).
 
 const SELF_SCENE := "res://scenes/battle/writing_boss.tscn"
 const STAGE_SCENE := "res://scenes/battle/rambler_stage.tscn"
@@ -135,7 +136,7 @@ var last_criteria: Array = []
 ## Der Grund, wenn die letzte Abgabe kein Urteil bekam, sonst leer.
 var last_note := ""
 
-@onready var _scene_zoom: SceneZoom = $SceneZoom
+@onready var _frame: FightFrame = %Frame
 @onready var _flash: ColorRect = %Flash
 @onready var _mumble: SpeechBubble = %Mumble
 @onready var _mumble_line: Label = %MumbleLine
@@ -146,7 +147,6 @@ var last_note := ""
 @onready var _stack_bar: ProgressBar = %StackBar
 @onready var _round_label: Label = %RoundLabel
 @onready var _check_timer: Timer = %CheckTimer
-@onready var _confirm: ConfirmDialog = %ConfirmDialog
 @onready var _encounter: Control = %Encounter
 @onready var _reading: Control = %Reading
 @onready var _writing: Control = %Writing
@@ -208,7 +208,6 @@ var _asked_at := 0
 ## Je Abgabe eine Nummer — eine verspätete Antwort auf eine verlassene Abgabe fällt weg.
 var _ticket := 0
 var _card: Dictionary = {}
-var _warming := false
 ## Kampfzeit (SessionLog), von `begin` bis zum Sieg oder Verlassen.
 var _battle_clock := BattleClock.new()
 var _shout_tween: Tween
@@ -226,7 +225,6 @@ var _mumble_tween: Tween
 
 
 func _ready() -> void:
-	SettingsOverlay.attach(self, func() -> bool: return not (_warming or _scene_zoom.is_running()), true)
 	_mount_stage()
 	_build_check_rows()
 	_editor.syntax_highlighter = null
@@ -244,23 +242,20 @@ func _ready() -> void:
 	_check_timer.timeout.connect(_refresh_checks)
 	_hints_tab.pressed.connect(func() -> void: _show_side(true))
 	_source_tab.pressed.connect(func() -> void: _show_side(false))
-	_confirm.confirmed.connect(_leave_now)
 
 	if not fake_backend.is_valid():
 		_cloud = CloudModelBackend.new()
 		add_child(_cloud)
 
 	add_child(_battle_clock)
-	_battle_clock.hold(true)
+	_frame.bind(self, _battle_clock, is_busy, is_typing, Callable(), _scale_to)
+	_frame.on_leave = on_leave
+	_frame.leave_requested.connect(_ask_leave)
+	_frame.confirmed.connect(_frame.leave)
+	_frame.leaving.connect(_drop_pending)
 	var chosen := ContentRegistry.get_entry("bosses", BOSS_ID)
 	begin(chosen, pick_task(chosen))
-	# Erst im Dunkeln vorwärmen (FxWarmup-Prinzip), dann aus dem Dunkel heran (SceneZoom).
-	_scene_zoom.hold()
-	await _warm_up()
-	if not is_inside_tree():
-		return
-	_battle_clock.hold(false)
-	_scene_zoom.reveal(func(k: float) -> void: _scale_to(lerpf(SceneZoom.FROM, 1.0, k)))
+	_frame.open(_warm_up)
 
 
 ## Die Bühne: was vor dem Einhängen gesetzt wurde, sonst RamblerStage. Sie liegt ganz
@@ -284,18 +279,14 @@ func _act(method: StringName, args: Array = []) -> void:
 
 
 func _warm_up() -> void:
-	_warming = true
 	var shout_size := _shout.size
 	_shout.text = HIT_SHOUT + HOLD_SHOUT + WON_SHOUT
 	_shout.modulate.a = 1.0
-	AchievementToast.warm_up(FxWarmup.GLYPHS)
 	if stage != null and stage.has_method(&"warm_up"):
 		await stage.warm_up()
-	AchievementToast.cool_down()
 	_shout.modulate.a = 0.0
 	_shout.text = ""
 	_shout.size = shout_size
-	_warming = false
 
 
 func _scale_to(factor: float) -> void:
@@ -370,10 +361,6 @@ func _place_mumble(mouth: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		_ask_leave()
-		return
 	# Strg+Enter gibt ab — das Schreibfeld braucht Enter für Absätze.
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.ctrl_pressed \
@@ -467,6 +454,7 @@ func begin(the_boss: Dictionary, the_task: Dictionary) -> void:
 	_fill_task()
 	_refresh_checks()
 	if task.is_empty():
+		_frame.set_active(false)
 		goto(Phase.EMPTY)
 		return
 	if emit_events:
@@ -474,6 +462,7 @@ func begin(the_boss: Dictionary, the_task: Dictionary) -> void:
 	_battle_clock.kind = str(boss.get("id", BOSS_ID))
 	_battle_clock.emit_events = emit_events
 	_battle_clock.start()
+	_frame.set_active(true)
 	goto(Phase.ENCOUNTER)
 
 
@@ -575,7 +564,7 @@ func _on_encounter_action() -> void:
 		Phase.ENCOUNTER:
 			goto(Phase.READING)
 		_:
-			_leave_now()
+			_frame.leave()
 
 
 # --- Schreiben --------------------------------------------------------------------------
@@ -688,6 +677,17 @@ func pending() -> bool:
 	return _pending
 
 
+## Wartet The Rambler auf das Modell oder spielt der Angriff? Dann keine Pause und keine
+## Einstellungen.
+func is_busy() -> bool:
+	return _pending or _revealing
+
+
+## Steht der Cursor im Schreibfeld? Dann ist ein bares P ein Buchstabe.
+func is_typing() -> bool:
+	return _editor.has_focus() or _revision_editor.has_focus()
+
+
 func _on_reply(ticket: int, reply: Dictionary) -> void:
 	if ticket != _ticket or not is_inside_tree():
 		return
@@ -761,7 +761,7 @@ static func _billed(reply: Dictionary) -> bool:
 
 
 func _profile() -> String:
-	return log_profile if not log_profile.is_empty() else UserSettings.active_profile()
+	return log_profile if not log_profile.is_empty() else PlayerProgress.player_id
 
 
 ## Die Kriterienzeilen beim Angriff; ohne Urteil mit „…“.
@@ -941,6 +941,7 @@ func won() -> bool:
 
 
 func _win() -> void:
+	_frame.set_active(false)
 	goto(Phase.VICTORY)
 	_act(&"fall")
 	_cheer(WON_SHOUT, HIT_SHOUT_TINT)
@@ -957,33 +958,23 @@ func _record_win() -> void:
 	var unit := RunRequest.unit_key()
 	if unit.is_empty() or not record:
 		return
-	BossRecord.record_win(unit, UserSettings.active_profile())
+	BossRecord.record_win(unit, PlayerProgress.player_id)
 	if emit_events:
 		EventBus.boss_won.emit(str(boss.get("id", BOSS_ID)), unit)
 
 
 ## Verlassen mit Text fragt nach — der Text ginge verloren.
 func _ask_leave() -> void:
-	if _scene_zoom.is_running() or _warming or _confirm.visible:
-		return
 	if phase != Phase.VICTORY and not text.strip_edges().is_empty():
-		_confirm.ask(LEAVE_TITLE, LEAVE_BODY, "Verlassen", "Weiterschreiben")
+		_frame.ask(LEAVE_TITLE, LEAVE_BODY, "Verlassen", "Weiterschreiben")
 		return
-	_leave_now()
+	_frame.leave()
 
 
-func _leave_now() -> void:
-	if _scene_zoom.is_running() or _warming:
-		return
+## Eine Antwort auf eine verlassene Abgabe fällt weg.
+func _drop_pending() -> void:
 	_ticket += 1
 	_pending = false
-	if on_leave.is_valid():
-		on_leave.call()
-		return
-	MapSelection.zoom_out = RunRequest.is_level()
-	_scene_zoom.cover(func(k: float) -> void: _scale_to(lerpf(1.0, SceneZoom.FROM, k)))
-	await _scene_zoom.finished
-	get_tree().change_scene_to_file(RunRequest.return_scene())
 
 
 # --- Anzeige ----------------------------------------------------------------------------

@@ -87,6 +87,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	SettingsOverlay.close()
+	get_tree().paused = false
 	DirAccess.remove_absolute(WritingLog.path(PROFILE))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(KEY_FILE))
 	ApiKeys.path = ApiKeys.DEFAULT_PATH
@@ -463,3 +465,56 @@ func test_he_mutters_only_while_peeking_behind_an_overlay() -> void:
 	_fight.goto(WritingBoss.Phase.ENCOUNTER)
 	_fight._process(0.0)
 	assert_bool(mumble.visible).is_false()
+
+
+# --- Pause und Verlassen (FightFrame, ADR 0040 Punkt 10) --------------------------------
+
+## Nach Vorwärmen und Einzoomen; Verlassen bleibt in der Szene.
+func _settle() -> FightFrame:
+	var frame := _fight.get_node("%Frame") as FightFrame
+	frame.on_leave = func() -> void: pass
+	var until := Time.get_ticks_msec() + 5000
+	while (frame.is_warming() or frame.scene_zoom.is_running()) and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	return frame
+
+
+## Im Schreibfeld ist ein bares P ein Buchstabe; Strg+P pausiert.
+func test_bare_p_types_in_the_text() -> void:
+	_build()
+	var frame := await _settle()
+	_press("Encounter", "ActionButton")
+	_press("Reading", "WriteButton")
+	(_fight.get_node("%Writing").get_node("%TextEdit") as TextEdit).grab_focus()
+	assert_bool(_fight.is_typing()).is_true()
+	frame.pause_overlay.toggle_requested.emit(true)
+	assert_bool(get_tree().paused).is_false()
+	frame.pause_overlay.toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_true()
+	assert_bool(frame.pause_overlay.is_shown()).is_true()
+
+
+## Während The Rambler urteilt: keine Pause, keine Einstellungen.
+func test_the_judgement_locks_pause_and_settings() -> void:
+	_build()
+	var frame := await _settle()
+	_write_and_submit(GOOD)
+	assert_bool(_fight.is_busy()).is_true()
+	frame.pause_overlay.toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(SettingsOverlay.open()).is_false()
+
+
+## Verlassen mit Text fragt nach; die Rückfrage hält den Baum an.
+func test_leaving_with_text_asks_first() -> void:
+	_build()
+	var frame := await _settle()
+	_press("Encounter", "ActionButton")
+	_press("Reading", "WriteButton")
+	_type("Writing", "In the story")
+	(_fight.get_node("%BackButton") as Button).pressed.emit()
+	assert_bool(frame.is_asking()).is_true()
+	assert_bool(get_tree().paused).is_true()
+	(frame.confirm.get_node("%ActionButton") as Button).pressed.emit()
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(frame.is_leaving()).is_true()

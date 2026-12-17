@@ -48,7 +48,7 @@ func _battle() -> WaveForm:
 	await runner.simulate_frames(2)
 	var fight := runner.scene() as Fight
 	var until := Time.get_ticks_msec() + 5000
-	while fight.get("_warming") and Time.get_ticks_msec() < until:
+	while fight.frame.is_warming() and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 	var battle := fight.form
 	battle.set("_finished", false)
