@@ -21,7 +21,7 @@ Sprechblase oben, deine Antwort tippst du unten in deine eigene. Es gibt **keine
   geübte Form trägt. Steht der deutsche Satz im Passiv („wurde gebaut“), muss auch die
   Übersetzung im Passiv stehen.
 - **Pause:** Strg+P oder der Pausenknopf oben rechts; das bare P, wenn du gerade nicht
-  tippst. In der Pause öffnet „Einstellungen“ (oder F10) die Einstellungen, P geht weiter.
+  tippst. In der Pause öffnet „Einstellungen“ (oder F10) die Einstellungen, „Weiter“ (oder P) setzt fort.
   Solange der Satzmeister urteilt, gibt es keine Pause.
 - **Verlassen:** Escape oder „← Zurück“. Hast du schon einen Satz beantwortet, fragt das
   Spiel erst: „Kampf verlassen?“ Der Kampf zählt dann nicht.

@@ -39,6 +39,7 @@ var _leaving := false
 func _ready() -> void:
 	pause_overlay.toggle_requested.connect(_on_pause_key)
 	pause_overlay.leave_requested.connect(_request_leave)
+	pause_overlay.resume_requested.connect(_on_resume_button)
 	confirm.confirmed.connect(_on_confirmed)
 	confirm.cancelled.connect(_on_cancelled)
 	if pause_button != null:
@@ -127,6 +128,11 @@ func _on_pause_key(bare: bool) -> void:
 		return
 	if toggle_pause():
 		pause_overlay.consume()
+
+
+func _on_resume_button() -> void:
+	if _paused and not confirm.visible:
+		toggle_pause()
 
 
 ## Nicht in Überblendungen und nicht, solange der Kampf beschäftigt ist.

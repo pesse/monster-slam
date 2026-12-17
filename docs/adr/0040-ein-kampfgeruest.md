@@ -129,7 +129,10 @@ Regeln verschieden sind.
 
 10. **Der Boss bleibt eine eigene Szene.** Er hat keine Wellen und keinen Lauf. Pause,
    Einstellungen und Verlassen nimmt er aus denselben Teilen wie das Gerüst, nicht aus eigener
-   Nachbildung. Ob er später eine Form wird, entscheidet ein eigenes ADR.
+   Nachbildung. Ob er später eine Form wird, entscheidet ein eigenes ADR. Während der Boss
+   urteilt, sind Pause und Einstellungen gesperrt, Esc nicht: Das Urteil kann auf einen
+   langsamen Dienst warten (ADR 0025), und der soll niemanden im Kampf festhalten. Im Gerüst
+   sperrt „Schnell auflösen“ dagegen auch Esc, weil es in Sekunden vorbei ist.
 
 ## Bewusst nicht
 

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Pause im Wellenkampf (Gerüst `Fight` mit `WaveForm`): Strg+P überall, das bare P nur bei
-## geschlossener Eingabe, dazu der Knopf neben der Eingabe. Die Pause hält den Baum an und
+## geschlossener Eingabe, dazu der Knopf neben der Eingabe; „Weiter“ im Pausenbild setzt fort. Die Pause hält den Baum an und
 ## nimmt die Eingabe weg; „Schnell auflösen“ lässt weder Pause noch Esc zu.
 ##
 ## Gefahren wird der Kampf mit einem leeren Pool (wie battle_start_gate_test): so startet
@@ -108,6 +108,18 @@ func test_the_button_pauses() -> void:
 	(fight.get_node("%PauseButton") as Button).pressed.emit()
 	assert_bool(get_tree().paused).is_true()
 	assert_bool(_overlay(fight).is_shown()).is_true()
+
+
+## Mit der Maus allein: „Weiter" im Pausenbild setzt fort und gibt die Eingabe zurück.
+func test_the_resume_button_resumes() -> void:
+	var fight := await _fight()
+	var overlay := _overlay(fight)
+	overlay.toggle_requested.emit(false)
+	assert_bool(get_tree().paused).is_true()
+	(overlay.get_node("%ResumeButton") as Button).pressed.emit()
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(overlay.is_shown()).is_false()
+	assert_bool(_input_of(fight).visible).is_true()
 
 
 ## Keine Pause über eine Feier hinweg: deren Ende gäbe den Baum frei und nähme die Pause mit.

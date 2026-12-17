@@ -78,7 +78,7 @@ hattest, zählt am Ende mit. Dein Wehrgang-Lauf und dein Kampf-Lauf in derselben
 lassen einander liegen.
 
 **Pause und Hinausgehen.** Mit P, Strg+P oder dem Pausenknopf unten rechts hältst du an wie
-im Kampf. In der Pause öffnet F10 die Einstellungen. Esc in der ersten Welle (oder im
+im Kampf. In der Pause öffnet F10 die Einstellungen, „Weiter“ setzt fort. Esc in der ersten Welle (oder im
 Expertenmodus) bringt dich hinaus; hast du in der Welle schon geantwortet, fragt das Spiel
 vorher nach, denn diese Welle zählt dann nicht. Ab der zweiten Welle eines Laufs von der
 Karte fragt Esc stattdessen, ob du rasten willst (siehe oben).

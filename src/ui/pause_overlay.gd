@@ -8,6 +8,8 @@ extends Control
 signal toggle_requested(bare: bool)
 ## Esc in der Pause: der Kampf soll enden wie mit Esc im laufenden Kampf.
 signal leave_requested
+## Der Knopf „Weiter": die Pause soll enden.
+signal resume_requested
 
 ## In der Pause ist die Eingabe weg, das nackte P beendet sie also immer.
 const KEYS := "P: weiter · F10: Einstellungen · Esc: Kampf beenden"
@@ -20,6 +22,7 @@ const KEYS := "P: weiter · F10: Einstellungen · Esc: Kampf beenden"
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(%SettingsButton as Button).pressed.connect(SettingsOverlay.open)
+	(%ResumeButton as Button).pressed.connect(resume_requested.emit)
 
 
 func is_shown() -> bool:

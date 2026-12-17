@@ -35,7 +35,7 @@ Satzmeister. Es gibt **keinen Zeitdruck**.
 
 **Pause** gibt es mit Strg+P oder dem Pausenknopf oben rechts, mit dem baren P nur, wenn der
 Cursor nicht im Schreibfeld steht. In der Pause öffnen „Einstellungen“ oder F10 die
-Einstellungen. Während des Angriffs gibt es keine Pause.
+Einstellungen, „Weiter“ setzt fort. Während des Angriffs gibt es keine Pause.
 
 Fällt der letzte Stapel, ist The Rambler besiegt. **Ein gefallener Stapel kommt nicht
 zurück**: Was einmal erfüllt war, bleibt erfüllt, auch wenn du danach weiterschreibst.

@@ -55,11 +55,22 @@ theme_type_variation = &"CoverNote"
 text = "P: weiter · F10: Einstellungen · Esc: Kampf beenden"
 horizontal_alignment = 1
 
-[node name="SettingsButton" type="Button" parent="Dim/Center/Stack" unique_id=2035461408]
+[node name="Buttons" type="HBoxContainer" parent="Dim/Center/Stack" unique_id=1904417263]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="ResumeButton" type="Button" parent="Dim/Center/Stack/Buttons" unique_id=1904417264]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 44)
 layout_mode = 2
-size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"WindowButton"
+text = "Weiter ▸"
+
+[node name="SettingsButton" type="Button" parent="Dim/Center/Stack/Buttons" unique_id=2035461408]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"WindowButton"
 text = "Einstellungen"
