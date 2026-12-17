@@ -1061,5 +1061,15 @@
 		"1": {
 			"default": "autumn_forest"
 		}
+	},
+	"ambience": {
+		"1": [
+			{
+				"kind": "water"
+			},
+			{
+				"kind": "falls"
+			}
+		]
 	}
 }
