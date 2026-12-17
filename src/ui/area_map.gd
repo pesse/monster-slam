@@ -51,6 +51,8 @@ const PART_LABELS := {"pres": "Präsens", "impf": "Imperfekt", "perf": "Perfekt"
 		"past_participle": "Past Participle"}
 ## Wie ein begonnener Lauf heißt, der nicht der Wellenkampf ist: FightKinds `kind` -> Name.
 const FORM_NAMES := {"rampart": "Wehrgang"}
+## Die Spur unter dem Ring eines Ortes je Form (FightKinds `kind`); der Wellenkampf hat keine.
+const FORM_COLORS := {"rampart": Color(0.66, 0.48, 1.0)}
 
 var _levels: Array = []
 ## Die markierten Orte (Schlüssel aus MapLevel.levels_for), in Spielreihenfolge.
@@ -371,6 +373,7 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 		boss_ready: bool, points: Dictionary, bonuses: Dictionary = {},
 		terms: Dictionary = {}) -> Array:
 	var out: Array = []
+	var topic_number := 0
 	for level in levels:
 		var kind := str(level["kind"])
 		var counts := MapLevel.counts_of(level, units, parts, bonuses)
@@ -382,6 +385,9 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 			"tier": MapLevel.tier_of(level, units, parts),
 			"done": int(counts["done"]), "total": int(counts["total"]),
 		}
+		var form := str(MapLevel.form_of(level)["kind"])
+		if FORM_COLORS.has(form):
+			node["accent"] = FORM_COLORS[form]
 		match kind:
 			MapLevel.KIND_PART:
 				node["glyph"] = BookNaming.part_glyph(str(level["book"]), int(level["unit"]),
@@ -402,8 +408,6 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 				node["medal"] = BossRecord.medal(wins)
 				node["disabled"] = not boss_ready
 			MapLevel.KIND_RAMPART:
-				node["glyph"] = "🏹"
-				node["picture"] = true
 				var own: Dictionary = terms.get(str(level["key"]), {})
 				node["done"] = int(own.get("done", 0))
 				node["total"] = int(own.get("total", 0))
@@ -412,6 +416,12 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 				node["builds_fortress"] = bool((units.get("%s/%d" % [level["book"],
 						int(level["unit"])], {}) as Dictionary).get("terms", false))
 				node["topic"] = not (level.get("topics", []) as Array).is_empty()
+				# Themen zählen wie Teile, der Wehrgang über alle ist ★ wie Gesamt.
+				if node["topic"]:
+					topic_number += 1
+					node["glyph"] = str(topic_number)
+				else:
+					node["glyph"] = "★"
 				var boss_at: Vector2 = points.get("boss", Vector2.INF)
 				if node["pos"] == Vector2.INF and boss_at != Vector2.INF and not node["topic"]:
 					node["pos"] = boss_at + RAMPART_BESIDE_BOSS

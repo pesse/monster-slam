@@ -522,13 +522,13 @@ func term(id: String) -> Dictionary:
 	return _term_index.get(id, {})
 
 
-## Die Themen der Begriffe einer Unit: [{ id, title }], nach Id wie terms_of.
+## Die Themen der Begriffe einer Unit: [{ id, title }], in der Reihenfolge ihrer Datei: die
+## Kapitel des Lehrplans, nach denen die Gebietskarte die Wehrgänge nummeriert.
 func term_topics(book: String, unit: int) -> Array:
 	var out: Array = []
 	for topic in terms.values():
 		if str(topic.get("book", "")) == book and int(topic.get("unit", 0)) == unit:
 			out.append({"id": str(topic["id"]), "title": str(topic.get("title", ""))})
-	out.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
 	return out
 
 

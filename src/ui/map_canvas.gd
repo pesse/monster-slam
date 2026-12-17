@@ -100,8 +100,9 @@ var cover := false
 
 var _texture: Texture2D
 ## Die Orte: { key, pos (Vector2 in 0..1 oder INF), glyph, caption, done, total, medal,
-## boss, disabled, bonus, resting, picture }. `picture`: das Zeichen ist ein Bild. `bonus`: je Bonus der Anteil 0..1, ein Stern unter dem
-## Ort. `resting` > 0: ein begonnener Lauf, ein Lagerfeuer am Ring.
+## boss, disabled, bonus, resting, picture, accent }. `picture`: das Zeichen ist ein Bild.
+## `bonus`: je Bonus der Anteil 0..1, ein Stern unter dem Ort. `resting` > 0: ein begonnener
+## Lauf, ein Lagerfeuer am Ring. `accent`: die Farbe der Spur unter dem Ring, die Kampfform.
 var _nodes: Array = []
 ## Wegpunkte in 0..1; leer = die Orte der Reihe nach verbinden.
 var _path: Array = []
@@ -608,6 +609,8 @@ func _draw_node(i: int) -> void:
 		fill = DISABLED_COLOR
 	draw_circle(at, r, fill)
 	var track := Color(0.07, 0.08, 0.11)
+	if node.has("accent") and not disabled:
+		track = (node["accent"] as Color).darkened(0.25)
 	draw_arc(at, ring_r - 0.5, 0.0, TAU, 48, track, ring + 3.0, true)
 	if boss:
 		if medal > 0:

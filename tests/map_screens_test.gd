@@ -776,6 +776,37 @@ func test_area_nodes_show_tiers_and_lock_a_boss_without_sentences() -> void:
 	assert_str(str(AreaMap.hint_lines(nodes[3])["body"])).contains("keine Sätze")
 
 
+## Die Kampfform zeigt die Farbe der Spur, nicht das Zeichen: Themen zählen wie Teile, der
+## Wehrgang über alle trägt ★.
+func test_rampart_nodes_count_topics_and_carry_the_form_color() -> void:
+	var topics := [{"id": "a", "title": "A"}, {"id": "b", "title": "B"}]
+	var levels := MapLevel.levels_for("b", 1, 2, [], topics)
+	var nodes := AreaMap.nodes_for(levels, {}, {}, 0, true, {})
+	var by_key := {}
+	for node: Dictionary in nodes:
+		by_key[node["key"]] = node
+	var violet: Color = AreaMap.FORM_COLORS[FightKinds.RAMPART["kind"]]
+	assert_str(str(by_key["rampart/a"]["glyph"])).is_equal("1")
+	assert_str(str(by_key["rampart/b"]["glyph"])).is_equal("2")
+	assert_str(str(by_key["rampart"]["glyph"])).is_equal("★")
+	for key in ["rampart/a", "rampart/b", "rampart"]:
+		assert_bool(bool(by_key[key].get("picture", false))).is_false()
+		assert_that(by_key[key]["accent"]).is_equal(violet)
+	for key in ["t1", "t2", "all", "boss"]:
+		assert_bool(by_key[key].has("accent")).override_failure_message(key).is_false()
+
+
+## Die Nummer eines Themas ist seine Stelle in der Datei (das Kapitel), nicht die seiner Id.
+func test_topics_keep_the_order_of_their_file() -> void:
+	var ids := ["zz-topic.order.zweites", "zz-topic.order.erstes"]
+	ContentRegistry.terms[ids[0]] = {"id": ids[0], "book": "zz-order", "unit": 1, "title": "Z"}
+	ContentRegistry.terms[ids[1]] = {"id": ids[1], "book": "zz-order", "unit": 1, "title": "E"}
+	var topics := ContentRegistry.term_topics("zz-order", 1)
+	for id in ids:
+		ContentRegistry.terms.erase(id)
+	assert_array(topics.map(func(t): return t["id"])).is_equal(ids)
+
+
 ## Hat die Unit Vorlagen für The Rambler, ist der Boss-Ort auch ohne Sätze wählbar, und sein
 ## Hinweis nennt den zweiten Boss.
 func test_the_boss_hint_names_the_rambler_when_the_unit_has_him() -> void:
