@@ -281,7 +281,7 @@ func _fill() -> void:
 	for node: Dictionary in nodes:
 		if bool(node.get("boss", false)):
 			node["rambler"] = _rambler_ready
-	_canvas.setup(MapLayout.unit_texture(book, unit), nodes, MapLayout.area_path(layout, unit),
+	_canvas.setup(MapLayout.unit_texture(book, unit), nodes, MapLayout.area_paths(layout, unit),
 			hint_lines)
 	_load_saved()
 	_select(_initial_selection(nodes))

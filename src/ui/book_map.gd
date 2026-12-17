@@ -122,7 +122,7 @@ func _fill() -> void:
 	add_runs(nodes, RunSave.of_book(book, UserSettings.active_profile()))
 	# Gebietskarten im Hintergrund vorladen, auch gesperrte: die Hinweiskarte zeigt sie.
 	MapLayout.preload_unit_textures(book, nodes.map(func(n): return int(n["unit"])))
-	_canvas.setup(MapLayout.book_texture(book), nodes, MapLayout.book_path(layout),
+	_canvas.setup(MapLayout.book_texture(book), nodes, MapLayout.book_paths(layout),
 			hint_lines.bind(book_name))
 
 

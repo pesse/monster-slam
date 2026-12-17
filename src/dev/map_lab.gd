@@ -16,7 +16,6 @@ extends Control
 
 const MENU_SCENE := "res://scenes/ui/profile_menu.tscn"
 const PARAM_SCENE := preload("res://scenes/dev/map_lab_param.tscn")
-const PATH_KEY := "path"
 const SHOT_DIR := "res://reports/map_ambience"
 ## Bilder nach `--poke`: so lange danach (s); mit `--catch` wird nach CATCH_AT gefangen.
 const POKE_SHOTS := [0.15, 0.35, 0.6, 1.0, 1.8, 3.0]
@@ -202,6 +201,15 @@ func _map_units() -> Array:
 
 func _pick_map() -> void:
 	_unit = _map_select.get_selected_id() if _map_select.selected >= 0 else 0
+	_fill_points()
+	_load_masks()
+	_fill_ambience_select(0)
+	_selection = {}
+	_redraw()
+
+
+## Die rechte Auswahl: die Orte der Karte, dann die vorhandenen Wege und ein freier Ast.
+func _fill_points() -> void:
 	_point_select.clear()
 	if _unit == 0:
 		for unit in _content_units():
@@ -211,11 +219,24 @@ func _pick_map() -> void:
 			_point_select.add_item(str(level["key"]))
 			if str(level["kind"]) == MapLevel.KIND_BONUS:
 				_titles[str(level["key"])] = str(level["label"])
-	_point_select.add_item(PATH_KEY)
-	_load_masks()
-	_fill_ambience_select(0)
-	_selection = {}
-	_redraw()
+	var keys := MapLayout.path_keys(_points())
+	for key: String in keys:
+		_point_select.add_item(key)
+	var next := MapLayout.PATH_KEY
+	var branch := 1
+	while next in keys:
+		branch += 1
+		next = "%s/%d" % [MapLayout.PATH_KEY, branch]
+	_point_select.add_item(next)
+
+
+## Wie viele Einträge der Auswahl Orte sind (der Rest sind Wege).
+func _place_count() -> int:
+	var count := 0
+	for i in _point_select.item_count:
+		if not MapLayout.is_path_key(_point_select.get_item_text(i)):
+			count += 1
+	return count
 
 
 ## Der Teil von map.json, in den die gewählte Karte schreibt.
@@ -279,11 +300,15 @@ func _add_at(local: Vector2) -> Dictionary:
 	if key.is_empty():
 		return {}
 	var points := _points()
-	if key == PATH_KEY:
-		if not points.get(PATH_KEY) is Array:
-			points[PATH_KEY] = []
-		(points[PATH_KEY] as Array).append(at)
-		return {"type": "path", "index": (points[PATH_KEY] as Array).size() - 1}
+	if MapLayout.is_path_key(key):
+		var started := points.get(key) is Array
+		if not started:
+			points[key] = []
+		(points[key] as Array).append(at)
+		if not started:
+			# Ein neuer Ast macht den nächsten freien wählbar.
+			_pick_points_again(key)
+		return {"type": "path", "key": key, "index": (points[key] as Array).size() - 1}
 	_move({"type": "point", "key": key}, at)
 	# Weiter zum nächsten Punkt: so setzt man eine Karte in einem Zug.
 	if _point_select.selected + 1 < _point_select.item_count:
@@ -296,13 +321,15 @@ func _handles() -> Array:
 	var out: Array = []
 	var points := _points()
 	for key in points:
-		if key == PATH_KEY:
+		if MapLayout.is_path_key(str(key)):
 			continue
 		out.append({"handle": {"type": "point", "key": str(key)}, "at": MapLayout.point(points[key])})
-	var path: Variant = points.get(PATH_KEY, [])
-	if path is Array:
-		for i in (path as Array).size():
-			out.append({"handle": {"type": "path", "index": i}, "at": MapLayout.point(path[i])})
+	for key: String in MapLayout.path_keys(points):
+		var path: Variant = points[key]
+		if path is Array:
+			for i in (path as Array).size():
+				out.append({"handle": {"type": "path", "key": key, "index": i},
+						"at": MapLayout.point(path[i])})
 	var list := _ambience_list()
 	for e in list.size():
 		var entry: Variant = list[e]
@@ -338,7 +365,7 @@ func _select(handle: Dictionary) -> void:
 			_select_point_key(str(handle["key"]))
 		"path":
 			_ambience_select.select(0)
-			_select_point_key(PATH_KEY)
+			_select_point_key(str(handle["key"]))
 		_:
 			_ambience_select.select(int(handle["entry"]) + 1)
 	_status.text = "Gewählt: %s — ziehen verschiebt, Entf löscht." % _describe(handle)
@@ -356,7 +383,7 @@ func _describe(handle: Dictionary) -> String:
 		"point":
 			return "Ort %s" % handle["key"]
 		"path":
-			return "Wegpunkt %d" % (int(handle["index"]) + 1)
+			return "Wegpunkt %d von %s" % [int(handle["index"]) + 1, handle["key"]]
 	return "Effekt %d" % (int(handle["entry"]) + 1)
 
 
@@ -374,7 +401,7 @@ func _move(handle: Dictionary, at: Dictionary) -> void:
 				at["title"] = _titles[key]
 			points[key] = at
 		"path":
-			(points[PATH_KEY] as Array)[int(handle["index"])] = at
+			(points[str(handle["key"])] as Array)[int(handle["index"])] = at
 		"spot":
 			var entry: Dictionary = _ambience_list()[int(handle["entry"])]
 			entry["x"] = at["x"]
@@ -390,7 +417,7 @@ func _delete_selection() -> void:
 		"point":
 			points.erase(str(_selection["key"]))
 		"path":
-			(points[PATH_KEY] as Array).remove_at(int(_selection["index"]))
+			(points[str(_selection["key"])] as Array).remove_at(int(_selection["index"]))
 		"spot":
 			var entry := int(_selection["entry"])
 			_ambience_list().remove_at(entry)
@@ -423,9 +450,21 @@ func _clear_point() -> void:
 	_redraw()
 
 
+## Leert den gewählten Ast, ohne gewählten Ast alle.
 func _clear_path() -> void:
 	_selection = {}
-	_points().erase(PATH_KEY)
+	var key := _selected_key()
+	var points := _points()
+	for path_key: String in MapLayout.path_keys(points):
+		if path_key == key or not MapLayout.is_path_key(key):
+			points.erase(path_key)
+	_pick_points_again(key)
+
+
+## Füllt die Auswahl der Orte und Wege neu und wählt `key` wieder, sonst den ersten Eintrag.
+func _pick_points_again(key: String) -> void:
+	_fill_points()
+	_select_point_key(key)
 	_redraw()
 
 
@@ -438,10 +477,11 @@ func _redraw() -> void:
 	for key in points:
 		nodes.append({"key": key, "pos": points[key], "glyph": key, "caption": key,
 				"boss": key == "boss"})
-	var path := MapLayout.book_path(_content) if _unit == 0 else MapLayout.area_path(_content, _unit)
+	var paths := MapLayout.book_paths(_content) if _unit == 0 \
+			else MapLayout.area_paths(_content, _unit)
 	# Den Weg zeigt die Werkbank immer, damit die Wegpunkte sichtbar sind.
 	_canvas.node_radius = MapCanvas.NODE_RADIUS if _unit == 0 else MapCanvas.AREA_NODE_RADIUS
-	_canvas.setup(texture, nodes, path, func(node: Dictionary) -> Dictionary:
+	_canvas.setup(texture, nodes, paths, func(node: Dictionary) -> Dictionary:
 		return {"title": str(node["key"])})
 	_canvas.set_ambience(MapLayout.ambience({"ambience": {str(_unit): _ambience_list()}}, _unit),
 			_mask_textures())
@@ -452,7 +492,7 @@ func _redraw() -> void:
 		return
 	_status.text = "%s — %s. %d von %d Punkten gesetzt." % [
 		_book(), "kein Bild, Platzhalter" if texture == null else "Bild geladen",
-		points.size(), _point_select.item_count - 1]
+		points.size(), _place_count()]
 
 
 func _save() -> void:
