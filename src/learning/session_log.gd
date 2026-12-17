@@ -1,8 +1,8 @@
 extends Node
 ## Verlauf je Spiel-Sitzung (Autoload `SessionLog`): ein Eintrag je Lauf, also alles
-## zwischen `EventBus.run_started` und `run_ended`, im Wehrgang zwischen `rampart_started` und
-## `rampart_ended`. Neu gemeisterte Aufgaben werden nicht
-## mitgezählt, sondern am Laufende bei PlayerProgress erfragt (`mastered_since`).
+## zwischen `EventBus.run_started` und `run_ended`, in jeder Kampfform. Neu gemeisterte
+## Aufgaben werden nicht mitgezählt, sondern am Laufende bei PlayerProgress erfragt
+## (`mastered_since`).
 ## Persistenz: user://progress/<player_id>_sessions.json.
 
 const SAVE_DIR := "user://progress"
@@ -51,17 +51,14 @@ func _ready() -> void:
 	load_sessions()
 	SaveCoordinator.register(self)
 	UserSettings.active_profile_changed.connect(switch_to)
-	EventBus.run_started.connect(begin)
+	EventBus.run_started.connect(func(form: Dictionary) -> void: begin(kind_of_form(form)))
 	EventBus.run_ended.connect(end)
 	EventBus.run_suspended.connect(func(_next_wave, _remaining): note_suspended())
 	EventBus.run_resumed.connect(func(_next_wave, started_at, _added): note_resumed(started_at))
-	EventBus.wave_cleared.connect(func(_wave_id): note_wave_cleared())
+	EventBus.wave_cleared.connect(func(_wave_id, _result): note_wave_cleared())
 	EventBus.item_reviewed.connect(func(_id, correct, response_time_ms): note_answer(correct, response_time_ms))
 	EventBus.battle_timed.connect(note_battle_time)
-	EventBus.rampart_started.connect(begin.bind(KIND_RAMPART))
 	EventBus.rampart_answered.connect(func(_id, correct): note_answer(correct))
-	EventBus.rampart_wave_ended.connect(func(_wave, won): if won: note_wave_cleared())
-	EventBus.rampart_ended.connect(end)
 
 
 # --- Erfassung ----------------------------------------------------------------
@@ -85,6 +82,11 @@ func begin(kind := KIND_WAVE) -> void:
 	}
 	if kind != KIND_WAVE:
 		_current["kind"] = kind
+
+
+## Die Art der Sitzung zur Beschreibung einer Kampfform (FightKinds).
+static func kind_of_form(form: Dictionary) -> String:
+	return KIND_RAMPART if form.get("kind") == FightKinds.RAMPART["kind"] else KIND_WAVE
 
 
 ## Die Art einer Sitzung (KIND_…).

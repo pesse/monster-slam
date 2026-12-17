@@ -12,6 +12,8 @@ var _fight: Control
 var _learned: PackedStringArray
 ## Namen der gesendeten Signale eines `_booked_run`.
 var _seen: Array = []
+## Argumente der Lauf- und Wellensignale eines `_booked_run`: Name -> [Argumente].
+var _args: Dictionary = {}
 
 
 func before_test() -> void:
@@ -684,14 +686,16 @@ func test_the_blast_reaches_the_direct_neighbours() -> void:
 ## Platte; danach gilt in den Speichern wieder der Stand der Dateien.
 func _booked_run(play: Callable) -> Dictionary:
 	_seen.clear()
-	var signals := ["rampart_started", "rampart_answered", "rampart_wave_ended", "rampart_ended",
-			"run_started", "run_ended", "wave_started", "wave_cleared", "monster_defeated",
-			"fortress_damaged", "item_reviewed"]
+	_args.clear()
+	var signals := ["rampart_answered", "run_started", "run_ended", "wave_started",
+			"wave_cleared", "monster_defeated", "fortress_damaged", "item_reviewed"]
 	var taps := {}
 	for entry in EventBus.get_signal_list():
 		var id := str(entry["name"])
 		if id in signals:
-			var tap := (func(_a = null, _b = null, _c = null) -> void: _seen.append(id))
+			var tap := (func(a = null, b = null, _c = null) -> void:
+				_seen.append(id)
+				_args[id] = [a, b])
 			taps[id] = tap
 			EventBus.connect(id, tap)
 	var before := SessionLog.sessions().size()
@@ -723,7 +727,8 @@ func test_an_aborted_run_is_a_session_and_counts_first_tries_only() -> void:
 	assert_int(int(session["waves_cleared"])).is_equal(0)
 	assert_int(int(session["ended_at"])).is_greater(0)
 	assert_array(_seen).contains_exactly(
-			["rampart_started", "rampart_answered", "rampart_answered", "rampart_ended"])
+			["run_started", "wave_started", "rampart_answered", "rampart_answered", "run_ended"])
+	assert_dict(_args["run_started"][0]).is_equal(FightKinds.RAMPART)
 
 
 func test_a_run_without_an_answer_is_no_session() -> void:
@@ -738,7 +743,10 @@ func test_a_fallen_wall_ends_the_session_once() -> void:
 	assert_int(int(session["answers"])).is_equal(1)
 	assert_bool(bool(session["last_wave_won"])).is_false()
 	assert_array(_seen).contains_exactly(
-			["rampart_started", "rampart_answered", "rampart_wave_ended", "rampart_ended"])
+			["run_started", "wave_started", "rampart_answered", "run_ended"])
+	var summary: Dictionary = _args["run_ended"][0]
+	assert_str(str(summary["kind"])).is_equal("rampart")
+	assert_bool(bool(summary["last_wave_won"])).is_false()
 
 
 func test_a_won_wave_counts_and_leaving_after_it_ends_the_session() -> void:
@@ -748,3 +756,21 @@ func test_a_won_wave_counts_and_leaving_after_it_ends_the_session() -> void:
 	assert_int(int(session["waves_cleared"])).is_equal(1)
 	assert_bool(bool(session["last_wave_won"])).is_true()
 	assert_int(int(session["monsters_defeated"])).is_equal(0)
+
+
+## Eine gewonnene Welle meldet sich wie im Wellenkampf, mit den Tatsachen und dem Merkmal
+## der Form (ADR 0040).
+func test_a_won_wave_sends_wave_cleared_as_a_choice() -> void:
+	await _booked_run(func() -> void:
+		await _fight.choose(_wrong_index())
+		await _fight.choose(int(_fight.selected_question()["answer"]))
+		_fight._end_wave())
+	assert_array(_seen).contains(["wave_cleared"])
+	var result: Dictionary = _args["wave_cleared"][1]
+	assert_str(str(_args["wave_cleared"][0])).is_equal("rampart_1")
+	assert_str(str(result["kind"])).is_equal("rampart")
+	assert_str(str(result["answer_mode"])).is_equal(FightKinds.CHOICE)
+	assert_bool(bool(result["damaged"])).is_true()
+	assert_int(int(result["correct"])).is_equal(0)
+	assert_int(int(result["missed"])).is_equal(1)
+	assert_int(int(result["fortress_health"])).is_equal(GameState.fortress_health)

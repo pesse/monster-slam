@@ -787,9 +787,12 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
   Punkte und Erfahrung aus t − c (`WaveGenerator.reward_of`, `Experience.for_monster`),
   Gold aus `ChestReward.for_wave`. Gespeichert wird an der Wellengrenze.
   Leben und Rüstung führt `GameState` (`damage_fortress`, `regen_armor`, `heal_for_correct`).
-- Er sendet eigene Signale (`rampart_started`, `rampart_answered`, `rampart_wave_ended`,
-  `rampart_ended`), nie die des Wellenkampfs. Daraus machen `SessionLog` eine Sitzung mit
-  `kind: "rampart"`, `AchievementBook` seine Prüfungen und `TraceLog` seine Zeilen.
+- Lauf und Wellen melden sich wie in jeder Kampfform über `run_started`, `wave_started`,
+  `wave_cleared` und `run_ended` mit der Beschreibung `FightKinds.RAMPART` (`kind: "rampart"`,
+  `answer_mode: "choice"`, ADR 0040); eigen bleibt nur die Antwort (`rampart_answered`).
+  Daraus machen `SessionLog` eine Sitzung mit `kind: "rampart"` und `TraceLog` die Zeilen
+  `rampart_start`, `rampart_wave` und `rampart_end`; Erfolge, die nur beim Tippen gelten,
+  fragen nach `answer_mode`.
 - Nach der Welle zeigt `LeakReveal` (dieselbe Szene wie im Kampf, `title`, `reportable` und
   `max_hold_time` in `rampart_fight.tscn` gesetzt) die Fragen mit einem Versuch. Das Lernziel
   kommt aus `TermQuiz.objective_line`, auch für die Hinweiskarten der Statistik.

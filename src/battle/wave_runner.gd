@@ -174,6 +174,8 @@ var _strike_index := 0
 var _badges := Badges.new()
 ## Tiefster HP-Stand der laufenden Welle — für das Comeback.
 var _wave_low_hp := 0
+## Ob die Festung in der laufenden Welle Schaden nahm (Ergebnis von `wave_cleared`).
+var _wave_damaged := false
 ## Monster.seconds_left des Treffers, der das Feld zuletzt geleert hat (Badges.wave_won).
 var _last_left := INF
 ## Sind die Plaketten der gewonnenen Welle schon gemeldet? _check_end kommt zweimal.
@@ -228,7 +230,7 @@ func _ready() -> void:
 	SaveCoordinator.hold()
 	SaveCoordinator.register(_badges)
 	# Der Lauf beginnt hier, nicht mit der ersten Welle.
-	EventBus.run_started.emit()
+	EventBus.run_started.emit(FightKinds.WAVES)
 	EventBus.answer_submitted.connect(_on_answer_submitted)
 	EventBus.frame_stalled.connect(_on_frame_stalled)
 	var debug_panel := $UI/DebugPanel
@@ -856,6 +858,7 @@ func _start_next_wave() -> void:
 	_celebration.release()
 	_badges.new_wave()
 	_wave_low_hp = GameState.fortress_health
+	_wave_damaged = false
 	_last_left = INF
 	_wave_badges_done = false
 	_fast_resolve_button.visible = true
@@ -920,6 +923,7 @@ func _continue_wave(open: Dictionary, spawns: Array) -> void:
 	spawns[0]["count"] = remaining
 	_wave_correct = int(open.get("correct", 0))
 	_wave_leaked = int(open.get("leaked", 0))
+	_wave_damaged = _wave_leaked > 0
 	_score_at_start = GameState.score - int(open.get("score_gained", 0))
 	_wave_xp = int(open.get("xp", 0))
 	_level_at_start = int(open.get("level_at_start", _level_at_start))
@@ -1832,6 +1836,8 @@ func _on_monster_reached_goal(monster: Monster) -> void:
 	# 0 ms: ein durchgelassenes Monster hat keine gemessene Antwortzeit.
 	EventBus.item_reviewed.emit(task_id, false, 0)
 	EventBus.fortress_damaged.emit(monster.damage)
+	if monster.damage > 0:
+		_wave_damaged = true
 	_wave_low_hp = mini(_wave_low_hp, GameState.fortress_health)
 	if GameState.fortress_health <= 0:
 		_finish_wave(false)
@@ -1872,7 +1878,9 @@ func _check_end() -> void:
 			var low := float(_wave_low_hp) / float(maxi(1, GameState.fortress_max_health))
 			if _announce_badges(_badges.wave_won(low, _last_left)):
 				return
-		EventBus.wave_cleared.emit(GameState.current_wave)
+		EventBus.wave_cleared.emit(GameState.current_wave, FightKinds.WAVES.merged({
+			"fortress_health": GameState.fortress_health, "damaged": _wave_damaged,
+			"correct": _wave_correct, "missed": _wave_leaked}))
 		_finish_wave(true)
 
 
@@ -2037,8 +2045,8 @@ func _resume_run(state: Dictionary) -> void:
 
 ## Meldet das Ende des Laufs, bei Rückweg wie Abbruch; doppelt schadet nicht.
 func _report_run_ended() -> void:
-	EventBus.run_ended.emit({
+	EventBus.run_ended.emit(FightKinds.WAVES.merged({
 		"wave_reached": _wave_number,
 		"difficulty_last": _difficulty,
 		"last_wave_won": _last_won,
-	})
+	}))

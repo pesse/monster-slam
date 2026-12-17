@@ -3,9 +3,13 @@ extends Node
 ## referencing each other directly.
 
 ## --- Wave / spawn lifecycle ---
+## Eine Welle beginnt, in jeder Kampfform (ADR 0040); GameState setzt dabei die Rüstung instand.
 signal wave_started(wave_id: String)
 signal wave_totals(total: int)
-signal wave_cleared(wave_id: String)
+## Eine Welle ist gewonnen, in jeder Kampfform; eine verlorene meldet sich nicht. `result` sind
+## Tatsachen: `kind` und `answer_mode` der Form (FightKinds), `fortress_health` danach,
+## `damaged` (nahm die Festung in dieser Welle Schaden), `correct`, `missed`.
+signal wave_cleared(wave_id: String, result: Dictionary)
 ## Der Rest der Welle läuft im Zeitraffer durch. `unspawned` = noch nicht erschienen,
 ## `on_field` = gerade unterwegs.
 signal wave_fast_resolved(unspawned: int, on_field: int)
@@ -57,9 +61,11 @@ signal writing_submitted(entry: Dictionary)
 signal spell_activated(spell_id: String)
 
 ## --- Lauf (Sitzung) ---
-## Ein Lauf umfasst alle Wellen bis zur gefallenen Festung oder zum Rückweg ins Menü.
-signal run_started()
-## `summary` = { wave_reached, difficulty_last, last_wave_won }.
+## Ein Lauf umfasst alle Wellen bis zur gefallenen Festung oder zum Rückweg ins Menü, in
+## jeder Kampfform. `form` ist ihre Beschreibung aus FightKinds (`kind`, `answer_mode`).
+signal run_started(form: Dictionary)
+## `summary` = { kind, answer_mode, wave_reached, last_wave_won }, im Wellenkampf dazu
+## `difficulty_last`. Kommt auch nach einem Abbruch.
 signal run_ended(summary: Dictionary)
 ## Der Lauf wird gerastet (ADR 0020). `next_wave` ist die Welle zum Weitermachen,
 ## `remaining` ihre übrigen Monster (0 an der Wellengrenze). Kommt direkt vor `run_ended`.
@@ -73,15 +79,9 @@ signal run_resumed(next_wave: int, run_started_at: int, added: Array)
 signal battle_timed(kind: String, started_at: int, ms: int)
 
 ## --- Wehrgang (ADR 0035) ---
-## Eigene Signale statt derer des Wellenkampfs: an jenen hängen Zähler und Erfolge, die nur
-## dort gelten.
-signal rampart_started()
+## Lauf und Wellen melden sich über die gemeinsamen Signale (ADR 0040), die Antwort hier.
 ## Der erste Versuch an einem Monster; spätere Versuche melden sich nicht.
 signal rampart_answered(learnable_id: String, correct: bool)
-## Eine Welle ist geschafft oder (`won` = false) die Mauer gefallen. Kommt nicht nach einem Abbruch.
-signal rampart_wave_ended(wave: int, won: bool)
-## `summary` = { wave_reached, last_wave_won }; kommt auch nach einem Abbruch.
-signal rampart_ended(summary: Dictionary)
 
 ## --- Learning / spaced repetition ---
 ## `response_time_ms` ist 0 ohne gemessene Zeit (durchgelassenes Monster).

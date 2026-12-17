@@ -40,7 +40,7 @@ const LEAVE_BODY := "Diese Welle zählt dann nicht. Was du bis zur letzten Kiste
 ## Vor dem Einhängen setzen.
 var auto_start := true
 ## Ob Antworten in PlayerProgress, Punkte in PlayerLevel und Gold ins Wallet gehen; aus für
-## Tests. Auch die Signale `rampart_…` kommen nur dann. Vor dem Einhängen setzen.
+## Tests. Auch die Lauf-, Wellen- und Antwortsignale kommen nur dann. Vor dem Einhängen setzen.
 var book_results := true
 ## Was gebucht wurde: [{ learnable_id, correct }], für Tests.
 var booked: Array = []
@@ -66,13 +66,15 @@ var _over := false
 var _wave_score := 0
 var _wave_correct := 0
 var _wave_missed := 0
+## Ob die Mauer in dieser Welle Schaden nahm, auch von einem späteren Versuch.
+var _wave_damaged := false
 ## Die Fragen dieser Welle mit einem Versuch, als Karten der Auflösung (LeakReveal.play).
 var _played: Array = []
 ## Verdiente Erfahrung dieser Welle und das Level an ihrem Anfang, für den Abschluss.
 var _wave_xp := 0
 var _level_at_start := 1
 var _saved_on_exit := false
-## Zwischen `rampart_started` und `rampart_ended`.
+## Zwischen `run_started` und `run_ended`.
 var _reported := false
 var _last_won := false
 var _warming := false
@@ -169,7 +171,7 @@ func begin(terms: Array, fortress_tier := -1, topics: Array = []) -> void:
 		return
 	if book_results:
 		_reported = true
-		EventBus.rampart_started.emit()
+		EventBus.run_started.emit(FightKinds.RAMPART)
 	_start_wave()
 
 
@@ -195,6 +197,7 @@ func _start_wave() -> void:
 	_wave_score = 0
 	_wave_correct = 0
 	_wave_missed = 0
+	_wave_damaged = false
 	_played.clear()
 	_wave_xp = 0
 	_level_at_start = PlayerLevel.level
@@ -202,9 +205,14 @@ func _start_wave() -> void:
 	var picks := TermQuiz.pick_wave(_pool, _used, wave_size(wave), _confidence, _rng)
 	var places := RampartStage.slots_for(picks.size())
 	GameState.wave_number = wave
+	GameState.current_wave = "rampart_%d" % wave
 	GameState.wave_total = picks.size()
 	GameState.wave_resolved = 0
-	GameState.regen_armor()
+	if _reported:
+		EventBus.wave_started.emit(GameState.current_wave)
+	else:
+		# Was GameState sonst bei `wave_started` tut.
+		GameState.regen_armor()
 	_hud.refresh()
 	for i in picks.size():
 		var pick: Dictionary = picks[i]
@@ -434,6 +442,7 @@ func _miss(slot: int) -> void:
 		return
 	Sfx.play(&"fortress_hit")
 	GameState.damage_fortress(miss_damage(wave))
+	_wave_damaged = true
 	_hud.refresh()
 	_flash_once(MISS_FLASH)
 	_busy = false
@@ -529,17 +538,21 @@ func _show_experience() -> void:
 			ProfileBadge.points_text(SkillBook.available(), SkillBook.unlimited_points)]
 
 
+## Eine gewonnene Welle meldet sich mit `wave_cleared`, eine verlorene erst mit dem Laufende.
 func _report_wave(won: bool) -> void:
 	_last_won = won
-	if _reported:
-		EventBus.rampart_wave_ended.emit(wave, won)
+	if _reported and won:
+		EventBus.wave_cleared.emit(GameState.current_wave, FightKinds.RAMPART.merged({
+			"fortress_health": GameState.fortress_health, "damaged": _wave_damaged,
+			"correct": _wave_correct, "missed": _wave_missed}))
 
 
 ## Meldet das Ende des Laufs, einmal.
 func _report_end() -> void:
 	if _reported:
 		_reported = false
-		EventBus.rampart_ended.emit({"wave_reached": wave, "last_wave_won": _last_won})
+		EventBus.run_ended.emit(FightKinds.RAMPART.merged(
+				{"wave_reached": wave, "last_wave_won": _last_won}))
 
 
 func _commit(reason: String) -> void:
