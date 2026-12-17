@@ -66,7 +66,8 @@ func test_layout_reads_units_areas_and_path() -> void:
 	assert_dict(MapLayout.unit_points(content)).is_equal({"2": Vector2(0.4, 0.6)})
 	assert_dict(MapLayout.area_points(content, 2)).is_equal(
 			{"t1": Vector2(0.1, 0.2), "boss": Vector2(0.9, 0.8)})
-	assert_int(MapLayout.area_path(content, 2).size()).is_equal(2)
+	assert_int(MapLayout.area_paths(content, 2).size()).is_equal(1)
+	assert_int((MapLayout.area_paths(content, 2)[0] as Array).size()).is_equal(2)
 	assert_dict(MapLayout.area_points(content, 7)).is_empty()
 	assert_dict(MapLayout.unit_points({})).is_empty()
 
@@ -504,8 +505,23 @@ func test_layout_reads_the_book_path_apart_from_the_units() -> void:
 	var content := {"units": {"1": {"x": 0.2, "y": 0.3},
 			"path": [{"x": 0.2, "y": 0.3}, {"x": 0.5, "y": 0.5}, {"x": 0.8, "y": 0.4}]}}
 	assert_dict(MapLayout.unit_points(content)).is_equal({"1": Vector2(0.2, 0.3)})
-	assert_int(MapLayout.book_path(content).size()).is_equal(3)
-	assert_array(MapLayout.book_path({})).is_empty()
+	assert_int(MapLayout.book_paths(content).size()).is_equal(1)
+	assert_int((MapLayout.book_paths(content)[0] as Array).size()).is_equal(3)
+	assert_array(MapLayout.book_paths({})).is_empty()
+
+
+## Äste (`path/2` …) sind Wege, keine Orte, und kommen nach `path` in ihrer Nummernfolge.
+func test_layout_reads_branches_in_order() -> void:
+	var content := {"units": {"1": {"x": 0.5, "y": 0.5},
+			"path/10": [{"x": 0.5, "y": 0.5}, {"x": 0.1, "y": 0.1}],
+			"path/2": [{"x": 0.5, "y": 0.5}, {"x": 0.9, "y": 0.1}],
+			"path": [{"x": 0.5, "y": 0.5}, {"x": 0.5, "y": 0.9}],
+			"path/x": {"x": 0.3, "y": 0.3}}}
+	assert_dict(MapLayout.unit_points(content)).is_equal(
+			{"1": Vector2(0.5, 0.5), "path/x": Vector2(0.3, 0.3)})
+	var ends: Array = MapLayout.book_paths(content).map(func(line: Array) -> Vector2:
+		return line[-1])
+	assert_array(ends).is_equal([Vector2(0.5, 0.9), Vector2(0.9, 0.1), Vector2(0.1, 0.1)])
 
 
 # --- Weg ------------------------------------------------------------------------

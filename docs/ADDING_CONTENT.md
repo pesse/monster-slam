@@ -359,7 +359,10 @@ Ein Fach ohne Vokabeln (z. B. `gk10`, `istqb`) braucht dazu:
 - `assets/maps/<buch>/` mit `book.webp`, je Unit `unit<n>.webp` und einer `map.json` mit
   `naming` (`title`, `unit`, `color`, bei Bedarf `unit_names` wie `{"1": "CTFL"}`), `units`, `areas.<n>.rampart` (und je Thema
   `areas.<n>.rampart/<thema-id>`) und `themes`, dazu
-  den Pack `maps-<buch>`.
+  den Pack `maps-<buch>`. Der Weg steht als Punktliste unter `path`; verzweigt er (ein
+  Buch, dessen Stufen alle von einer ausgehen), bekommt jeder weitere Ast einen eigenen
+  Schlüssel `path/2`, `path/3` …, in `map_lab` je ein Eintrag der Auswahl. Ältere Clients
+  zeichnen nur `path`, ein Kartenpack mit Ästen hebt deshalb sein `min_app_version`.
 
 ### 4. Aufgaben-*Regel* → `data/task_definitions/…json`
 Beschreibt eine **Regel**, was abgefragt wird — **nicht** pro Wort, sondern einmal pro

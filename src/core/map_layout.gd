@@ -6,8 +6,9 @@ extends RefCounted
 ## assets/maps/<book>/ (nur im Editor-Lauf, der Export trägt keine Karten).
 ## Aufbau von `map.json`:
 ##
-##     { "units": { "2": {"x": 0.41, "y": 0.62}, …, "path": [{x, y}, …] },
+##     { "units": { "2": {"x": 0.41, "y": 0.62}, …, "path": [{x, y}, …], "path/2": […] },
 ##       "areas": { "2": { "t1": {x, y}, …, "all": {x, y}, "boss": {x, y}, "path": […] } },
+##       (ein Weg je Ast: `path`, `path/2`, `path/3` …; ältere Clients kennen nur `path`)
 ##       "themes": { "2": "desert", "3": { "default": "outback", "t3": "homestead" } },
 ##       "ambience": { "2": [ {"kind": "water", "style": "rings"}, {"kind": "mist", "mask": "mist2"},
 ##                            {"kind": "smoke", "x": …, "y": …, "size": 1.0, "intensity": 1.5} ] } }
@@ -16,6 +17,8 @@ extends RefCounted
 
 ## Die Quelle der Karten im Repo; aus ihr baut der Karten-Pack.
 const ROOT := "res://assets/maps"
+## Schlüssel des ersten Wegs; weitere Äste heißen `path/2`, `path/3` …
+const PATH_KEY := "path"
 ## WebP zuerst: die PNGs daneben sind die Quellen und gehen in keinen Pack.
 const EXTENSIONS := ["webp", "png", "jpg"]
 ## Bewegte Flächen der Gebietskarte, je eine Maske. Die Maske von "birds" bleibt unsichtbar:
@@ -239,9 +242,10 @@ static func unit_points(content: Dictionary) -> Dictionary:
 	return _points_of(_units(content))
 
 
-## Wegpunkte der Buchkarte, oder [] — dann verbindet der Weg die Units direkt.
-static func book_path(content: Dictionary) -> Array:
-	return _path_of(_units(content))
+## Die Wege der Buchkarte, je Ast eine Liste von Punkten, oder [] — dann verbindet ein Weg
+## die Units der Reihe nach.
+static func book_paths(content: Dictionary) -> Array:
+	return _paths_of(_units(content))
 
 
 ## Die Punkte der Level einer Unit: "t1" … "boss" -> Vector2.
@@ -259,9 +263,25 @@ static func area_parts(content: Dictionary, unit: int) -> int:
 	return highest
 
 
-## Wegpunkte der Gebietskarte, oder [] — dann verbindet der Weg die Level direkt.
-static func area_path(content: Dictionary, unit: int) -> Array:
-	return _path_of(_area(content, unit))
+## Die Wege der Gebietskarte wie `book_paths`; ohne verbindet ein Weg die Level direkt.
+static func area_paths(content: Dictionary, unit: int) -> Array:
+	return _paths_of(_area(content, unit))
+
+
+## Ist `key` ein Weg (`path`, `path/2` …) und kein Ort?
+static func is_path_key(key: String) -> bool:
+	return key == PATH_KEY or (key.begins_with(PATH_KEY + "/") and key.substr(PATH_KEY.length() + 1).is_valid_int())
+
+
+## Die Wege eines Abschnitts als Schlüssel, `path` zuerst, dann nach Nummer.
+static func path_keys(section: Dictionary) -> Array:
+	var keys: Array = section.keys().map(func(k): return str(k)).filter(is_path_key)
+	keys.sort_custom(func(a: String, b: String) -> bool: return _branch(a) < _branch(b))
+	return keys
+
+
+static func _branch(key: String) -> int:
+	return 1 if key == PATH_KEY else int(key.substr(PATH_KEY.length() + 1))
 
 
 ## Was sich auf der Gebietskarte einer Unit bewegt: { kind, mask, intensity, style } und die
@@ -359,7 +379,7 @@ static func _inside(at: Vector2) -> bool:
 static func _points_of(section: Dictionary) -> Dictionary:
 	var out := {}
 	for key in section:
-		if key == "path":
+		if is_path_key(str(key)):
 			continue
 		var at := point(section[key])
 		if at != Vector2.INF:
@@ -367,14 +387,18 @@ static func _points_of(section: Dictionary) -> Dictionary:
 	return out
 
 
-static func _path_of(section: Dictionary) -> Array:
+static func _paths_of(section: Dictionary) -> Array:
 	var out: Array = []
-	var raw: Variant = section.get("path", [])
-	if raw is Array:
-		for value in raw:
-			var at := point(value)
-			if at != Vector2.INF:
-				out.append(at)
+	for key in path_keys(section):
+		var line: Array = []
+		var raw: Variant = section[key]
+		if raw is Array:
+			for value in raw:
+				var at := point(value)
+				if at != Vector2.INF:
+					line.append(at)
+		if line.size() >= 2:
+			out.append(line)
 	return out
 
 

@@ -104,8 +104,8 @@ var _texture: Texture2D
 ## `bonus`: je Bonus der Anteil 0..1, ein Stern unter dem Ort. `resting` > 0: ein begonnener
 ## Lauf, ein Lagerfeuer am Ring. `accent`: die Farbe der Spur unter dem Ring, die Kampfform.
 var _nodes: Array = []
-## Wegpunkte in 0..1; leer = die Orte der Reihe nach verbinden.
-var _path: Array = []
+## Die Wege, je Ast eine Liste von Punkten in 0..1; leer = die Orte der Reihe nach verbinden.
+var _paths: Array = []
 var _centers: Array = []
 var _hovered := -1
 ## Wann die linke Taste gedrückt wurde (s), -1 ohne Druck.
@@ -294,21 +294,21 @@ func _step_zoom(delta: float) -> void:
 		zoom_finished.emit()
 
 
-## Setzt Bild, Orte und Weg und meldet die Auskunft am Zeiger an. `hint(node) -> Dictionary`
-## liefert die Karte (siehe Hints.attach_live).
-func setup(texture: Texture2D, nodes: Array, path: Array, hint: Callable) -> void:
+## Setzt Bild, Orte und Wege (MapLayout.book_paths) und meldet die Auskunft am Zeiger an.
+## `hint(node) -> Dictionary` liefert die Karte (siehe Hints.attach_live).
+func setup(texture: Texture2D, nodes: Array, paths: Array, hint: Callable) -> void:
 	# Ein neues Bild verwirft die Bewegung des alten; dasselbe Bild behält sie.
 	if _ambience != null and texture != _texture:
 		_ambience.setup([], texture)
 	_texture = texture
 	_nodes = nodes
-	_path = path
+	_paths = paths
 	var missing := nodes.any(func(n): return (n.get("pos", Vector2.INF) as Vector2) == Vector2.INF)
 	if missing:
 		var auto := default_positions(nodes.size())
 		for i in nodes.size():
 			nodes[i]["pos"] = auto[i]
-		_path = []
+		_paths = []
 	Hints.attach_live(self, func(local: Vector2) -> Dictionary:
 		if _zooming:
 			return {}
@@ -496,7 +496,7 @@ func _draw() -> void:
 		_image.queue_redraw.call_deferred()
 		_ambience.refresh.call_deferred()
 	if _texture == null or path_over_image:
-		_draw_path()
+		_draw_paths()
 	for i in _centers.size():
 		if i != _hovered:
 			_draw_appearing(i, base)
@@ -519,19 +519,20 @@ func _draw_appearing(i: int, base: Transform2D) -> void:
 	draw_set_transform_matrix(base)
 
 
-func _draw_path() -> void:
-	var points: Array = []
-	if _path.is_empty():
-		points = _centers
+func _draw_paths() -> void:
+	var lines: Array = []
+	if _paths.is_empty():
+		lines.append(smooth_path(_centers))
 	else:
-		for at in _path:
-			points.append(to_local_point(at))
-	var line := smooth_path(points)
-	if line.size() < 2:
-		return
-	draw_polyline(line, SHADOW, PATH_WIDTH + 4.0, true)
-	for dash in dashes(line, DASH):
-		draw_line(dash[0], dash[1], PATH_COLOR, PATH_WIDTH, true)
+		for path: Array in _paths:
+			lines.append(smooth_path(path.map(to_local_point)))
+	# Erst alle Schatten, dann die Striche: wo Äste sich treffen, liegt kein Schatten auf einem Strich.
+	for line: PackedVector2Array in lines:
+		if line.size() >= 2:
+			draw_polyline(line, SHADOW, PATH_WIDTH + 4.0, true)
+	for line: PackedVector2Array in lines:
+		for dash in dashes(line, DASH):
+			draw_line(dash[0], dash[1], PATH_COLOR, PATH_WIDTH, true)
 
 
 ## Der Weg als weiche Kurve durch alle Punkte (Catmull-Rom).

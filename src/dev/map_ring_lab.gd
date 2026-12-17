@@ -131,8 +131,8 @@ func _redraw() -> void:
 	var layout := MapLayout.data(_book())
 	var texture := MapLayout.book_texture(_book()) if _unit == 0 \
 			else MapLayout.unit_texture(_book(), _unit)
-	var path := MapLayout.book_path(layout) if _unit == 0 else MapLayout.area_path(layout, _unit)
-	_canvas.setup(texture, nodes, path, _hint)
+	var paths := MapLayout.book_paths(layout) if _unit == 0 else MapLayout.area_paths(layout, _unit)
+	_canvas.setup(texture, nodes, paths, _hint)
 	_canvas.set_selected(_selected)
 	_status.text = "%s — %s. %d Orte, %d leuchten." % [_book(),
 			"Buchkarte" if _unit == 0 else "Unit %d" % _unit, nodes.size(),
