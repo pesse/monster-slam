@@ -119,6 +119,10 @@ Stuart Reid.
 Armin Born, Martin Klonk, Helmut Pichler, Horst Pohlmann, Dr. Erhardt Wunderlich, Ralf
 Bongard, Renzo Cerquozzi, Dr. Seyed Mohsen Ekssir Monafred, Richie Seidl, Dr. Matthias Hamburg.
 
+Die richtigen Definitionen stammen aus dem ISTQB®-Glossar, deutsche Fassung 4.8.2
+(glossary.istqb.org); eine ist für die Karte gekürzt. Begriffe ohne Glossareintrag erklärt der
+Lehrplan. Falsche Antworten und Fallbeispiele sind eigens geschrieben.
+
 ---
 
 ← [24. Erfolge](24-erfolge.md) · [Inhalt](README.md)

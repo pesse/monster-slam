@@ -100,6 +100,14 @@ func test_confused_with_names_terms_of_the_same_unit(
 					"'%s': verwechselt mit sich selbst" % id).is_not_equal(id)
 
 
+## `text` als wörtliches Muster für RegEx.
+static func _escape(text: String) -> String:
+	var out := ""
+	for c in text:
+		out += "\\" + c if c in "\\^$.|?*+()[]{}" else c
+	return out
+
+
 func _term_by_id(id: String) -> Dictionary:
 	for term: Dictionary in _terms():
 		if str(term.get("id", "")) == id:
@@ -107,14 +115,17 @@ func _term_by_id(id: String) -> Dictionary:
 	return {}
 
 
-## Steht der Begriff wörtlich in seiner Beschreibung, ist die Frage geschenkt; eine falsche
-## Beschreibung gleich der richtigen machte zwei Karten richtig.
+## Steht der Begriff als ganzes Wort in seiner Beschreibung, ist die Frage geschenkt
+## (Wortteile wie in „Überdeckungselemente“ sind erlaubt); eine falsche Beschreibung gleich
+## der richtigen machte zwei Karten richtig.
 func test_no_card_gives_itself_away(
 		do_skip := LanguageData.missing(), skip_reason := LanguageData.REASON) -> void:
 	for term: Dictionary in _terms():
 		var id := str(term.get("id", "?"))
 		var definition := str(term.get("definition", "")).to_lower()
-		assert_bool(definition.contains(str(term.get("term", "")).to_lower()))\
+		var whole_word := RegEx.create_from_string("(?<![\\p{L}\\p{N}])%s(?![\\p{L}\\p{N}])"
+				% _escape(str(term.get("term", "")).to_lower()))
+		assert_bool(whole_word.search(definition) != null)\
 				.override_failure_message("'%s': Begriff steht in der Beschreibung" % id).is_false()
 		for wrong in term.get("wrong_definitions", []):
 			assert_str(str(wrong).strip_edges().to_lower()).override_failure_message(

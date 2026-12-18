@@ -300,7 +300,7 @@ gelten für alle seine Begriffe.
 |---|---|---|
 | `id` | ja | `term.<buch>.<kürzel>`, eindeutig über alle Bücher |
 | `term` | ja | der Begriff, wie er auf dem Schild steht (höchstens ~45 Zeichen) |
-| `definition` | ja | die richtige Definition (höchstens ~220 Zeichen, sonst passen vier Karten nicht ins Bild) |
+| `definition` | ja | die richtige Definition (höchstens ~220 Zeichen, sonst passen vier Karten nicht ins Bild). Hat das Fach ein offizielles Glossar (ISTQB), steht hier dessen Wortlaut; gekürzt nur, wenn er nicht auf die Karte passt, mit Vermerk in `notes` |
 | `wrong_definitions` | empfohlen | eigens geschriebene falsche Definitionen, die plausibel klingen, am besten drei. Sie werden in der Richtung Begriff → Definition gezeigt |
 | `scenarios` | nein | Fallbeispiele: kurze, konkrete Situationen (höchstens ~220 Zeichen), zu denen genau dieser Begriff passt. Mit mindestens einem gibt es die dritte Richtung Fallbeispiel → Begriff; das Spiel zeigt je Frage eines davon |
 | `confused_with` | nein | Ids anderer Begriffe derselben Unit, die man mit diesem verwechselt. Sie kommen als erste falsche Karten, wenn der Begriff gesucht ist |
@@ -336,13 +336,14 @@ wörtlichen Begriff in Definition und Fallbeispiel, die Ids in `confused_with` u
 Lernziele):
 - Eine Unit hat mindestens vier Begriffe, sonst fehlen in der Richtung
   Definition → Begriff die falschen Antworten. Ein Thema darf kleiner sein.
-- Die Definition nennt den Begriff nicht wörtlich, sonst ist die Frage geschenkt.
+- Die Definition nennt den Begriff nicht als ganzes Wort, sonst ist die Frage geschenkt.
   Gemeinsame Wortteile (Versicherung in der Definition der Sozialversicherung) sind
   erlaubt, solange sie die Antwort nicht verraten.
 - Keine zwei Definitionen einer Unit passen auf denselben Begriff, sonst sind zwei Karten
   richtig.
-- Falsche Definitionen sind ungefähr so lang und so formuliert wie die richtige. Ist die
-  richtige Antwort immer die längste, erkennt man sie ohne Wissen.
+- Falsche Definitionen sind ungefähr so lang und so formuliert wie die richtige, bis zum
+  Satzanfang und Schlusspunkt. Ist die richtige Antwort immer die längste oder die einzige
+  mit Punkt, erkennt man sie ohne Wissen.
 - Eine falsche Definition darf nicht doch zutreffen. Im Zweifel lieber weglassen.
 
 **Ins Spiel.** Jede Unit mit Begriffen bekommt auf ihrer Gebietskarte den Ort „Wehrgang“
