@@ -88,6 +88,11 @@ Links unten steht der Weg zurück:
 - **„⟵ Zurück zum Menü“** im Expertenmodus und **„⟵ Zurück zur Liste“** beim Üben für einen
   Test. Dort endet der Lauf.
 
+Ist im Level gerade nichts mehr neu oder fällig – alles, was dran war, hast du gespielt,
+und der Rest kommt erst später wieder –, fragt das Spiel über den Knöpfen, ob du jetzt
+**rasten** möchtest. Weiterspielen geht trotzdem; die nächsten Wellen wiederholen dann
+Aufgaben vor der Zeit.
+
 Jede neue Welle bringt ein Monster mehr als die vorige.
 
 ## Wenn die Festung fällt

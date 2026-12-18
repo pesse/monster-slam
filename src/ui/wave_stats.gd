@@ -65,6 +65,8 @@ enum Stage {
 @onready var _defeat_label: Label = %DefeatLabel
 ## „Meistern“ hat alles gemeistert, die nächste Welle fragt wieder alles ab.
 @onready var _mastery_label: Label = %MasteryLabel
+## Im Pool ist nichts mehr neu oder fällig: die Frage, ob gerastet wird.
+@onready var _rest_hint_label: Label = %RestHintLabel
 ## Der Platz für die Wahl vor der nächsten Welle (ADR 0040, Punkt 3).
 @onready var _next_choice: VBoxContainer = %NextChoice
 @onready var _start_button: Button = %StartButton
@@ -113,7 +115,8 @@ func set_choice(choice: Control) -> void:
 ## fortress_health, fortress_tier, xp_gained, levels_gained; optional
 ## difficulty (eine Zeile dafür), missed_name (Bezeichnung für `leaked`), review (gibt es
 ## Antworten zum Zurückblättern?), mastery_done (RunRequest.mastering ist fertig, es geht mit
-## allem weiter), shop (false: kein Zauberladen, wo Zauber nicht wirken), rests (der Rückweg rastet, ADR 0020), chest (`ChestReward.for_wave`) und session
+## allem weiter), nothing_due (im Pool ist nichts mehr neu oder fällig, mit `rests` die Frage
+## nach dem Rasten), shop (false: kein Zauberladen, wo Zauber nicht wirken), rests (der Rückweg rastet, ADR 0020), chest (`ChestReward.for_wave`) und session
 ## (`RunBalance.build`, leer = keine Bilanz).
 func show_stats(data: Dictionary) -> void:
 	_won = bool(data.get("won", true))
@@ -170,6 +173,8 @@ func show_stats(data: Dictionary) -> void:
 	_shop_row.visible = _goes_on and bool(data.get("shop", true))
 	_defeat_label.visible = not _goes_on
 	_mastery_label.visible = _goes_on and bool(data.get("mastery_done", false))
+	_rest_hint_label.visible = _goes_on and bool(data.get("rests", false)) \
+			and bool(data.get("nothing_due", false)) and not _mastery_label.visible
 	_label_menu_button(bool(data.get("rests", false)))
 	_show_balance(data.get("session", {}))
 	_goto_stage(Stage.RESULT)

@@ -143,6 +143,8 @@ var _held_since_ms := -1
 var _choice_open := false
 ## Hat die letzte Welle „Meistern“ abgeschlossen (WaveStats `mastery_done`)?
 var _mastery_done := false
+## Ist nach der letzten Welle im Pool nichts mehr neu oder fällig (WaveStats `nothing_due`)?
+var _nothing_due := false
 @onready var _answer_input: LineEdit = $UI/AnswerInput
 @onready var _slow_motion: SlowMotion = $SlowMotion
 @onready var _fast_resolve_button: Button = $UI/FastResolveButton
@@ -391,7 +393,8 @@ func open_wave() -> Dictionary:
 
 ## Auflösung und Pause wie im Gerüst vorgegeben; der Abschluss nennt die Schwierigkeit.
 func presentation() -> Dictionary:
-	return {"stats": {"difficulty": _difficulty, "mastery_done": _mastery_done}}
+	return {"stats": {"difficulty": _difficulty, "mastery_done": _mastery_done,
+			"nothing_due": _nothing_due}}
 
 
 func slot_content(slot: StringName) -> Control:
@@ -756,6 +759,7 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	_score_at_start = GameState.score
 	_wave_xp = 0
 	_mastery_done = false
+	_nothing_due = false
 	_held_since_ms = -1
 	_end_label.visible = false
 	_fast_resolving = false
@@ -1770,6 +1774,9 @@ func _finish_wave(won: bool) -> void:
 			and RunRequest.missing_ids(Array(RunRequest.level().get("scope", []))).is_empty()
 	if _mastery_done:
 		RunRequest.want_content(str(RunRequest.level().get("book", "")), [])
+	# Nur ein Lauf, der rasten kann, rät dazu.
+	_nothing_due = won and not _mastery_done and RunRequest.keeps_run() \
+			and _generator.nothing_due(RunRequest.task_pool(), PlayerProgress.state_of)
 	# Vorgewählt ist die Stufe der eben gespielten Welle.
 	_difficulty_choice.preselect(_difficulty)
 	_choice_open = won

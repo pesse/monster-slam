@@ -4,7 +4,8 @@ extends Node
 ##     GODOT_WINDOW=1 tools/godot.sh res://scenes/dev/wave_card_lab.tscn [-- <Argumente>]
 ## Ohne --snap: ◀/▶ (Bild↑/Bild↓) schaltet durch die Karten, die bedienbar sind.
 ## --snap: Bild nach reports/wave_cards/<karte>_<breite>x<höhe>.png, dazu --size=1920x1080 und
-##     --card=result (Vorgabe) | opened | levelup | consolation | next | defeat | reveal | confirm
+##     --card=result (Vorgabe) | opened | levelup | consolation | next | rest | defeat | reveal
+##     | confirm (rest: „next“ eines Laufs, der rasten kann, ohne Fälliges)
 ## --snap statt --shoot, weil der eingebettete battle_theme_lab auf --shoot hört.
 
 const FIELD_SCENE := "res://scenes/dev/battle_theme_lab.tscn"
@@ -15,8 +16,8 @@ const SHOT_DIR := "res://reports/wave_cards"
 ## Wartezeit vor dem Bild, in s.
 const SETTLE := 2.5
 ## Alle Karten in der Reihenfolge des Umschalters.
-const CARDS: Array[String] = ["result", "opened", "levelup", "consolation", "next", "defeat",
-		"reveal", "confirm"]
+const CARDS: Array[String] = ["result", "opened", "levelup", "consolation", "next", "rest",
+		"defeat", "reveal", "confirm"]
 
 var _index := 0
 
@@ -77,11 +78,11 @@ func _show_card() -> void:
 			var stats := (load(STATS_SCENE) as PackedScene).instantiate() as Control
 			layer.add_child(stats)
 			stats.call("show_stats", _wave_data(card))
-			if card in ["opened", "next"]:
+			if card in ["opened", "next", "rest"]:
 				var chest := stats.get_node("%Chest") as TreasureChest
 				chest.begin_hold()
 				chest.hold(TreasureChest.HOLD_TIME)
-			if card in ["next", "defeat"]:
+			if card in ["next", "rest", "defeat"]:
 				(stats.get_node("%ResultContinue") as Button).pressed.emit()
 
 
@@ -102,6 +103,9 @@ func _wave_data(card: String) -> Dictionary:
 	}
 	if card == "levelup":
 		data["levels_gained"] = 1
+	if card == "rest":
+		data["rests"] = true
+		data["nothing_due"] = true
 	if card == "consolation":
 		data["correct"] = 0
 		data["leaked"] = 9

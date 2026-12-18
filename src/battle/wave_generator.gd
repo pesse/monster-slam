@@ -471,10 +471,7 @@ static func ordered(candidates: Array, state: Callable, shown: Dictionary, now: 
 		var source_id := str(c["source"].get("id", ""))
 		c["last_seen"] = int(word_seen.get(source_id, 0))
 		c["due_at"] = int(st.get("due_at", 0))
-		if st.is_empty():
-			c["group"] = GROUP_NEW
-		else:
-			c["group"] = GROUP_DUE if now >= int(c["due_at"]) else GROUP_REST
+		c["group"] = group_of(st, now)
 		c["weight"] = selection_weight(st, int(c["last_seen"]), now)
 		c["mastered"] = not st.is_empty() \
 				and float(st.get("confidence", 0.0)) >= PlayerProgress.MASTERY_CONFIDENCE
@@ -499,6 +496,28 @@ static func ordered(candidates: Array, state: Callable, shown: Dictionary, now: 
 	for key in keys:
 		out.append_array(weighted_order(repeats[key]))
 	return out
+
+
+## GROUP_NEW ohne Lernstand, sonst GROUP_DUE ab `due_at`, davor GROUP_REST.
+static func group_of(state: Dictionary, now: int) -> String:
+	if state.is_empty():
+		return GROUP_NEW
+	return GROUP_DUE if now >= int(state.get("due_at", 0)) else GROUP_REST
+
+
+## Ist im Pool nichts mehr neu oder fällig? Eine Aufgabe, die sich nicht auflösen lässt,
+## zählt nicht; ein leerer Pool ist nie „fertig“. `state`: learnable_id -> {} oder
+## PlayerProgress.state_of. `now`: Bezugszeit (unix, -1 = jetzt).
+func nothing_due(pool: Dictionary, state: Callable, now := -1) -> bool:
+	if now < 0:
+		now = int(Time.get_unix_time_from_system())
+	var any := false
+	for c in _candidates(pool):
+		var st: Dictionary = state.call(str(c["learnable_id"]))
+		if group_of(st, now) != GROUP_REST and not _build_plan(c).is_empty():
+			return false
+		any = true
+	return any
 
 
 ## Gewicht eines Kandidaten: Bedarf × Dringlichkeit, ein neues Wort NEW_WEIGHT.
