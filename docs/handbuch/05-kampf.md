@@ -2,12 +2,8 @@
 
 ## Kampfbeginn
 
-Bevor es losgeht, bereitet das Spiel Monster und Effekte vor, damit später nichts ruckelt.
-Dauert das etwas, siehst du einen Balken und ein paar Sprüche aus der Festung. Danach
-fliegt die Kamera über das Schlachtfeld zu deinem Platz: von oben die Bahn entlang zur
-Festung, in der Ich-Sicht von hoch oben herab bis auf Augenhöhe und auf dem Wehrgang über
-die Burg auf die Mauer. Die Monster kommen erst danach. Eine beliebige Taste oder ein
-Klick überspringt den Flug.
+Zu Beginn fliegt die Kamera zu deinem Platz; die Monster kommen erst danach. Eine
+beliebige Taste oder ein Klick überspringt den Flug.
 
 ## Was du siehst
 

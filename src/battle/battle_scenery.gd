@@ -471,6 +471,9 @@ const FLIGHT_PITCH := -55.0
 const FLIGHT_YAW := 40.0
 const FLIGHT_FROM_Z := SPAWN_Z + 4.0
 const FLIGHT_SIZE := 0.4
+## Anflug aus der Nähe (`approach`): Anteil der Zeit für den Flug auf die Festung zu; der Rest
+## dreht zum Feld.
+const APPROACH_SHARE := 0.55
 ## Tiefe der Schattenkarte ab Kamera (m), zugleich `far`. Muss hinter den Boden reichen
 ## (etwa 110 m); größer heißt weichere Schatten.
 const SHADOW_DISTANCE := 400.0
@@ -493,6 +496,31 @@ static func flight_view(pivot: Node3D, camera: Camera3D, view_size: float, t: fl
 			lerpf(VIEW_YAW + FLIGHT_YAW, VIEW_YAW, s), 0.0)
 	pivot.position = Vector3(0.0, 0.0, lerpf(FLIGHT_FROM_Z, VIEW_CENTER_Z, s))
 	camera.size = view_size * lerpf(FLIGHT_SIZE, 1.0, s)
+
+
+## Anflug in der Ich-Sicht und im Wehrgang, `t` von 0 bis 1 nach der Zeit: von `from` mit Blick
+## auf `focus` (die Festung) bis `turn_at` davor, dann dreht der Blick um und sinkt nach `home`
+## mit Neigung `pitch` und Gierwinkel `yaw` (rad). Alles in den Koordinaten der Kamera-Eltern;
+## bei 1 genau `home`.
+static func approach(t: float, from: Vector3, turn_at: Vector3, focus: Vector3,
+		home: Vector3, pitch: float, yaw: float) -> Transform3D:
+	var look: Vector2
+	var at: Vector3
+	if t < APPROACH_SHARE:
+		at = from.lerp(turn_at, smoothstep(0.0, 1.0, t / APPROACH_SHARE))
+		look = look_towards(focus - at)
+	else:
+		var s := smoothstep(APPROACH_SHARE, 1.0, t)
+		at = turn_at.lerp(home, s)
+		var start := look_towards(focus - turn_at)
+		look = Vector2(lerpf(start.x, pitch, s),
+				start.y + wrapf(yaw - start.y, -PI, PI) * s)
+	return Transform3D(Basis.from_euler(Vector3(look.x, look.y, 0.0)), at)
+
+
+## Neigung (x) und Gierwinkel (y) in rad für den Blick entlang `dir`.
+static func look_towards(dir: Vector3) -> Vector2:
+	return Vector2(atan2(dir.y, Vector2(dir.x, dir.z).length()), atan2(-dir.x, -dir.z))
 
 
 static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
