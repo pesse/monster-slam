@@ -178,7 +178,7 @@ visible = false
 custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 theme_type_variation = &"StatGold"
-text = "Alles Fällige ist geschafft. Möchtest du jetzt rasten? Mit „⟵ Rasten“ geht der Lauf später weiter."
+text = "Alles Fällige ist geschafft. Möchtest du jetzt rasten?"
 horizontal_alignment = 1
 autowrap_mode = 3
 
