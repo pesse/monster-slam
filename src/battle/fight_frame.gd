@@ -15,6 +15,12 @@ signal confirmed
 ## Der Kampf geht, gleich vor dem Schleier: was noch läuft, soll aufhören.
 signal leaving
 
+## So viele Bildwechsel wartet der Ladebalken ohne 3D; der erste fällt noch in das Bild, in dem
+## der Kampf aufgebaut wird.
+const LOADING_FRAMES := 2
+## Anteil des Ladebalkens für das erste Bild mit Landschaft; den Rest füllt FxWarmup.
+const LANDSCAPE_SHARE := 0.2
+
 @export var pause_overlay: PauseOverlay
 @export var confirm: ConfirmDialog
 @export var scene_zoom: SceneZoom
@@ -79,7 +85,12 @@ func open(warm: Callable) -> void:
 	scene_zoom.hold()
 	_warming = true
 	scene_zoom.loading.start()
-	FxWarmup.progress = scene_zoom.loading.set_progress
+	await _show_loading()
+	if not is_inside_tree():
+		_warming = false
+		return
+	scene_zoom.loading.set_progress(LANDSCAPE_SHARE)
+	FxWarmup.progress = _on_warm_progress
 	AchievementToast.warm_up(FxWarmup.GLYPHS)
 	await warm.call()
 	AchievementToast.cool_down()
@@ -97,6 +108,23 @@ func open(warm: Callable) -> void:
 		if _leaving or not is_inside_tree():
 			return
 	_clock.hold(false)
+
+
+func _on_warm_progress(k: float) -> void:
+	scene_zoom.loading.set_progress(lerpf(LANDSCAPE_SHARE, 1.0, k))
+
+
+## Zeichnet Schleier und Ladebalken ohne 3D (LOADING_FRAMES), dann ein Bild mit der Landschaft
+## allein.
+func _show_loading() -> void:
+	var viewport := get_viewport()
+	var tree := get_tree()
+	viewport.disable_3d = true
+	for i in LOADING_FRAMES:
+		await tree.process_frame
+	if is_instance_valid(viewport):
+		viewport.disable_3d = false
+	await tree.process_frame
 
 
 ## Ab jetzt darf pausiert werden, oder nicht mehr; eine laufende Pause und eine offene

@@ -793,8 +793,10 @@ fällt oder der Spieler rastet oder geht.
   (unten), was Esc heißt (Rasten, Verlassen, nichts), entscheidet das Gerüst.
 - **`FightFrame`** (`src/battle/fight_frame.gd`, ein Knoten `%Frame` in `fight.tscn`,
   `boss_fight.tscn` und `writing_boss.tscn`) ist der Rahmen jedes Kampfs, ADR 0040 Punkt 10:
-  Start hinter dem Schleier (`open(warm)`: Uhr halten, `FxWarmup` mit Balken und Sprüchen
-  aus `WarmupProgress`, dann Einzoomen oder die Kamerafahrt der Form: `intro_time` sagt wie
+  Start hinter dem Schleier (`open(warm)`: Uhr halten, Balken und Sprüche aus
+  `WarmupProgress` zuerst in einem Bild ohne 3D, dann die Landschaft allein, dann `FxWarmup`;
+  die Gebietskarte zeigt denselben Balken schon in ihrem dunklen Bild vor dem Szenenwechsel;
+  danach Einzoomen oder die Kamerafahrt der Form: `intro_time` sagt wie
   lange, `zoom` zeigt sie, jede Taste springt ans Ende, die Uhr läuft erst danach), Pause
   (`PauseOverlay`, Strg+P immer, das bare P nur, wenn nicht getippt wird, Pausenknopf),
   Einstellungen (`SettingsOverlay.attach` mit `in_run`), die Rückfrage (`ask`: hält Uhr,

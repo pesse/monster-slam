@@ -48,6 +48,7 @@ func hold() -> void:
 ## Geht ins Dunkel: der Schleier kommt, `apply` bekommt k = 0 → 1 (schneller werdend).
 ## Danach kommt `finished` — dann wechselt die Szene.
 func cover(apply: Callable = Callable()) -> void:
+	loading.modulate.a = 0.0
 	_start(apply, true, 0.0)
 
 

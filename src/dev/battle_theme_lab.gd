@@ -37,12 +37,15 @@ extends Node3D
 ##     --fight [--pause | --end | --next]  laufende Welle, Pause, Abschluss Stufe 1 oder 2
 ##     --fight --intro  Kampfstart: Ladebalken hinter dem Schleier, dann die Kamerafahrt in
 ##                      Schritten (mit --first-person in der Ich-Sicht, mit --rampart im
-##                      Wehrgang mit erfundenen Begriffen)
+##                      Wehrgang mit erfundenen Begriffen); im Wellenkampf dazu die Zeit bis
+##                      zum ersten Monster
 ## Bilder der Bosse (erfundener Satz und erfundene Aufgabe, ohne Dienst und Spur):
 ##     --boss[=writing] [--pause | --leave]  Satzmeister oder The Rambler, Pause, Rückfrage
 ## Messen (Ausgabe in der Konsole):
 ##     --hitches [--warm]  längster Frame beim ersten Auftritt jedes Kampfeffekts, in ms;
 ##                         --warm wärmt vor wie FxWarmup. Ein Lauf je Messung.
+##     --startup [--first-person]  Kampfstart wie aus der Karte: Laden, Aufbau, dann je Bild
+##                         des Vorwärmens Zeit, Stand und ob der Ladebalken schon sichtbar ist.
 ##     --fps [--windowed]  mittlere Bildzeit mit allem, ohne je eine Zutat und ohne alles
 ##                         (Grundlage für GraphicsQuality), erstes Thema.
 ## Schrittbilder (--blast, --catapult, --levelup, --spells) lösen je Schritt einen eigenen
@@ -171,6 +174,9 @@ var _celebration: MasteryCelebration
 
 
 func _ready() -> void:
+	if _has_arg("startup"):
+		_measure_startup.call_deferred()
+		return
 	if _has_arg("fight"):
 		_shoot_fight.call_deferred()
 		return
@@ -1947,6 +1953,40 @@ func _shoot_fight() -> void:
 	get_tree().quit()
 
 
+## Zeitleiste des Kampfstarts (Fight mit auto_start wie aus der Karte), in ms ab dem Laden.
+func _measure_startup() -> void:
+	set_process(false)
+	TraceLog.enabled = false
+	if _has_arg("first-person"):
+		RunRequest.want_first_person(true)
+	await RenderingServer.frame_post_draw
+	var t0 := Time.get_ticks_usec()
+	var mark := func(what: String) -> void:
+		print("startup %7.1f ms  %s" % [(Time.get_ticks_usec() - t0) / 1000.0, what])
+	var packed := load(FIGHT_SCENE) as PackedScene
+	mark.call("fight.tscn geladen")
+	var fight := packed.instantiate() as Fight
+	fight.book_results = false
+	mark.call("instanziert")
+	get_tree().root.add_child(fight)
+	mark.call("_ready fertig, Vorwärmen begonnen")
+	var zoom := fight.frame.scene_zoom
+	var bar := zoom.loading.get_node("%Bar") as ProgressBar
+	# Stand und 3D so, wie das Bild sie zeichnet: vor dem Zeichnen gelesen.
+	var drawn := {"frame": 0, "what": ""}
+	var before_draw := func() -> void:
+		drawn["what"] = "3D %s, Stand %.2f, Balken %s" % [
+				"aus" if get_viewport().disable_3d else "an", bar.value,
+				"sichtbar" if zoom.loading.modulate.a > 0.0 else "-"]
+	RenderingServer.frame_pre_draw.connect(before_draw)
+	while fight.frame.is_warming():
+		await RenderingServer.frame_post_draw
+		drawn["frame"] += 1
+		mark.call("Bild %d gezeichnet: %s" % [drawn["frame"], drawn["what"]])
+	RenderingServer.frame_pre_draw.disconnect(before_draw)
+	get_tree().quit()
+
+
 ## Ein Bild vor und eins während FxWarmup.run_hidden mit allem, was der Wellenkampf so
 ## nachholt.
 func _shoot_hidden() -> void:
@@ -1995,6 +2035,15 @@ func _shoot_intro(fight: Fight) -> void:
 		await _save_shot("%s/intro_%d.png" % [dir, shot])
 		start += Time.get_ticks_msec() - saving
 		shot += 1
+	var wave := fight.form as WaveForm
+	if wave != null:
+		while zoom.is_running():
+			await get_tree().process_frame
+		var landed := Time.get_ticks_msec()
+		while wave._active.is_empty() and Time.get_ticks_msec() - landed < 10000:
+			await get_tree().process_frame
+		print("battle_theme_lab: erstes Monster %d ms nach der Fahrt"
+				% (Time.get_ticks_msec() - landed))
 	get_tree().quit()
 
 

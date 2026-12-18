@@ -1,12 +1,9 @@
 class_name WarmupProgress
 extends VBoxContainer
 ## Fortschritt des Vorwärmens hinter dem geschlossenen Schleier (FxWarmup): ein Balken und ein
-## Spruch, der alle LINE_TIME Sekunden wechselt. Erscheint erst nach SHOW_DELAY, damit ein
-## schneller Rechner nur den Schleier sieht. Gerechnet nach der Wanduhr: das Vorwärmen hält
-## einzelne Bilder lange an.
+## Spruch, der alle LINE_TIME Sekunden wechselt. Gerechnet nach der Wanduhr: das Vorwärmen
+## hält einzelne Bilder lange an.
 
-## Sekunden, bis Balken und Spruch erscheinen.
-const SHOW_DELAY := 0.4
 ## Sekunden je Spruch.
 const LINE_TIME := 3.0
 
@@ -36,9 +33,9 @@ const LINES: PackedStringArray = [
 @onready var _line: Label = %Line
 @onready var _bar: ProgressBar = %Bar
 
-var _started_usec := -1
-var _line_usec := 0
-var _last := -1
+## Der Spruch gilt über den Szenenwechsel: die Karte beginnt, der Kampf führt fort.
+static var _line_usec := 0
+static var _last := -1
 
 
 func _ready() -> void:
@@ -46,12 +43,15 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Ab jetzt läuft das Vorwärmen; der Balken steht auf 0.
+## Ab jetzt läuft das Vorwärmen: Balken auf 0, sofort sichtbar, mit dem Spruch, der gerade
+## läuft, sonst einem neuen.
 func start() -> void:
 	_bar.value = 0.0
-	_started_usec = Time.get_ticks_usec()
-	_line_usec = 0
-	modulate.a = 0.0
+	if _last < 0 or Time.get_ticks_usec() - _line_usec >= int(LINE_TIME * 1_000_000.0):
+		_next_line()
+	else:
+		_line.text = LINES[_last]
+	modulate.a = 1.0
 	set_process(true)
 
 
@@ -67,14 +67,14 @@ func finish() -> void:
 
 
 func _process(_delta: float) -> void:
-	var now := Time.get_ticks_usec()
-	if now - _started_usec < int(SHOW_DELAY * 1_000_000.0):
-		return
-	modulate.a = 1.0
-	if _line_usec == 0 or now - _line_usec >= int(LINE_TIME * 1_000_000.0):
-		_line_usec = now
-		_last = next_line(_last, LINES.size(), randi())
-		_line.text = LINES[_last]
+	if Time.get_ticks_usec() - _line_usec >= int(LINE_TIME * 1_000_000.0):
+		_next_line()
+
+
+func _next_line() -> void:
+	_line_usec = Time.get_ticks_usec()
+	_last = next_line(_last, LINES.size(), randi())
+	_line.text = LINES[_last]
 
 
 ## Die Stelle des nächsten Spruchs: zufällig aus `count`, nie zweimal derselbe hintereinander.

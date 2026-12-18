@@ -12,6 +12,9 @@ const FRAMES := 4
 ## bleibt bis zum Ende. Dazwischen meldet `progress` den Stand.
 const BATCHES := 8
 const BATCH_FRAMES := 1
+## Anteil am Fortschritt für das erste Bild mit Licht und Explosion allein; den Rest teilen
+## sich die Stücke.
+const LIGHT_SHARE := 0.5
 
 const MONSTER_SCENE := preload("res://scenes/entities/monster.tscn")
 
@@ -63,13 +66,15 @@ static func run(parent: Node3D, at: Vector3, monster_defs: Array, extras: Array[
 	parent.tree_exiting.connect(drop_pending, CONNECT_ONE_SHOT)
 	var batches := mini(BATCHES, steps.size())
 	_report(0.0)
+	await _frames(1)
+	_report(LIGHT_SHARE)
 	for b in batches:
 		if not is_instance_valid(parent) or not parent.is_inside_tree():
 			break
 		for i in range(_share(steps.size(), b, batches), _share(steps.size(), b + 1, batches)):
 			shown.append_array(steps[i].call())
 		await _frames(BATCH_FRAMES)
-		_report(float(b + 1) / batches)
+		_report(lerpf(LIGHT_SHARE, 1.0, float(b + 1) / batches))
 	_report(1.0)
 	await _frames(maxi(0, FRAMES - BATCH_FRAMES))
 	# Die Explosion gibt sich selbst frei (sie wartet auf ihren Timer); nur ausblenden.

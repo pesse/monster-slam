@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="13_confirm"]
 [ext_resource type="PackedScene" uid="uid://snht6xwu26bk" path="res://scenes/ui/boss_choice.tscn" id="14_choice"]
 [ext_resource type="Script" uid="uid://cyfdagiq8j4bp" path="res://src/ui/check_menu.gd" id="15_check"]
+[ext_resource type="PackedScene" uid="uid://cajkd332qoysq" path="res://scenes/ui/warmup_progress.tscn" id="16_loading"]
 [ext_resource type="PackedScene" uid="uid://badeio0oospuy" path="res://scenes/ui/handbook_link.tscn" id="handbook_link"]
 [ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
 
@@ -326,6 +327,11 @@ offset_left = -277.0
 offset_right = 0.0
 grow_horizontal = 0
 compact = 1.0
+
+[node name="Loading" parent="." unique_id=1273495970 instance=ExtResource("16_loading")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
 
 [node name="BossChoice" parent="." unique_id=2079063611 instance=ExtResource("14_choice")]
 unique_name_in_owner = true
