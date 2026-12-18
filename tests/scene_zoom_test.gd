@@ -47,3 +47,33 @@ func test_hold_keeps_the_veil_closed_until_reveal() -> void:
 	await get_tree().process_frame
 	assert_float(veil.modulate.a).is_equal(1.0)
 	remove_child(zoom)
+
+
+## Eine lange Bewegung (Kamerafahrt): der Schleier geht trotzdem schnell, die Bewegung läuft.
+func test_long_reveal_lifts_the_veil_early() -> void:
+	var zoom: SceneZoom = auto_free(SCENE.instantiate())
+	add_child(zoom)
+	var seen: Array = []
+	zoom.reveal(func(k: float) -> void: seen.append(k), 4.0)
+	var veil := zoom.get_node("Veil") as ColorRect
+	var steps := ceili(MapCanvas.ZOOM_FROM_TIME / MapCanvas.MAX_ZOOM_STEP) + 1
+	for i in steps:
+		zoom.advance(MapCanvas.MAX_ZOOM_STEP)
+	assert_float(veil.modulate.a).is_equal(0.0)
+	assert_bool(zoom.is_running()).is_true()
+	assert_float(float(seen.back())).is_less(1.0)
+	remove_child(zoom)
+
+
+func test_skip_ends_at_one() -> void:
+	var zoom: SceneZoom = auto_free(SCENE.instantiate())
+	add_child(zoom)
+	var seen: Array = []
+	var done := [false]
+	zoom.finished.connect(func() -> void: done[0] = true)
+	zoom.reveal(func(k: float) -> void: seen.append(k), 4.0)
+	zoom.skip()
+	assert_bool(zoom.is_running()).is_false()
+	assert_bool(done[0]).is_true()
+	assert_float(float(seen.back())).is_equal(1.0)
+	remove_child(zoom)

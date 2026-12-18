@@ -793,7 +793,9 @@ fällt oder der Spieler rastet oder geht.
   (unten), was Esc heißt (Rasten, Verlassen, nichts), entscheidet das Gerüst.
 - **`FightFrame`** (`src/battle/fight_frame.gd`, ein Knoten `%Frame` in `fight.tscn`,
   `boss_fight.tscn` und `writing_boss.tscn`) ist der Rahmen jedes Kampfs, ADR 0040 Punkt 10:
-  Start hinter dem Schleier (`open(warm)`: Uhr halten, `FxWarmup`, Einzoomen), Pause
+  Start hinter dem Schleier (`open(warm)`: Uhr halten, `FxWarmup` mit Balken und Sprüchen
+  aus `WarmupProgress`, dann Einzoomen oder die Kamerafahrt der Form: `intro_time` sagt wie
+  lange, `zoom` zeigt sie, jede Taste springt ans Ende, die Uhr läuft erst danach), Pause
   (`PauseOverlay`, Strg+P immer, das bare P nur, wenn nicht getippt wird, Pausenknopf),
   Einstellungen (`SettingsOverlay.attach` mit `in_run`), die Rückfrage (`ask`: hält Uhr,
   Eingabe und Baum an) und das Verlassen (`leave`: Uhr stoppen, `leaving`, Auszoomen,
@@ -1120,8 +1122,8 @@ Kamera frei; die Äste darunter heben nur das Lauftempo (`walk_speed`, Anteile a
   in der Wortfarbe und Rauch aus eigenen Shadern (`fireball`, `shockwave`, `spark`,
   `smoke`), alles gerechnet und ohne Textur, und weich statt Low-Poly. Nachbarn im Umkreis
   `BLAST_FLINCH_RADIUS` zucken (`Monster.flinch`, nur der Körper). Gebucht, getroffen und
-  gespurt wird genau wie ohne. Glühender Pfeil und `Blast` sind im Vorwärmen, sobald der
-  Skill gelernt ist.
+  gespurt wird genau wie ohne. Der glühende Pfeil ist im Vorwärmen der Ich-Sicht, sobald
+  der Skill gelernt ist, `Blast` immer.
 - **Gelaufen wird nach der Wanduhr**, nicht mit `delta`: weder Zeitlupe noch der Zeitraffer
   von „Schnell auflösen" sollen den Spieler mitnehmen, und `Engine.time_scale` gehört
   SlowMotion. Die Maus ist nur im laufenden Kampf gefangen (`FirstPersonView.set_active`)

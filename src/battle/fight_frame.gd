@@ -25,6 +25,9 @@ signal leaving
 var on_leave := Callable()
 ## Ob die Pause „Rasten“ anbietet (-> bool); leer: nie. Gefragt beim Pausieren.
 var may_rest := Callable()
+## Dauer (s) der Bewegung nach dem Vorwärmen, etwa einer Kamerafahrt; 0: der übliche Zoom.
+## Vor `open` setzen. Jede Taste und jeder Klick springt ans Ende.
+var intro_time := 0.0
 
 var _clock: BattleClock
 var _is_busy := Callable()
@@ -38,6 +41,8 @@ var _paused := false
 var _dialog_paused := false
 var _warming := false
 var _leaving := false
+## Läuft die Bewegung aus `open` noch (überspringbar)?
+var _intro := false
 
 
 func _ready() -> void:
@@ -73,14 +78,25 @@ func open(warm: Callable) -> void:
 	_clock.hold(true)
 	scene_zoom.hold()
 	_warming = true
+	scene_zoom.loading.start()
+	FxWarmup.progress = scene_zoom.loading.set_progress
 	AchievementToast.warm_up(FxWarmup.GLYPHS)
 	await warm.call()
 	AchievementToast.cool_down()
+	FxWarmup.progress = Callable()
 	_warming = false
 	if not is_inside_tree():
 		return
+	scene_zoom.loading.finish()
+	_intro = intro_time > 0.0
+	scene_zoom.reveal(func(k: float) -> void: _zoom.call(lerpf(SceneZoom.FROM, 1.0, k)),
+			intro_time)
+	if _intro:
+		await scene_zoom.finished
+		_intro = false
+		if _leaving or not is_inside_tree():
+			return
 	_clock.hold(false)
-	scene_zoom.reveal(func(k: float) -> void: _zoom.call(lerpf(SceneZoom.FROM, 1.0, k)))
 
 
 ## Ab jetzt darf pausiert werden, oder nicht mehr; eine laufende Pause und eine offene
@@ -152,8 +168,15 @@ func may_open_settings() -> bool:
 
 # --- Rückfrage und Verlassen ---------------------------------------------------------
 
-## Esc außerhalb der Pause; in der Pause meldet `PauseOverlay.leave_requested`.
+## Esc außerhalb der Pause; in der Pause meldet `PauseOverlay.leave_requested`. Während der
+## Bewegung aus `open` springt jede Taste und jeder Klick nur ans Ende.
 func _input(event: InputEvent) -> void:
+	if _intro:
+		if event.is_pressed() and not event.is_echo() and (event is InputEventKey
+				or event is InputEventMouseButton or event is InputEventJoypadButton):
+			get_viewport().set_input_as_handled()
+			scene_zoom.skip()
+		return
 	if not event.is_action_pressed("ui_cancel") or confirm.visible:
 		return
 	get_viewport().set_input_as_handled()

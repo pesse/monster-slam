@@ -283,7 +283,9 @@ Einheit, einen Vertrag, eine Engine-Falle.
 - **Der erste Auftritt eines Effekts übersetzt Shader** und hält das Bild an (kalt bis 1,5 s).
   Kampf und Boss zeigen deshalb hinter dem geschlossenen Schleier alles einmal (`FxWarmup`);
   ein neuer Effekt, ein neues Material oder eine neue Schriftgröße im Kampf gehört dort
-  hinein. Messen: `battle_theme_lab -- --hitches [--warm]` mit leerem `user://shader_cache`.
+  hinein. Was erst später vorkommen kann (Ich-Sicht nach dem Umschalten, Mini-Boss,
+  nachgekaufte Zauber), holt der Wellenkampf verdeckt unter dem Boden nach
+  (`FxWarmup.run_hidden`). Messen: `battle_theme_lab -- --hitches [--warm]` mit leerem `user://shader_cache`.
 - **Kopflos gibt es keine Mausereignisse** — `gui_get_hovered_control()` ist im Test leer;
   dafür gibt es `Hints.probe`.
 - **Ein Autoload läuft nach `_initialize()` eines `-s`-Skripts** — eine dort gesetzte

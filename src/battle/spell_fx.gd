@@ -261,31 +261,55 @@ func _haze_fade(from: float, to: float, time: float) -> Tween:
 	return tw
 
 
-## Je ein Stück von allem, was hier entsteht, für FxWarmup. Der Aufrufer stellt sie bei `at`
-## auf und gibt sie frei; der Blitz steht im Ursprung und zielt selbst auf `at`.
-static func specimens(at: Vector3) -> Array[Node3D]:
+## Die Wirkungen, für die `specimens` ein Stück hat; die übrigen zeichnen nur, was diese
+## auch zeichnen.
+const SPECIMEN_EFFECTS: PackedStringArray = ["strike", "freeze", "slow", "block",
+		"reveal_alts", "recall"]
+
+
+## Je ein Stück von dem, was hier für `effects` entsteht, für FxWarmup. Der Aufrufer stellt
+## sie bei `at` auf und gibt sie frei; der Blitz steht im Ursprung und zielt selbst auf `at`.
+static func specimens(at: Vector3, effects: PackedStringArray = SPECIMEN_EFFECTS) \
+		-> Array[Node3D]:
 	var out: Array[Node3D] = []
-	var bolt_line := LightningBolt.new()
-	bolt_line.setup(at)
-	out.append(bolt_line)
-	var plasma := Blast.new()
-	plasma.setup(COLORS["strike"], 1.0, true)
-	out.append(plasma)
-	var shell := FrostShell.new()
-	out.append(shell)
-	out.append(SlowAura.new())
-	out.append(BonePile.new())
-	var curtain := MeshInstance3D.new()
-	curtain.mesh = _curtain_quad(4.0, 4.0)
-	var curtain_mat := _curtain_material(COLORS["reveal_alts"], 1.0)
-	curtain_mat.set_shader_parameter("fade", 1.0)
-	curtain.material_override = curtain_mat
-	out.append(curtain)
-	var fx := SpellFx.new()
-	var fog := fx._haze_layers()
-	fog.position = at
-	out.append(fog)
-	fx.free()
+	if effects.has("strike"):
+		var bolt_line := LightningBolt.new()
+		bolt_line.setup(at)
+		out.append(bolt_line)
+		var plasma := Blast.new()
+		plasma.setup(COLORS["strike"], 1.0, true)
+		out.append(plasma)
+	if effects.has("freeze"):
+		out.append(FrostShell.new())
+	if effects.has("slow"):
+		out.append(SlowAura.new())
+		var fx := SpellFx.new()
+		var fog := fx._haze_layers()
+		fog.position = at
+		out.append(fog)
+		fx.free()
+	if effects.has("block"):
+		out.append(BonePile.new())
+	if effects.has("reveal_alts") or effects.has("recall"):
+		var curtain := MeshInstance3D.new()
+		curtain.mesh = _curtain_quad(4.0, 4.0)
+		var curtain_mat := _curtain_material(COLORS["reveal_alts"], 1.0)
+		curtain_mat.set_shader_parameter("fade", 1.0)
+		curtain.material_override = curtain_mat
+		out.append(curtain)
+	return out
+
+
+## Die Wirkungen der Zauber im Vorrat (Inventory), ohne doppelte.
+static func stocked_effects() -> PackedStringArray:
+	var out := PackedStringArray()
+	for i in Inventory.slot_count():
+		var id := str(Inventory.slot(i).get("id", ""))
+		if id.is_empty():
+			continue
+		var effect := str(ContentRegistry.get_entry("spells", id).get("effect", ""))
+		if not effect.is_empty() and not out.has(effect):
+			out.append(effect)
 	return out
 
 

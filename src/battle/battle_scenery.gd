@@ -462,6 +462,15 @@ static func place_model(parent: Node3D, filename: String, pos: Vector3, yaw_deg:
 ## Abstand der Iso-Kamera vom Drehpunkt (m). Ändert das Bild nicht (orthografisch), muss
 ## aber groß genug sein, dass kein Hügel vor die Nahebene ragt (`tests/battle_ground_test.gd`).
 const CAMERA_DISTANCE := 64.0
+## Neigung und Drehung des Kampfblicks (Grad).
+const VIEW_PITCH := -30.0
+const VIEW_YAW := 45.0
+## Anfang der Kamerafahrt (`flight_view`): Neigung, zusätzliche Drehung (Grad), Bildmitte auf
+## der Bahn (z, m) und Bildgröße als Anteil des Kampfblicks.
+const FLIGHT_PITCH := -55.0
+const FLIGHT_YAW := 40.0
+const FLIGHT_FROM_Z := SPAWN_Z + 4.0
+const FLIGHT_SIZE := 0.4
 ## Tiefe der Schattenkarte ab Kamera (m), zugleich `far`. Muss hinter den Boden reichen
 ## (etwa 110 m); größer heißt weichere Schatten.
 const SHADOW_DISTANCE := 400.0
@@ -474,8 +483,20 @@ static func widest_size(size: float) -> float:
 	return size / SceneZoom.FROM
 
 
+## Kamerafahrt beim Kampfstart (WaveForm.zoom): `t` von 0 bis 1 nach der Zeit, bei 1 genau
+## der Kampfblick aus `setup_view` mit der Bildgröße `view_size`. Sie beginnt nah und steil über
+## dem Spawn, gedreht, und gleitet die Bahn entlang zur Festung. Das Bild bleibt nie größer
+## als der Kampfblick: weiter reicht das Gelände nicht (`widest_size`).
+static func flight_view(pivot: Node3D, camera: Camera3D, view_size: float, t: float) -> void:
+	var s := smoothstep(0.0, 1.0, t)
+	pivot.rotation_degrees = Vector3(lerpf(FLIGHT_PITCH, VIEW_PITCH, s),
+			lerpf(VIEW_YAW + FLIGHT_YAW, VIEW_YAW, s), 0.0)
+	pivot.position = Vector3(0.0, 0.0, lerpf(FLIGHT_FROM_Z, VIEW_CENTER_Z, s))
+	camera.size = view_size * lerpf(FLIGHT_SIZE, 1.0, s)
+
+
 static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
-	pivot.rotation_degrees = Vector3(-30.0, 45.0, 0.0)
+	pivot.rotation_degrees = Vector3(VIEW_PITCH, VIEW_YAW, 0.0)
 	# Auf die Bahn zentriert; die Festung steht am Rand.
 	pivot.position = Vector3(0.0, 0.0, VIEW_CENTER_Z)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL

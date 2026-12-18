@@ -28,6 +28,10 @@ const STAND_SHIFT_X := {0: 0.0, 1: 0.0, 2: 0.9, 3: 0.9, 4: 0.9}
 const STAND_Z := {0: 0.4, 1: 0.4, 2: 0.08, 3: 0.08, 4: 0.08}
 ## Augenhöhe über der Standspalte (m) und Blickziel.
 const EYE_HEIGHT := 1.6
+## Anfang der Kamerafahrt (`fly`) relativ zum Stand (m), und wie hoch (m) ihr Bogen darüber
+## hinausgeht.
+const FLIGHT_FROM := Vector3(0.0, 14.0, 22.0)
+const FLIGHT_ARC := 3.0
 const LOOK_AT := Vector3(0.0, 0.0, FORT_FRONT_Z - 15.0)
 ## Wie weit sich die Kamera vom Blickziel weg schwenken lässt (rad).
 const PAN_YAW := deg_to_rad(70.0)
@@ -112,6 +116,8 @@ var _camera_home: Vector3
 var _look_home := Vector2.ZERO
 var _turn: Tween
 var _shake_left := 0.0
+## Läuft die Kamerafahrt (`fly`)? Dann führt sie die Kamera.
+var _flying := false
 
 
 func _ready() -> void:
@@ -197,6 +203,8 @@ static func top_at(root: Node3D, x: float, z: float, radius: float) -> float:
 
 
 func _process(delta: float) -> void:
+	if _flying:
+		return
 	if _shake_left > 0.0:
 		_shake_left = maxf(0.0, _shake_left - delta)
 		var k := _shake_left / SHAKE_TIME
@@ -204,6 +212,18 @@ func _process(delta: float) -> void:
 				_rng.randf_range(-1, 1), 0.0) * SHAKE * k
 	else:
 		_camera.position = _camera_home
+
+
+## Kamerafahrt beim Kampfstart (RampartForm.zoom): `t` von 0 bis 1 nach der Zeit, von hoch
+## hinter der Burg im Bogen herab auf den Wehrgang, den Blick aufs Feld; bei 1 genau der Blick
+## vom Stand.
+func fly(t: float) -> void:
+	_stop_turn()
+	var s := smoothstep(0.0, 1.0, t)
+	_flying = s < 1.0
+	_camera.position = _camera_home + FLIGHT_FROM * (1.0 - s) \
+			+ Vector3(0.0, sin(PI * s) * FLIGHT_ARC, 0.0)
+	_camera.look_at(LOOK_AT)
 
 
 ## Schwenkt die Kamera mit der gezogenen Maus (`by` in Pixeln): das Bild folgt dem Zeiger.

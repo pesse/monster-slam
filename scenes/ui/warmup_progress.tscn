@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://cajkd332qoysq"]
+
+[ext_resource type="Script" uid="uid://bgor7nct7spxj" path="res://src/ui/warmup_progress.gd" id="1_progress"]
+
+[node name="WarmupProgress" type="VBoxContainer" unique_id=1385941399]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -32.0
+offset_right = 240.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+script = ExtResource("1_progress")
+
+[node name="Line" type="Label" parent="." unique_id=1709118280]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CoverNote"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="." unique_id=1824431046]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 16)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"HudBar"
+max_value = 1.0
+step = 0.001
+show_percentage = false
