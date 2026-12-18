@@ -1913,6 +1913,8 @@ func _shoot_fight() -> void:
 			terms.append({"id": "term.zz.lab%d" % i, "term": "Begriff %d" % i,
 					"definition": "Beschreibung %d" % i, "topic": "topic.zz.lab"})
 		rampart.use_terms(terms)
+	if _has_arg("intro"):
+		fight.form.expect_intro()
 	fight.begin()
 	if _has_arg("intro"):
 		await _shoot_intro(fight)
@@ -2025,8 +2027,12 @@ func _shoot_intro(fight: Fight) -> void:
 	print("battle_theme_lab: Vorwärmen %d ms" % (Time.get_ticks_msec() - t0))
 	var shot := 0
 	var start := Time.get_ticks_msec()
+	var wave := fight.form as WaveForm
+	var early := false
 	while shot < INTRO_SHOTS:
 		await get_tree().process_frame
+		if wave != null and zoom.is_running() and not wave._active.is_empty():
+			early = true
 		var due := (shot / float(INTRO_SHOTS - 1)) * fight.frame.intro_time * 1000.0
 		if Time.get_ticks_msec() - start < due and zoom.is_running():
 			continue
@@ -2035,10 +2041,12 @@ func _shoot_intro(fight: Fight) -> void:
 		await _save_shot("%s/intro_%d.png" % [dir, shot])
 		start += Time.get_ticks_msec() - saving
 		shot += 1
-	var wave := fight.form as WaveForm
 	if wave != null:
 		while zoom.is_running():
 			await get_tree().process_frame
+			early = early or not wave._active.is_empty()
+		if early:
+			print("battle_theme_lab: FEHLER, Monster schon während der Fahrt")
 		var landed := Time.get_ticks_msec()
 		while wave._active.is_empty() and Time.get_ticks_msec() - landed < 10000:
 			await get_tree().process_frame

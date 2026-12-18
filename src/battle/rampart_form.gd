@@ -175,6 +175,10 @@ func intro_time() -> float:
 	return WaveForm.FLIGHT_TIME
 
 
+func expect_intro() -> void:
+	_flying = true
+
+
 ## Beim Kampfstart die Kamerafahrt der Bühne, sonst rückt das Feld heran.
 func zoom(factor: float) -> void:
 	if _flying:
@@ -182,6 +186,11 @@ func zoom(factor: float) -> void:
 		# SceneZoom bremst kubisch; die Fahrt rechnet mit der Zeit und bremst selbst.
 		_stage.fly(1.0 - pow(1.0 - k, 1.0 / 3.0))
 		_flying = k < 1.0
+		_stage.show_monsters(not _flying)
+		if not _flying:
+			# Erst jetzt steigen die Monster aus dem Boden.
+			for slot: int in _slots:
+				_stage.spawn(slot)
 		return
 	_field.pivot_offset = _field.size * 0.5
 	_field.scale = Vector2(factor, factor)

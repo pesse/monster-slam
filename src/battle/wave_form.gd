@@ -388,6 +388,10 @@ func _warm_first_person() -> void:
 	FxWarmup.run_hidden(_world, _fp.camera, _first_person_specimens())
 
 
+func expect_intro() -> void:
+	_flying = true
+
+
 func intro_time() -> float:
 	return FLIGHT_TIME
 
@@ -1041,12 +1045,16 @@ func _run_spawn_batch(entry: Dictionary, gen: int, lead: float) -> void:
 	for i in count + (1 if boss else 0):
 		# In der Baum-Pause steht der Timer; im Physiktakt holt er nach einem Stocken nur so
 		# viel nach wie die Monster (max_physics_steps_per_frame).
-		if _flying:
+		var flew := _flying
+		if flew:
 			await intro_done
-			if interval > lead:
-				await get_tree().create_timer(interval - lead, false, true).timeout
 		else:
 			await get_tree().create_timer(interval, false, true).timeout
+			flew = _flying
+			if flew:
+				await intro_done
+		if flew and interval > lead:
+			await get_tree().create_timer(interval - lead, false, true).timeout
 		var waited := interval
 		while waited < gap and _typing_monster in _active:
 			await get_tree().create_timer(TYPING_POLL, false, true).timeout

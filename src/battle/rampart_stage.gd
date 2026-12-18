@@ -28,10 +28,8 @@ const STAND_SHIFT_X := {0: 0.0, 1: 0.0, 2: 0.9, 3: 0.9, 4: 0.9}
 const STAND_Z := {0: 0.4, 1: 0.4, 2: 0.08, 3: 0.08, 4: 0.08}
 ## Augenhöhe über der Standspalte (m) und Blickziel.
 const EYE_HEIGHT := 1.6
-## Kamerafahrt (`fly`) relativ zum Stand (m): Anfang auf dem Feld, Wendepunkt vor der Mauer,
-## Blickziel in der Festung.
-const FLIGHT_FROM := Vector3(0.0, 0.0, -26.0)
-const FLIGHT_TURN := Vector3(0.0, 2.0, -7.0)
+## Kamerafahrt (`fly`) relativ zum Stand (m): Anfang über dem Feld, Blickziel in der Festung.
+const FLIGHT_FROM := Vector3(6.0, 4.0, -26.0)
 const FLIGHT_FOCUS := Vector3(0.0, -3.5, 3.0)
 const LOOK_AT := Vector3(0.0, 0.0, FORT_FRONT_Z - 15.0)
 ## Wie weit sich die Kamera vom Blickziel weg schwenken lässt (rad).
@@ -215,15 +213,14 @@ func _process(delta: float) -> void:
 		_camera.position = _camera_home
 
 
-## Kamerafahrt beim Kampfstart (RampartForm.zoom): `t` von 0 bis 1 nach der Zeit, vom Feld
-## auf die Festung zu, dann umgedreht auf den Wehrgang (BattleScenery.approach); bei 1 genau
-## der Blick vom Stand.
+## Kamerafahrt beim Kampfstart (RampartForm.zoom): `t` von 0 bis 1 nach der Zeit, vom Feld mit
+## Blick auf die Festung, im Flug umgedreht, auf den Wehrgang (BattleScenery.approach); bei 1
+## genau der Blick vom Stand.
 func fly(t: float) -> void:
 	_stop_turn()
 	_flying = t < 1.0
 	var view := BattleScenery.approach(t, _camera_home + FLIGHT_FROM,
-			_camera_home + FLIGHT_TURN, _camera_home + FLIGHT_FOCUS, _camera_home,
-			_look_home.x, _look_home.y)
+			_camera_home + FLIGHT_FOCUS, _camera_home, _look_home.x, _look_home.y)
 	_camera.position = view.origin
 	_camera.rotation = view.basis.get_euler()
 
@@ -268,6 +265,11 @@ static func slots_for(count: int) -> Array[int]:
 	var out: Array[int] = FILL_ORDER.slice(0, count)
 	out.sort()
 	return out
+
+
+## Zeigt oder verbirgt alle Monster auf dem Feld; sie bleiben, wo sie stehen.
+func show_monsters(on: bool) -> void:
+	_monsters.visible = on
 
 
 ## Stellt ein Monster auf den Platz `slot` (0..SLOTS.size()-1), es steigt aus dem Boden.

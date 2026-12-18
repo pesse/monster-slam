@@ -9,10 +9,8 @@ extends Node3D
 const BASE_SPEED := 6.0
 ## Augenhöhe (m), Maus-Empfindlichkeit (rad je Pixel), größte Neigung des Blicks.
 const EYE_HEIGHT := 2.2
-## Kamerafahrt (`fly`) relativ zum Spieler (m): Anfang auf dem Feld, Wendepunkt vor der Mauer,
-## Blickziel in der Festung.
-const FLIGHT_FROM := Vector3(0.0, 5.0, -16.0)
-const FLIGHT_TURN := Vector3(0.0, 6.0, -4.0)
+## Kamerafahrt (`fly`) relativ zum Spieler (m): Anfang auf dem Feld, Blickziel in der Festung.
+const FLIGHT_FROM := Vector3(6.0, 5.0, -16.0)
 const FLIGHT_FOCUS := Vector3(0.0, 3.0, 6.0)
 const LOOK_SENSITIVITY := 0.0025
 const PITCH_LIMIT := deg_to_rad(70.0)
@@ -223,10 +221,10 @@ func is_active() -> bool:
 	return _active
 
 
-## Kamerafahrt beim Kampfstart (WaveForm.zoom): `t` von 0 bis 1 nach der Zeit, vom Feld auf
-## die Festung zu, dann umgedreht bis genau auf die Augen (BattleScenery.approach).
+## Kamerafahrt beim Kampfstart (WaveForm.zoom): `t` von 0 bis 1 nach der Zeit, vom Feld mit
+## Blick auf die Festung, im Flug umgedreht, bis genau auf die Augen (BattleScenery.approach).
 func fly(t: float) -> void:
-	var view := BattleScenery.approach(t, FLIGHT_FROM, FLIGHT_TURN, FLIGHT_FOCUS,
+	var view := BattleScenery.approach(t, FLIGHT_FROM, FLIGHT_FOCUS,
 			Vector3(0.0, EYE_HEIGHT, 0.0), _pitch, 0.0)
 	camera.position = view.origin
 	camera.rotation = view.basis.get_euler()

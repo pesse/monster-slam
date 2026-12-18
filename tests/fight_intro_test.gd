@@ -41,19 +41,26 @@ func test_iso_flight_never_shows_more_than_the_battle_view() -> void:
 		assert_float(camera.size).is_less_equal(30.0)
 
 
-## Ich-Sicht und Wehrgang: erst mit Blick auf die Festung, am Ende genau der Blick nach Hause.
-func test_approach_looks_at_the_fortress_then_turns_home() -> void:
-	var from := Vector3(0.0, 5.0, -16.0)
-	var turn_at := Vector3(0.0, 6.0, -4.0)
+## Ich-Sicht und Wehrgang: erst mit Blick auf die Festung, dann im Flug gleichmäßig umgedreht
+## bis genau auf den Blick nach Hause.
+func test_approach_looks_at_the_fortress_and_turns_in_flight() -> void:
+	var from := Vector3(6.0, 5.0, -16.0)
 	var focus := Vector3(0.0, 3.0, 6.0)
 	var home := Vector3(0.0, 2.0, 0.0)
-	for t in [0.0, BattleScenery.APPROACH_SHARE * 0.5, BattleScenery.APPROACH_SHARE]:
-		var view := BattleScenery.approach(t, from, turn_at, focus, home, -0.1, 0.0)
+	for t in [0.0, BattleScenery.APPROACH_LOOK]:
+		var view := BattleScenery.approach(t, from, focus, home, -0.1, 0.0)
 		var ahead := -view.basis.z
 		assert_float(ahead.dot((focus - view.origin).normalized())).is_greater(0.999)
-	var end := BattleScenery.approach(1.0, from, turn_at, focus, home, -0.1, 0.0)
-	assert_vector(end.origin).is_equal_approx(home, Vector3.ONE * 0.001)
-	assert_vector(end.basis.get_euler()).is_equal_approx(Vector3(-0.1, 0.0, 0.0),
+	var last := BattleScenery.approach(0.0, from, focus, home, -0.1, 0.0)
+	for i in range(1, 41):
+		var view := BattleScenery.approach(i / 40.0, from, focus, home, -0.1, 0.0)
+		# Kein Sprung im Blick: höchstens 15° je Vierzigstel.
+		assert_float((-view.basis.z).angle_to(-last.basis.z)).is_less(deg_to_rad(15.0))
+		last = view
+	var middle := BattleScenery.approach(0.6, from, focus, home, -0.1, 0.0)
+	assert_vector(middle.origin).is_not_equal(home)
+	assert_vector(last.origin).is_equal_approx(home, Vector3.ONE * 0.001)
+	assert_vector(last.basis.get_euler()).is_equal_approx(Vector3(-0.1, 0.0, 0.0),
 			Vector3.ONE * 0.001)
 
 
