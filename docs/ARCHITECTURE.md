@@ -863,9 +863,10 @@ fragt nur deren Begriffe (`TermQuiz.of_topics`).
 
 - `TermQuiz` (learning) baut die Fragen: je Begriff zwei Aufgaben
   (`term:term_to_def:<id>`, `term:def_to_term:<id>`), mit Fallbeispielen drei, falsche Karten aus den
-  `wrong_definitions`, dann aus dem Thema, dann aus der Unit, und die Wellen gewichtet nach
-  1 − c ohne Zurücklegen innerhalb der Welle, nie zwei Fragen zu einem Begriff; über den Lauf
-  kommt wieder, was fällig ist (ADR 0040, Punkt 8). Der Wehrgang läuft, bis die Mauer fällt;
+  `wrong_definitions`, dann aus dem Thema, dann aus der Unit. Die Reihenfolge der Fragen ist
+  die des Wellenkampfs (`WaveGenerator.ordered`, ADR 0018), daraus nimmt `TermQuiz.pick_wave`
+  je Begriff die erste, ohne Zurücklegen innerhalb der Welle; über den Lauf kommt wieder, was
+  fällig ist (ADR 0040, Punkt 8). Der Wehrgang läuft, bis die Mauer fällt;
   der Schaden eines Bolzens wächst je Welle ohne Deckel, die Zahl der Monster bis zu den
   sieben Plätzen.
 - `RampartForm` (battle) bucht nur den ersten Versuch je Monster in `PlayerProgress`;

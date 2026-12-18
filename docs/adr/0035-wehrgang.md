@@ -45,8 +45,8 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
    gerade gelesen und kann danach frei blättern.
 5. **Wellen ohne Zeitdruck.** Die erste Welle stellt `WAVE_SIZE` Monster auf, nach je
    `WAVES_PER_EXTRA` Wellen kommt eines dazu (5, 5, 6, 6, 7, 7), nie zwei zu
-   demselben Begriff (die eine Frage verriete die andere). Gewählt wird nach Bedarf wie im
-   Wellenkampf (ADR 0018): Gewicht 1 − c, mindestens 0,05, ein neuer Begriff 1, ohne
+   demselben Begriff (die eine Frage verriete die andere). Gewählt wird wie im
+   Wellenkampf (ADR 0018, Punkt 3: Bedarf × Dringlichkeit, Anteil der neuen), ohne
    Zurücklegen im Lauf. Der Lauf endet, wenn jede Frage seines Pools einmal dran war,
    spätestens nach `MAX_WAVES` Wellen, oder wenn die Burg fällt.
 6. **Ein Maß.** Punkte und Erfahrung je Treffer kommen aus `t - c` wie im Wellenkampf

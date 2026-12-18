@@ -42,3 +42,14 @@ func test_one_due_task_keeps_the_pool_open(
 func test_an_empty_pool_is_never_done() -> void:
 	assert_bool(WaveGenerator.new().nothing_due({"tags": [NO_MATCH_TAG]}, _rested, NOW)) \
 			.is_false()
+
+
+## Der Wehrgang prüft seinen Fragenpool nach derselben Regel.
+func test_the_rampart_pool_is_done_when_every_question_rests() -> void:
+	var pool := [{"learnable_id": "term:term_to_def:term.zz.a"},
+			{"learnable_id": "term:def_to_term:term.zz.a"}]
+	assert_bool(RampartForm.nothing_due(pool, _rested, NOW)).is_true()
+	var one_new := func(id: String) -> Dictionary:
+		return {} if id.begins_with("term:def_to_term") else _rested(id)
+	assert_bool(RampartForm.nothing_due(pool, one_new, NOW)).is_false()
+	assert_bool(RampartForm.nothing_due([], _rested, NOW)).is_false()

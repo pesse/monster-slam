@@ -111,9 +111,11 @@ Regeln verschieden sind.
    Er ist eine Kampfform, keine Vorbereitung auf eine Arbeit. Die Grenzen aus ADR 0035,
    Punkt 5, fallen weg: Der Lauf endet weder, wenn jede Frage einmal dran war, noch nach
    `MAX_WAVES` Wellen.
-   - **Auswahl wie im Wellenkampf** (ADR 0018): Gewicht 1 − c, mindestens 0,05, ein neuer
-     Begriff 1. Ohne Zurücklegen nur innerhalb einer Welle, über den Lauf hinweg kommt
-     wieder, was fällig ist. Nie zwei Fragen zu demselben Begriff in einer Welle (bleibt).
+   - **Auswahl des Wellenkampfs, keine eigene:** die Reihenfolge ist
+     `WaveGenerator.ordered` (ADR 0018, Punkt 3: Bedarf × Dringlichkeit, Anteil der neuen),
+     die Fälligkeit gilt wie dort. Der Wehrgang nimmt daraus nur je Begriff die erste Frage
+     (`TermQuiz.pick_wave`): ohne Zurücklegen innerhalb einer Welle, nie zwei Fragen zu
+     demselben Begriff (bleibt); über den Lauf hinweg kommt wieder, was fällig ist.
    - **Der Schaden steigt mit jeder Welle weiter, ohne Deckel:** Wer sicher ist, verliert
      dadurch nichts. Die Kurve bleibt die des Wehrgangs (`MISS_DAMAGE` und
      `MISS_DAMAGE_PER_WAVE`, ADR 0035, Punkt 6), steiler als im Wellenkampf. Das Tempo wächst hier

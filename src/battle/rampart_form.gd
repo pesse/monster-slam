@@ -1,8 +1,8 @@
 class_name RampartForm
 extends FightForm
 ## Der Wehrgang als Form im Gerüst `Fight` (ADR 0035, ADR 0040): Fachbegriffe als Multiple
-## Choice ohne Zeitdruck. Wellen aus TermQuiz.pick_wave, bis die Mauer fällt (ADR 0040,
-## Punkt 8); gebucht wird nur der erste Versuch je Monster. Eine falsche Karte kostet die
+## Choice ohne Zeitdruck. Wellen in der Auswahl des Wellenkampfs (WaveGenerator.ordered),
+## je Begriff eine Frage (TermQuiz.pick_wave), bis die Mauer fällt (ADR 0040, Punkt 8); gebucht wird nur der erste Versuch je Monster. Eine falsche Karte kostet die
 ## Mauer `miss_damage`, das Monster bleibt stehen. Leben und Rüstung stehen nur in GameState.
 ## Karten per Maus, Ziehen schwenkt die Kamera; ←/→ und Tab wechseln das Monster.
 
@@ -60,6 +60,8 @@ var _terms: Array = []
 var _topics: Array = []
 var _pool: Array = []
 var _rng := RandomNumberGenerator.new()
+## Ist nach der letzten Welle im Pool nichts mehr neu oder fällig (WaveStats `nothing_due`)?
+var _nothing_due := false
 ## Monster der laufenden Welle, auch die schon gefallenen.
 var _wave_total := 0
 ## Ein Schuss fliegt; solange zählt keine Karte.
@@ -189,8 +191,9 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	var used := {}
 	for card in _played:
 		used[str(card.get("learnable_id", ""))] = true
-	var picks := TermQuiz.pick_wave(_pool, used,
-			int(carry.get("remaining", wave_size(wave))), _confidence, _rng)
+	_nothing_due = false
+	var picks := TermQuiz.pick_wave(_ordered_pool(), used,
+			int(carry.get("remaining", wave_size(wave))))
 	var places := RampartStage.slots_for(picks.size())
 	var done := int(carry.get("total", picks.size())) - int(carry.get("remaining", picks.size()))
 	_wave_total = done + picks.size()
@@ -225,7 +228,9 @@ func open_wave() -> Dictionary:
 
 
 func presentation() -> Dictionary:
-	return PRESENTATION
+	var look := PRESENTATION.duplicate(true)
+	look["stats"]["nothing_due"] = _nothing_due
+	return look
 
 
 func bar_place() -> Control:
@@ -234,10 +239,21 @@ func bar_place() -> Control:
 
 # --- Eingabe ----------------------------------------------------------------------
 
-## Die Sicherheit 0..1 einer Frage, -1 für noch nie gesehen (TermQuiz.pick_wave).
-func _confidence(learnable_id: String) -> float:
-	return PlayerProgress.confidence(learnable_id) if PlayerProgress.has_seen(learnable_id) \
-			else -1.0
+## Die Fragen des Pools in der Reihenfolge der Auswahl des Wellenkampfs (ADR 0018); der
+## Begriff steht als Grundwort (`source`).
+func _ordered_pool() -> Array:
+	var candidates: Array = _pool.map(func(q: Dictionary) -> Dictionary:
+		return q.merged({"source": q["term"]}))
+	return WaveGenerator.ordered(candidates, PlayerProgress.state_of, {},
+			int(Time.get_unix_time_from_system()))
+
+
+## Ist unter `pool` (TermQuiz.questions) nichts mehr neu oder fällig? Ein leerer nie.
+## `state`: learnable_id -> {} oder PlayerProgress.state_of; `now` unix.
+static func nothing_due(pool: Array, state: Callable, now: int) -> bool:
+	return not pool.is_empty() and pool.all(func(q: Dictionary) -> bool:
+		return WaveGenerator.group_of(state.call(str(q["learnable_id"])), now) \
+				== WaveGenerator.GROUP_REST)
 
 
 func _process(_delta: float) -> void:
@@ -464,6 +480,9 @@ func _flash_once(color: Color) -> void:
 
 ## Alle Monster sind gefallen.
 func _end_wave() -> void:
+	# Nur ein Lauf, der rasten kann, rät dazu.
+	_nothing_due = RunRequest.keeps_run() and nothing_due(_pool, PlayerProgress.state_of,
+			int(Time.get_unix_time_from_system()))
 	_show_cards([])
 	wave_finished.emit(open_wave())
 

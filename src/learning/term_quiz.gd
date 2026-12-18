@@ -23,8 +23,6 @@ const SCENARIO_WORD := "Situation"
 const DIFFICULTY := {TERM_TO_DEF: 2, DEF_TO_TERM: 3, SCENARIO_TO_TERM: 4}
 ## Karten je Frage.
 const CHOICES := 4
-## Kleinstes Ziehgewicht einer Frage; ein Gemeistertes kommt selten, aber nicht nie.
-const MIN_WEIGHT := 0.05
 
 
 static func learnable_id(direction: String, term_id: String) -> String:
@@ -168,48 +166,25 @@ static func question(term: Dictionary, direction: String, terms: Array,
 	}
 
 
-## Die Fragen einer Welle: bis zu `size` aus `pool` (questions), nie zwei zum selben Begriff.
-## `used` (learnable_id -> true) sind die Fragen, die diese Welle schon hatte; ihre Begriffe
-## kommen nicht noch einmal. Gezogen wird gewichtet ohne Zurücklegen (ADR 0018, ADR 0040
-## Punkt 8): Gewicht 1 − c, mindestens MIN_WEIGHT, ein ungesehenes 1. `confidence` ist
-## (learnable_id) -> c oder -1 für ungesehen.
-static func pick_wave(pool: Array, used: Dictionary, size: int, confidence: Callable,
-		rng: RandomNumberGenerator) -> Array:
+## Die Fragen einer Welle: die ersten bis zu `size` aus `ordered`, nie zwei zum selben
+## Begriff. `ordered` sind Fragen (questions) in der Reihenfolge der Auswahl
+## (WaveGenerator.ordered, ADR 0018). `used` (learnable_id -> true) sind die Fragen, die
+## diese Welle schon hatte; ihre Begriffe kommen nicht noch einmal.
+static func pick_wave(ordered: Array, used: Dictionary, size: int) -> Array:
 	var out: Array = []
 	var terms_in_wave := {}
-	for q in pool:
+	for q in ordered:
 		if used.has(str(q["learnable_id"])):
 			terms_in_wave[str((q["term"] as Dictionary)["id"])] = true
-	var open: Array = pool.filter(func(q): return not used.has(str(q["learnable_id"])))
-	while out.size() < size:
-		var candidates: Array = open.filter(func(q): return not terms_in_wave.has(
-				str((q["term"] as Dictionary)["id"])))
-		if candidates.is_empty():
+	for q in ordered:
+		if out.size() >= size:
 			break
-		var weights: Array = candidates.map(func(q): return weight(float(confidence.call(
-				str(q["learnable_id"])))))
-		var chosen: Dictionary = candidates[_weighted_index(weights, rng)]
-		out.append(chosen)
-		open.erase(chosen)
-		terms_in_wave[str((chosen["term"] as Dictionary)["id"])] = true
+		var term_id := str((q["term"] as Dictionary)["id"])
+		if used.has(str(q["learnable_id"])) or terms_in_wave.has(term_id):
+			continue
+		out.append(q)
+		terms_in_wave[term_id] = true
 	return out
-
-
-## Ziehgewicht nach dem Bedarf; `c` < 0 heißt ungesehen.
-static func weight(c: float) -> float:
-	return 1.0 if c < 0.0 else maxf(MIN_WEIGHT, 1.0 - c)
-
-
-static func _weighted_index(weights: Array, rng: RandomNumberGenerator) -> int:
-	var total := 0.0
-	for w in weights:
-		total += float(w)
-	var roll := rng.randf() * total
-	for i in weights.size():
-		roll -= float(weights[i])
-		if roll < 0.0:
-			return i
-	return weights.size() - 1
 
 
 static func _shuffle(items: Array, rng: RandomNumberGenerator) -> void:

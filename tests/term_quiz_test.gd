@@ -64,17 +64,16 @@ func test_question_has_four_cards_with_the_answer() -> void:
 		assert_str(str(q["prompt"])).is_equal("Beschreibung d")
 
 
-func test_a_wave_asks_each_term_once() -> void:
-	var pool := TermQuiz.questions(_terms())
-	var unseen := func(_id: String) -> float: return -1.0
-	for seed_value in 10:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed_value
-		var wave := TermQuiz.pick_wave(pool, {}, 5, unseen, rng)
-		var ids := wave.map(func(q): return q["term"]["id"])
-		assert_int(wave.size()).is_equal(5)
-		for id in ids:
-			assert_int(ids.count(id)).is_equal(1)
+## Die Welle nimmt die Reihenfolge der Auswahl, wie sie kommt, je Begriff die erste Frage.
+func test_a_wave_follows_the_order_and_asks_each_term_once() -> void:
+	var ordered := TermQuiz.questions(_terms())
+	ordered.reverse()
+	var wave := TermQuiz.pick_wave(ordered, {}, 3)
+	assert_array(wave).is_equal([ordered[0], ordered[2], ordered[4]])
+
+
+func test_a_wave_is_no_larger_than_the_terms() -> void:
+	assert_int(TermQuiz.pick_wave(TermQuiz.questions(_terms()), {}, 8).size()).is_equal(5)
 
 
 ## Was die Welle schon hatte, kommt nicht wieder, auch nicht in der anderen Richtung.
@@ -84,25 +83,10 @@ func test_used_questions_and_their_terms_are_not_asked_again() -> void:
 	for q: Dictionary in pool:
 		if q["direction"] == TermQuiz.TERM_TO_DEF and str(q["term"]["id"]) in ["term.zz.a", "term.zz.b"]:
 			used[q["learnable_id"]] = true
-	for seed_value in 10:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed_value
-		var wave := TermQuiz.pick_wave(pool, used, 8, func(_id: String) -> float: return -1.0, rng)
-		var terms: Array = wave.map(func(q): return str(q["term"]["id"]))
-		assert_array(terms).not_contains(["term.zz.a", "term.zz.b"])
-		assert_int(wave.size()).is_equal(3)
-
-
-## Über den Lauf zieht jede Welle aus dem ganzen Pool: was dran war, kommt wieder.
-func test_every_wave_draws_from_the_whole_pool() -> void:
-	var pool := TermQuiz.questions(_terms())
-	var seen := {}
-	for seed_value in 30:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed_value
-		for q in TermQuiz.pick_wave(pool, {}, 5, func(_id: String) -> float: return -1.0, rng):
-			seen[str(q["learnable_id"])] = true
-	assert_int(seen.size()).is_equal(pool.size())
+	var wave := TermQuiz.pick_wave(pool, used, 8)
+	var terms: Array = wave.map(func(q): return str(q["term"]["id"]))
+	assert_array(terms).not_contains(["term.zz.a", "term.zz.b"])
+	assert_int(wave.size()).is_equal(3)
 
 
 func test_scenarios_add_a_third_question() -> void:
@@ -151,9 +135,3 @@ func test_confused_terms_come_first_when_asking_the_term() -> void:
 	var defs := TermQuiz.distractors(terms[0], TermQuiz.TERM_TO_DEF, terms, _rng())
 	assert_array(defs.slice(0, 3)).contains_exactly_in_any_order(
 			["Falsch a1", "Falsch a2", "Falsch a3"])
-
-
-func test_weight_follows_need() -> void:
-	assert_float(TermQuiz.weight(-1.0)).is_equal(1.0)
-	assert_float(TermQuiz.weight(0.3)).is_equal_approx(0.7, 0.0001)
-	assert_float(TermQuiz.weight(1.0)).is_equal(TermQuiz.MIN_WEIGHT)

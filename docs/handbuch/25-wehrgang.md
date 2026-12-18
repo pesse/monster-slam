@@ -65,7 +65,9 @@ die Bilanz deiner Sitzung und „Nächste Welle“. Den Zauberladen gibt es hier
 Wehrgang wirken keine Zauber. „Falsch beim ersten
 Versuch“ zählt dort die Skelette, an denen dein erster Versuch danebenging. In einer Welle
 kommt jeder Begriff höchstens einmal dran. In der nächsten Welle können Fragen wiederkommen,
-vor allem die, die du noch nicht gut kannst. Der Lauf geht weiter, solange deine Festung
+nach denselben Regeln wie im Kampf: vor allem die, die du noch nicht gut kannst oder die
+wieder fällig sind. Ist nichts mehr fällig, fragt dich der Abschluss, ob du rasten
+möchtest. Der Lauf geht weiter, solange deine Festung
 steht; fällt sie, führt der Abschluss nur noch zurück zur Karte. Gespeichert wird nach jeder
 Welle. Wächst deine Festung in einer Welle eine Stufe, wird sie am Ende der Welle ausgebaut
 und leuchtet kurz golden auf, mit mehr Lebenspunkten ([Kapitel 10](10-festung.md)).
