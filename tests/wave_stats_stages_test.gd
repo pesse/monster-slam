@@ -412,3 +412,21 @@ func test_after_a_defeat_enter_leads_back() -> void:
 	_press_enter()
 	_press_enter()
 	assert_array(back).has_size(1)
+
+
+## Ist im Pool nichts mehr fällig, fragt Stufe 2 nach dem Rasten, aber nur in einem Lauf,
+## der rasten kann.
+func test_a_run_with_nothing_due_asks_about_resting() -> void:
+	_stats.show_stats(_wave_data({"rests": true, "nothing_due": true}))
+	assert_bool(_visible("RestHintLabel")).is_true()
+	_stats.show_stats(_wave_data({"rests": false, "nothing_due": true}))
+	assert_bool(_visible("RestHintLabel")).is_false()
+	_stats.show_stats(_wave_data({"rests": true}))
+	assert_bool(_visible("RestHintLabel")).is_false()
+
+
+## Nach „Meistern“ geht es mit allem weiter; dann steht nur das.
+func test_mastery_outranks_the_rest_hint() -> void:
+	_stats.show_stats(_wave_data({"rests": true, "nothing_due": true, "mastery_done": true}))
+	assert_bool(_visible("MasteryLabel")).is_true()
+	assert_bool(_visible("RestHintLabel")).is_false()
