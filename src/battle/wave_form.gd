@@ -877,8 +877,11 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	if _sun_cycle != null:
 		_sun_cycle.hold = true
 	EventBus.wave_totals.emit(_total)
+	var lead := INF
 	for entry in spawns:
-		_run_spawn_batch(entry, gen)
+		lead = minf(lead, float(entry.get("interval", 2.0)))
+	for entry in spawns:
+		_run_spawn_batch(entry, gen, lead)
 
 
 ## Setzt eine gerastete Welle fort (ADR 0020): es kommen nur ihre übrigen Monster, ihr
@@ -1027,8 +1030,9 @@ func _clear_active_monsters() -> void:
 	_active.clear()
 
 
-## Coroutine; `gen` bindet sie an ihre Welle, eine neue Welle bricht sie ab.
-func _run_spawn_batch(entry: Dictionary, gen: int) -> void:
+## Coroutine; `gen` bindet sie an ihre Welle, eine neue Welle bricht sie ab. `lead` (s): der
+## kleinste Abstand der Welle; um ihn kommt der erste Spawn nach der Kamerafahrt früher.
+func _run_spawn_batch(entry: Dictionary, gen: int, lead: float) -> void:
 	var count := int(entry.get("count", 0))
 	var interval := float(entry.get("interval", 2.0))
 	var gap := 0.0
@@ -1037,10 +1041,11 @@ func _run_spawn_batch(entry: Dictionary, gen: int) -> void:
 	for i in count + (1 if boss else 0):
 		# In der Baum-Pause steht der Timer; im Physiktakt holt er nach einem Stocken nur so
 		# viel nach wie die Monster (max_physics_steps_per_frame).
-		await get_tree().create_timer(interval, false, true).timeout
 		if _flying:
-			# Nach der Kamerafahrt der Abstand von vorn.
 			await intro_done
+			if interval > lead:
+				await get_tree().create_timer(interval - lead, false, true).timeout
+		else:
 			await get_tree().create_timer(interval, false, true).timeout
 		var waited := interval
 		while waited < gap and _typing_monster in _active:
