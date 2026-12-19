@@ -45,8 +45,8 @@ func test_every_file_is_in_the_index() -> void:
 
 
 func test_anchor_matches_github() -> void:
-	assert_str(Handbook.anchor("Reiter „Fortschritt“: gezählt werden Wörter")) \
-			.is_equal("reiter-fortschritt-gezählt-werden-wörter")
+	assert_str(Handbook.anchor("Reiter „Fortschritt“: gezählt werden Wörter und Begriffe")) \
+			.is_equal("reiter-fortschritt-gezählt-werden-wörter-und-begriffe")
 	assert_str(Handbook.anchor("Stufe 1: Ergebnis und Schatzkiste")) \
 			.is_equal("stufe-1-ergebnis-und-schatzkiste")
 	assert_str(Handbook.anchor("Gold, Erfahrung und Level")).is_equal("gold-erfahrung-und-level")

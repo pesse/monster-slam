@@ -44,7 +44,7 @@ er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt has
 - **„Im Vollbild spielen“**: das Spiel füllt den ganzen Bildschirm, ohne Fensterrahmen.
   **F11** oder **Alt+Enter** schaltet jederzeit um, auch mitten im Kampf. Beenden geht dann
   über „Beenden“ im Startmenü.
-- **„Fortschritt zurücksetzen“**: löscht nach einer Rückfrage den Lernstand der Wörter
+- **„Fortschritt zurücksetzen“**: löscht nach einer Rückfrage den Lernstand der Aufgaben
   dieses Profils. Gold, Erfahrung und gelernte Fähigkeiten sind davon nicht betroffen.
 - **„Spielstand“**: „Sichern…“ legt den Spielstand dieses Profils als Datei ab, „Laden…“
   spielt so eine Datei ein ([Kapitel 23](23-spielstand-und-sicherungen.md)).

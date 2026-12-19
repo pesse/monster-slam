@@ -2,7 +2,7 @@
 
 Ist ein Wort im Spiel falsch oder unklar, kann man es melden, damit es korrigiert wird.
 
-- Gemeldet wird in der Vokabel-Auflösung nach einer Welle: **„⚑ Melden“**, einen kurzen
+- Gemeldet wird in der Auflösung nach einer Welle: **„⚑ Melden“**, einen kurzen
   Kommentar eingeben (zum Beispiel „Wortart falsch“), „Absenden“.
 - Übertragen werden nur: das gemeldete Wort, dein Kommentar, die Spielversion und die
   zufällige Nummer deines Profils, dieselbe wie bei den Spieldaten

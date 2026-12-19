@@ -11,9 +11,9 @@ Flagge für jede Sprache, zu der es ein Buch gibt (Latein: rotes Banner mit Lorb
 Am Anfang sind alle an. Ein Klick schaltet eine Sprache aus oder wieder an, du kannst also
 auch zwei von drei wählen. Eine Flagge bleibt immer an. Ausgeschaltete Flaggen sind blass.
 
-Ist nicht jede Sprache an, zählt alles, was an Wörtern hängt, nur noch für die gewählten:
-gemeisterte und fällige Aufgaben, die Lernkurve, „Frisch gemeistert“, „Comeback“, die
-Fahndungsliste, die Wortwerte unter „Insgesamt“ und die Reiter „Fortschritt“ und
+Ist nicht jede Sprache an, zählt alles, was an Aufgaben, Wörtern und Begriffen hängt, nur
+noch für die gewählten: gemeisterte und fällige Aufgaben, die Lernkurve, „Frisch gemeistert“,
+„Comeback“, die Fahndungsliste, die Werte der Aufgaben unter „Insgesamt“ und die Reiter „Fortschritt“ und
 „Aufgaben“. Diese Überschriften tragen dann die Namen der Sprachen („Lernkurve · Latein“).
 
 Für alle Sprachen zusammen zählen weiter: Level, XP, Gold, Schatzkisten, Skillpunkte,
@@ -54,19 +54,23 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
 - **„Lernkurve“** – die gemeisterten Aufgaben über die letzten Wochen. Diese Linie
   geht nicht zurück.
 - **„Frisch gemeistert“** – was seit dieser Woche sitzt.
-- **„Comeback“** – Wörter, die dir mindestens dreimal entwischt sind und jetzt sitzen.
-- **„Fahndungsliste“** – Wörter, die dir entwischt sind. Hol sie dir zurück!
+- **„Comeback“** – Aufgaben, die dir mindestens dreimal entwischt sind und jetzt sitzen.
+- **„Fahndungsliste“** – Aufgaben, die dir entwischt sind, die mit dem niedrigsten Lernstand
+  zuerst. Hol sie dir zurück! Entwischt heißt: Im Kampf kam das Monster bis zur Festung, im
+  Wehrgang war dein erster Versuch an einem Skelett falsch. Die Prozentzahl ist der
+  Lernstand, ab 80 % sitzt eine Aufgabe ([Kapitel 18](18-wie-das-spiel-lernt.md)).
 - **„Insgesamt“** – alles seit dem ersten Lauf, auch an wie vielen Tagen du geübt hast.
-  Diese Genauigkeit sinkt, wenn du schwere Wörter übst. Das ist gewollt und kein
+  Diese Genauigkeit sinkt, wenn du schwere Aufgaben übst. Das ist gewollt und kein
   Rückschritt.
 
 In „Frisch gemeistert“, „Comeback“, „Fahndungsliste“ und im Reiter „Aufgaben“ stehen auch die
 Fachbegriffe aus dem [Wehrgang](25-wehrgang.md). Zeigt die Maus auf so eine Zeile, stehen die
 Beschreibung und das Thema da, beim ISTQB auch das Lernziel und wo es im Lehrplan steht.
 
-## Reiter „Fortschritt“: gezählt werden Wörter
+## Reiter „Fortschritt“: gezählt werden Wörter und Begriffe
 
-Hier steht je Unit ein Balken: „… von … Wörtern gemeistert“. Hinter dem Namen
+Hier steht je Unit ein Balken: „… von … Wörtern gemeistert“, bei Fachbegriffen „… von …
+Begriffen gemeistert“. Hinter dem Namen
 einer Unit steht ihre Festungsstufe („🏰 Stufe 2“, [Kapitel 10](10-festung.md)). Ein Klick auf eine Zeile
 zeigt ihre Wörter.
 

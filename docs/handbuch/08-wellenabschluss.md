@@ -8,15 +8,15 @@ dieser Reihenfolge weiter.
 Nach einer gewonnenen Welle wird die Festung vielleicht ausgebaut („🏰 Festung
 ausgebaut!“). Mehr dazu in [Kapitel 10](10-festung.md).
 
-## Die Vokabel-Auflösung
+## Die Auflösung
 
-Die Karte „Durchgelassen — die richtigen Antworten“ zeigt jedes Wort, das dir entwischt
+Die Karte „Durchgelassen — die richtigen Antworten“ zeigt jede Aufgabe, die dir entwischt
 ist: erst die Aufgabe, einen Moment später die richtige Antwort, dazu die Wortart und die
-Bedeutung. Hat ein Wort mehrere Übersetzungen, stehen sie auf beiden Seiten als „auch: …“
+Bedeutung. Im Wehrgang sieht die Auflösung etwas anders aus ([Kapitel 25](25-wehrgang.md)). Hat ein Wort mehrere Übersetzungen, stehen sie auf beiden Seiten als „auch: …“
 dabei — unter der Aufgabe und unter der Antwort. Die Karten laufen von selbst durch, etwa
 drei Sekunden je Karte.
 
-Danach kannst du mit „◀“ und „▶“ blättern — oder mit den Pfeiltasten ← und →. „Alle anzeigen“ nimmt auch die Wörter dazu,
+Danach kannst du mit „◀“ und „▶“ blättern — oder mit den Pfeiltasten ← und →. „Alle anzeigen“ nimmt auch die Aufgaben dazu,
 die du richtig hattest. Das geht schon während des Durchlaufs: die richtigen kommen dann
 hinten dran, der Durchlauf zeigt aber erst alle durchgelassenen zu Ende. Mit „Weiter ▸“ (oder Enter) geht es zur Statistik. Hast du nichts
 durchgelassen, siehst du gleich alle Karten zum Durchblättern.
@@ -70,7 +70,7 @@ bleibt gewählt.
 
 Oben steht die **Bilanz dieses Laufs** („Dieser Lauf“): wie viele Wellen geräumt sind,
 wie viele Antworten du gegeben hast und wie viele davon richtig waren, und welche
-Aufgaben du im Lauf neu gemeistert hast. Mit „↺“ markierte Wörter hast du
+Aufgaben du im Lauf neu gemeistert hast. Mit „↺“ markierte Aufgaben hast du
 „zurückerobert“: sie waren dir vorher schon ein paar Mal entwischt.
 
 Mit dem **Zauberknopf** (die Truhe) öffnest du den Zauberladen und kannst dir vor der nächsten

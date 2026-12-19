@@ -4,6 +4,9 @@ Monster Slam ist ein Lernspiel für Vokabeln — Englisch, und neu auch Latein. 
 marschieren auf deine Festung zu, und jedes trägt eine Aufgabe über dem Kopf. Tippst du
 die richtige Antwort, ist das Monster besiegt. Kommt es bis zur Festung, nimmt sie Schaden.
 
+**Fachbegriffe** wie beim ISTQB übst du anders: auf dem [Wehrgang](25-wehrgang.md), ohne
+Zeitdruck, mit vier Karten zur Wahl.
+
 Dieses Handbuch ist für Spielerinnen und Spieler gedacht und für Eltern und Lehrkräfte,
 die wissen wollen, was im Spiel passiert und warum es sich so verhält.
 
@@ -17,8 +20,9 @@ Herunterladen ist sie noch nicht ausführbar. Im Dateimanager unter *Eigenschaft
 „Als Programm ausführen“ anhaken, oder im Terminal `chmod +x MonsterSlam-*-linux.x86_64`
 eingeben. Danach startet sie per Doppelklick. Updates bringen das Recht selbst mit.
 
-**Die wichtigste Mechanik** — wann ein Wort gemeistert ist, wann es wiederkommt und welches
-als Nächstes drankommt — steht in [Kapitel 18: Wie das Spiel lernt](18-wie-das-spiel-lernt.md).
+**Die wichtigste Mechanik** — wann eine Aufgabe und ein Wort gemeistert sind, wann eine
+Aufgabe wiederkommt und welche als Nächstes drankommt — steht in
+[Kapitel 18: Wie das Spiel lernt](18-wie-das-spiel-lernt.md).
 
 ## Inhalt
 

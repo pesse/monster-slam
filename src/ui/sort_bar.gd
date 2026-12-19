@@ -19,7 +19,7 @@ func _ready() -> void:
 	Hints.attach($Choices/Weakest as Control, "Schwächste zuerst",
 			"Woran gerade am meisten zu holen ist, steht oben. Noch nicht Geübtes steht "
 			+ "immer am Ende.")
-	Hints.attach($Choices/Alpha as Control, "Alphabetisch", "Nach dem Wort sortiert.")
+	Hints.attach($Choices/Alpha as Control, "Alphabetisch", "Nach dem Alphabet sortiert.")
 
 
 ## Drückt den Knopf zu `mode`, ohne `changed` zu melden. Alle Knöpfe einzeln, weil

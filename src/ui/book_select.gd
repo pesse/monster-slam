@@ -184,12 +184,14 @@ static func stats(units: Array, wins: Dictionary) -> Dictionary:
 	var done := 0
 	var total := 0
 	var crowns := 0
+	var terms := not units.is_empty()
 	for unit in units:
+		terms = terms and bool(unit.get("terms", false))
 		done += int(unit["done"])
 		total += int(unit["total"])
 		if int(wins.get(str(unit["key"]), 0)) > 0:
 			crowns += 1
-	return {"units": units.size(), "done": done, "total": total, "crowns": crowns}
+	return {"units": units.size(), "done": done, "total": total, "crowns": crowns, "terms": terms}
 
 
 ## Blättert zur Seite, die bei `first` beginnt: die Reihe rückt, die Pfeile sperren an den

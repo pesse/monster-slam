@@ -105,7 +105,7 @@ static func make(id: String, tier: int, detail_args: Dictionary = {}) -> Diction
 			badge["mark"] = str(KEPT_STEPS[tier - 1])
 			badge["title"] = "Von gestern behalten!"
 			badge["detail"] = str(detail_args.get("word", "")) if tier == 1 \
-					else "Schon %d Wörter heute" % KEPT_STEPS[tier - 1]
+					else "Schon %d Aufgaben heute" % KEPT_STEPS[tier - 1]
 		"revenge":
 			badge["title"] = "Revanche!"
 			badge["detail"] = "%s – diesmal nicht!" % str(detail_args.get("word", ""))
@@ -220,13 +220,13 @@ static func describe(id: String, tier: int) -> Dictionary:
 					"body": "%s-Plakette" % tier_name}
 		"kept":
 			return {"title": "Von gestern behalten",
-					"body": ("Ein Wort getroffen, das du an einem früheren Tag zuletzt richtig hattest"
-					if tier == 1 else "%d solche Wörter an einem Tag" % KEPT_STEPS[tier - 1])
+					"body": ("Eine Aufgabe getroffen, die du an einem früheren Tag zuletzt richtig hattest"
+					if tier == 1 else "%d solche Aufgaben an einem Tag" % KEPT_STEPS[tier - 1])
 					+ " (%s-Plakette)" % tier_name}
 		"revenge":
-			return {"title": "Revanche!", "body": "Ein Wort getroffen, das dir zuletzt entwischt ist."}
+			return {"title": "Revanche!", "body": "Eine Aufgabe getroffen, die dir zuletzt entwischt ist."}
 		"catch_up":
-			return {"title": "Aufholjagd!", "body": "Ein Wort gewusst, das fast schon vergessen war."}
+			return {"title": "Aufholjagd!", "body": "Eine Aufgabe gewusst, die fast schon vergessen war."}
 		"comeback":
 			return {"title": "Comeback des Tages!",
 					"body": "Die Festung stand im roten Bereich, und die Welle war trotzdem gewonnen."}
@@ -235,7 +235,7 @@ static func describe(id: String, tier: int) -> Dictionary:
 					"body": "Das letzte Monster stand schon vor der Mauer."}
 		"elephant":
 			return {"title": "Elefantengedächtnis!",
-					"body": "Ein Wort gewusst, das du %d Tage oder länger nicht gesehen hattest." \
+					"body": "Eine Aufgabe gewusst, die du %d Tage oder länger nicht gesehen hattest." \
 					% ELEPHANT_DAYS}
 		"better":
 			return {"title": "Besser als sonst!",

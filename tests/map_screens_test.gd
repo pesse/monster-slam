@@ -817,6 +817,21 @@ func test_rampart_nodes_count_topics_and_carry_the_form_color() -> void:
 	by_key["rampart/a"]["total"] = 4
 	assert_str(str(AreaMap.hint_lines(by_key["rampart/a"])["body"])) \
 			.starts_with("0 von 4 Begriffen gemeistert")
+	assert_str(str(AreaMap.hint_lines(by_key["rampart/a"])["body"])).not_contains("angefangen")
+	by_key["rampart/a"]["started"] = 3
+	assert_str(str(AreaMap.hint_lines(by_key["rampart/a"])["body"])) \
+			.starts_with("0 von 4 Begriffen gemeistert, 3 angefangen")
+
+
+## Das Schild erklärt, wann ein Begriff oder ein Wort zählt, und nennt den Stand.
+func test_fortress_hint_explains_terms_and_words() -> void:
+	var terms := AreaMap.fortress_hint({"done": 2, "total": 9, "started": 4, "terms": true})
+	assert_str(str(terms["title"])).contains("Begriffe")
+	assert_str(str(terms["body"])).contains("80 %")
+	assert_str(str(terms["note"])).is_equal("2 von 9 Begriffen gemeistert, 4 angefangen")
+	var words := AreaMap.fortress_hint({"done": 5, "total": 40})
+	assert_str(str(words["title"])).contains("Wörtern")
+	assert_str(str(words["note"])).is_equal("5 von 40 Wörtern gemeistert")
 
 
 ## Die Nummer eines Themas ist seine Stelle in der Datei (das Kapitel), nicht die seiner Id.

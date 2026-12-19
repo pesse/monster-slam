@@ -3,7 +3,8 @@
 Deine Festung zeigt, wie gut du die Units kannst, die du gerade spielst. **Jede Unit hat
 ihre eigene Festungsstufe.** Sie hängt daran, wie viele Wörter der Unit du gemeistert hast
 (in beide Richtungen, wie im Reiter „Fortschritt“ der Statistik; ein unregelmäßiges Verb
-zählt erst, wenn auch seine Formen sitzen):
+zählt erst, wenn auch seine Formen sitzen). Hat eine Unit nur Fachbegriffe, wie beim ISTQB,
+zählen ihre gemeisterten Begriffe ([Kapitel 25](25-wehrgang.md#wann-ein-begriff-zählt)):
 
 | Stufe | ab so viel gemeisterten Wörtern der Unit | Festung |
 |---|---|---|
@@ -43,7 +44,7 @@ aktuelle Stand steigen um denselben Betrag.
    nach Sprache. Passen nicht alle aufs Pult, blätterst du mit den
    Pfeilen links und rechts. Zeigt die Maus auf den Platz eines Buchs (oder mit ←/→), wird
    es vom Pult genommen: es kommt groß nach vorn, leuchtet golden und zeigt auf dem Cover
-   unter der Landkarte seinen Stand – wie viele Wörter gemeistert und wie viele Bosse
+   unter der Landkarte seinen Stand – wie viele Wörter (bei Fachbüchern: Begriffe) gemeistert und wie viele Bosse
    besiegt sind. Latein hat noch keinen Bosskampf; das Cover sagt
    „Noch kein Bosskampf“, und der Boss auf der Gebietskarte bleibt gesperrt.
    Die Festungsstufe steht nicht auf dem Cover, sie gilt je Unit (siehe Buchkarte). Ein
@@ -67,8 +68,11 @@ aktuelle Stand steigen um denselben Betrag.
    noch fehlen, steht grau auf der Karte und lässt sich nicht spielen.
 
    Unten in der Mitte steht ein Schild: links Buch und Unit, daneben der Balken bis zur
-   nächsten Festungsstufe mit den Wörtern, die noch fehlen, rechts im Medaillon die
-   Festung dieser Unit, so wie sie im Kampf steht, und darunter ihre Stufe. Unten links
+   nächsten Festungsstufe mit den Wörtern oder Begriffen, die noch fehlen („Noch 14 Begriffe
+   bis Stufe 1“), rechts im Medaillon die
+   Festung dieser Unit, so wie sie im Kampf steht, und darunter ihre Stufe. Zeigt die Maus
+   auf den Balken, steht dort, wann ein Wort oder Begriff zählt und wie viele Begriffe du
+   schon angefangen hast. Am Wehrgang steht das auch. Unten links
    geht es zurück zur Buchkarte; liegt dort ein Ort, rückt der Knopf nach oben.
 
    **Auswählen und spielen.** Ein Klick auf einen Ort markiert ihn (er wird größer, und

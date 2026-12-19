@@ -100,7 +100,7 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_refresh_fullscreen)
 	(%ResetButton as Button).pressed.connect(func(): _reset_confirm.ask(
 			"Fortschritt zurücksetzen?",
-			"Der Lernstand aller Wörter dieses Profils geht verloren. Gold, Erfahrung und "
+			"Der Lernstand aller Aufgaben dieses Profils geht verloren. Gold, Erfahrung und "
 			+ "Fähigkeiten bleiben.", "Zurücksetzen"))
 	_reset_confirm.confirmed.connect(_on_reset_confirmed)
 	(%SaveExport as Button).pressed.connect(_on_save_export)

@@ -157,7 +157,7 @@ func _show_stats_notice() -> void:
 	notice.inform("Spieldaten für die Entwicklung",
 			"Dieses Spiel ist in einer sehr frühen Entwicklungsphase. Damit es besser wird, schickt es nach jedem "
 			+ "Lauf anonymisierte Spieldaten verschlüsselt an unseren Server in Deutschland: Fortschritt, Gold, Erfahrung, "
-			+ "welche Wörter wie oft richtig waren und wie lange die Antworten dauerten.\n\n"
+			+ "welche Aufgaben wie oft richtig waren und wie lange die Antworten dauerten.\n\n"
 			+ "Niemals gespeichert wird: Namen und getippte Antworten. Nur wer ein Wort bewusst "
 			+ "meldet, kann einen Kommentar mitschicken – auch dann bleibt das anonym. "
 			+ "Jedes Profil bekommt eine zufällige Nummer, die nicht mit einem Namen verknüpft werden kann.\n\n"

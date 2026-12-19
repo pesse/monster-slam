@@ -28,7 +28,7 @@ neuen Version nachgereicht, einer nach dem anderen. Als Tag steht dann dieser St
   zusammen. Dazu ein [Wehrgang](25-wehrgang.md) auf Festungsstufe 4.
 - **Unregelmäßig? Na und!:** alle unregelmäßigen Verben einer Unit gemeistert, samt ihren
   Formen.
-- **Elefantengedächtnis:** ein Wort richtig gewusst, das du 30 Tage oder länger nicht mehr
+- **Elefantengedächtnis:** eine Aufgabe richtig gewusst, die du 30 Tage oder länger nicht mehr
   gesehen hattest. Dafür gibt es auch eine Tagesplakette.
 - **Festung:** eine Unit auf Festungsstufe 4, und jede Unit eines Buchs mindestens auf
   Stufe 2 ([Kapitel 10](10-festung.md)).

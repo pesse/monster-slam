@@ -76,14 +76,16 @@ static func unit_tiers(lexemes: Array, mastered: Dictionary, drop: int = 0) -> D
 	return groups
 
 
-## Stand der Fachbegriffe `terms` (ContentRegistry.terms_of): { done, total, tier, terms }.
-## `terms` ist true und sagt, dass Begriffe gezählt sind statt Wörter. `is_mastered` wie bei
-## TermQuiz.counts.
-static func term_group(terms: Array, is_mastered: Callable, drop: int = 0) -> Dictionary:
-	var counts := TermQuiz.counts(terms, is_mastered)
+## Stand der Fachbegriffe `terms` (ContentRegistry.terms_of): { done, total, tier, terms },
+## mit `has_seen` auch `started`. `terms` ist true und sagt, dass Begriffe gezählt sind statt
+## Wörter. `is_mastered` und `has_seen` wie bei TermQuiz.counts.
+static func term_group(terms: Array, is_mastered: Callable, drop: int = 0,
+		has_seen := Callable()) -> Dictionary:
+	var counts := TermQuiz.counts(terms, is_mastered, has_seen)
 	var done := int(counts["done"])
 	var total := int(counts["total"])
-	return {"done": done, "total": total, "tier": tier_for(done, total, drop), "terms": true}
+	counts.merge({"tier": tier_for(done, total, drop), "terms": true})
+	return counts
 
 
 ## `tiers` (unit_tiers), ergänzt um die Units, die nur Begriffe haben (ADR 0035): je Unit

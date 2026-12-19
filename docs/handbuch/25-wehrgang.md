@@ -93,15 +93,34 @@ Tages-Serie und deine Spieltage, auch wenn du vorher hinausgehst
 
 **Deine Festung.** Oben steht dieselbe Leiste wie im Kampf. Du stehst auf deiner Festung,
 und sie wächst mit den Begriffen: Je mehr Begriffe der Unit du gemeistert hast, desto
-höher die Stufe und desto mehr Lebenspunkte ([Kapitel 10](10-festung.md)). Gemeistert ist
-ein Begriff, wenn er in beide Richtungen sitzt und, falls es Situationen zu ihm gibt, auch
-dort. Hat das Fach keine Vokabeln, zeigen auch die Landkarten diese Stufe. Hat eine Unit
+höher die Stufe und desto mehr Lebenspunkte ([Kapitel 10](10-festung.md)). Wann ein Begriff
+als gemeistert zählt, steht unten. Hat das Fach keine Vokabeln, zeigen auch die Landkarten diese Stufe. Hat eine Unit
 Vokabeln, zählen für ihre Festung auf der Karte nur die Wörter. Auf der Gebietskarte zeigt
 der Wehrgang, wie viele Begriffe du gemeistert hast.
 
 **Ein Wehrgang je Thema.** In manchen Fächern steht für jedes Thema ein eigener
 Wehrgang auf der Karte, wie die Teile im Kampf. Dort kommen nur die Begriffe dieses Themas.
 Mehrere Themen kannst du zusammen anklicken; der Wehrgang ohne Thema fragt alle.
+
+## Wann ein Begriff zählt
+
+Jeder Begriff hat zwei oder drei **Aufgaben**: Begriff → Beschreibung, Beschreibung →
+Begriff und, wo es sie gibt, Situation → Begriff. Jede Aufgabe hat einen **Lernstand** von 0
+bis 100 %, eine neue beginnt bei 30 %.
+
+- **Richtig im ersten Versuch:** Der Lernstand steigt. Am meisten bringt ein Treffer mit
+  einem Tag Abstand, zehn Minuten nach dem letzten fast nichts.
+- **Falsch im ersten Versuch:** Die Aufgabe ist dir **entwischt**, ihr Lernstand halbiert
+  sich, und sie kommt bald wieder. In der Statistik steht sie dann in der **Fahndungsliste**.
+- Ab **80 %** **sitzt** eine Aufgabe. **Gemeistert** ist ein Begriff, wenn alle seine
+  Aufgaben sitzen.
+
+Ein Begriff kommt in einer Welle höchstens einmal dran, und unter 80 % ist eine Aufgabe erst
+am nächsten Tag wieder fällig. Am ersten Abend ist deshalb noch kein Begriff gemeistert, auch wenn alles
+richtig war. Mit einem Tag Abstand geübt sind es meist drei Tage. Was sich bis dahin tut,
+zeigt die Karte: Zeigt die Maus auf den Wehrgang oder auf den Balken der Festung, steht dort,
+wie viele Begriffe du schon **angefangen** hast. Genaueres zum Lernstand steht in
+[Kapitel 18](18-wie-das-spiel-lernt.md).
 
 ## Quellen
 

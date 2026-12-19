@@ -249,11 +249,11 @@ Plakette steht, geht es ebenfalls weiter.
 
 - **Treffer heute:** 10, 25, 50 und 100 richtig besiegte Monster an einem Tag bringen eine
   Plakette aus Bronze, Silber, Gold und Diamant.
-- **Von gestern behalten:** Du triffst ein Wort, das du an einem früheren Tag zuletzt
-  richtig hattest. Eine Plakette gibt es beim ersten, fünften, zehnten und 25. Wort des Tages.
-- **Revanche:** Ein Wort, das dir zuletzt entwischt ist, triffst du jetzt.
-- **Aufholjagd:** Du triffst ein Wort, das fast schon vergessen war.
-- **Elefantengedächtnis:** Du triffst ein Wort, das du 30 Tage oder länger nicht mehr gesehen
+- **Von gestern behalten:** Du triffst eine Aufgabe, die du an einem früheren Tag zuletzt
+  richtig hattest. Eine Plakette gibt es bei der ersten, fünften, zehnten und 25. Aufgabe des Tages.
+- **Revanche:** Eine Aufgabe, die dir zuletzt entwischt ist, triffst du jetzt.
+- **Aufholjagd:** Du triffst eine Aufgabe, die fast schon vergessen war.
+- **Elefantengedächtnis:** Du triffst eine Aufgabe, die du 30 Tage oder länger nicht mehr gesehen
   hattest.
 - **Comeback des Tages:** Die Festung stand im roten Bereich, und du hast die Welle trotzdem
   gewonnen.

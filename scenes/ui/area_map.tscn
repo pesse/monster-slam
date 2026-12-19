@@ -121,7 +121,7 @@ order = PackedStringArray("NamePanel", "Fortress", "Medal")
 [node name="Fortress" type="PanelContainer" parent="Hud/Corners/Plate" unique_id=872904900]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 theme_type_variation = &"FortressProgress"
 
 [node name="Lines" type="VBoxContainer" parent="Hud/Corners/Plate/Fortress" unique_id=1682426569]
