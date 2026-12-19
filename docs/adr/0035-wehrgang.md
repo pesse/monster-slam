@@ -108,7 +108,9 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
   stehen aber in der Sitzung und zählen damit für die Treffer-Plakette des Tages in der
   Statistik. Seine Kampfzeit steht je Welle in `battles`, nicht an der Sitzung.
 - Die Spur kennt `rampart_start`, `rampart_answer`, `rampart_wave` und `rampart_end`;
-  `TraceSanitizer` lässt deren Zahlen und Aufgaben-Ids durch.
+  `TraceSanitizer` lässt deren Zahlen und Aufgaben-Ids durch. `rampart_answer` trägt
+  daheim auch die gezeigten Texte (`prompt`, `cards`) und die Indizes `pick` und `right`,
+  zur Auswertung der falschen Karten; sie gehen nicht hinaus.
 - Die Statistik mit Sprachfilter zählt die Begriffe nicht mit
   (`Lexeme.language_of_learnable` kennt sie nicht); ohne Filter sind sie dabei.
 - Ein Fach ohne Vokabeln braucht für die Buchwahl eine Karte (`assets/maps/<buch>/`) mit

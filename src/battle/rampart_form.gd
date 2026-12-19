@@ -411,7 +411,7 @@ func choose(index: int) -> void:
 	var xp := 0
 	if first:
 		entry["tried"] = true
-		xp = _book(question, correct)
+		xp = _book(question, correct, index)
 	if correct:
 		await _hit(slot, xp, first)
 	else:
@@ -422,7 +422,7 @@ func choose(index: int) -> void:
 
 ## Bucht den ersten Versuch: Lernstand, Punkte und Erfahrung aus t − c. Zurück kommt die
 ## Erfahrung; ohne `book_results` gerechnet, aber nicht gebucht.
-func _book(question: Dictionary, correct: bool) -> int:
+func _book(question: Dictionary, correct: bool, chosen: int) -> int:
 	var id := str(question["learnable_id"])
 	booked.append({"learnable_id": id, "correct": correct})
 	_played.append({"ask": ASK.get(question["direction"], ASK_DEFINITION),
@@ -443,7 +443,7 @@ func _book(question: Dictionary, correct: bool) -> int:
 	if correct:
 		_wave_score += WaveGenerator.reward_of(net, mastered)
 		PlayerLevel.gain(xp)
-	EventBus.rampart_answered.emit(id, correct)
+	EventBus.rampart_answered.emit(id, correct, question, chosen)
 	return xp
 
 

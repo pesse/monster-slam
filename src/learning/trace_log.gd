@@ -174,10 +174,14 @@ func note_rampart_start() -> void:
 	_write({"e": "rampart_start"})
 
 
-## Der erste Versuch an einem Monster im Wehrgang; `conf` ist der Wert danach.
-func note_rampart_answer(learnable_id: String, correct: bool) -> void:
+## Der erste Versuch an einem Monster im Wehrgang; `conf` ist der Wert danach. `prompt` und
+## `cards` sind die gezeigten Texte, `pick` und `right` Indizes in `cards`.
+func note_rampart_answer(learnable_id: String, correct: bool, question: Dictionary,
+		chosen: int) -> void:
 	_write({"e": "rampart_answer", "id": learnable_id, "hit": correct,
-			"conf": _confidence(learnable_id, -1.0)})
+			"conf": _confidence(learnable_id, -1.0), "prompt": str(question.get("prompt", "")),
+			"cards": Array(question.get("options", [])), "pick": chosen,
+			"right": int(question.get("answer", -1))})
 
 
 ## Das Ende einer Welle im Wehrgang, geschafft (`won`) oder mit gefallener Mauer.
