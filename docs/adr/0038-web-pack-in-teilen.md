@@ -29,3 +29,5 @@ erkennen.
   aber.
 - `shell.html` ersetzt Godots Standardseite und ist bei einem Godot-Update gegen deren
   neue Fassung zu prüfen.
+- Weil die Teile ihren Hash im Namen tragen, dürfen sie unveränderlich ausgeliefert und
+  offline gehalten werden (ADR 0041).

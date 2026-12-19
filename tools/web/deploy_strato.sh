@@ -77,7 +77,7 @@ if [[ ${#parts[@]} -eq 0 ]]; then
 	echo "tools/web/deploy_strato.sh: $SOURCE/index.html nennt keine Pack-Teile, erst tools/web/build_istqb.sh." >&2
 	exit 1
 fi
-for file in index.html index.js index.wasm "${parts[@]}"; do
+for file in index.html index.js index.wasm sw.js "${parts[@]}"; do
 	if [[ ! -f "$SOURCE/$file" ]]; then
 		echo "tools/web/deploy_strato.sh: $SOURCE/$file fehlt, erst tools/web/build_istqb.sh." >&2
 		exit 1
