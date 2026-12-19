@@ -19,6 +19,8 @@
 [ext_resource type="Texture2D" uid="uid://402rmty017ca" path="res://assets/ui/main_menu/icons/handbook.webp" id="17_handbook_icon"]
 [ext_resource type="Texture2D" uid="uid://btulreuq8256o" path="res://assets/ui/main_menu/icons/quit.webp" id="18_quit_icon"]
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="19_confirm"]
+[ext_resource type="Texture2D" uid="uid://br013rxpqcec3" path="res://assets/ui/main_menu/icons/news.webp" id="20_news_icon"]
+[ext_resource type="PackedScene" uid="uid://bpynl3daq2vpv" path="res://scenes/ui/news_dialog.tscn" id="21_news"]
 
 [sub_resource type="Gradient" id="ShadeGradient"]
 colors = PackedColorArray(0.03, 0.04, 0.08, 0.6, 0.03, 0.04, 0.08, 0)
@@ -185,6 +187,17 @@ layout_mode = 2
 theme_type_variation = &"MenuLink"
 icon = ExtResource("17_handbook_icon")
 
+[node name="NewsButton" type="Button" parent="Slide/MenuPage/Margin/Layout/Left/LinkRow" unique_id=2037331424]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+theme_type_variation = &"MenuLink"
+icon = ExtResource("20_news_icon")
+flat = true
+alignment = 0
+
 [node name="QuitButton" type="Button" parent="Slide/MenuPage/Margin/Layout/Left/LinkRow" unique_id=431374158]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
@@ -199,14 +212,15 @@ expand_icon = true
 
 [node name="ExpertButton" type="Button" parent="Slide/MenuPage/Margin/Layout/Left/LinkRow" unique_id=1792879769]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 0
+size_flags_vertical = 4
 theme_type_variation = &"MenuLink"
-text = "Eigene Runde
-Expertenmodus"
 icon = ExtResource("10_expert")
 flat = true
-alignment = 0
+icon_alignment = 1
+expand_icon = true
 
 [node name="Fill" type="Control" parent="Slide/MenuPage/Margin/Layout" unique_id=645588085]
 layout_mode = 2
@@ -295,6 +309,10 @@ offset_bottom = 160.0
 grow_horizontal = 0
 
 [node name="UpdateDialog" parent="." unique_id=1877367103 instance=ExtResource("2_update")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="NewsDialog" parent="." unique_id=2125694856 instance=ExtResource("21_news")]
 unique_name_in_owner = true
 layout_mode = 1
 

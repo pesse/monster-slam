@@ -31,6 +31,9 @@ report-tokens.txt
 stats_key.cfg
 /stats-data/
 
+# Neuigkeiten-Dialog: tools/release/news.py schreibt sie vor dem Export aus den Releases.
+/docs/news.json
+
 # Python-Bytecode der Werkzeuge unter tools/
 __pycache__/
 

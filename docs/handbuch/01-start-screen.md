@@ -49,9 +49,12 @@ Vokabel-Packs (beim Start schaut das Spiel auch selbst nach). Gibt es etwas, ers
 die Knöpfe darüber. Sonst steht dort **„Alles aktuell“**, ohne Internet **„Prüfen ging
 nicht – nochmal“**.
 
-Links unten steht klein **„Eigene Runde – Expertenmodus“**. Er führt zu „Runde
-vorbereiten“, wo man selbst auswählt, was geübt wird ([Kapitel 3](03-expertenmodus.md)).
-Links daneben öffnet das kleine **Buch** dieses Handbuch.
+Links unten steht eine Reihe kleiner Knöpfe. Die **Schriftrolle** öffnet dieses Handbuch.
+Daneben zeigt **„Neuigkeiten“**, was sich in den letzten Fassungen des Spiels geändert hat.
+Ist seit deinem letzten Blick etwas dazugekommen, steht „Neu“ daneben, und die neuen
+Fassungen sind im Fenster markiert. Das merkt sich jedes Profil für sich. Der Knopf zum
+**Beenden** schließt das Spiel. Die **gekreuzten Schwerter** führen zu „Eigene Runde“
+(Expertenmodus), wo man selbst auswählt, was geübt wird ([Kapitel 3](03-expertenmodus.md)).
 
 **Warum ist „Spielen“ grau?** Dann sind noch keine Vokabeln da. Das Spiel selbst bringt
 keine mit; sie kommen als Pack über „Inhalte“. Der Hinweis rechts unten sagt das auch.

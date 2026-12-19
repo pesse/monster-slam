@@ -321,6 +321,15 @@ func stats_id(profile := "") -> String:
 	return value
 
 
+## Bis zu welcher Fassung ein Profil die Neuigkeiten kennt (ReleaseNews); leer = noch nie.
+func news_seen(profile := "") -> String:
+	return str(_profile_value("news_seen", profile, ""))
+
+
+func set_news_seen(version: String, profile := "") -> void:
+	_set_profile_value("news_seen", profile, version)
+
+
 ## Hat dieser Rechner den Hinweis zur Statistik gesehen? Vorher wird nichts gesendet.
 func stats_notice_seen() -> bool:
 	return bool(_config.get_value("general", "stats_notice_seen", false))

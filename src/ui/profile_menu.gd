@@ -44,6 +44,8 @@ var _slide: Tween
 var _save_notices: Array = []
 var _save_notice := {}
 var _after_save_notices := Callable()
+## Die Neuigkeiten dieser Fassung (ReleaseNews), neuester zuerst.
+var _news: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -54,6 +56,12 @@ func _ready() -> void:
 	_library.back_requested.connect(func(): _slide_to(MENU))
 	(%ExpertButton as Button).pressed.connect(
 			func(): get_tree().change_scene_to_file(SESSION_SETUP_SCENE))
+	Hints.attach(%ExpertButton, "Eigene Runde",
+			"Expertenmodus: selbst auswählen, welche Bücher, Units und Aufgaben drankommen.")
+	_news = ReleaseNews.load_entries()
+	(%NewsButton as Button).pressed.connect(_open_news)
+	Hints.attach(%NewsButton, "Neuigkeiten", "Was sich in den letzten Fassungen geändert hat.")
+	_refresh_news()
 	(%SkillButton as Button).pressed.connect(_open_window.bind(ProfileBadge.SKILL_SCENE, %SkillButton))
 	(%SpellButton as Button).pressed.connect(_open_window.bind(ProfileBadge.SHOP_SCENE, %SpellButton))
 	(%StatsButton as Button).pressed.connect(_open_window.bind(ProfileBadge.STATS_SCENE, %StatsButton))
@@ -164,6 +172,7 @@ func _play_as(id: String) -> void:
 	# Die Profildaten schalten über UserSettings.active_profile_changed selbst um.
 	UserSettings.set_active_profile(id)
 	_badge.refresh()
+	_refresh_news(true)
 	_slide_to(MENU)
 	_show_save_notices()
 
@@ -177,7 +186,7 @@ func _open_window(path: String, opener: Control) -> void:
 func _may_open_settings() -> bool:
 	return (_slide == null or not _slide.is_running()) and roundf(_page) != INTRO \
 			and not _library.is_busy() and not (%SaveNotice as Control).visible \
-			and not (%StatsNotice as Control).visible
+			and not (%StatsNotice as Control).visible and not (%NewsDialog as Control).visible
 
 
 func _on_progress_replaced() -> void:
@@ -278,6 +287,23 @@ func _hide_desktop_only() -> void:
 	for node: Control in [%ExpertButton, %SpellButton, %QuitButton, _update_check,
 			_update_button, _content_button, _content_update_button]:
 		node.visible = false
+
+
+## „Neu“ am Knopf, solange das aktive Profil eine Fassung noch nicht gesehen hat. Ein
+## Profil ohne gesehene Fassung beginnt beim jetzigen Stand, ohne Hinweis; gespeichert wird
+## das erst mit `start`, wenn jemand das Profil wählt.
+func _refresh_news(start := false) -> void:
+	var seen := UserSettings.news_seen()
+	if seen.is_empty() and start:
+		UserSettings.set_news_seen(ReleaseNews.seen_after(_news, SemVer.app_version()))
+		seen = UserSettings.news_seen()
+	(%NewsButton as Button).text = "Neu" if ReleaseNews.has_unseen(_news, seen) else ""
+
+
+func _open_news() -> void:
+	(%NewsDialog as NewsDialog).open(_news, UserSettings.news_seen())
+	UserSettings.set_news_seen(ReleaseNews.seen_after(_news, SemVer.app_version()))
+	_refresh_news()
 
 
 ## Das Abzeichen erscheint nur, wenn es etwas zu tun gibt, nie bei einem Fehlschlag.

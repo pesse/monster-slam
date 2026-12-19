@@ -104,6 +104,12 @@ am Tag liest ein Kind schnell zehn davon hintereinander. Deshalb kompakt: je Neu
 fetter Titel und ein, zwei Sätze aus Spielersicht, keine technischen Details, keine
 Aufzählung von Kleinkram; unter ~600 Zeichen je Release.
 
+Dieselben Texte kommen beim Export als `docs/news.json` ins Spiel (`tools/release/news.py`,
+die letzten 5 Releases) und stehen dort unter „Neuigkeiten“. Der fette Titel muss allein auf
+seiner Zeile stehen, er trennt die Neuerungen. Die Browser-Fassung zeigt nur Neuerungen mit
+`<!-- web -->` (im Titel oder Text); was nur Englisch, Latein oder die EXE betrifft, bleibt
+ohne Markierung.
+
 ## Kommentare
 
 Ein Kommentar sagt, was der Code nicht sagen kann: ein nicht offensichtliches Warum, eine
