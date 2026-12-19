@@ -46,6 +46,7 @@ OUT_LINUX="exports/MonsterSlam-${VERSION}-linux.x86_64"
 bash tools/release/set_version.sh "$VERSION" "$OUT_WINDOWS" "$OUT_MACOS" "$OUT_LINUX"
 
 mkdir -p exports
+tools/release/write_news.sh desktop
 
 # Statistik-Kanal (ADR 0021): nur mit stats_key.cfg (tools/stats/write_key.sh) sendet die
 # Fassung. Fehlt sie, ist das kein Fehler — aber man soll es wissen, bevor man verteilt.

@@ -14,6 +14,8 @@ out=exports/web
 mkdir -p "$out"
 # Sonst importiert der Editor die exportierten Icons als Projektdateien.
 touch exports/.gdignore
+# Nur Neuerungen mit <!-- web --> (tools/release/news.py).
+tools/release/write_news.sh web
 tools/godot.sh --export-release "Web ISTQB" "$out/index.html"
 cp tools/web/staticwebapp.config.json "$out/"
 python3 tools/web/split_pack.py "$out"

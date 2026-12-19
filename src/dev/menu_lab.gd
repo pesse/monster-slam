@@ -19,12 +19,15 @@ extends Node
 ##     --map=area --select=<key> --pick-content  öffnet dazu die Abfragewahl neben „Spielen“
 ##     --prep[=end] [--book=<id>]  „Für eine Arbeit üben“; =end rollt ans Ende der Liste
 ##     --updates              beide Update-Hinweise
+##     --news[=<gesehen>]     Neuigkeiten am Knopf und offen (docs/news.json, ohne die Datei
+##                            tests/fixtures/news/); neuer als <gesehen> (Vorgabe 0.55.0) ist neu
 ##     --hour=<6..18>         Sonne fest auf diese Stunde
 ## --timelapse=<n>: die Sonne läuft n-mal so schnell wie nach der Uhr (dort ein Tag je Stunde).
 
 const MENU_SCENE := "res://scenes/ui/profile_menu.tscn"
 const BACKDROP_SCENE := "res://scenes/ui/menu_backdrop.tscn"
 const SHOT_DIR := "res://reports/menu"
+const NEWS_FIXTURE := "res://tests/fixtures/news/news.json"
 ## So lange steht das Bild, bevor es gespeichert wird: Einblenden und ein Stück Idle.
 const SETTLE := 2.0
 
@@ -136,6 +139,17 @@ func _ready() -> void:
 		# beim Laden blendet die Knöpfe sonst wieder aus.
 		UpdateService.changed.connect(_force_updates.bind(screen))
 		ContentService.changed.connect(_force_updates.bind(screen))
+	if screen is ProfileMenu and (_has_arg("news") or not _arg("news").is_empty()):
+		var seen := _arg("news") if not _arg("news").is_empty() else "0.55.0"
+		var news := ReleaseNews.load_entries()
+		if news.is_empty():
+			news = ReleaseNews.load_entries(NEWS_FIXTURE)
+		screen.set("_news", news)
+		(screen.get_node("%NewsButton") as Button).text = \
+				"Neu" if ReleaseNews.has_unseen(news, seen) else ""
+		# Direkt geöffnet statt über den Knopf: der speichert die gesehene Fassung.
+		get_tree().create_timer(0.5).timeout.connect(
+				func(): (screen.get_node("%NewsDialog") as NewsDialog).open(news, seen))
 	if screen is ProfileMenu and _has_arg("content"):
 		get_tree().create_timer(0.5).timeout.connect(
 				func(): (screen.get_node("%ContentButton") as Button).pressed.emit())

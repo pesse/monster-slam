@@ -20,6 +20,9 @@ Meldung, wo die neue Fassung liegt.
 
 Dein Fortschritt bleibt dabei erhalten; er liegt nicht im Spiel selbst ([Kapitel 19](19-daten.md)).
 
+Was eine Fassung gebracht hat, steht auch danach noch unter **„Neuigkeiten“** links unten
+im Hauptmenü ([Kapitel 1](01-start-screen.md)), mit den letzten fünf Fassungen.
+
 ---
 
 ← [15. Inhalte: Vokabel-Packs](15-vokabel-packs.md) · [Inhalt](README.md) · [17. Hinweise am Mauszeiger](17-hinweise.md) →

@@ -1,15 +1,16 @@
 class_name MarkdownToBbcode
 extends RefCounted
 ## Release-Notes (Markdown) für RichTextLabel: Überschriften, Listen, fett/kursiv, Code,
-## Links; der Rest bleibt Klartext. Der Text kommt aus dem Netz und wird zuerst
-## BBCode-entschärft.
+## Links; HTML-Kommentare (Markierungen wie `<!-- web -->`) fallen weg, der Rest bleibt
+## Klartext. Der Text kommt aus dem Netz und wird zuerst BBCode-entschärft.
 
 const CODE_COLOR := "#c8b88a"
 
 
 static func convert(markdown: String) -> String:
+	var comment := RegEx.create_from_string("<!--[\\s\\S]*?-->")
 	var out: PackedStringArray = []
-	for raw_line in markdown.replace("\r\n", "\n").split("\n"):
+	for raw_line in comment.sub(markdown, "", true).replace("\r\n", "\n").split("\n"):
 		out.append(_line(str(raw_line)))
 	return "\n".join(out)
 

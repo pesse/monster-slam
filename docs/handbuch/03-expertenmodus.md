@@ -1,8 +1,8 @@
 # 3. Expertenmodus: „Runde vorbereiten“
 
 Der normale Weg ins Spiel führt über die Landkarte ([Kapitel 10](10-festung.md)). Wer selbst zusammenstellen
-will, was geübt wird, nimmt auf dem Start-Screen den kleinen Knopf „Eigene Runde –
-Expertenmodus“ links unten. Dann kommt der Screen „Runde vorbereiten“. Hier legst du fest,
+will, was geübt wird, nimmt auf dem Start-Screen links unten den kleinen Knopf mit
+den gekreuzten Schwertern („Eigene Runde“). Dann kommt der Screen „Runde vorbereiten“. Hier legst du fest,
 welche Wörter in den Kampf kommen. Alle Bereiche sind zugeklappt; ein Klick auf die Überschrift klappt
 sie auf.
 

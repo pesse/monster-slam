@@ -3,7 +3,8 @@ name: Release
 # Baut, signiert und veröffentlicht eine Windows-, eine macOS- und eine Linux-Fassung;
 # Auslöser ist ein in GitHub publiziertes Release. Die Release-Beschreibung landet als `notes` in latest.json, die der
 # letzten 7 Tage (mindestens 3 Releases) als `history` — der Update-Dialog zeigt alle, die
-# neuer sind als die installierte Fassung. Deshalb Release-Notes kurz halten.
+# neuer sind als die installierte Fassung, die letzten 5 stehen zudem als docs/news.json im
+# Spiel („Neuigkeiten“). Deshalb Release-Notes kurz halten.
 #
 # Der Release-Tag ist die einzige Quelle der App-Version — das verhindert vergessene oder
 # abweichende Bumps in project.godot.
@@ -138,6 +139,24 @@ jobs:
           REPORT_URL: ${{ vars.REPORT_URL }}
           STATS_APP_KEY: ${{ secrets.STATS_APP_KEY }}
         run: bash tools/stats/write_key.sh
+
+      # Der Dialog „Neuigkeiten“ liest docs/news.json; ohne die Datei zeigt er nur den
+      # Verweis auf die Release-Seite.
+      - name: Neuigkeiten schreiben
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+          NOTES: ${{ github.event.release.body }}
+          PUBLISHED: ${{ github.event.release.published_at }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$NOTES" > notes.md
+          gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" --jq '.[]' \
+            | jq -s . > releases.json
+          PY="$(command -v python3 || command -v python)"
+          "$PY" tools/release/news.py releases.json docs/news.json \
+            --current "$TAG" "$PUBLISHED" notes.md
 
       - name: Exportieren
         shell: bash

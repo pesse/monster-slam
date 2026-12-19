@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://xs4qlxdw5io1"]
+
+[node name="NewsEntry" type="VBoxContainer" unique_id=1553029351]
+size_flags_horizontal = 3
+
+[node name="Head" type="HBoxContainer" parent="." unique_id=1308008483]
+layout_mode = 2
+
+[node name="Version" type="Label" parent="Head" unique_id=1997168123]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HandbookHeading"
+text = "Version 0.0.0"
+
+[node name="NewMark" type="Label" parent="Head" unique_id=2135722797]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HandbookMarker"
+text = "Neu"
+
+[node name="Date" type="Label" parent="Head" unique_id=505227167]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"StatSubline"
+
+[node name="Notes" type="RichTextLabel" parent="." unique_id=1543164465]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"HandbookText"
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
