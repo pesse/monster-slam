@@ -49,3 +49,13 @@ func test_every_istqb_page_has_only_its_own_numbers() -> void:
 			var at := chapters.map(func(c): return c.file).find(m.get_string(2))
 			assert_int(at).override_failure_message("%s: %s" % [file, m.get_string()]) \
 					.is_equal(int(m.get_string(1)))
+
+
+## Ein Kommentar auf eigener Zeile verschwindet mit ihr, einer in der Zeile lässt sie stehen.
+func test_comments_inside_a_line_keep_its_breaks() -> void:
+	var md := "- eins,<!-- ohne istqb --> zwei,<!-- /ohne istqb -->\n  drei\n" \
+			+ "<!-- nur istqb: - vier -->\n- fünf\n"
+	assert_str(HandbookEdition.page(md, "x.md", "", {}, {})) \
+			.is_equal("- eins, zwei,\n  drei\n- fünf\n")
+	assert_str(HandbookEdition.page(md, "x.md", HandbookEdition.ISTQB, {}, {})) \
+			.is_equal("- eins,\n  drei\n- vier\n- fünf\n")

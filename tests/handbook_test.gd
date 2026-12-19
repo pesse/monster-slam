@@ -14,7 +14,7 @@ const SECTION_SOURCES := {
 
 func _anchors_of(file: String) -> Array:
 	var out: Array = []
-	for block in Handbook.blocks(Handbook.read(file)):
+	for block in Handbook.blocks(Handbook.page(file)):
 		if block.kind == "heading":
 			out.append(block.anchor)
 	return out
@@ -116,15 +116,18 @@ func test_blocks_split_lists_and_tables() -> void:
 	assert_str(blocks[7].bbcode).not_contains("---")
 
 
-## Kein Kapitel lässt Markdown-Zeichen stehen, die der Leser dann sähe.
+## Kein Kapitel lässt Markdown-Zeichen stehen, die der Leser dann sähe, in keiner Fassung.
 func test_no_markdown_left_in_any_chapter() -> void:
 	var leftovers := []
-	for file in _files():
-		for block in Handbook.blocks(Handbook.read(file)):
+	for page in _pages_of_both_editions():
+		for block in Handbook.blocks(page.text):
+			var file: String = "%s (%s)" % [page.file, page.edition]
 			if block.kind == "heading":
+				if block.text.contains("<!--"):
+					leftovers.append("%s: %s" % [file, block.text])
 				continue
 			var text: String = block.bbcode
-			for needle in ["**", "`", "](", "\n#", "|---"]:
+			for needle in ["**", "`", "](", "\n#", "|---", "<!--", "-->"]:
 				if text.contains(needle):
 					leftovers.append("%s: %s … %s" % [file, needle, text.left(60)])
 			if block.kind == "text" and RegEx.create_from_string("^([-*+]|\\d+\\.) ") \
@@ -133,13 +136,15 @@ func test_no_markdown_left_in_any_chapter() -> void:
 	assert_array(leftovers).is_empty()
 
 
-## Jeder Link im Handbuch führt auf ein Kapitel (und dort auf eine Überschrift) oder ins Netz.
+## Jeder Link im Handbuch führt auf ein Kapitel (und dort auf eine Überschrift) oder ins Netz,
+## in beiden Fassungen. Die ISTQB-Fassung darf auf Kapitel außerhalb ihres Inhalts zeigen.
 func test_every_link_resolves() -> void:
 	var broken := []
 	var url := RegEx.create_from_string("\\[url=([^\\]]+)\\]")
 	var files := _files()
-	for file in files:
-		for block in Handbook.blocks(Handbook.read(file)):
+	for page in _pages_of_both_editions():
+		var file: String = page.file
+		for block in Handbook.blocks(page.text):
 			if not block.has("bbcode"):
 				continue
 			for m in url.search_all(block.bbcode):
@@ -150,8 +155,20 @@ func test_every_link_resolves() -> void:
 						broken.append("%s: %s" % [file, link])
 				elif not files.has(target.file) or (target.section != ""
 						and not _anchors_of(target.file).has(target.section)):
-					broken.append("%s: %s" % [file, link])
+					broken.append("%s (%s): %s" % [file, page.edition, link])
 	assert_array(broken).is_empty()
+
+
+## Jede Seite beider Fassungen: [{file, edition, text}].
+func _pages_of_both_editions() -> Array:
+	var out := []
+	for istqb in [false, true]:
+		Handbook.istqb = istqb
+		for file in _files():
+			out.append({"file": file, "edition": "istqb" if istqb else "ganz",
+					"text": Handbook.page(file)})
+	Handbook.istqb = false
+	return out
 
 
 static func _collect(root: String, suffix: String, out: Array) -> void:

@@ -10,10 +10,14 @@ extends RefCounted
 ## Kennung der ISTQB-Fassung in den Kommentaren.
 const ISTQB := "istqb"
 
-static var _only := RegEx.create_from_string("<!--\\s*nur (\\w+):\\s*([\\s\\S]*?)\\s*-->")
+## Auf eigener Zeile nimmt ein Kommentar seinen Zeilenumbruch mit, in der Zeile nicht.
+static var _without_line := RegEx.create_from_string(
+		"(?m)^<!--\\s*ohne (\\w+)\\s*-->\\n([\\s\\S]*?)^<!--\\s*/ohne \\1\\s*-->\\n")
 static var _without := RegEx.create_from_string(
-		"<!--\\s*ohne (\\w+)\\s*-->[\\s\\S]*?<!--\\s*/ohne \\1\\s*-->\\n?")
-static var _marker := RegEx.create_from_string("<!--\\s*/?ohne \\w+\\s*-->\\n?")
+		"<!--\\s*ohne (\\w+)\\s*-->([\\s\\S]*?)<!--\\s*/ohne \\1\\s*-->")
+static var _only_line := RegEx.create_from_string(
+		"(?m)^<!--\\s*nur (\\w+):\\s*([\\s\\S]*?)\\s*-->\\n")
+static var _only := RegEx.create_from_string("<!--\\s*nur (\\w+):\\s*([\\s\\S]*?)\\s*-->")
 static var _title := RegEx.create_from_string("^(#\\s+)\\d+\\.\\s+")
 static var _reference := RegEx.create_from_string(
 		"\\[Kapitel \\d+(: [^\\]]+)?\\]\\(([^)#]+\\.md)(#[^)]*)?\\)")
@@ -38,24 +42,31 @@ static func page(markdown: String, file: String, edition: String, numbers: Dicti
 
 static func _resolve_comments(markdown: String, edition: String) -> String:
 	var out := markdown
-	for m in _without.search_all(markdown):
-		if m.get_string(1) == edition:
-			out = out.replace(m.get_string(), "")
-	for m in _only.search_all(out):
-		out = out.replace(m.get_string(), m.get_string(2) if m.get_string(1) == edition else "")
-	return _marker.sub(out, "", true)
+	out = _replace(out, _without_line,
+			func(m: RegExMatch): return "" if m.get_string(1) == edition else m.get_string(2))
+	out = _replace(out, _without,
+			func(m: RegExMatch): return "" if m.get_string(1) == edition else m.get_string(2))
+	out = _replace(out, _only_line,
+			func(m: RegExMatch): return m.get_string(2) + "\n" if m.get_string(1) == edition else "")
+	return _replace(out, _only,
+			func(m: RegExMatch): return m.get_string(2) if m.get_string(1) == edition else "")
+
+
+## Jeder Treffer von `pattern` wird durch `with.call(treffer)` ersetzt.
+static func _replace(text: String, pattern: RegEx, with: Callable) -> String:
+	var out := ""
+	var at := 0
+	for m in pattern.search_all(text):
+		out += text.substr(at, m.get_start() - at) + str(with.call(m))
+		at = m.get_end()
+	return out + text.substr(at)
 
 
 ## „[Kapitel 18](datei.md)“ bekommt die Nummer der Fassung, oder den Titel, wenn die Fassung
 ## das Kapitel nicht hat.
 static func _renumber(markdown: String, numbers: Dictionary, titles: Dictionary) -> String:
-	var out := ""
-	var at := 0
-	for m in _reference.search_all(markdown):
+	return _replace(markdown, _reference, func(m: RegExMatch) -> String:
 		var target := m.get_string(2)
 		var text := "Kapitel %d%s" % [int(numbers[target]), m.get_string(1)] \
 				if numbers.has(target) else "„%s“" % str(titles.get(target, target))
-		out += markdown.substr(at, m.get_start() - at)
-		out += "[%s](%s%s)" % [text, target, m.get_string(3)]
-		at = m.get_end()
-	return out + markdown.substr(at)
+		return "[%s](%s%s)" % [text, target, m.get_string(3)])
