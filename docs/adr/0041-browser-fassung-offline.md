@@ -37,6 +37,12 @@ offen.
    Zugleich bittet die Seite um dauerhaften Speicher (`navigator.storage.persist()`).
 7. **Nur über HTTPS oder localhost und nur mit Pack-Teilen**; sonst lädt die Seite wie
    bisher.
+8. **Ein Offline-Modus hält den Spielstand zurück** (`UserSettings.offline`, für den
+   Browser, nicht je Profil). `RemoteSave` sendet dann nichts, die Stände bleiben `dirty`
+   und gehen beim Ausschalten sofort hinaus. Ein bekannter Code öffnet offline, ein neuer
+   oder unbekannter braucht den Server. Die Einstellungen zeigen, ob der Stand beim Server
+   ist. Andere Netzzugriffe hat die Browser-Fassung nicht: Neuigkeiten kommen aus dem Pack,
+   Statistik und Melden sind dort aus.
 
 ## Folgen
 

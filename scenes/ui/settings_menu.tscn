@@ -525,6 +525,41 @@ layout_mode = 2
 theme_type_variation = &"StatSubline"
 autowrap_mode = 3
 
+[node name="OfflineRule" type="HSeparator" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1734834720]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StatRule"
+
+[node name="OfflineLabel" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1539294696]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StatHeading"
+text = "Verbindung"
+
+[node name="OfflineToggle" type="CheckBox" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1521174212]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Offline spielen"
+
+[node name="OfflineNote" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=2015413944]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Der Spielstand bleibt in diesem Browser und geht erst an den Server, wenn du den Offline-Modus ausschaltest. Hilft in Netzen, die erst eine Anmeldung wollen oder wenig Datenvolumen haben."
+autowrap_mode = 3
+
+[node name="OfflineStatus" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1360875130]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StatSubline"
+autowrap_mode = 3
+
 [node name="SoundPage" type="ScrollContainer" parent="Window/Layout/Content/Body/Pages" unique_id=1077941419]
 unique_name_in_owner = true
 visible = false

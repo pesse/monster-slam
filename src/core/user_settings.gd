@@ -340,6 +340,17 @@ func set_stats_notice_seen(value: bool) -> void:
 	_save()
 
 
+## Browser-Fassung: der Spielstand bleibt hier, bis der Spieler den Offline-Modus ausschaltet
+## (RemoteSave, ADR 0041). Gilt für den Browser, nicht je Profil.
+func offline() -> bool:
+	return bool(_config.get_value("general", "offline", false))
+
+
+func set_offline(value: bool) -> void:
+	_config.set_value("general", "offline", value)
+	_save()
+
+
 ## Bis wohin die bereinigte Spur eines Profils beim Server ist: [at, ms] der letzten
 ## gesendeten Zeile. Den Stand bestätigt der Server (`have`), nicht die App.
 func stats_trace_cursor(profile: String) -> Array:

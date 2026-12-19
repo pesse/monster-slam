@@ -3,8 +3,12 @@ extends Node
 ## Ein Spielstand-Code (SaveCode) ist das Profil. Nach jedem Commit des SaveCoordinator
 ## geht die neueste Sicherung des Profils an den Spielstand-Endpunkt; beim Öffnen eines
 ## Codes kommt ein neuerer Serverstand über `SaveCoordinator.import_files` herein. Der
-## lokale Stand bleibt der Zwischenspeicher: ohne Netz wird weitergespielt und später
-## gesendet. Aus, wo kein Endpunkt bekannt ist (Desktop, Tests).
+## lokale Stand bleibt der Zwischenspeicher: ohne Netz oder im Offline-Modus
+## (`UserSettings.offline`, ADR 0041) wird weitergespielt und später gesendet. Aus, wo kein
+## Endpunkt bekannt ist (Desktop, Tests).
+
+## Ein Profil hat jetzt ungesendete Stände oder keine mehr, oder der Offline-Modus wechselte.
+signal pending_changed()
 
 ## Pfad des Endpunkts, aufgelöst gegen die Adresse der Spielseite.
 const DEFAULT_PATH := "/spielstand/spielstand.php"
@@ -25,12 +29,15 @@ const MESSAGES := {
 	"quota": "Der Server nimmt gerade keine neuen Spielstände an.",
 	"damaged": "Der Spielstand auf dem Server ist beschädigt.",
 	"newer": "Der Spielstand stammt aus einer neueren Fassung des Spiels. Bitte die Seite neu laden.",
+	"offline": "Der Offline-Modus ist an. Dafür braucht es den Server.",
 }
 
 ## Volle Adresse des Endpunkts; leer = aus.
 var endpoint := ""
 ## Tests setzen einen eigenen Pfad.
 var state_path := STATE_PATH
+## Woher der Offline-Modus kommt; Tests setzen eine eigene Instanz.
+var settings: Node
 
 ## [synced] <id>=Stand des Servers beim letzten Abgleich, [dirty] <id>=true, wenn seither
 ## lokal gespeichert wurde.
@@ -43,6 +50,8 @@ var _commits := 0
 
 
 func _ready() -> void:
+	if settings == null:
+		settings = UserSettings
 	endpoint = _resolve_endpoint()
 	_state.load(state_path)
 	_timer = Timer.new()
@@ -54,6 +63,19 @@ func _ready() -> void:
 
 func enabled() -> bool:
 	return not endpoint.is_empty()
+
+
+## Hat das Profil Stände, die der Server noch nicht kennt?
+func unsent(id: String) -> bool:
+	return _dirty(id)
+
+
+## Schaltet den Offline-Modus; beim Ausschalten geht sofort hinaus, was liegen blieb.
+func set_offline(on: bool) -> void:
+	settings.set_offline(on)
+	pending_changed.emit()
+	if not on:
+		_flush()
 
 
 ## Legt beim Server einen neuen Code an und macht ihn zum aktiven Profil.
@@ -80,9 +102,10 @@ func open(text: String) -> Dictionary:
 	var id := SaveCode.profile_id(code)
 	var answer := await _call({"action": "load", "code": code})
 	if not bool(answer.get("ok", false)):
-		if answer.get("error") == "network" and id in UserSettings.profiles():
+		if answer.get("error") in ["network", "offline"] and id in UserSettings.profiles():
 			UserSettings.set_active_profile(id)
-			_schedule(RETRY_DELAY)
+			if answer.get("error") == "network":
+				_schedule(RETRY_DELAY)
 			return {"ok": true, "id": id, "offline": true}
 		return _fail(answer)
 	var files := decode_files(answer.get("files", {}))
@@ -249,6 +272,8 @@ func _upload(id: String, force: bool) -> void:
 			await _resolve_conflict(id)
 		"network", "rate_limited", "server_error":
 			_schedule(RETRY_DELAY)
+		"offline":
+			pass
 		var other:
 			push_warning("RemoteSave: Speichern von '%s' abgelehnt (%s)" % [id, other])
 
@@ -274,6 +299,8 @@ func _resolve_conflict(id: String) -> void:
 func _call(body: Dictionary) -> Dictionary:
 	if not enabled():
 		return {"ok": false, "error": "network"}
+	if settings.offline():
+		return {"ok": false, "error": "offline"}
 	var http := HTTPRequest.new()
 	# Ohne Thread wie StatsUploader; im Browser gibt es ohnehin keinen.
 	http.use_threads = false
@@ -310,6 +337,9 @@ func _dirty(id: String) -> bool:
 
 
 func _set_state(id: String, synced: int, dirty: bool) -> void:
+	var changed := _dirty(id) != dirty
 	_state.set_value("synced", id, synced)
 	_state.set_value("dirty", id, dirty)
 	_state.save(state_path)
+	if changed:
+		pending_changed.emit()

@@ -45,6 +45,22 @@ oder zur Vorsicht gibt es in den Einstellungen im Reiter „Profil“ den Abschn
 
 Wo die Sicherungen liegen, steht in [Kapitel 19](19-daten.md).
 
+## Ohne Netz spielen
+
+Im Browser geht der Spielstand nach jeder Welle an den Server. Ist kein Netz da, spielst
+du einfach weiter: der Stand bleibt im Browser und geht hinaus, sobald der Server wieder
+antwortet.
+
+In einem Netz, das erst eine Anmeldeseite zeigt oder wenig Datenvolumen hat, etwa im
+WLAN von Zug oder S-Bahn, schaltest du auf **„Offline spielen“**: auf der Seite „Dein
+Spielstand“ oder in den Einstellungen im Reiter „Profil“ unter **„Verbindung“**. Dann versucht das Spiel gar nicht erst zu
+senden. Darunter steht **„Spielstand: nicht gesendet“**, solange der Server noch nicht
+alles hat. Schaltest du den Offline-Modus wieder aus, geht der Stand sofort hinaus.
+
+Einen neuen Spielstand anlegen oder einen Code öffnen, der in diesem Browser noch nie
+gespielt hat, geht nur mit dem Server. Spielst du ohne Netz auf einem zweiten Rechner
+weiter, gewinnt beim nächsten Abgleich der Stand mit mehr Erfahrung.
+
 ---
 
 ← [22. The Rambler](22-schreib-boss.md) · [Inhalt](README.md) · [24. Erfolge](24-erfolge.md) →
