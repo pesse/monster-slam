@@ -1,32 +1,45 @@
-# 8. Der Wellenabschluss
+# 10. Der Wellenabschluss
 
 Ist das letzte Monster einer Welle erledigt (oder ist die Festung gefallen), geht es in
-dieser Reihenfolge weiter.
+dieser Reihenfolge weiter. Das gilt im Wellenkampf und auf dem Wehrgang, Unterschiede
+stehen dabei.
 
 ## Festungsausbau
 
 Nach einer gewonnenen Welle wird die Festung vielleicht ausgebaut („🏰 Festung
-ausgebaut!“). Mehr dazu in [Kapitel 10](10-festung.md).
+ausgebaut!“). Mehr dazu in [Kapitel 3](10-festung.md).
 
 ## Die Auflösung
 
-Die Karte „Durchgelassen — die richtigen Antworten“ zeigt jede Aufgabe, die dir entwischt
-ist: erst die Aufgabe, einen Moment später die richtige Antwort, dazu die Wortart und die
-Bedeutung. Im Wehrgang sieht die Auflösung etwas anders aus ([Kapitel 25](25-wehrgang.md)). Hat ein Wort mehrere Übersetzungen, stehen sie auf beiden Seiten als „auch: …“
-dabei — unter der Aufgabe und unter der Antwort. Die Karten laufen von selbst durch, etwa
-drei Sekunden je Karte.
+Zuerst laufen die Aufgaben von selbst durch, die dir entwischt sind, jede als Karte mit
+der richtigen Antwort. Danach blätterst du mit „◀“ und „▶“ oder den Pfeiltasten ← und →.
+„Alle anzeigen“ nimmt auch die Aufgaben dazu, die du richtig hattest. Das geht schon während
+des Durchlaufs: die richtigen kommen dann hinten dran, der Durchlauf zeigt aber erst alle
+entwischten zu Ende. Mit „Weiter ▸“ (oder Enter) geht es zur Schatzkiste. War alles
+richtig, siehst du gleich alle Karten zum Durchblättern. Fällt die Festung, siehst du die
+Aufgaben, die bis dahin drankamen.
 
-Danach kannst du mit „◀“ und „▶“ blättern — oder mit den Pfeiltasten ← und →. „Alle anzeigen“ nimmt auch die Aufgaben dazu,
-die du richtig hattest. Das geht schon während des Durchlaufs: die richtigen kommen dann
-hinten dran, der Durchlauf zeigt aber erst alle durchgelassenen zu Ende. Mit „Weiter ▸“ (oder Enter) geht es zur Statistik. Hast du nichts
-durchgelassen, siehst du gleich alle Karten zum Durchblättern.
+<!-- ohne istqb -->
+**Im Wellenkampf** heißt die Karte „Durchgelassen — die richtigen Antworten“: erst die
+Aufgabe, einen Moment später die richtige Antwort, dazu die Wortart und die Bedeutung. Hat
+ein Wort mehrere Übersetzungen, stehen sie auf beiden Seiten als „auch: …“ dabei, unter der
+Aufgabe und unter der Antwort. Eine Karte steht etwa drei Sekunden. Ist dort ein Wort
+falsch, kannst du es mit „⚑ Melden“ melden ([Kapitel 22](14-woerter-melden.md)).
 
-Ist dort ein Wort falsch, kannst du es mit „⚑ Melden“ melden ([Kapitel 14](14-woerter-melden.md)).
+<!-- /ohne istqb -->
+**Auf dem Wehrgang** heißt sie „Deine Fragen — die richtigen Antworten“. Entwischt ist dort,
+wo dein erster Versuch falsch war. Beim ISTQB steht unter der Antwort klein das
+**Lernziel**, zum Beispiel „Lernziel FL-4.2.2 (K3) · Grenzwertanalyse · CTFL-Lehrplan
+4.0.2“. So findest du die Stelle zum Nachlesen: Die Nummer ist der Abschnitt im Lehrplan
+(4.2.2). Hat ein Abschnitt keine Unterabschnitte, heißt sein Lernziel zum Beispiel FL-2.3.1
+und steht in 2.3. K1 bis K3 sagt, wie gut du das Lernziel für die Prüfung können musst:
+kennen, verstehen oder anwenden. Über die Frage im Spiel sagt es nichts.
 
 ## Stufe 1: Ergebnis und Schatzkiste
 
 Links stehen die Zahlen der Welle: „Richtig besiegt“, „Durchgelassen“, „Genauigkeit“,
-„Festung“, „Gemeisterte Aufgaben“, „Schwierigkeit“ und „Erfahrung“. Hast du in dieser
+„Festung“, „Gemeisterte Aufgaben“, „Schwierigkeit“ und „Erfahrung“. Auf dem Wehrgang steht
+statt „Durchgelassen“ „Falsch beim ersten Versuch“. Hast du in dieser
 Sitzung Aufgaben gemeistert, steht auch das da („🏅 In dieser Sitzung gemeistert: …“),
 ebenso ein Aufstieg („⭐ Level … erreicht“).
 
@@ -41,7 +54,7 @@ Rechts steht die **Schatzkiste**.
 
   | Kiste | wann |
   |---|---|
-  | Goldkiste | kein einziges Monster durchgelassen: perfekte Welle |
+  | Goldkiste | kein einziges Monster durchgelassen (auf dem Wehrgang: kein falscher erster Versuch) |
   | Silberkiste | mindestens 80 % richtig |
   | Bronzekiste | mindestens 50 % richtig |
   | Holzkiste | weniger als 50 % richtig |
@@ -73,18 +86,20 @@ wie viele Antworten du gegeben hast und wie viele davon richtig waren, und welch
 Aufgaben du im Lauf neu gemeistert hast. Mit „↺“ markierte Aufgaben hast du
 „zurückerobert“: sie waren dir vorher schon ein paar Mal entwischt.
 
-Mit dem **Zauberknopf** (die Truhe) öffnest du den Zauberladen und kannst dir vor der nächsten
-Welle noch Zauber kaufen. Schließt du ihn, bist du wieder hier.
-
+<!-- ohne istqb -->
+Im Wellenkampf öffnest du mit dem **Zauberknopf** (die Truhe) den Zauberladen und kannst
+dir vor der nächsten Welle noch Zauber kaufen. Schließt du ihn, bist du wieder hier.
 Darunter wählst du die **Schwierigkeit der nächsten Welle**: Stufe 1 bis 5, von leicht
-bis schwer. Vorausgewählt ist die Stufe der eben gespielten Welle. Mit „Nächste Welle“
-(oder Enter) geht es weiter.
+bis schwer. Vorausgewählt ist die Stufe der eben gespielten Welle.
+
+<!-- /ohne istqb -->
+Mit „Nächste Welle“ (oder Enter) geht es weiter.
 
 Links unten steht der Weg zurück:
 
 - **„⟵ Rasten“**, wenn du ein Level von der Landkarte spielst. Der Lauf wird gespeichert,
   mit Welle, Festung und Rüstung, und du kommst zurück auf die Gebietskarte. Dort geht er
-  später weiter, auch an einem anderen Tag ([Kapitel 10](10-festung.md#rasten-und-weiterspielen)).
+  später weiter, auch an einem anderen Tag ([Kapitel 3](10-festung.md#rasten-und-weiterspielen)).
 - **„⟵ Zurück zum Menü“** im Expertenmodus und **„⟵ Zurück zur Liste“** beim Üben für einen
   Test. Dort endet der Lauf.
 
@@ -93,7 +108,12 @@ und der Rest kommt erst später wieder –, fragt das Spiel über den Knöpfen, 
 **rasten** möchtest. Weiterspielen geht trotzdem; die nächsten Wellen wiederholen dann
 Aufgaben vor der Zeit.
 
-Jede neue Welle bringt ein Monster mehr als die vorige.
+<!-- ohne istqb -->
+Im Wellenkampf bringt jede neue Welle ein Monster mehr als die vorige. Auf dem Wehrgang
+<!-- /ohne istqb -->
+<!-- nur istqb: Auf dem Wehrgang -->
+haben die ersten beiden Wellen fünf Skelette, nach je zwei Wellen kommt eines dazu, am Ende
+sind es sieben.
 
 ## Wenn die Festung fällt
 
@@ -105,4 +125,4 @@ Der nächste Lauf beginnt mit voller Festung.
 
 ---
 
-← [7. Abbrechen mit Escape](07-abbrechen.md) · [Inhalt](README.md) · [9. Gold, Erfahrung und Level](09-gold-erfahrung-level.md) →
+← [9. Pause, Abbrechen und Rasten](07-abbrechen.md) · [Inhalt](README.md) · [11. Der Bosskampf](20-bosskampf.md) →

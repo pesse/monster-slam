@@ -16,16 +16,27 @@ Wehrgang.
 
 ## Inhalt
 
+### Einstieg
+
 1. [Der Start-Screen](01-start-screen.md)
-2. [Der Wehrgang](25-wehrgang.md)
-3. [Die Festung wächst mit](10-festung.md)
-4. [Der Wellenabschluss](08-wellenabschluss.md)
-5. [Gold, Erfahrung und Level](09-gold-erfahrung-level.md)
-6. [Fähigkeiten](11-faehigkeiten.md)
-7. [Die Statistik](12-statistik.md)
-8. [Wie das Spiel lernt](18-wie-das-spiel-lernt.md)
-9. [Abbrechen mit Escape](07-abbrechen.md)
-10. [Erfolge](24-erfolge.md)
+2. [Die Festung wächst mit](10-festung.md)
+
+### Kämpfen
+
+3. [Der Wehrgang](25-wehrgang.md)
+4. [Pause, Abbrechen und Rasten](07-abbrechen.md)
+5. [Der Wellenabschluss](08-wellenabschluss.md)
+
+### Fortschritt
+
+6. [Gold, Erfahrung und Level](09-gold-erfahrung-level.md)
+7. [Fähigkeiten](11-faehigkeiten.md)
+8. [Erfolge](24-erfolge.md)
+9. [Die Statistik](12-statistik.md)
+10. [Wie das Spiel lernt](18-wie-das-spiel-lernt.md)
+
+### Einstellungen und Technik
+
 11. [Einstellungen](13-einstellungen.md)
 12. [Hinweise am Mauszeiger](17-hinweise.md)
 13. [Spielstand und Sicherungen](23-spielstand-und-sicherungen.md)

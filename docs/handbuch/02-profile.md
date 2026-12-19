@@ -12,4 +12,4 @@ den Einstellungen.
 
 ---
 
-← [1. Der Start-Screen](01-start-screen.md) · [Inhalt](README.md) · [3. Expertenmodus: „Runde vorbereiten“](03-expertenmodus.md) →
+← [1. Der Start-Screen](01-start-screen.md) · [Inhalt](README.md) · [3. Die Festung wächst mit](10-festung.md) →

@@ -1,6 +1,6 @@
 extends Control
 ## Statistik-Fenster über dem Hauptmenü (geöffnet von `ProfileBadge`); das Layout liegt in
-## stats_screen.tscn, hier wird nur befüllt. Fünf Reiter, siehe Handbuch Kapitel 12:
+## stats_screen.tscn, hier wird nur befüllt. Fünf Reiter, siehe Handbuch „Die Statistik“:
 ## „Fortschritt“ zählt Wörter (mastered_lexemes) und Fachbegriffe (TermQuiz.counts), „Aufgaben“ learnable_ids (mastered_count).
 ## Die Sprachwahl filtert alles, was an Wörtern hängt; Profilwerte und die Sitzung
 ## (SessionLog kennt keine Sprache) zählen immer alle Sprachen.
@@ -133,7 +133,7 @@ func _ready() -> void:
 			"Aufgaben, die dir mindestens %d-mal entwischt sind und jetzt sitzen." % COMEBACK_MISSES)
 	_attach_hint(%WantedTitle as Label, "Fahndungsliste",
 			"Aufgaben, die dir schon entwischt sind, die mit dem niedrigsten Lernstand zuerst. "
-			+ "Entwischt heißt: Im Kampf kam das Monster durch, im Wehrgang war der erste Versuch falsch.",
+			+ "Entwischt heißt: Im Wellenkampf kam das Monster durch, auf dem Wehrgang war der erste Versuch falsch.",
 			"Die Prozentzahl ist der Lernstand, ab 80 % sitzt die Aufgabe.")
 	_refresh()
 	modulate.a = 0.0
@@ -699,7 +699,7 @@ func _refresh_wanted() -> void:
 
 
 ## Fortschrittsbalken je Unit im Curriculum-Scope aus dem Session-Setup (ohne Auswahl der
-## ganze Katalog). Die Themen-Auswahl zählt nicht mit (Handbuch Kapitel 12); die Sprachwahl
+## ganze Katalog). Die Themen-Auswahl zählt nicht mit (Handbuch „Die Statistik“); die Sprachwahl
 ## lässt nur die Bücher ihrer Sprache stehen.
 func _refresh_progress() -> void:
 	var pool := ContentRegistry.lexemes_scoped(UserSettings.selected_scope(), []) \

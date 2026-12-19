@@ -243,7 +243,8 @@ Einheit, einen Vertrag, eine Engine-Falle.
   (ADR 0019). Ein „?“ (`HandbookLink`) zeigt auf eine Überschrift: umbenennen nur mit der
   Szene (`tests/handbook_test.gd`); ein neues Kapitel gehört in die Liste in `README.md`,
   betrifft es den Wehrgang, auch in die von `ISTQB.md`. Verweise auf Kapitel nur als Link
-  „[Kapitel N](datei.md)“: die ISTQB-Fassung zählt neu (ADR 0019, Nachtrag).
+  „[Kapitel N](datei.md)“: die ISTQB-Fassung zählt neu (ADR 0019, Nachtrag). Nach einer neuen
+  Reihenfolge `python3 tools/handbook/renumber.py`.
 - Entwickler-Werkbänke liegen unter `scenes/dev/`, `src/dev/` (im Export ausgeschlossen),
   nie als Knopf im Startmenü. Jede Taste einer Werkbank hat auch einen Knopf.
 

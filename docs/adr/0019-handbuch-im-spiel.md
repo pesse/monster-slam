@@ -73,12 +73,22 @@ Kapitel doppelt zu führen:
    „## Inhalt“ ihre Auswahl und Reihenfolge der Kapitel. Die Nummer eines Kapitels ist seine
    Stelle in dieser Liste, wie in `README.md`.
 2. **Umgeschrieben wird beim Lesen** (`Handbook.page`, `HandbookEdition`), nicht beim
-   Export: Der Titel „# 25. Der Wehrgang“ wird „# 2. Der Wehrgang“, ein Verweis
+   Export: Der Titel „# 8. Der Wehrgang“ wird „# 3. Der Wehrgang“, ein Verweis
    „[Kapitel 18](…)“ bekommt die neue Nummer. Ein Verweis auf ein Kapitel außerhalb der
    Auswahl zeigt dessen Titel und öffnet es weiter, nur ohne Knopf in der Kapitelliste.
 3. **Stellen für eine Fassung** stehen als Kommentar im Kapitel, auf GitHub unsichtbar:
    `<!-- nur istqb: … -->` zeigt nur die ISTQB-Fassung, `<!-- ohne istqb -->` …
-   `<!-- /ohne istqb -->` fehlt dort.
+   `<!-- /ohne istqb -->` fehlt dort. Ein Kommentar auf eigener Zeile nimmt seinen
+   Zeilenumbruch mit, einer mitten in der Zeile nicht.
+4. **Im ganzen Handbuch stehen die Nummern in den Dateien**, damit GitHub sie zeigt: Titel,
+   Verweise und Blätterzeile folgen der Stelle in `README.md`. Nach einer neuen Reihenfolge
+   schreibt `tools/handbook/renumber.py` sie neu, `tests/handbook_test.gd` meldet Abweichungen.
+   Die Nummer im Dateinamen ist nur die Reihenfolge, in der die Kapitel entstanden sind;
+   die „?“ der Szenen zeigen auf Dateinamen und bleiben deshalb gültig.
+5. **Gegliedert ist nach Kampfformen**: Einstieg, Kämpfen,
+   Fortschritt, Einstellungen und Technik. Was Wellenkampf und Wehrgang gemeinsam haben
+   (Pause, Rasten, Abschluss), steht einmal und nennt die Unterschiede; das Kapitel der
+   Kampfform beschreibt nur, was nur dort gilt.
 
 Folgen: Ein Kapitel, das beide betrifft, wird einmal geschrieben. Verweise auf andere Kapitel
 stehen immer als Link „[Kapitel N](datei.md)“, nie als bloßer Text, sonst stimmt die Nummer in

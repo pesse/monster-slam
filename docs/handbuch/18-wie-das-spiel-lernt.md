@@ -1,4 +1,4 @@
-# 18. Wie das Spiel lernt
+# 17. Wie das Spiel lernt
 
 *Für Spielerinnen und Spieler ebenso wie für Eltern und Lehrkräfte.*
 
@@ -19,7 +19,7 @@ sie gibt, „Situation → Begriff“ je eine Aufgabe.
   mittleren Wort bei 30 %. Aufgaben zu Fachbegriffen starten immer bei 30 %.
 - **Richtig beantwortet** steigt der Lernstand. Wie stark, hängt vom Abstand ab (nächster
   Abschnitt).
-- **Entwischt dir die Aufgabe**, halbiert sich der Lernstand. Im Kampf heißt das: Das
+- **Entwischt dir die Aufgabe**, halbiert sich der Lernstand. Im Wellenkampf heißt das: Das
   Monster kommt bis zur Festung; eine falsche Eingabe allein zählt nicht. Im Wehrgang heißt
   es: Dein erster Versuch an einem Skelett war falsch.
 - Ab **80 %** ist die Aufgabe **gemeistert**, sie **sitzt**. Ein **Wort** ist gemeistert,
@@ -165,4 +165,4 @@ Dazu vier Regeln:
 
 ---
 
-← [17. Hinweise am Mauszeiger](17-hinweise.md) · [Inhalt](README.md) · [19. Wo die Daten liegen](19-daten.md) →
+← [16. Die Statistik](12-statistik.md) · [Inhalt](README.md) · [18. Einstellungen](13-einstellungen.md) →

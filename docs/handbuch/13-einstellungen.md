@@ -1,4 +1,4 @@
-# 13. Einstellungen
+# 18. Einstellungen
 
 **F10** öffnet die Einstellungen überall, auch mitten im Kampf, als Fenster über dem, was
 gerade zu sehen ist. Im Hauptmenü geht das auch mit „Einstellungen“, sonst mit dem
@@ -56,7 +56,7 @@ er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt has
   dieses Profils. Gold, Erfahrung und gelernte Fähigkeiten sind davon nicht betroffen.
 <!-- ohne istqb -->
 - **„Spielstand“**: „Sichern…“ legt den Spielstand dieses Profils als Datei ab, „Laden…“
-  spielt so eine Datei ein ([Kapitel 23](23-spielstand-und-sicherungen.md)).
+  spielt so eine Datei ein ([Kapitel 20](23-spielstand-und-sicherungen.md)).
 <!-- /ohne istqb -->
 
 ## Reiter „Audio“
@@ -68,14 +68,14 @@ er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt has
   steht gedrückt; ein Wechsel ist sofort zu hören. „Latein“ bringt Mönchschor und Metal
   mit lateinischen Texten und ein eigenes Stück für den Bosskampf.
 
-- **„Musik beim Tippen dämpfen“**: solange im Kampf die Zeitlupe beim Tippen läuft, klingt
+- **„Musik beim Tippen dämpfen“**: solange im Wellenkampf die Zeitlupe beim Tippen läuft, klingt
   die Musik leiser und dumpfer. Ausgeschaltet spielt sie dabei unverändert weiter.
 
 Im Kampf läuft die Musik außerdem leiser, solange das Spiel pausiert.
 
 ## Reiter „Melden“
 
-Siehe [Kapitel 14](14-woerter-melden.md).
+Siehe [Kapitel 22](14-woerter-melden.md).
 
 ## Reiter „Protokoll“
 
@@ -95,4 +95,4 @@ beim Melden.
 
 ---
 
-← [12. Die Statistik](12-statistik.md) · [Inhalt](README.md) · [14. Wörter melden](14-woerter-melden.md) →
+← [17. Wie das Spiel lernt](18-wie-das-spiel-lernt.md) · [Inhalt](README.md) · [19. Hinweise am Mauszeiger](17-hinweise.md) →

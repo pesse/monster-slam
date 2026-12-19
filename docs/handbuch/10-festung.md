@@ -1,10 +1,10 @@
-# 10. Die Festung wächst mit
+# 3. Die Festung wächst mit
 
 Deine Festung zeigt, wie gut du die Units kannst, die du gerade spielst. **Jede Unit hat
 ihre eigene Festungsstufe.** Sie hängt daran, wie viele Wörter der Unit du gemeistert hast
 (in beide Richtungen, wie im Reiter „Fortschritt“ der Statistik; ein unregelmäßiges Verb
 zählt erst, wenn auch seine Formen sitzen). Hat eine Unit nur Fachbegriffe, wie beim ISTQB,
-zählen ihre gemeisterten Begriffe ([Kapitel 25](25-wehrgang.md#wann-ein-begriff-zählt)):
+zählen ihre gemeisterten Begriffe ([Kapitel 8](25-wehrgang.md#wann-ein-begriff-zählt)):
 
 | Stufe | ab so viel gemeisterten Wörtern der Unit | Festung |
 |---|---|---|
@@ -15,7 +15,7 @@ zählen ihre gemeisterten Begriffe ([Kapitel 25](25-wehrgang.md#wann-ein-begriff
 | 4 | 75 % | Burg mit Nebengebäuden und Fahnen |
 
 Hat eine Unit nur **Fachbegriffe** und keine Vokabeln, zählen die gemeisterten Begriffe, mit
-denselben Schwellen ([Kapitel 25](25-wehrgang.md)).
+denselben Schwellen ([Kapitel 8](25-wehrgang.md)).
 
 Mit dem **Schnellen Erbauer** aus dem Bollwerk-Baum kommt jede Stufe früher: Stufe 4 schon
 bei 70 %, die anderen im selben Verhältnis (etwa 9 %, 30 %, 49 %). Karte, Statistik und
@@ -58,9 +58,9 @@ aktuelle Stand steigen um denselben Betrag.
 3. **Gebietskarte.** Die Level einer Unit auf ihrer eigenen Karte:
    - **Teil 1 bis Teil 4** – die Unit in vier Stücken, in der Reihenfolge des Buchs.
    - **Gesamt (★)** – alle Wörter der Unit zusammen.
-   - **Boss (💀)** – der Satzmeister mit Sätzen aus dieser Unit ([Kapitel 20](20-bosskampf.md)).
+   - **Boss (💀)** – der Satzmeister mit Sätzen aus dieser Unit ([Kapitel 11](20-bosskampf.md)).
    - **Wehrgang** – Fachbegriffe ohne Zeitdruck, nur wo die Unit welche hat
-     ([Kapitel 25](25-wehrgang.md)). Seine Orte haben einen violetten Ring; ein Thema trägt
+     ([Kapitel 8](25-wehrgang.md)). Seine Orte haben einen violetten Ring; ein Thema trägt
      eine Nummer wie ein Teil, der Wehrgang über alle Themen den ★.
 
    Hat eine Unit wenige Wörter, gibt es weniger Teile; bei nur einem Teil fehlt „Gesamt“.
@@ -153,14 +153,14 @@ merkt sich das Spiel den Lauf: die Welle, mit der es weitergeht, die HP und die 
 der Festung, die Schwierigkeit und welche Orte markiert waren.
 
 Du kannst auch **mitten in einer Welle** rasten: drück Escape und wähle „Rasten“
-([Kapitel 7](07-abbrechen.md)). Dann geht beim Fortsetzen dieselbe Welle mit ihren
+([Kapitel 9](07-abbrechen.md)). Dann geht beim Fortsetzen dieselbe Welle mit ihren
 übrigen Monstern weiter. Am Ende zählt sie als eine Welle: Kiste, Erfahrung und Auflösung
 gelten für die ganze Welle, auch für den Teil vor der Rast. Ist die Festung in der ersten
 Hälfte gewachsen, wird sie am Ende der Welle ausgebaut wie sonst.
 
 - **Je Unit ein begonnener Lauf, auf dem Wehrgang noch einer.** Du kannst in Unit 1 rasten
   und in Unit 2 einen neuen Lauf beginnen, ohne dass der erste verloren geht. Ein Lauf auf
-  dem Wehrgang ([Kapitel 25](25-wehrgang.md)) wartet neben dem Kampf derselben Unit: der
+  dem Wehrgang ([Kapitel 8](25-wehrgang.md)) wartet neben dem Wellenkampf derselben Unit: der
   eine lässt den anderen liegen. Auf der Buchkarte trägt jede Unit mit einem begonnenen Lauf
   ein 🔥, und ihre Hinweiskarte nennt jeden Lauf mit seiner Welle.
 - **Weiterspielen:** Auf der Buchkarte steht unten rechts „Lauf fortsetzen · Unit 4, Welle 23“
@@ -174,8 +174,8 @@ Hälfte gewachsen, wird sie am Ende der Welle ausgebaut wie sonst.
   nächsten Mal Teil 1 und 2, dann Gesamt. „Fortsetzen“ bleibt stehen, und der Lauf geht mit
   den neuen Wörtern weiter. Rastest du danach, gehören die neuen Orte fest zum Lauf.
 - **Wegnehmen** startet einen neuen Lauf: Fehlt ein Ort des Laufs in deiner Auswahl, fragt
-  das Spiel vorher nach, denn der begonnene Lauf dieser Unit geht dabei verloren. Ein Kampf
-  ersetzt dabei nur einen Kampf, ein Wehrgang nur einen Wehrgang.
+  das Spiel vorher nach, denn der begonnene Lauf dieser Unit geht dabei verloren. Ein
+  Wellenkampf ersetzt dabei nur einen Wellenkampf, ein Wehrgang nur einen Wehrgang.
 - **Der Bosskampf gehört zu keinem Lauf.** Du kannst ihn jederzeit spielen, der begonnene
   Lauf bleibt liegen.
 - **Boni gehören zu keinem Lauf.** Einen Bonus allein kannst du jederzeit üben, der begonnene
@@ -195,4 +195,4 @@ Spiel ohnehin, welche Wörter der Liste du in dieser Runde schon hattest.
 
 ---
 
-← [9. Gold, Erfahrung und Level](09-gold-erfahrung-level.md) · [Inhalt](README.md) · [11. Fähigkeiten](11-faehigkeiten.md) →
+← [2. Profile](02-profile.md) · [Inhalt](README.md) · [4. Zwei Arten zu kämpfen](26-kampfformen.md) →

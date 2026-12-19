@@ -33,20 +33,20 @@ so kommst du auch von dort hin, ohne zurück ins Menü zu gehen.
 Die Knöpfe links:
 
 - **„Spielen“** (golden) – in die Bibliothek und von dort über die Landkarte des Buchs in ein
-  Level oder zum Boss einer Unit ([Kapitel 10](10-festung.md)).
-- **„Fähigkeiten“** – Skillpunkte ausgeben ([Kapitel 11](11-faehigkeiten.md)).
+  Level oder zum Boss einer Unit ([Kapitel 3](10-festung.md)).
+- **„Fähigkeiten“** – Skillpunkte ausgeben ([Kapitel 14](11-faehigkeiten.md)).
 <!-- ohne istqb -->
 - **„Zauber“** – Zauber mit Gold kaufen ([Kapitel 5](05-kampf.md), „Zauber“).
 <!-- /ohne istqb -->
-- **„Statistik“** – dein Lernstand ([Kapitel 12](12-statistik.md)).
+- **„Statistik“** – dein Lernstand ([Kapitel 16](12-statistik.md)).
 <!-- ohne istqb -->
-- **„Inhalte“** – Vokabel-Packs holen ([Kapitel 15](15-vokabel-packs.md)).
+- **„Inhalte“** – Vokabel-Packs holen ([Kapitel 23](15-vokabel-packs.md)).
 <!-- /ohne istqb -->
-- **„Einstellungen“** – Profil, Tempo, Protokoll, Melden ([Kapitel 13](13-einstellungen.md)).
+- **„Einstellungen“** – Profil, Tempo, Protokoll, Melden ([Kapitel 18](13-einstellungen.md)).
 
 <!-- ohne istqb -->
 Rechts unten erscheint **„⬆ Update auf …“** nur, wenn es eine neue Fassung des Spiels gibt
-([Kapitel 16](16-updates.md)). Darunter steht **„⬆ Inhalte aktualisieren“** (bei mehreren „⬆ 2 Inhalte
+([Kapitel 24](16-updates.md)). Darunter steht **„⬆ Inhalte aktualisieren“** (bei mehreren „⬆ 2 Inhalte
 aktualisieren“), wenn es für einen installierten Pack eine neuere Fassung gibt, die du
 holen kannst. Der Knopf öffnet „Inhalte“, die betroffenen Packs sind schon ausgewählt.
 
@@ -62,7 +62,7 @@ Daneben zeigt **„Neuigkeiten“**, was sich in den letzten Fassungen des Spiel
 Ist seit deinem letzten Blick etwas dazugekommen, steht „Neu“ daneben, und die neuen
 Fassungen sind im Fenster markiert. Das merkt sich jedes Profil für sich.<!-- ohne istqb --> Der Knopf zum
 **Beenden** schließt das Spiel. Die **gekreuzten Schwerter** führen zu „Eigene Runde“
-(Expertenmodus), wo man selbst auswählt, was geübt wird ([Kapitel 3](03-expertenmodus.md)).<!-- /ohne istqb -->
+(Expertenmodus), wo man selbst auswählt, was geübt wird ([Kapitel 25](03-expertenmodus.md)).<!-- /ohne istqb -->
 
 <!-- ohne istqb -->
 **Warum ist „Spielen“ grau?** Dann sind noch keine Vokabeln da. Das Spiel selbst bringt

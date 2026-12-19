@@ -1,4 +1,4 @@
-# 16. Updates des Spiels
+# 24. Updates des Spiels
 
 Beim Start prüft das Spiel still, ob es eine neue Fassung gibt. Nur dann erscheint auf dem
 Start-Screen der Knopf „⬆ Update auf …“. Ohne Internet passiert einfach nichts. Sofort
@@ -18,11 +18,11 @@ die ZIP aus und ersetze die alte „Monster Slam“-App im Programme-Ordner durc
 beschreibbar sein, etwa im eigenen Home-Ordner. Liegt das Spiel woanders, nennt die
 Meldung, wo die neue Fassung liegt.
 
-Dein Fortschritt bleibt dabei erhalten; er liegt nicht im Spiel selbst ([Kapitel 19](19-daten.md)).
+Dein Fortschritt bleibt dabei erhalten; er liegt nicht im Spiel selbst ([Kapitel 21](19-daten.md)).
 
 Was eine Fassung gebracht hat, steht auch danach noch unter **„Neuigkeiten“** links unten
 im Hauptmenü ([Kapitel 1](01-start-screen.md)), mit den letzten fünf Fassungen.
 
 ---
 
-← [15. Inhalte: Vokabel-Packs](15-vokabel-packs.md) · [Inhalt](README.md) · [17. Hinweise am Mauszeiger](17-hinweise.md) →
+← [23. Inhalte: Vokabel-Packs](15-vokabel-packs.md) · [Inhalt](README.md) · [25. Expertenmodus: „Runde vorbereiten“](03-expertenmodus.md) →

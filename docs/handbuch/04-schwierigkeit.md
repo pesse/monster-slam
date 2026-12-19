@@ -1,8 +1,8 @@
-# 4. Schwierigkeit
+# 6. Schwierigkeit
 
 Die Schwierigkeit hat fünf Stufen. Die erste Welle eines Laufs beginnt mit der
 **Standard-Schwierigkeit** aus den Einstellungen (voreingestellt: 3). Nach jeder
-gewonnenen Welle wählst du, ob es leichter oder schwerer weitergeht ([Kapitel 8](08-wellenabschluss.md)).
+gewonnenen Welle wählst du, ob es leichter oder schwerer weitergeht ([Kapitel 10](08-wellenabschluss.md)).
 
 Was eine höhere Stufe ändert:
 
@@ -15,9 +15,9 @@ Richtungen, Wortformen, Gegenteile, Synonyme und Verwechslungen sind auf jeder S
 dabei, soweit die Vokabeln sie hergeben.
 
 Unabhängig von der Stufe steht in den Einstellungen die **Grund-Geschwindigkeit**
-([Kapitel 13](13-einstellungen.md)). Sie macht alles langsamer oder schneller, zum Beispiel für Kinder, die noch
+([Kapitel 18](13-einstellungen.md)). Sie macht alles langsamer oder schneller, zum Beispiel für Kinder, die noch
 langsam tippen.
 
 ---
 
-← [3. Expertenmodus: „Runde vorbereiten“](03-expertenmodus.md) · [Inhalt](README.md) · [5. Der Kampf](05-kampf.md) →
+← [5. Der Wellenkampf](05-kampf.md) · [Inhalt](README.md) · [7. „Schnell auflösen“](06-schnell-aufloesen.md) →

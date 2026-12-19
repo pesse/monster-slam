@@ -58,7 +58,7 @@ Danach liegt die Datei wieder im Ordner.
 
 Das Spiel selbst enthält keine Vokabeln. Auf dem Start-Screen unter **„Inhalte“** das
 eigene Buch auswählen und **„Ausgewählte holen“** klicken; manche Bücher brauchen einen
-Zugangscode. Mehr dazu im Handbuch im Spiel, Kapitel 15.
+Zugangscode. Mehr dazu im Handbuch im Spiel, Kapitel „Inhalte: Vokabel-Packs“.
 
 ## Updates
 

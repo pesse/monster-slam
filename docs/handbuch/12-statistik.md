@@ -1,4 +1,4 @@
-# 12. Die Statistik
+# 16. Die Statistik
 
 „Statistik“ im Hauptmenü öffnet ein Fenster über dem Menü. Oben rechts schließt „✕“ es
 wieder, oder du drückst **Esc**. Das Fenster hat fünf Reiter. Kopf und Reiter bleiben
@@ -50,15 +50,15 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
   kannst.
 - **„Rekorde“** – Bestwerte über alle Kämpfe, ohne den Wehrgang. Kein Lernziel, nur zum Angeben. Darunter
   gemeisterte Aufgaben und wie viele Aufgaben heute zur Wiederholung fällig sind (wann
-  eine Aufgabe fällig wird: [Kapitel 18](18-wie-das-spiel-lernt.md)).
+  eine Aufgabe fällig wird: [Kapitel 17](18-wie-das-spiel-lernt.md)).
 - **„Lernkurve“** – die gemeisterten Aufgaben über die letzten Wochen. Diese Linie
   geht nicht zurück.
 - **„Frisch gemeistert“** – was seit dieser Woche sitzt.
 - **„Comeback“** – Aufgaben, die dir mindestens dreimal entwischt sind und jetzt sitzen.
 - **„Fahndungsliste“** – Aufgaben, die dir entwischt sind, die mit dem niedrigsten Lernstand
-  zuerst. Hol sie dir zurück! Entwischt heißt: Im Kampf kam das Monster bis zur Festung, im
+  zuerst. Hol sie dir zurück! Entwischt heißt: Im Wellenkampf kam das Monster bis zur Festung, im
   Wehrgang war dein erster Versuch an einem Skelett falsch. Die Prozentzahl ist der
-  Lernstand, ab 80 % sitzt eine Aufgabe ([Kapitel 18](18-wie-das-spiel-lernt.md)).
+  Lernstand, ab 80 % sitzt eine Aufgabe ([Kapitel 17](18-wie-das-spiel-lernt.md)).
 - **„Insgesamt“** – alles seit dem ersten Lauf, auch an wie vielen Tagen du geübt hast.
   Diese Genauigkeit sinkt, wenn du schwere Aufgaben übst. Das ist gewollt und kein
   Rückschritt.
@@ -71,7 +71,7 @@ Beschreibung und das Thema da, beim ISTQB auch das Lernziel und wo es im Lehrpla
 
 Hier steht je Unit ein Balken: „… von … Wörtern gemeistert“, bei Fachbegriffen „… von …
 Begriffen gemeistert“. Hinter dem Namen
-einer Unit steht ihre Festungsstufe („🏰 Stufe 2“, [Kapitel 10](10-festung.md)). Ein Klick auf eine Zeile
+einer Unit steht ihre Festungsstufe („🏰 Stufe 2“, [Kapitel 3](10-festung.md)). Ein Klick auf eine Zeile
 zeigt ihre Wörter.
 
 **Ein Wort gilt erst als gemeistert, wenn es in BEIDE Richtungen sitzt**: Deutsch→Englisch
@@ -146,7 +146,7 @@ Richtung sitzt.
 
 ## Reiter „Plaketten“
 
-Deine Sammlung der Plaketten aus dem Kampf ([Kapitel 5](05-kampf.md)). Hier steht nur,
+Deine Sammlung der Plaketten aus dem Wellenkampf ([Kapitel 5](05-kampf.md)). Hier steht nur,
 was du schon geholt hast – was noch kommt, bleibt eine Überraschung. Zeigt die Maus auf
 eine Plakette, steht da, wofür es sie gab.
 
@@ -160,7 +160,7 @@ Die Plaketten für viele Wörter einer Sprache sind jetzt Erfolge (nächster Rei
 
 ## Reiter „Erfolge“
 
-Alles, was du einmal und für immer erreichst ([Kapitel 24](24-erfolge.md)). Oben steht,
+Alles, was du einmal und für immer erreichst ([Kapitel 15](24-erfolge.md)). Oben steht,
 wie viele Erfolge du von allen hast, mit einem Balken.
 
 Jeder Erfolg ist eine Karte mit Bild, Name und Beschreibung.
@@ -175,4 +175,4 @@ Erfolge zählen alle Sprachen zusammen; die Wort-Erfolge stehen je Sprache einze
 
 ---
 
-← [11. Fähigkeiten](11-faehigkeiten.md) · [Inhalt](README.md) · [13. Einstellungen](13-einstellungen.md) →
+← [15. Erfolge](24-erfolge.md) · [Inhalt](README.md) · [17. Wie das Spiel lernt](18-wie-das-spiel-lernt.md) →

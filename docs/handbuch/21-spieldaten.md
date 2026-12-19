@@ -1,4 +1,4 @@
-# 21. Spieldaten für die Entwicklung
+# 26. Spieldaten für die Entwicklung
 
 Monster Slam ist in einer sehr frühen Entwicklungsphase. Damit das Spiel besser wird,
 schickt es anonymisierte Spieldaten verschlüsselt an unseren eigenen Server in
@@ -30,10 +30,10 @@ Nachfrage.
 
 Der Schreib-Boss ist die eine Ausnahme vom Rechner-bleibt-Rechner: Wer dort einen eigenen
 Schlüssel einträgt, schickt seine Texte zur Bewertung an Anthropic, nicht an uns
-([Kapitel 22](22-schreib-boss.md)).
+([Kapitel 12](22-schreib-boss.md)).
 
 Nur wer ein Wort bewusst meldet, schickt einen Kommentar mit
-([Kapitel 14](14-woerter-melden.md)). Auch der bleibt anonym: Er trägt keinen Namen, nur
+([Kapitel 22](14-woerter-melden.md)). Auch der bleibt anonym: Er trägt keinen Namen, nur
 dieselbe zufällige Nummer des Profils.
 
 ## Wenn das Internet fehlt
@@ -46,4 +46,4 @@ Spielverlauf mehr mit. Der Spielstand wird weiter gesendet.
 
 ---
 
-← [20. Der Bosskampf](20-bosskampf.md) · [Inhalt](README.md) · [22. The Rambler](22-schreib-boss.md) →
+← [25. Expertenmodus: „Runde vorbereiten“](03-expertenmodus.md) · [Inhalt](README.md)

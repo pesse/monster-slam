@@ -1,4 +1,4 @@
-# 11. Fähigkeiten
+# 14. Fähigkeiten
 
 Über „Fähigkeiten“ im Hauptmenü gibst du deine Skillpunkte aus. Gelernt wird zwischen
 den Läufen, nicht im Kampf. Die Fähigkeiten öffnen sich als Fenster über dem Menü; „✕“
@@ -31,8 +31,20 @@ für 3.
 Alle Wirkungen zählen zusammen: zwei Knoten, die je 1 HP mehr heilen, heilen zusammen
 2 HP mehr.
 
-Auf dem [Wehrgang](25-wehrgang.md) wirken die Heilung, die Rüstung samt Instandsetzung, der
-Schnelle Erbauer und der Explosionspfeil. Die anderen Fähigkeiten sind für den Kampf.
+## Auf dem Wehrgang
+
+Auf dem [Wehrgang](25-wehrgang.md) wirkt nur ein Teil:
+
+- **Genesung:** Triffst du im ersten Versuch, heilt die Festung, genauso viel wie bei einem
+  besiegten Monster im Wellenkampf. Ein bisschen heilt sie auch ohne Fähigkeit.
+- **Bollwerk:** Die Rüstung ist am Anfang voll und fängt die Bolzen zuerst ab. Mit Eisentor
+  und Fallgitter kommt zu jeder Welle ein Stück zurück. Der Schnelle Erbauer bringt die
+  Stufen deiner Festung auch hier früher.
+- **Explosionspfeil:** Dein Pfeil glüht, und das getroffene Skelett vergeht in einem
+  Feuerball. Die Skelette daneben zucken nur, denn ihre Fragen sind ja noch offen.
+
+Alles andere wirkt nur im Wellenkampf: das Wachkatapult, die Zauberplätze, der Zeitwandler
+und der Rest vom Späher.
 
 ## Bedienung
 
@@ -68,4 +80,4 @@ verloren ist er aber nie: mit Gold lässt er sich zurückholen.
 
 ---
 
-← [10. Die Festung wächst mit](10-festung.md) · [Inhalt](README.md) · [12. Die Statistik](12-statistik.md) →
+← [13. Gold, Erfahrung und Level](09-gold-erfahrung-level.md) · [Inhalt](README.md) · [15. Erfolge](24-erfolge.md) →

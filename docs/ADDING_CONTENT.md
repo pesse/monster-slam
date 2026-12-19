@@ -326,7 +326,7 @@ Fallbeispiele, gehört die Richtung zu seiner Meisterung (ADR 0035).
 
 **Lernziele** stammen aus einem Lehrplan, nicht aus eigener Feder. Vor dem Übernehmen von
 Nummern und Überschriften dessen Nutzungsbedingungen prüfen und die Rechteinhaber im
-Handbuch nennen (Kapitel 25, „Quellen“). Den Wortlaut der Lernziele nicht übernehmen.
+Handbuch nennen (Kapitel „Der Wehrgang“, „Quellen“). Den Wortlaut der Lernziele nicht übernehmen.
 
 Stehen mehr als drei `wrong_definitions` da, zieht das Spiel bei jeder Frage drei davon
 zufällig. Mehr sind also gut: Die Karten wechseln von Lauf zu Lauf.

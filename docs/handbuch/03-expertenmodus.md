@@ -1,6 +1,6 @@
-# 3. Expertenmodus: „Runde vorbereiten“
+# 25. Expertenmodus: „Runde vorbereiten“
 
-Der normale Weg ins Spiel führt über die Landkarte ([Kapitel 10](10-festung.md)). Wer selbst zusammenstellen
+Der normale Weg ins Spiel führt über die Landkarte ([Kapitel 3](10-festung.md)). Wer selbst zusammenstellen
 will, was geübt wird, nimmt auf dem Start-Screen links unten den kleinen Knopf mit
 den gekreuzten Schwertern („Eigene Runde“). Dann kommt der Screen „Runde vorbereiten“. Hier legst du fest,
 welche Wörter in den Kampf kommen. Alle Bereiche sind zugeklappt; ein Klick auf die Überschrift klappt
@@ -28,7 +28,7 @@ sie auf.
   Level der Landkarte zählt sie nicht.
 
 Unten stehen zwei Knöpfe: **„▶ Kampf starten“** führt in die Wellen mit einzelnen Wörtern,
-**„👹 Bosskampf starten“** zum Satzmeister mit ganzen Sätzen ([Kapitel 20](20-bosskampf.md)). Beide benutzen
+**„👹 Bosskampf starten“** zum Satzmeister mit ganzen Sätzen ([Kapitel 11](20-bosskampf.md)). Beide benutzen
 dieselbe Auswahl; für den Bosskampf zählen davon nur „Bücher & Units“ und die Tags.
 
 Ist die Auswahl so eng, dass kein einziges Wort übrig bleibt, wird „▶ Kampf starten“ grau
@@ -38,7 +38,7 @@ Units noch keine Sätze gibt.
 
 Ist unter „Inhalte“ ein eigener Schlüssel für den Schreib-Boss eingetragen und gibt es zu den
 gewählten Units eine Schreibaufgabe, steht daneben ein dritter Knopf: **„📜 The Rambler“**
-führt zur Summary ([Kapitel 22](22-schreib-boss.md)). Ohne Schlüssel oder Aufgabe fehlt
+führt zur Summary ([Kapitel 12](22-schreib-boss.md)). Ohne Schlüssel oder Aufgabe fehlt
 er ganz.
 
 Ein Bosssieg aus dem Expertenmodus zählt nicht für die Medaillen auf der Landkarte: er gehört
@@ -46,4 +46,4 @@ zu keiner einzelnen Unit.
 
 ---
 
-← [2. Profile](02-profile.md) · [Inhalt](README.md) · [4. Schwierigkeit](04-schwierigkeit.md) →
+← [24. Updates des Spiels](16-updates.md) · [Inhalt](README.md) · [26. Spieldaten für die Entwicklung](21-spieldaten.md) →

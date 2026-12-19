@@ -35,6 +35,30 @@ func test_chapters_come_from_the_index_in_order() -> void:
 		assert_str(chapter.title).is_not_empty()
 
 
+## Titel und Kapitelverweise tragen die Stelle im Inhalt; `tools/handbook/renumber.py`
+## schreibt sie nach einer neuen Reihenfolge.
+func test_numbers_follow_the_index() -> void:
+	var chapters := Handbook.chapters()
+	var numbers := {}
+	for i in range(1, chapters.size()):
+		numbers[chapters[i].file] = i
+	var reference := RegEx.create_from_string("\\[Kapitel (\\d+)[^\\]]*\\]\\(([^)#]+\\.md)")
+	var wrong := []
+	for file: String in DirAccess.get_files_at(Handbook.DIR):
+		if not file.ends_with(".md"):
+			continue
+		var text := Handbook.read(file)
+		if numbers.has(file):
+			var title := "# %d. %s" % [numbers[file], chapters[numbers[file]].title]
+			if not text.begins_with(title + "\n"):
+				wrong.append("%s: Titel statt „%s“" % [file, title])
+		for m in reference.search_all(text):
+			if numbers.get(m.get_string(2), -1) != int(m.get_string(1)):
+				wrong.append("%s: %s" % [file, m.get_string()])
+	assert_array(wrong).override_failure_message("renumber.py laufen lassen: " + str(wrong)) \
+			.is_empty()
+
+
 ## Jede Datei im Ordner steht im Inhalt — sonst ist sie im Spiel unerreichbar.
 func test_every_file_is_in_the_index() -> void:
 	var listed := _files()
@@ -56,11 +80,11 @@ func test_istqb_index_lists_its_own_chapters() -> void:
 	var festung := Handbook.page("10-festung.md")
 	Handbook.istqb = false
 	assert_str(chapters[0].file).is_equal(Handbook.ISTQB_INDEX)
-	assert_str(chapters[2].file).is_equal("25-wehrgang.md")
-	assert_str(wehrgang).starts_with("# 2. Der Wehrgang")
-	assert_str(festung).contains("[Kapitel 2](25-wehrgang.md#wann-ein-begriff-zählt)")
+	assert_str(chapters[3].file).is_equal("25-wehrgang.md")
+	assert_str(wehrgang).starts_with("# 3. Der Wehrgang")
+	assert_str(festung).contains("[Kapitel 3](25-wehrgang.md#wann-ein-begriff-zählt)")
 	assert_str(festung).contains("[„Der Bosskampf“](20-bosskampf.md)")
-	assert_str(Handbook.page("25-wehrgang.md")).starts_with("# 25. Der Wehrgang")
+	assert_str(Handbook.page("25-wehrgang.md")).starts_with("# 8. Der Wehrgang")
 	assert_array(files).contains(["10-festung.md", "11-faehigkeiten.md", "12-statistik.md",
 			"13-einstellungen.md", "18-wie-das-spiel-lernt.md"])
 	assert_array(files).not_contains(["05-kampf.md", "15-vokabel-packs.md"])
@@ -244,7 +268,7 @@ func test_istqb_window_opens_a_chapter_outside_its_index() -> void:
 	Handbook.close()
 	await get_tree().process_frame
 	Handbook.istqb = false
-	assert_str(title).contains("Kampf")
+	assert_str(title).contains("Wellenkampf")
 	assert_bool(pressed).is_false()
 
 

@@ -1,4 +1,4 @@
-# 23. Spielstand und Sicherungen
+# 20. Spielstand und Sicherungen
 
 Ein Spielstand ist viel Arbeit: jedes gemeisterte Wort und jeder Begriff, jedes Level,
 jedes Stück Gold. Das Spiel passt deshalb dreifach darauf auf.
@@ -55,9 +55,9 @@ oder zur Vorsicht gibt es in den Einstellungen im Reiter „Profil“ den Abschn
   Stand bleibt in den Sicherungen. Ersetzt wird nur, was in der Datei steckt: eine Datei
   nur mit der Erfahrung lässt die gelernten Wörter, das Gold und alles andere, wie es ist.
 
-Wo die Sicherungen liegen, steht in [Kapitel 19](19-daten.md).
+Wo die Sicherungen liegen, steht in [Kapitel 21](19-daten.md).
 <!-- /ohne istqb -->
 
 ---
 
-← [22. The Rambler](22-schreib-boss.md) · [Inhalt](README.md) · [24. Erfolge](24-erfolge.md) →
+← [19. Hinweise am Mauszeiger](17-hinweise.md) · [Inhalt](README.md) · [21. Wo die Daten liegen](19-daten.md) →
