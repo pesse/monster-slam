@@ -58,7 +58,7 @@ func _ready() -> void:
 	EventBus.wave_cleared.connect(func(_wave_id, _result): note_wave_cleared())
 	EventBus.item_reviewed.connect(func(_id, correct, response_time_ms): note_answer(correct, response_time_ms))
 	EventBus.battle_timed.connect(note_battle_time)
-	EventBus.rampart_answered.connect(func(_id, correct): note_answer(correct))
+	EventBus.rampart_answered.connect(func(_id, correct, _question, _chosen): note_answer(correct))
 
 
 # --- Erfassung ----------------------------------------------------------------

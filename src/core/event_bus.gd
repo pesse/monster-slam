@@ -80,8 +80,9 @@ signal battle_timed(kind: String, started_at: int, ms: int)
 
 ## --- Wehrgang (ADR 0035) ---
 ## Lauf und Wellen melden sich über die gemeinsamen Signale (ADR 0040), die Antwort hier.
-## Der erste Versuch an einem Monster; spätere Versuche melden sich nicht.
-signal rampart_answered(learnable_id: String, correct: bool)
+## Der erste Versuch an einem Monster; spätere Versuche melden sich nicht. `question` ist die
+## gestellte Frage (TermQuiz.question), `chosen` der Index der gewählten Karte.
+signal rampart_answered(learnable_id: String, correct: bool, question: Dictionary, chosen: int)
 
 ## --- Learning / spaced repetition ---
 ## `response_time_ms` ist 0 ohne gemessene Zeit (durchgelassenes Monster).

@@ -720,7 +720,7 @@ func _booked_run(play: Callable) -> Dictionary:
 	for entry in EventBus.get_signal_list():
 		var id := str(entry["name"])
 		if id in signals:
-			var tap := (func(a = null, b = null, _c = null) -> void:
+			var tap := (func(a = null, b = null, _c = null, _d = null) -> void:
 				_seen.append(id)
 				_args[id] = [a, b])
 			taps[id] = tap

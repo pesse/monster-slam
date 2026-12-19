@@ -182,6 +182,19 @@ func test_the_rampart_keeps_its_lines_and_the_lost_wave() -> void:
 	assert_array([int(lines[3]["wave_reached"]), lines[3]["won"]]).is_equal([2, false])
 
 
+## Zur Auswertung der falschen Karten steht in der Antwortzeile, was zu sehen war und was
+## gewählt wurde; hinaus geht davon nichts (TraceSanitizer.KEEP).
+func test_the_rampart_answer_keeps_the_cards_it_showed() -> void:
+	var question := {"prompt": "Systemtest", "options": ["a.", "b.", "c.", "d."], "answer": 2}
+	_log.note_rampart_answer("term:term_to_def:term.zz.systemtest", false, question, 1)
+	var line: Dictionary = _lines()[0]
+	assert_str(str(line["prompt"])).is_equal("Systemtest")
+	assert_array(line["cards"]).is_equal(["a.", "b.", "c.", "d."])
+	assert_array([int(line["pick"]), int(line["right"])]).is_equal([1, 2])
+	assert_bool(line["hit"]).is_false()
+	assert_array(TraceSanitizer.KEEP["rampart_answer"]).not_contains(["prompt", "cards"])
+
+
 ## Ein Abbruch mitten in der Welle schreibt keine Wellenzeile.
 func test_an_aborted_rampart_writes_no_wave_line() -> void:
 	_log.note_run_started(FightKinds.RAMPART)
@@ -363,7 +376,7 @@ func test_the_event_bus_carries_the_arguments_the_log_needs() -> void:
 		"run_ended": ["summary"],
 		"wave_started": ["wave_id"],
 		"wave_cleared": ["wave_id", "result"],
-		"rampart_answered": ["learnable_id", "correct"],
+		"rampart_answered": ["learnable_id", "correct", "question", "chosen"],
 	}
 	var found := {}
 	for entry in EventBus.get_signal_list():
