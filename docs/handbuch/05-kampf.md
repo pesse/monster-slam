@@ -1,5 +1,10 @@
 # 5. Der Kampf
 
+## Kampfbeginn
+
+Zu Beginn fliegt die Kamera zu deinem Platz; die Monster kommen erst danach. Eine
+beliebige Taste oder ein Klick überspringt den Flug.
+
 ## Was du siehst
 
 - **Monster** laufen von hinten auf deine Festung zu. Über jedem steht eine Aufgabe, zum

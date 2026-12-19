@@ -40,6 +40,8 @@ const PRESENTATION := {"reveal_title": "Deine Fragen — die richtigen Antworten
 var book_results := true
 ## Was gebucht wurde: [{ learnable_id, correct }], für Tests.
 var booked: Array = []
+## Läuft die Kamerafahrt beim Kampfstart noch (`zoom`)?
+var _flying := false
 
 ## Die Festungsstufe, die die Mauer zeigt (0..4; `show_fortress`).
 var tier := 0
@@ -167,10 +169,31 @@ func start_run(bonuses: Dictionary, _carry: Dictionary) -> bool:
 
 
 func warm_up() -> void:
+	_flying = true
 	await _stage.warm_up()
 
 
+func intro_time() -> float:
+	return WaveForm.FLIGHT_TIME
+
+
+func expect_intro() -> void:
+	_flying = true
+
+
+## Beim Kampfstart die Kamerafahrt der Bühne, sonst rückt das Feld heran.
 func zoom(factor: float) -> void:
+	if _flying:
+		var k := clampf(inverse_lerp(SceneZoom.FROM, 1.0, factor), 0.0, 1.0)
+		# SceneZoom bremst kubisch; die Fahrt rechnet mit der Zeit und bremst selbst.
+		_stage.fly(1.0 - pow(1.0 - k, 1.0 / 3.0))
+		_flying = k < 1.0
+		_stage.show_monsters(not _flying)
+		if not _flying:
+			# Erst jetzt steigen die Monster aus dem Boden.
+			for slot: int in _slots:
+				_stage.spawn(slot)
+		return
 	_field.pivot_offset = _field.size * 0.5
 	_field.scale = Vector2(factor, factor)
 

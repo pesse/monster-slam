@@ -462,6 +462,17 @@ static func place_model(parent: Node3D, filename: String, pos: Vector3, yaw_deg:
 ## Abstand der Iso-Kamera vom Drehpunkt (m). Ändert das Bild nicht (orthografisch), muss
 ## aber groß genug sein, dass kein Hügel vor die Nahebene ragt (`tests/battle_ground_test.gd`).
 const CAMERA_DISTANCE := 64.0
+## Neigung und Drehung des Kampfblicks (Grad).
+const VIEW_PITCH := -30.0
+const VIEW_YAW := 45.0
+## Anfang der Kamerafahrt (`flight_view`): Neigung, zusätzliche Drehung (Grad), Bildmitte auf
+## der Bahn (z, m) und Bildgröße als Anteil des Kampfblicks.
+const FLIGHT_PITCH := -55.0
+const FLIGHT_YAW := 40.0
+const FLIGHT_FROM_Z := SPAWN_Z + 4.0
+const FLIGHT_SIZE := 0.4
+## Anflug (`approach`): so lange (Anteil der Zeit) liegt der Blick nur auf der Festung.
+const APPROACH_LOOK := 0.2
 ## Tiefe der Schattenkarte ab Kamera (m), zugleich `far`. Muss hinter den Boden reichen
 ## (etwa 110 m); größer heißt weichere Schatten.
 const SHADOW_DISTANCE := 400.0
@@ -474,8 +485,41 @@ static func widest_size(size: float) -> float:
 	return size / SceneZoom.FROM
 
 
+## Kamerafahrt beim Kampfstart (WaveForm.zoom): `t` von 0 bis 1 nach der Zeit, bei 1 genau
+## der Kampfblick aus `setup_view` mit der Bildgröße `view_size`. Sie beginnt nah und steil über
+## dem Spawn, gedreht, und gleitet die Bahn entlang zur Festung. Das Bild bleibt nie größer
+## als der Kampfblick: weiter reicht das Gelände nicht (`widest_size`).
+static func flight_view(pivot: Node3D, camera: Camera3D, view_size: float, t: float) -> void:
+	var s := smoothstep(0.0, 1.0, t)
+	pivot.rotation_degrees = Vector3(lerpf(FLIGHT_PITCH, VIEW_PITCH, s),
+			lerpf(VIEW_YAW + FLIGHT_YAW, VIEW_YAW, s), 0.0)
+	pivot.position = Vector3(0.0, 0.0, lerpf(FLIGHT_FROM_Z, VIEW_CENTER_Z, s))
+	camera.size = view_size * lerpf(FLIGHT_SIZE, 1.0, s)
+
+
+## Anflug in der Ich-Sicht und im Wehrgang, `t` von 0 bis 1 nach der Zeit: in einem Zug von
+## `from` nach `home`; der Blick liegt zuerst auf `focus` (der Festung) und dreht im Flug zu
+## Neigung `pitch` und Gierwinkel `yaw` (rad). Alles in den Koordinaten der Kamera-Eltern; bei
+## 1 genau `home`. `from` seitlich versetzt legt fest, in welche Richtung der Blick dreht.
+static func approach(t: float, from: Vector3, focus: Vector3, home: Vector3, pitch: float,
+		yaw: float) -> Transform3D:
+	var at := from.lerp(home, smoothstep(0.0, 1.0, t))
+	var first := look_towards(focus - from)
+	var look := look_towards(focus - at)
+	look.y = first.y + wrapf(look.y - first.y, -PI, PI)
+	var w := smoothstep(APPROACH_LOOK, 1.0, t)
+	var turned := Vector2(lerpf(look.x, pitch, w),
+			look.y + wrapf(yaw - look.y, -PI, PI) * w)
+	return Transform3D(Basis.from_euler(Vector3(turned.x, turned.y, 0.0)), at)
+
+
+## Neigung (x) und Gierwinkel (y) in rad für den Blick entlang `dir`.
+static func look_towards(dir: Vector3) -> Vector2:
+	return Vector2(atan2(dir.y, Vector2(dir.x, dir.z).length()), atan2(-dir.x, -dir.z))
+
+
 static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
-	pivot.rotation_degrees = Vector3(-30.0, 45.0, 0.0)
+	pivot.rotation_degrees = Vector3(VIEW_PITCH, VIEW_YAW, 0.0)
 	# Auf die Bahn zentriert; die Festung steht am Rand.
 	pivot.position = Vector3(0.0, 0.0, VIEW_CENTER_Z)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL

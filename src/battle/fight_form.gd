@@ -77,6 +77,17 @@ func zoom(_factor: float) -> void:
 	_missing("zoom")
 
 
+## Dauer (s) einer eigenen Bewegung beim Kampfstart, die `zoom` statt des Einzoomens zeigt
+## (FightFrame.intro_time); 0: keine.
+func intro_time() -> float:
+	return 0.0
+
+
+## Vor `begin`: die Bewegung aus `intro_time` kommt; bis sie endet, erscheinen keine Monster.
+func expect_intro() -> void:
+	pass
+
+
 ## Beginnt die Welle `number` (ab 1). `carry`: was eine gerastete Welle schon hinter sich hat,
 ## wie `open_wave` es gab (Punkt 7); dann kommen nur ihre übrigen Monster, als neue. Sonst
 ## leer. Setzt Wellennummer, -id und -größe in `GameState`.

@@ -943,3 +943,20 @@ func test_the_rampart_has_no_spell_shop() -> void:
 	var form := RampartForm.new()
 	assert_bool(bool((form.presentation().get("stats", {}) as Dictionary).get("shop", true))).is_false()
 	form.free()
+
+
+## Ein neues Monster zeigt sich erst in seiner ersten Haltung, das alte ist sofort weg.
+func test_a_spawned_monster_shows_up_posed() -> void:
+	_build_full()
+	var stage: RampartStage = _form._stage
+	stage.spawn(MIDDLE)
+	assert_int(stage._monsters.get_child_count()).is_equal(_form._slots.size())
+	var root: Node3D = stage._on_slot[MIDDLE]["root"]
+	assert_bool(root.visible).is_false()
+	await get_tree().process_frame
+	assert_bool(root.visible).is_true()
+	var skeleton: Skeleton3D = stage._on_slot[MIDDLE]["skeleton"]
+	var top := -INF
+	for p in RampartStage._bone_points(skeleton):
+		top = maxf(top, (skeleton.global_transform * p).y - root.global_position.y)
+	assert_float(top).is_less(1.0)

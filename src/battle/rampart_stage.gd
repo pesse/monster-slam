@@ -28,6 +28,9 @@ const STAND_SHIFT_X := {0: 0.0, 1: 0.0, 2: 0.9, 3: 0.9, 4: 0.9}
 const STAND_Z := {0: 0.4, 1: 0.4, 2: 0.08, 3: 0.08, 4: 0.08}
 ## Augenhöhe über der Standspalte (m) und Blickziel.
 const EYE_HEIGHT := 1.6
+## Kamerafahrt (`fly`) relativ zum Stand (m): Anfang über dem Feld, Blickziel in der Festung.
+const FLIGHT_FROM := Vector3(6.0, 4.0, -26.0)
+const FLIGHT_FOCUS := Vector3(0.0, -3.5, 3.0)
 const LOOK_AT := Vector3(0.0, 0.0, FORT_FRONT_Z - 15.0)
 ## Wie weit sich die Kamera vom Blickziel weg schwenken lässt (rad).
 const PAN_YAW := deg_to_rad(70.0)
@@ -112,6 +115,8 @@ var _camera_home: Vector3
 var _look_home := Vector2.ZERO
 var _turn: Tween
 var _shake_left := 0.0
+## Läuft die Kamerafahrt (`fly`)? Dann führt sie die Kamera.
+var _flying := false
 
 
 func _ready() -> void:
@@ -197,6 +202,8 @@ static func top_at(root: Node3D, x: float, z: float, radius: float) -> float:
 
 
 func _process(delta: float) -> void:
+	if _flying:
+		return
 	if _shake_left > 0.0:
 		_shake_left = maxf(0.0, _shake_left - delta)
 		var k := _shake_left / SHAKE_TIME
@@ -204,6 +211,18 @@ func _process(delta: float) -> void:
 				_rng.randf_range(-1, 1), 0.0) * SHAKE * k
 	else:
 		_camera.position = _camera_home
+
+
+## Kamerafahrt beim Kampfstart (RampartForm.zoom): `t` von 0 bis 1 nach der Zeit, vom Feld mit
+## Blick auf die Festung, im Flug umgedreht, auf den Wehrgang (BattleScenery.approach); bei 1
+## genau der Blick vom Stand.
+func fly(t: float) -> void:
+	_stop_turn()
+	_flying = t < 1.0
+	var view := BattleScenery.approach(t, _camera_home + FLIGHT_FROM,
+			_camera_home + FLIGHT_FOCUS, _camera_home, _look_home.x, _look_home.y)
+	_camera.position = view.origin
+	_camera.rotation = view.basis.get_euler()
 
 
 ## Schwenkt die Kamera mit der gezogenen Maus (`by` in Pixeln): das Bild folgt dem Zeiger.
@@ -248,6 +267,11 @@ static func slots_for(count: int) -> Array[int]:
 	return out
 
 
+## Zeigt oder verbirgt alle Monster auf dem Feld; sie bleiben, wo sie stehen.
+func show_monsters(on: bool) -> void:
+	_monsters.visible = on
+
+
 ## Stellt ein Monster auf den Platz `slot` (0..SLOTS.size()-1), es steigt aus dem Boden.
 func spawn(slot: int, monster_id := "") -> void:
 	clear(slot)
@@ -278,6 +302,8 @@ func spawn(slot: int, monster_id := "") -> void:
 	if skeleton != null:
 		crown = _mesh_top(model) - _bone_top(skeleton)
 	_play(anim, SPAWN, IDLE)
+	root.visible = false
+	anim.mixer_applied.connect(func() -> void: root.visible = true, CONNECT_ONE_SHOT)
 	_on_slot[slot] = {"root": root, "anim": anim, "model": model, "skeleton": skeleton,
 			"crown": crown, "crossbow": crossbow}
 
@@ -343,7 +369,9 @@ func has_monster(slot: int) -> bool:
 
 func clear(slot: int) -> void:
 	if _on_slot.has(slot):
-		(_on_slot[slot]["root"] as Node3D).queue_free()
+		var root := _on_slot[slot]["root"] as Node3D
+		_monsters.remove_child(root)
+		root.queue_free()
 		_on_slot.erase(slot)
 
 

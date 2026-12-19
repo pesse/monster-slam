@@ -30,14 +30,22 @@ extends Node3D
 ##     --plates       sieben Monster dicht: Wortschilder dürfen sich nicht überdecken
 ##     --mastered     gemeisterte Monster in beiden Sichten
 ##     --spells [--spell=<name>]  jeder Zauber in Schritten nach dem Wirken
+##     --hidden [--view=first]  verdecktes Vorwärmen (FxWarmup.run_hidden): ein Bild davor und
+##                    eins mitten darin; beide müssen gleich aussehen
 ## Bilder des Wellenkampfs im Gerüst (Fight, Expertenmodus des Profils, ohne Buchung und Spur)
 ## nach reports/battle_themes/:
 ##     --fight [--pause | --end | --next]  laufende Welle, Pause, Abschluss Stufe 1 oder 2
+##     --fight --intro  Kampfstart: Ladebalken hinter dem Schleier, dann die Kamerafahrt in
+##                      Schritten (mit --first-person in der Ich-Sicht, mit --rampart im
+##                      Wehrgang mit erfundenen Begriffen); im Wellenkampf dazu die Zeit bis
+##                      zum ersten Monster
 ## Bilder der Bosse (erfundener Satz und erfundene Aufgabe, ohne Dienst und Spur):
 ##     --boss[=writing] [--pause | --leave]  Satzmeister oder The Rambler, Pause, Rückfrage
 ## Messen (Ausgabe in der Konsole):
 ##     --hitches [--warm]  längster Frame beim ersten Auftritt jedes Kampfeffekts, in ms;
 ##                         --warm wärmt vor wie FxWarmup. Ein Lauf je Messung.
+##     --startup [--first-person]  Kampfstart wie aus der Karte: Laden, Aufbau, dann je Bild
+##                         des Vorwärmens Zeit, Stand und ob der Ladebalken schon sichtbar ist.
 ##     --fps [--windowed]  mittlere Bildzeit mit allem, ohne je eine Zutat und ohne alles
 ##                         (Grundlage für GraphicsQuality), erstes Thema.
 ## Schrittbilder (--blast, --catapult, --levelup, --spells) lösen je Schritt einen eigenen
@@ -45,6 +53,7 @@ extends Node3D
 
 const BATTLE_SCENE := "res://scenes/battle/wave_form.tscn"
 const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
+const RAMPART_SCENE := "res://scenes/battle/rampart_form.tscn"
 ## Wie lange (s) die Welle bei --fight läuft, bevor das Bild entsteht: Monster auf dem Feld.
 const FIGHT_SETTLE := 4.0
 ## Wie lange (s) nach dem Wellenende das Bild bei --end und --next entsteht: Abschluss steht.
@@ -53,6 +62,8 @@ const FIGHT_END_DELAY := 1.5
 const FIGHT_END_CORRECT := 5
 const FIGHT_END_SCORE := 500
 const FIGHT_END_XP := 62
+## So viele Bilder der Kamerafahrt zeigt --fight --intro, das erste am Anfang, das letzte am Ende.
+const INTRO_SHOTS := 5
 const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
 ## Erfundener Boss, Satz und Schreibaufgabe für --boss.
 const BOSS_SHOT_GOLEM := {"id": "boss.zz_lab", "name": "Der Satzmeister", "hp": 3}
@@ -163,6 +174,9 @@ var _celebration: MasteryCelebration
 
 
 func _ready() -> void:
+	if _has_arg("startup"):
+		_measure_startup.call_deferred()
+		return
 	if _has_arg("fight"):
 		_shoot_fight.call_deferred()
 		return
@@ -234,6 +248,8 @@ func _ready() -> void:
 		_shoot_spells.call_deferred()
 	elif _has_arg("hitches"):
 		_measure_hitches.call_deferred()
+	elif _has_arg("hidden"):
+		_shoot_hidden.call_deferred()
 	elif _has_arg("specimens"):
 		_shoot_specimens.call_deferred()
 	elif _has_arg("fortress"):
@@ -1883,8 +1899,26 @@ func _shoot_fight() -> void:
 	var fight := (load(FIGHT_SCENE) as PackedScene).instantiate() as Fight
 	fight.auto_start = false
 	fight.book_results = false
+	var rampart: RampartForm = null
+	if _has_arg("rampart"):
+		rampart = (load(RAMPART_SCENE) as PackedScene).instantiate() as RampartForm
+		rampart.book_results = false
+		fight.form = rampart
 	add_child(fight)
+	if _has_arg("first-person"):
+		RunRequest.want_first_person(true)
+	if rampart != null:
+		var terms := []
+		for i in 12:
+			terms.append({"id": "term.zz.lab%d" % i, "term": "Begriff %d" % i,
+					"definition": "Beschreibung %d" % i, "topic": "topic.zz.lab"})
+		rampart.use_terms(terms)
+	if _has_arg("intro"):
+		fight.form.expect_intro()
 	fight.begin()
+	if _has_arg("intro"):
+		await _shoot_intro(fight)
+		return
 	fight.form.zoom(1.0)
 	await get_tree().create_timer(FIGHT_SETTLE).timeout
 	var name := "fight"
@@ -1919,6 +1953,112 @@ func _shoot_fight() -> void:
 	print("battle_theme_lab: ", path)
 	get_tree().paused = false
 	get_tree().quit()
+
+
+## Zeitleiste des Kampfstarts (Fight mit auto_start wie aus der Karte), in ms ab dem Laden.
+func _measure_startup() -> void:
+	set_process(false)
+	TraceLog.enabled = false
+	if _has_arg("first-person"):
+		RunRequest.want_first_person(true)
+	await RenderingServer.frame_post_draw
+	var t0 := Time.get_ticks_usec()
+	var mark := func(what: String) -> void:
+		print("startup %7.1f ms  %s" % [(Time.get_ticks_usec() - t0) / 1000.0, what])
+	var packed := load(FIGHT_SCENE) as PackedScene
+	mark.call("fight.tscn geladen")
+	var fight := packed.instantiate() as Fight
+	fight.book_results = false
+	mark.call("instanziert")
+	get_tree().root.add_child(fight)
+	mark.call("_ready fertig, Vorwärmen begonnen")
+	var zoom := fight.frame.scene_zoom
+	var bar := zoom.loading.get_node("%Bar") as ProgressBar
+	# Stand und 3D so, wie das Bild sie zeichnet: vor dem Zeichnen gelesen.
+	var drawn := {"frame": 0, "what": ""}
+	var before_draw := func() -> void:
+		drawn["what"] = "3D %s, Stand %.2f, Balken %s" % [
+				"aus" if get_viewport().disable_3d else "an", bar.value,
+				"sichtbar" if zoom.loading.modulate.a > 0.0 else "-"]
+	RenderingServer.frame_pre_draw.connect(before_draw)
+	while fight.frame.is_warming():
+		await RenderingServer.frame_post_draw
+		drawn["frame"] += 1
+		mark.call("Bild %d gezeichnet: %s" % [drawn["frame"], drawn["what"]])
+	RenderingServer.frame_pre_draw.disconnect(before_draw)
+	get_tree().quit()
+
+
+## Ein Bild vor und eins während FxWarmup.run_hidden mit allem, was der Wellenkampf so
+## nachholt.
+func _shoot_hidden() -> void:
+	set_process(false)
+	await get_tree().create_timer(1.0).timeout
+	var dir := ProjectSettings.globalize_path(SHOT_DIR)
+	DirAccess.make_dir_recursive_absolute(dir)
+	await _save_shot("%s/hidden_before.png" % dir)
+	var nodes: Array[Node3D] = [BossAura.new()]
+	nodes.append_array(SpellFx.specimens(Vector3.ZERO))
+	var arrow := Arrow.new()
+	arrow.trail = true
+	nodes.append(arrow)
+	var camera := get_viewport().get_camera_3d()
+	print("battle_theme_lab: verdeckt bei ", FxWarmup.hidden_point(camera))
+	FxWarmup.run_hidden(self, camera, nodes)
+	await get_tree().process_frame
+	await _save_shot("%s/hidden_during.png" % dir)
+	get_tree().quit()
+
+
+## Kampfstart wie im Spiel (FightFrame.open): ein Bild des Ladebalkens, dann INTRO_SHOTS
+## Bilder der Kamerafahrt.
+func _shoot_intro(fight: Fight) -> void:
+	var dir := ProjectSettings.globalize_path(SHOT_DIR)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var zoom := fight.frame.scene_zoom
+	var t0 := Time.get_ticks_msec()
+	fight.frame.open(fight._warm_up)
+	var loading_shot := false
+	while fight.frame.is_warming():
+		await get_tree().process_frame
+		if not loading_shot and zoom.loading.modulate.a > 0.0:
+			loading_shot = true
+			await _save_shot("%s/intro_loading.png" % dir)
+	print("battle_theme_lab: Vorwärmen %d ms" % (Time.get_ticks_msec() - t0))
+	var shot := 0
+	var start := Time.get_ticks_msec()
+	var wave := fight.form as WaveForm
+	var early := false
+	while shot < INTRO_SHOTS:
+		await get_tree().process_frame
+		if wave != null and zoom.is_running() and not wave._active.is_empty():
+			early = true
+		var due := (shot / float(INTRO_SHOTS - 1)) * fight.frame.intro_time * 1000.0
+		if Time.get_ticks_msec() - start < due and zoom.is_running():
+			continue
+		# Das Speichern hält die Wanduhr an, die Fahrt nicht: den Abstand neu messen.
+		var saving := Time.get_ticks_msec()
+		await _save_shot("%s/intro_%d.png" % [dir, shot])
+		start += Time.get_ticks_msec() - saving
+		shot += 1
+	if wave != null:
+		while zoom.is_running():
+			await get_tree().process_frame
+			early = early or not wave._active.is_empty()
+		if early:
+			print("battle_theme_lab: FEHLER, Monster schon während der Fahrt")
+		var landed := Time.get_ticks_msec()
+		while wave._active.is_empty() and Time.get_ticks_msec() - landed < 10000:
+			await get_tree().process_frame
+		print("battle_theme_lab: erstes Monster %d ms nach der Fahrt"
+				% (Time.get_ticks_msec() - landed))
+	get_tree().quit()
+
+
+func _save_shot(path: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
+	print("battle_theme_lab: ", path)
 
 
 ## Ein Bosskampf statt der Werkbank: ein Bild, dann Ende. Der Satz und die Aufgabe sind

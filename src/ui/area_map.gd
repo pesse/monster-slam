@@ -765,9 +765,11 @@ func _fade_out_hud() -> void:
 				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 
 
-## Wartet, bis das dunkle Bild gezeichnet ist; `change_scene_to_file` lädt im selben Frame.
+## Wartet, bis das dunkle Bild mit dem Ladebalken gezeichnet ist; `change_scene_to_file` lädt
+## im selben Frame.
 func _present_dark() -> void:
 	for node: CanvasItem in [$Hud, $Shade]:
 		node.modulate.a = 0.0
+	(%Loading as WarmupProgress).start()
 	await get_tree().process_frame
 	await get_tree().process_frame

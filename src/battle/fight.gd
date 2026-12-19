@@ -95,6 +95,9 @@ func _ready() -> void:
 	_apply_presentation(form.presentation())
 	frame.bind(self, _battle_clock, form.is_busy, form.is_typing, form.set_input_enabled,
 			form.zoom)
+	frame.intro_time = form.intro_time()
+	if auto_start and frame.intro_time > 0.0:
+		form.expect_intro()
 	frame.leave_requested.connect(_ask_leave)
 	frame.may_rest = _rests_from_pause
 	frame.rest_requested.connect(_on_pause_rest)

@@ -4,6 +4,9 @@ extends FightForm
 ## getippte Antworten gegen sie ab und erkennt das Wellenende. Die Szene hat einen Node3D als
 ## Wurzel; `_world` ist sie mit diesem Typ.
 
+## Die Kamerafahrt beim Kampfstart ist zu Ende (`zoom`).
+signal intro_done
+
 const MONSTER_SCENE := preload("res://scenes/entities/monster.tscn")
 const FIRST_PERSON_SCENE := preload("res://scenes/battle/first_person_view.tscn")
 const GOAL_Z := BattleScenery.GOAL_Z
@@ -18,6 +21,11 @@ const SHAKE_MAGNITUDE := BattleScenery.SHAKE_MAGNITUDE
 ## Anteil der Drehung bzw. des Wegs zum Ziel.
 const SPELLING_FOV := 0.6
 const SPELLING_TURN := 0.6
+## Dauer der Kamerafahrt beim Kampfstart (s).
+const FLIGHT_TIME := 4.0
+## Schlüssel in `_warmed` außer den Zauberwirkungen.
+const WARMED_AURA := "boss_aura"
+const WARMED_FIRST_PERSON := "first_person"
 const SPELLING_ISO_SIZE := 0.6
 const SPELLING_ISO_PAN := 0.6
 const FLASH_CORRECT := Color(0.3, 1.0, 0.45)
@@ -130,6 +138,12 @@ const CATAPULT_AIM := Vector3(0.0, 1.0, 0.0)
 var _view_size := 0.0
 ## Hinter dem Schleier wird noch vorgewärmt (`warm_up`); solange wirkt keine Taste.
 var _warming := false
+## Läuft die Kamerafahrt beim Kampfstart noch (`zoom`)? Bis dahin kommt kein Monster.
+var _flying := false
+## Was schon vorgewärmt ist: Zauberwirkungen und WARMED_*.
+var _warmed: Dictionary = {}
+## Ist das Vorwärmen des Kampfstarts gelaufen? Erst danach holt ein Wellenbeginn nach.
+var _warmed_start := false
 ## Ob das Gerüst die Eingabe freigibt (`set_input_enabled`).
 var _input_enabled := false
 ## Seit wann die Eingabe gesperrt ist (Echtzeit, ms), -1 ohne Sperre: so lange zählt keine
@@ -298,9 +312,12 @@ func run_carry() -> Dictionary:
 	return {"difficulty": _difficulty}
 
 
-## Vorwärmen (FxWarmup); die feste Bildgröße der Ich-Sicht ist eine eigene Shader-Variante.
+## Vorwärmen (FxWarmup) für den Anfang des Laufs; die feste Bildgröße der Ich-Sicht ist eine
+## eigene Shader-Variante. Was erst später vorkommen kann, kommt verdeckt nach
+## (`_warm_later`, `_warm_first_person`). Danach steht die Kamerafahrt an (`zoom`).
 func warm_up() -> void:
 	_warming = true
+	_flying = true
 	var xp := XpPopup.new(FxWarmup.GLYPHS)
 	if _fp != null:
 		xp.fix_on_screen()
@@ -308,42 +325,99 @@ func warm_up() -> void:
 			Vector3(0.0, 1.0, VIEW_CENTER_Z))
 	_celebration.warm_up(FxWarmup.GLYPHS)
 	_spelling.warm_up(FxWarmup.GLYPHS)
-	var extras: Array[Node3D] = [xp]
-	# Pfeil und Schild der Ich-Sicht auch von oben, wenn die Sicht umschaltbar ist.
-	var explosive := FirstPersonView.explodes_for(_skill_bonuses)
-	if _fp != null or _view_selectable:
-		var arrow := Arrow.new()
-		arrow.trail = true
-		extras.append(arrow)
-		if _fp == null:
-			var fp_xp := XpPopup.new(FxWarmup.GLYPHS)
-			fp_xp.fix_on_screen()
-			extras.append(fp_xp)
-		if explosive:
-			var ember := Arrow.new()
-			ember.trail = true
-			ember.glowing = true
-			extras.append(ember)
-			extras.append(Blast.new())
+	var extras: Array[Node3D] = [xp, Blast.new()]
+	if _fp != null:
+		extras.append_array(_first_person_specimens())
+		_warmed[WARMED_FIRST_PERSON] = true
+	elif _view_selectable:
+		# Ohne Tiefentest gezeichnet: unter dem Boden ließe es sich nicht verstecken.
+		var fp_xp := XpPopup.new(FxWarmup.GLYPHS)
+		fp_xp.fix_on_screen()
+		extras.append(fp_xp)
 	if _theme.tumbleweeds:
 		extras.append(Tumbleweeds.specimen())
 	if _catapult:
 		extras.append(CatapultStone.new())
-	if not ((_fp != null or _view_selectable) and explosive):
-		extras.append(Blast.new())
-	# Zauber (ADR 0014) gibt es in jedem Kampf.
-	extras.append_array(SpellFx.specimens(at))
-	# Das Zeichen des Mini-Bosses (ADR 0034) kommt spätestens in Welle 5.
-	extras.append(BossAura.new())
+	extras.append_array(_fresh_specimens(at))
 	await FxWarmup.run(_world, at, FxWarmup.monster_defs(), extras, _fp != null)
 	_celebration.cool_down()
 	_spelling.cool_down()
 	_warming = false
+	_warmed_start = true
 
 
-## Die Iso-Kamera rückt heran; die Ich-Sicht bleibt, wo sie ist.
+## Pfeil der Ich-Sicht, mit Glut und Explosion, wenn sie gelernt ist.
+func _first_person_specimens() -> Array[Node3D]:
+	var arrow := Arrow.new()
+	arrow.trail = true
+	var out: Array[Node3D] = [arrow]
+	if FirstPersonView.explodes_for(_skill_bonuses):
+		var ember := Arrow.new()
+		ember.trail = true
+		ember.glowing = true
+		out.append(ember)
+	return out
+
+
+## Was noch nicht vorgewärmt ist und in dieser Welle vorkommen kann: Zauber im Vorrat
+## (ADR 0014, gekauft wird auch zwischen den Wellen) und das Zeichen des Mini-Bosses
+## (ADR 0034). Merkt sie sich als vorgewärmt.
+func _fresh_specimens(at: Vector3) -> Array[Node3D]:
+	var fresh := PackedStringArray()
+	for effect in SpellFx.stocked_effects():
+		if not _warmed.has(effect):
+			_warmed[effect] = true
+			fresh.append(effect)
+	var out := SpellFx.specimens(at, fresh)
+	if not _warmed.has(WARMED_AURA) and (_wave_number > 1 or MiniBoss.due(_wave_number)):
+		_warmed[WARMED_AURA] = true
+		out.append(BossAura.new())
+	return out
+
+
+## Holt `_fresh_specimens` zum Wellenbeginn verdeckt nach; das Feld ist da noch leer.
+func _warm_later() -> void:
+	var nodes := _fresh_specimens(Vector3.ZERO)
+	if not nodes.is_empty():
+		FxWarmup.run_hidden(_world, get_viewport().get_camera_3d(), nodes)
+
+
+## Beim ersten Wechsel in die Ich-Sicht ihren Pfeil verdeckt nachholen.
+func _warm_first_person() -> void:
+	if _warmed.has(WARMED_FIRST_PERSON):
+		return
+	_warmed[WARMED_FIRST_PERSON] = true
+	FxWarmup.run_hidden(_world, _fp.camera, _first_person_specimens())
+
+
+func expect_intro() -> void:
+	_flying = true
+
+
+func intro_time() -> float:
+	return FLIGHT_TIME
+
+
+## Beim Kampfstart die Kamerafahrt (`k` aus dem Maßstab zurückgerechnet), danach rückt die
+## Iso-Kamera heran; die Ich-Sicht bleibt, wo sie ist.
 func zoom(factor: float) -> void:
-	_camera.size = _view_size / factor
+	if not _flying:
+		_camera.size = _view_size / factor
+		return
+	var k := inverse_lerp(SceneZoom.FROM, 1.0, factor)
+	# SceneZoom bremst kubisch; die Fahrt rechnet mit der Zeit und bremst selbst.
+	var t := 1.0 - pow(1.0 - clampf(k, 0.0, 1.0), 1.0 / 3.0)
+	if _fp != null:
+		_fp.set_active(false)
+		_fp.fly(t)
+	else:
+		BattleScenery.flight_view($CameraPivot as Node3D, _camera, _view_size, t)
+	if k >= 1.0:
+		_flying = false
+		_camera.position = _cam_base
+		if _fp != null:
+			_fp.set_active(_input_enabled)
+		intro_done.emit()
 
 
 func set_input_enabled(on: bool) -> void:
@@ -779,6 +853,8 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	_spell_slots.visible = true
 	_view_button.visible = _view_selectable
 	_set_controls(_input_enabled)
+	if _warmed_start:
+		_warm_later()
 
 	GameState.current_wave = "procedural_%d" % _wave_number
 	GameState.wave_number = _wave_number
@@ -809,8 +885,11 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	if _sun_cycle != null:
 		_sun_cycle.hold = true
 	EventBus.wave_totals.emit(_total)
+	var lead := INF
 	for entry in spawns:
-		_run_spawn_batch(entry, gen)
+		lead = minf(lead, float(entry.get("interval", 2.0)))
+	for entry in spawns:
+		_run_spawn_batch(entry, gen, lead)
 
 
 ## Setzt eine gerastete Welle fort (ADR 0020): es kommen nur ihre übrigen Monster, ihr
@@ -959,8 +1038,9 @@ func _clear_active_monsters() -> void:
 	_active.clear()
 
 
-## Coroutine; `gen` bindet sie an ihre Welle, eine neue Welle bricht sie ab.
-func _run_spawn_batch(entry: Dictionary, gen: int) -> void:
+## Coroutine; `gen` bindet sie an ihre Welle, eine neue Welle bricht sie ab. `lead` (s): der
+## kleinste Abstand der Welle; um ihn kommt der erste Spawn nach der Kamerafahrt früher.
+func _run_spawn_batch(entry: Dictionary, gen: int, lead: float) -> void:
 	var count := int(entry.get("count", 0))
 	var interval := float(entry.get("interval", 2.0))
 	var gap := 0.0
@@ -969,7 +1049,16 @@ func _run_spawn_batch(entry: Dictionary, gen: int) -> void:
 	for i in count + (1 if boss else 0):
 		# In der Baum-Pause steht der Timer; im Physiktakt holt er nach einem Stocken nur so
 		# viel nach wie die Monster (max_physics_steps_per_frame).
-		await get_tree().create_timer(interval, false, true).timeout
+		var flew := _flying
+		if flew:
+			await intro_done
+		else:
+			await get_tree().create_timer(interval, false, true).timeout
+			flew = _flying
+			if flew:
+				await intro_done
+		if flew and interval > lead:
+			await get_tree().create_timer(interval - lead, false, true).timeout
 		var waited := interval
 		while waited < gap and _typing_monster in _active:
 			await get_tree().create_timer(TYPING_POLL, false, true).timeout
@@ -1230,6 +1319,7 @@ func _toggle_view() -> bool:
 	if _fp == null:
 		_setup_first_person()
 		_fp.set_active(true)
+		_warm_first_person()
 	else:
 		_teardown_first_person()
 	_shake_left = 0.0
