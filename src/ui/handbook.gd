@@ -7,20 +7,35 @@ extends RefCounted
 const DIR := "res://docs/handbuch/"
 ## Die Startseite, zugleich das Inhaltsverzeichnis (Liste unter „## Inhalt“).
 const INDEX := "README.md"
+## Die Startseite der ISTQB-Fassung (Feature `istqb_web`): eigene Auswahl, Reihenfolge und
+## Nummern derselben Kapitel (HandbookEdition).
+const ISTQB_INDEX := "ISTQB.md"
 const INDEX_TITLE := "Überblick"
 const WINDOW_SCENE := "res://scenes/ui/handbook.tscn"
 ## Über jedem Fenster und dem Kampf-UI, unter Hints.LAYER.
 const LAYER := 110
 
 static var _layer: CanvasLayer = null
+## Ob das Handbuch mit ISTQB_INDEX beginnt; Tests schalten um.
+static var istqb := OS.has_feature("istqb_web")
 
 
-## Die Kapitel in Lesereihenfolge: [{file, title}], die Startseite zuerst.
+## Die Startseite dieser Fassung.
+static func index() -> String:
+	return ISTQB_INDEX if istqb else INDEX
+
+
+## Die Kapitel dieser Fassung in Lesereihenfolge: [{file, title}], die Startseite zuerst.
 static func chapters() -> Array[Dictionary]:
-	var out: Array[Dictionary] = [{"file": INDEX, "title": INDEX_TITLE}]
+	return chapters_of(index())
+
+
+## Die Kapitel einer Startseite (Liste unter „## Inhalt“); ihre Nummer ist die Stelle.
+static func chapters_of(start: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"file": start, "title": INDEX_TITLE}]
 	var in_index := false
 	var link := RegEx.create_from_string("^\\d+\\.\\s+\\[(.+)\\]\\(([^)#]+\\.md)\\)")
-	for line in read(INDEX).split("\n"):
+	for line in read(start).split("\n"):
 		if line.begins_with("## "):
 			in_index = line.strip_edges() == "## Inhalt"
 			continue
@@ -28,6 +43,25 @@ static func chapters() -> Array[Dictionary]:
 		if m:
 			out.append({"file": m.get_string(2), "title": m.get_string(1)})
 	return out
+
+
+## Ein Kapitel so, wie diese Fassung es zeigt (HandbookEdition.page).
+static func page(file: String) -> String:
+	if not istqb:
+		return HandbookEdition.page(read(file), file, "", {}, {})
+	var numbers := {}
+	var listed := chapters()
+	for i in range(1, listed.size()):
+		numbers[listed[i].file] = i
+	var titles := {}
+	for chapter in chapters_of(INDEX):
+		titles[chapter.file] = chapter.title
+	return HandbookEdition.page(read(file), file, HandbookEdition.ISTQB, numbers, titles)
+
+
+## Ob es das Kapitel gibt, auch wenn es nicht im Inhalt dieser Fassung steht.
+static func exists(file: String) -> bool:
+	return FileAccess.file_exists(DIR + file)
 
 
 static func read(file: String) -> String:

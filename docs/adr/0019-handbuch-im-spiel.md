@@ -63,3 +63,24 @@ Satz, keine Tabelle mit Beispielen.
   erweitert zuerst `Handbook.blocks`.
 - Im Kampf gibt es keinen Absprung: im HUD stehen keine Hinweise, und die Pause hat noch
   keinen Platz dafür. F1 tut dort nichts.
+
+## Nachtrag 2026-12-19: Fassungen aus denselben Kapiteln
+
+Die Browser-Fassung nur mit ISTQB (Feature `istqb_web`) zeigt ein eigenes Handbuch, ohne ein
+Kapitel doppelt zu führen:
+
+1. **Die Startseite wählt.** `docs/handbuch/ISTQB.md` hat eine eigene Einleitung und unter
+   „## Inhalt“ ihre Auswahl und Reihenfolge der Kapitel. Die Nummer eines Kapitels ist seine
+   Stelle in dieser Liste, wie in `README.md`.
+2. **Umgeschrieben wird beim Lesen** (`Handbook.page`, `HandbookEdition`), nicht beim
+   Export: Der Titel „# 25. Der Wehrgang“ wird „# 2. Der Wehrgang“, ein Verweis
+   „[Kapitel 18](…)“ bekommt die neue Nummer. Ein Verweis auf ein Kapitel außerhalb der
+   Auswahl zeigt dessen Titel und öffnet es weiter, nur ohne Knopf in der Kapitelliste.
+3. **Stellen für eine Fassung** stehen als Kommentar im Kapitel, auf GitHub unsichtbar:
+   `<!-- nur istqb: … -->` zeigt nur die ISTQB-Fassung, `<!-- ohne istqb -->` …
+   `<!-- /ohne istqb -->` fehlt dort.
+
+Folgen: Ein Kapitel, das beide betrifft, wird einmal geschrieben. Verweise auf andere Kapitel
+stehen immer als Link „[Kapitel N](datei.md)“, nie als bloßer Text, sonst stimmt die Nummer in
+der anderen Fassung nicht (`tests/handbook_edition_test.gd`). Ein Kapitel, das der
+ISTQB-Spieler braucht, kommt auch in die Liste von `ISTQB.md`.

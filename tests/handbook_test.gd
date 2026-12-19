@@ -39,9 +39,49 @@ func test_chapters_come_from_the_index_in_order() -> void:
 func test_every_file_is_in_the_index() -> void:
 	var listed := _files()
 	for file in DirAccess.get_files_at(Handbook.DIR):
-		if file.ends_with(".md"):
+		if file.ends_with(".md") and file != Handbook.ISTQB_INDEX:
 			assert_bool(listed.has(file)) \
 					.override_failure_message("nicht im Inhalt: " + file).is_true()
+
+
+## Die ISTQB-Fassung beginnt mit eigener Startseite und eigener Nummerierung, und jedes „?“
+## der Screens, die sie zeigt (Karten, Statistik, Fähigkeiten, Einstellungen), findet sein
+## Kapitel im Inhalt.
+func test_istqb_index_lists_its_own_chapters() -> void:
+	Handbook.istqb = true
+	var chapters := Handbook.chapters()
+	var files := chapters.map(func(c): return c.file)
+	var links := _links_of(Handbook.ISTQB_INDEX)
+	var wehrgang := Handbook.page("25-wehrgang.md")
+	var festung := Handbook.page("10-festung.md")
+	Handbook.istqb = false
+	assert_str(chapters[0].file).is_equal(Handbook.ISTQB_INDEX)
+	assert_str(chapters[2].file).is_equal("25-wehrgang.md")
+	assert_str(wehrgang).starts_with("# 2. Der Wehrgang")
+	assert_str(festung).contains("[Kapitel 2](25-wehrgang.md#wann-ein-begriff-zählt)")
+	assert_str(festung).contains("[„Der Bosskampf“](20-bosskampf.md)")
+	assert_str(Handbook.page("25-wehrgang.md")).starts_with("# 25. Der Wehrgang")
+	assert_array(files).contains(["10-festung.md", "11-faehigkeiten.md", "12-statistik.md",
+			"13-einstellungen.md", "18-wie-das-spiel-lernt.md"])
+	assert_array(files).not_contains(["05-kampf.md", "15-vokabel-packs.md"])
+	for file in files:
+		assert_bool(Handbook.exists(file)).override_failure_message(file).is_true()
+	for target: Dictionary in links:
+		assert_bool(Handbook.exists(target.file)).override_failure_message(str(target)).is_true()
+		if target.section != "":
+			assert_array(_anchors_of(target.file)).contains([target.section])
+
+
+## Die Kapitel-Ziele aller Links einer Datei ({file, section}).
+func _links_of(file: String) -> Array:
+	var out := []
+	var url := RegEx.create_from_string("\\[url=([^\\]]+)\\]")
+	for block in Handbook.blocks(Handbook.read(file)):
+		for m in url.search_all(str(block.get("bbcode", ""))):
+			var target := Handbook.resolve(m.get_string(1), file)
+			if not target.is_empty():
+				out.append(target)
+	return out
 
 
 func test_anchor_matches_github() -> void:
@@ -172,6 +212,23 @@ func test_internal_link_resolution() -> void:
 			.is_equal({"file": "05-kampf.md", "section": "zauber"})
 	assert_dict(Handbook.resolve("https://github.com/pesse/monster-slam", "README.md")).is_empty()
 	assert_dict(Handbook.resolve("../ARCHITECTURE.md", "README.md")).is_empty()
+
+
+## Ein Link auf ein Kapitel, das im ISTQB-Inhalt fehlt, öffnet es trotzdem.
+func test_istqb_window_opens_a_chapter_outside_its_index() -> void:
+	Handbook.istqb = true
+	Handbook.open("05-kampf.md")
+	var window := get_tree().root.get_node("Handbook").get_child(0) as Control
+	for i in 4:
+		await get_tree().process_frame
+	var title := ((window.get_node("%Page") as VBoxContainer).get_child(0) as Label).text
+	var pressed := ((window.get_node("%ChapterList") as VBoxContainer).get_child(0) as Button) \
+			.button_pressed
+	Handbook.close()
+	await get_tree().process_frame
+	Handbook.istqb = false
+	assert_str(title).contains("Kampf")
+	assert_bool(pressed).is_false()
 
 
 ## Das Fenster öffnet auf dem Kapitel, fährt an die Überschrift und passt in 1152×648.
