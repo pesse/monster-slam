@@ -302,6 +302,8 @@ func spawn(slot: int, monster_id := "") -> void:
 	if skeleton != null:
 		crown = _mesh_top(model) - _bone_top(skeleton)
 	_play(anim, SPAWN, IDLE)
+	root.visible = false
+	anim.mixer_applied.connect(func() -> void: root.visible = true, CONNECT_ONE_SHOT)
 	_on_slot[slot] = {"root": root, "anim": anim, "model": model, "skeleton": skeleton,
 			"crown": crown, "crossbow": crossbow}
 
@@ -367,7 +369,9 @@ func has_monster(slot: int) -> bool:
 
 func clear(slot: int) -> void:
 	if _on_slot.has(slot):
-		(_on_slot[slot]["root"] as Node3D).queue_free()
+		var root := _on_slot[slot]["root"] as Node3D
+		_monsters.remove_child(root)
+		root.queue_free()
 		_on_slot.erase(slot)
 
 
