@@ -15,11 +15,15 @@ Options -Indexes
 </IfModule>
 
 # Der Browser fragt bei jedem Laden nach, ob sich etwas geändert hat. Unverändert kommt
-# nur „304“ zurück, der Pack wird nicht neu geladen. Nach einem Update bekommt jeder sofort
-# die neue Fassung, ohne alte und neue Dateien zu mischen.
+# nur „304“ zurück. Nach einem Update bekommt jeder sofort die neue Fassung, ohne alte und
+# neue Dateien zu mischen. Pack-Teile tragen ihren Hash im Namen (ADR 0038) und ändern sich
+# nie: der Browser behält sie ein Jahr ohne Rückfrage.
 <IfModule mod_headers.c>
 	<FilesMatch "\.(html|js|wasm|pck|png)$">
 		Header set Cache-Control "no-cache"
+	</FilesMatch>
+	<FilesMatch "^index-[0-9]{2}-[0-9a-f]{12}\.pck$">
+		Header set Cache-Control "public, max-age=31536000, immutable"
 	</FilesMatch>
 </IfModule>
 
