@@ -76,13 +76,21 @@ static func directions_of(term: Dictionary) -> Array:
 
 
 ## Wie viele Begriffe gemeistert sind, also in allen ihren Richtungen: { done, total }.
-## `is_mastered(learnable_id) -> bool`, im Spiel PlayerProgress.is_mastered.
-static func counts(terms: Array, is_mastered: Callable) -> Dictionary:
+## `is_mastered(learnable_id) -> bool`, im Spiel PlayerProgress.is_mastered. Mit `has_seen`
+## (PlayerProgress.has_seen) kommt `started` dazu: nicht gemeistert, aber schon gefragt.
+static func counts(terms: Array, is_mastered: Callable, has_seen := Callable()) -> Dictionary:
 	var done := 0
+	var started := 0
 	for term: Dictionary in terms:
-		if directions_of(term).all(func(d): return bool(is_mastered.call(learnable_id(d, str(term["id"]))))):
+		var ids := directions_of(term).map(func(d): return learnable_id(d, str(term["id"])))
+		if ids.all(func(id): return bool(is_mastered.call(id))):
 			done += 1
-	return {"done": done, "total": terms.size()}
+		elif has_seen.is_valid() and ids.any(func(id): return bool(has_seen.call(id))):
+			started += 1
+	var out := {"done": done, "total": terms.size()}
+	if has_seen.is_valid():
+		out["started"] = started
+	return out
 
 
 ## Alle Fragen zu `terms`: { learnable_id, direction, term }, je Begriff eine je Richtung

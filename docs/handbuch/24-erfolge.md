@@ -1,6 +1,6 @@
-# 24. Erfolge
+# 15. Erfolge
 
-Plaketten gibt es für den Tag und die Welle ([Kapitel 5](05-kampf.md)). Was du dagegen
+Im Wellenkampf gibt es Plaketten für den Tag und die Welle ([Kapitel 5](05-kampf.md#plaketten)). Was du dagegen
 einmal und für immer erreichst, ist ein **Erfolg**: das hundertste gemeisterte Wort, der
 erste Boss, eine Woche am Stück gespielt.
 
@@ -28,12 +28,12 @@ neuen Version nachgereicht, einer nach dem anderen. Als Tag steht dann dieser St
   zusammen. Dazu ein [Wehrgang](25-wehrgang.md) auf Festungsstufe 4.
 - **Unregelmäßig? Na und!:** alle unregelmäßigen Verben einer Unit gemeistert, samt ihren
   Formen.
-- **Elefantengedächtnis:** ein Wort richtig gewusst, das du 30 Tage oder länger nicht mehr
+- **Elefantengedächtnis:** eine Aufgabe richtig gewusst, die du 30 Tage oder länger nicht mehr
   gesehen hattest. Dafür gibt es auch eine Tagesplakette.
 - **Festung:** eine Unit auf Festungsstufe 4, und jede Unit eines Buchs mindestens auf
-  Stufe 2 ([Kapitel 10](10-festung.md)).
+  Stufe 2 ([Kapitel 3](10-festung.md)).
 - **Bosse:** der erste Boss-Sieg, 5 und 10 Siege, eine Gold-Medaille, jeder Boss eines Buchs
-  besiegt und jeder Boss eines Buchs auf Gold ([Kapitel 20](20-bosskampf.md)).
+  besiegt und jeder Boss eines Buchs auf Gold ([Kapitel 11](20-bosskampf.md)).
 - **Ausdauer:** 7 und 30 Tage in Folge gespielt. Für die Serie zählt deine längste, auch eine
   vergangene. Dazu 50, 100 und 200 Spieltage insgesamt, egal ob in Folge.
   Tage auf dem Wehrgang zählen mit.
@@ -50,11 +50,11 @@ vergisst. Erfolge bringen keine Erfahrung und kein Gold.
 
 ## Wo du sie siehst
 
-In der Statistik im Reiter **„Erfolge“** ([Kapitel 12](12-statistik.md)). Oben stehen die
+In der Statistik im Reiter **„Erfolge“** ([Kapitel 16](12-statistik.md)). Oben stehen die
 freigeschalteten, in Farbe und mit Tag und Uhrzeit, die neuesten zuerst. Darunter die
 offenen: Ihr Bild ist grau, und ein Balken zeigt, wie weit du schon bist, zum Beispiel
 „170 / 500“. Ganz unten steht, wie viele versteckte Erfolge noch fehlen.
 
 ---
 
-← [23. Spielstand und Sicherungen](23-spielstand-und-sicherungen.md) · [Inhalt](README.md) · [25. Der Wehrgang](25-wehrgang.md) →
+← [14. Fähigkeiten](11-faehigkeiten.md) · [Inhalt](README.md) · [16. Die Statistik](12-statistik.md) →

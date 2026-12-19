@@ -1,7 +1,7 @@
-# 23. Spielstand und Sicherungen
+# 20. Spielstand und Sicherungen
 
-Ein Spielstand ist viel Arbeit: jedes Wort, jedes Level, jedes Stück Gold. Das Spiel
-passt deshalb dreifach darauf auf.
+Ein Spielstand ist viel Arbeit: jedes gemeisterte Wort und jeder Begriff, jedes Level,
+jedes Stück Gold. Das Spiel passt deshalb dreifach darauf auf.
 
 ## Wann gespeichert wird
 
@@ -9,6 +9,17 @@ Gespeichert wird **nach jeder Welle**, nicht mittendrin. Ebenso nach einer geöf
 Schatzkiste, nach einem Bosskampf und wenn du im Menü etwas änderst, etwa eine Fähigkeit
 lernst. Wird eine Welle abgebrochen, das Fenster geschlossen oder stürzt der Rechner ab,
 zählt die angefangene Welle nicht. Alles davor bleibt.
+
+## Der Spielstand auf dem Server
+
+Im Browser speichert das Spiel zusätzlich auf unserem Server, unter deinem
+**Spielstand-Code** ([Kapitel 1](01-start-screen.md)). Mit dem Code spielst du an jedem
+Rechner und in jedem Browser weiter. Ohne Netz spielst du mit dem Stand des Browsers
+weiter, gesendet wird, sobald wieder Netz da ist.
+
+Spiel nicht an zwei Geräten gleichzeitig: Beim nächsten Abgleich gewinnt der Stand mit mehr
+Erfahrung, was auf dem anderen Gerät dazukam, ist dann weg. Wer deinen Code kennt, kann mit
+deinem Spielstand spielen.
 
 ## Sicherungen
 
@@ -30,6 +41,7 @@ Würde beim Speichern ein Wert sinken, der nur wachsen kann (Erfahrung, verdient
 gelernte Wörter, Boss-Siege), speichert das Spiel nicht und meldet sich. Das passiert beim
 normalen Spielen nie; es ist eine Sperre gegen Fehler.
 
+<!-- ohne istqb -->
 ## Sichern und Laden als Datei
 
 Die Sicherungen liegen auf demselben Rechner wie der Spielstand. Für einen neuen Rechner
@@ -43,8 +55,9 @@ oder zur Vorsicht gibt es in den Einstellungen im Reiter „Profil“ den Abschn
   Stand bleibt in den Sicherungen. Ersetzt wird nur, was in der Datei steckt: eine Datei
   nur mit der Erfahrung lässt die gelernten Wörter, das Gold und alles andere, wie es ist.
 
-Wo die Sicherungen liegen, steht in [Kapitel 19](19-daten.md).
+Wo die Sicherungen liegen, steht in [Kapitel 21](19-daten.md).
+<!-- /ohne istqb -->
 
 ---
 
-← [22. The Rambler](22-schreib-boss.md) · [Inhalt](README.md) · [24. Erfolge](24-erfolge.md) →
+← [19. Hinweise am Mauszeiger](17-hinweise.md) · [Inhalt](README.md) · [21. Wo die Daten liegen](19-daten.md) →

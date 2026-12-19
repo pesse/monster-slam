@@ -183,6 +183,7 @@ text = "📖 0 / 0"
 horizontal_alignment = 1
 
 [node name="WordsNote" type="Label" parent="Art/Stats" unique_id=1747267033]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CoverNote"
 text = "Wörter gemeistert"

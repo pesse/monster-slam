@@ -126,6 +126,18 @@ func test_counts_need_scenarios_where_a_term_has_them() -> void:
 	assert_dict(TermQuiz.counts(terms, one_way)).is_equal({"done": 0, "total": 5})
 
 
+## Angefangen ist ein Begriff, der schon gefragt, aber nicht gemeistert ist.
+func test_counts_started_terms_only_with_has_seen() -> void:
+	var terms := _terms()
+	var term_id := str(terms[0]["id"])
+	var mastered := func(id: String) -> bool: return id.ends_with(str(terms[1]["id"]))
+	var seen := func(id: String) -> bool: return id == TermQuiz.learnable_id(TermQuiz.TERM_TO_DEF, term_id) \
+			or id.ends_with(str(terms[1]["id"]))
+	assert_dict(TermQuiz.counts(terms, mastered, seen)) \
+			.is_equal({"done": 1, "total": 5, "started": 1})
+	assert_bool(TermQuiz.counts(terms, mastered).has("started")).is_false()
+
+
 func test_confused_terms_come_first_when_asking_the_term() -> void:
 	var terms := _terms()
 	terms[0]["confused_with"] = ["term.zz.d", "term.zz.e", "term.zz.fehlt"]

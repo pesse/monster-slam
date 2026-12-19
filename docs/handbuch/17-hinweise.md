@@ -1,4 +1,4 @@
-# 17. Hinweise am Mauszeiger
+# 19. Hinweise am Mauszeiger
 
 Viele Dinge im Spiel erklären sich, wenn du mit der Maus darüber fährst: eine kleine Karte
 erscheint sofort am Zeiger und wandert mit. Am Bildrand klappt sie auf die andere Seite,
@@ -15,13 +15,13 @@ Auch das graue „↺“ im Fähigkeiten-Screen sagt am Zeiger, warum es gerade 
 
 ## Das Handbuch im Spiel
 
-Dieses Handbuch gibt es auch im Spiel. Im Hauptmenü öffnet es das kleine Buch links unten
-neben „Eigene Runde – Expertenmodus“. Wo etwas mehr Erklärung braucht, steht ein **„?“**:
-oben rechts in den Fenstern (Statistik, Fähigkeiten, Zauber, Inhalte, Einstellungen),
-auf den Karten und in „Runde vorbereiten“. Es schlägt das Handbuch gleich an der
+Dieses Handbuch gibt es auch im Spiel. Im Hauptmenü öffnet es die Schriftrolle links
+unten. Wo etwas mehr Erklärung braucht, steht ein **„?“**:
+oben rechts in den Fenstern (Statistik, Fähigkeiten,<!-- ohne istqb --> Zauber, Inhalte,<!-- /ohne istqb -->
+Einstellungen) und auf den Karten<!-- ohne istqb -->, dazu in „Runde vorbereiten“<!-- /ohne istqb -->. Es schlägt das Handbuch gleich an der
 passenden Stelle auf; in der Statistik zeigt es auf den Reiter, der gerade offen ist.
 Die kleinen „?“ neben „Heute fällig“ und „Gemeisterte Aufgaben“ führen direkt zu
-[Kapitel 18](18-wie-das-spiel-lernt.md).
+[Kapitel 17](18-wie-das-spiel-lernt.md).
 
 **F1** tut dasselbe wie das „?“ des Fensters, das gerade vorn ist. Im Handbuch wechseln
 **↑** und **↓** das Kapitel, **Bild↑** und **Bild↓** blättern, **Esc** oder **F1**
@@ -29,4 +29,4 @@ schließt es wieder. Im Kampf gibt es kein „?“.
 
 ---
 
-← [16. Updates des Spiels](16-updates.md) · [Inhalt](README.md) · [18. Wie das Spiel lernt](18-wie-das-spiel-lernt.md) →
+← [18. Einstellungen](13-einstellungen.md) · [Inhalt](README.md) · [20. Spielstand und Sicherungen](23-spielstand-und-sicherungen.md) →

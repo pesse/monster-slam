@@ -235,10 +235,10 @@ func test_scene_builds_and_finds_its_lists() -> void:
 	assert_str(str(Hints.hint_of(screen.get_node("%BattleCard")).get("body", ""))) \
 			.contains("ohne Pause")
 	assert_str((screen.get_node("%BattleLabel") as Label).text).is_not_empty()
-	# Die Wort-Serie erklärt sich zusätzlich am Zeiger — ohne Karte verwechselt man sie mit der
+	# Die Serie einer Aufgabe erklärt sich zusätzlich am Zeiger — ohne Karte verwechselt man sie mit der
 	# Tages-Serie und der Serie ohne Durchlass. Ohne MOUSE_FILTER_PASS käme die Karte nie.
 	var streak := screen.get_node("%TotalLines").get_child(3) as Label
-	assert_str(streak.text).starts_with("Längste Wort-Serie")
+	assert_str(streak.text).starts_with("Längste Serie einer Aufgabe")
 	assert_str(str(Hints.hint_of(streak).get("body", ""))).contains("einzelne Aufgabe")
 	assert_int(streak.mouse_filter).is_equal(Control.MOUSE_FILTER_PASS)
 	assert_str((screen.get_node("%AccuracyLabel") as Label).text).is_not_empty()

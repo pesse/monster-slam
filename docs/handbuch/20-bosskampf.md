@@ -1,10 +1,10 @@
-# 20. Der Bosskampf
+# 11. Der Bosskampf
 
 Im Bosskampf übersetzt du keine einzelnen Wörter, sondern **ganze Sätze** ins Englische.
 Du stehst in einem Gewölbe vor dem Satzmeister, einem Skelett-Magier, der vor dir auf und
-ab geht. Du triffst ihn am Ende jeder Unit auf der Gebietskarte (💀, [Kapitel 10](10-festung.md)), und er stellt
+ab geht. Du triffst ihn am Ende jeder Unit auf der Gebietskarte (💀, [Kapitel 3](10-festung.md)), und er stellt
 fünf Sätze aus dieser Unit. Im Expertenmodus gibt es außerdem „👹 Bosskampf starten“ mit
-Sätzen aus allen dort gewählten Units ([Kapitel 3](03-expertenmodus.md)). Der deutsche Satz steht in seiner
+Sätzen aus allen dort gewählten Units ([Kapitel 25](03-expertenmodus.md)). Der deutsche Satz steht in seiner
 Sprechblase oben, deine Antwort tippst du unten in deine eigene. Es gibt **keinen Zeitdruck**.
 
 - Tippe die Übersetzung und drücke Enter oder „⚔ Angreifen“. Danach führt Enter (oder
@@ -26,7 +26,7 @@ Sprechblase oben, deine Antwort tippst du unten in deine eigene. Es gibt **keine
 - **Verlassen:** Escape oder „← Zurück“. Hast du schon einen Satz beantwortet, fragt das
   Spiel erst: „Kampf verlassen?“ Der Kampf zählt dann nicht.
 - Der Bosskampf bringt bisher kein Gold und keine Erfahrung und ändert den Lernstand nicht.
-  Ein Sieg von der Landkarte zählt aber für die Medaille dieser Unit ([Kapitel 10](10-festung.md)).
+  Ein Sieg von der Landkarte zählt aber für die Medaille dieser Unit ([Kapitel 3](10-festung.md)).
 
 **Das Sprachmodell.** Ob eine frei formulierte Übersetzung richtig ist und was an einer
 falschen nicht stimmt, beurteilt ein Sprachmodell, das **auf diesem Rechner** läuft. Es
@@ -37,7 +37,7 @@ Sprachmodell gibt es unter Windows und Linux. Auf dem Mac wird es unter „Inhal
 nicht erst angeboten.
 
 **Oder in der Cloud.** Wer für The Rambler einen eigenen API-Schlüssel eingetragen hat
-([Kapitel 22](22-schreib-boss.md)), kann unter „Inhalte“ zusätzlich „Auch den Satzmeister
+([Kapitel 12](22-schreib-boss.md)), kann unter „Inhalte“ zusätzlich „Auch den Satzmeister
 in der Cloud bewerten“ ankreuzen. Dann urteilt statt des Modells auf diesem Rechner ein
 großes Sprachmodell von Anthropic, das genauer ist und auch auf dem Mac läuft. Unten im
 Bosskampf steht das dann. Dafür geht jede Übersetzung, die nicht als Lösung hinterlegt ist,
@@ -57,4 +57,4 @@ Detail. Deshalb zählt der Bosskampf vorerst nicht für den Lernstand.
 
 ---
 
-← [19. Wo die Daten liegen](19-daten.md) · [Inhalt](README.md) · [21. Spieldaten für die Entwicklung](21-spieldaten.md) →
+← [10. Der Wellenabschluss](08-wellenabschluss.md) · [Inhalt](README.md) · [12. The Rambler](22-schreib-boss.md) →

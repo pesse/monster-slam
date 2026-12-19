@@ -241,7 +241,10 @@ Einheit, einen Vertrag, eine Engine-Falle.
   `symbol_font_test` meldet fehlende. Eine neue Schrift im Theme braucht dieselben `fallbacks`.
 - Das Handbuch (`docs/handbuch/`) liegt auch in der EXE und öffnet über `Handbook.open`
   (ADR 0019). Ein „?“ (`HandbookLink`) zeigt auf eine Überschrift: umbenennen nur mit der
-  Szene (`tests/handbook_test.gd`); ein neues Kapitel gehört in die Liste in `README.md`.
+  Szene (`tests/handbook_test.gd`); ein neues Kapitel gehört in die Liste in `README.md`,
+  betrifft es den Wehrgang, auch in die von `ISTQB.md`. Verweise auf Kapitel nur als Link
+  „[Kapitel N](datei.md)“: die ISTQB-Fassung zählt neu (ADR 0019, Nachtrag). Nach einer neuen
+  Reihenfolge `python3 tools/handbook/renumber.py`.
 - Entwickler-Werkbänke liegen unter `scenes/dev/`, `src/dev/` (im Export ausgeschlossen),
   nie als Knopf im Startmenü. Jede Taste einer Werkbank hat auch einen Knopf.
 

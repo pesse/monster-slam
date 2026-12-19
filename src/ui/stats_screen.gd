@@ -1,6 +1,6 @@
 extends Control
 ## Statistik-Fenster über dem Hauptmenü (geöffnet von `ProfileBadge`); das Layout liegt in
-## stats_screen.tscn, hier wird nur befüllt. Fünf Reiter, siehe Handbuch Kapitel 12:
+## stats_screen.tscn, hier wird nur befüllt. Fünf Reiter, siehe Handbuch „Die Statistik“:
 ## „Fortschritt“ zählt Wörter (mastered_lexemes) und Fachbegriffe (TermQuiz.counts), „Aufgaben“ learnable_ids (mastered_count).
 ## Die Sprachwahl filtert alles, was an Wörtern hängt; Profilwerte und die Sitzung
 ## (SessionLog kennt keine Sprache) zählen immer alle Sprachen.
@@ -39,7 +39,7 @@ static var _sort_mode := SortMode.BEST_FIRST
 static var _languages: Array = []
 
 const LANGUAGE_HINT := "Ein Klick schaltet die Sprache an oder aus, mehrere zugleich gehen. " \
-		+ "Gilt für alles, was an Wörtern hängt: gemeistert, fällig, Lernkurve, " \
+		+ "Gilt für alles, was an Aufgaben, Wörtern und Begriffen hängt: gemeistert, fällig, Lernkurve, " \
 		+ "die Wortlisten, „Insgesamt“, „Fortschritt“ und „Aufgaben“. " \
 		+ "Level, Gold, Rekorde, Tages-Serie, Plaketten, Erfolge und die Genauigkeit der " \
 		+ "Sitzung zählen immer alle Sprachen."
@@ -96,7 +96,7 @@ var _language_choices: Array = []
 ## Reiter → Abschnitt im Handbuch für das „?“ im Titelband.
 @onready var _handbook_sections := {
 	%OverviewTab: "Reiter „Überblick“",
-	%ProgressTab: "Reiter „Fortschritt“: gezählt werden Wörter",
+	%ProgressTab: "Reiter „Fortschritt“: gezählt werden Wörter und Begriffe",
 	%TaskTab: "Reiter „Aufgaben“: gezählt werden Aufgaben",
 	%BadgeTab: "Reiter „Plaketten“",
 	%AchievementTab: "Reiter „Erfolge“",
@@ -127,6 +127,14 @@ func _ready() -> void:
 			+ "Tag läuft — die Serie reißt erst, wenn ein ganzer Tag fehlt.")
 	Hints.attach(%PointsRow as Control, "Skillpunkte",
 			"Ein Punkt je Level. Ausgeben im Hauptmenü unter „Fähigkeiten“.")
+	_attach_hint(%FreshTitle as Label, "Frisch gemeistert",
+			"Aufgaben, die in den letzten %d Tagen zum ersten Mal auf 80 %% Lernstand kamen." % FRESH_DAYS)
+	_attach_hint(%ComebackTitle as Label, "Comeback",
+			"Aufgaben, die dir mindestens %d-mal entwischt sind und jetzt sitzen." % COMEBACK_MISSES)
+	_attach_hint(%WantedTitle as Label, "Fahndungsliste",
+			"Aufgaben, die dir schon entwischt sind, die mit dem niedrigsten Lernstand zuerst. "
+			+ "Entwischt heißt: Im Wellenkampf kam das Monster durch, auf dem Wehrgang war der erste Versuch falsch.",
+			"Die Prozentzahl ist der Lernstand, ab 80 % sitzt die Aufgabe.")
 	_refresh()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, FADE_IN)
@@ -466,13 +474,13 @@ func _refresh_totals() -> void:
 			"" if _filter.is_empty() else " (alle Sprachen)"])
 	_add_line(_total_lines, "Gesamt-Genauigkeit: %d %%" % int(round(
 			PlayerProgress.overall_accuracy(_filter) * 100.0)))
-	_add_line(_total_lines, "Gesehene Wörter: %d    Versuche: %d" % [
+	_add_line(_total_lines, "Geübte Aufgaben: %d    Versuche: %d" % [
 		PlayerProgress.seen_count(_filter), PlayerProgress.total_attempts(_filter)])
-	var streak := _add_line(_total_lines, "Längste Wort-Serie: %d" % PlayerProgress.best_streak_overall(_filter))
-	_attach_hint(streak, "Längste Wort-Serie",
+	var streak := _add_line(_total_lines, "Längste Serie einer Aufgabe: %d" % PlayerProgress.best_streak_overall(_filter))
+	_attach_hint(streak, "Längste Serie einer Aufgabe",
 			"So oft hast du eine einzelne Aufgabe hintereinander richtig beantwortet — "
-			+ "am besten Wort gemessen, über alle Sitzungen und Tage hinweg. Ein Fehler "
-			+ "bei genau diesem Wort setzt seine Serie auf 0.",
+			+ "an der besten Aufgabe gemessen, über alle Sitzungen und Tage hinweg. Ein Fehler "
+			+ "bei genau dieser Aufgabe setzt ihre Serie auf 0.",
 			"Nicht die Tages-Serie oben und nicht die Serie ohne Durchlass bei den Rekorden.")
 
 
@@ -512,7 +520,7 @@ static func accuracy_lines(summary: Dictionary) -> Dictionary:
 		return {"title": title + "  ↑", "which": which,
 				"detail": "%d Punkte über %s (%s)." % [delta, against, base_text]}
 	return {"title": title + "  ↓", "which": which,
-			"detail": "%d Punkte unter %s (%s) — schwere Wörter drücken die Quote, das ist kein Rückschritt." % [-delta, against, base_text]}
+			"detail": "%d Punkte unter %s (%s) — schwere Aufgaben drücken die Quote, das ist kein Rückschritt." % [-delta, against, base_text]}
 
 
 func _refresh_records() -> void:
@@ -643,14 +651,14 @@ func _refresh_lists() -> void:
 	_clear(_fresh_list)
 	var fresh := fresh_rows(rows, since)
 	if fresh.is_empty():
-		_add_line(_fresh_list, "Diese Woche noch keins — das nächste sitzt bald.")
+		_add_line(_fresh_list, "In den letzten %d Tagen noch keine — die nächste sitzt bald." % FRESH_DAYS)
 	for row in fresh:
 		_add_task_row(_fresh_list, row, _when(int(row["mastered_at"])), "✓")
 
 	_clear(_comeback_list)
 	var comeback := comeback_rows(rows)
 	if comeback.is_empty():
-		_add_line(_comeback_list, "Noch keins — dafür muss ein Wort erst dreimal entwischen.")
+		_add_line(_comeback_list, "Noch keine — dafür muss eine Aufgabe erst dreimal entwischen.")
 	for row in comeback:
 		_add_task_row(_comeback_list, row, "%d× entwischt" % misses(row), "✓")
 
@@ -684,14 +692,14 @@ func _refresh_wanted() -> void:
 	_clear(_wanted_list)
 	var wanted := wanted_rows(installed_rows(PlayerProgress.records_for_display(_filter)))
 	if wanted.is_empty():
-		_add_line(_wanted_list, "Noch ist dir kein Wort entwischt. 👏")
+		_add_line(_wanted_list, "Noch ist dir keine Aufgabe entwischt. 👏")
 		return
 	for row in wanted:
 		_add_task_row(_wanted_list, row, "%d× entwischt" % misses(row), _percent(row))
 
 
 ## Fortschrittsbalken je Unit im Curriculum-Scope aus dem Session-Setup (ohne Auswahl der
-## ganze Katalog). Die Themen-Auswahl zählt nicht mit (Handbuch Kapitel 12); die Sprachwahl
+## ganze Katalog). Die Themen-Auswahl zählt nicht mit (Handbuch „Die Statistik“); die Sprachwahl
 ## lässt nur die Bücher ihrer Sprache stehen.
 func _refresh_progress() -> void:
 	var pool := ContentRegistry.lexemes_scoped(UserSettings.selected_scope(), []) \

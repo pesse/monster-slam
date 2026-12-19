@@ -1,4 +1,4 @@
-# 22. The Rambler
+# 12. The Rambler
 
 The Rambler ist ein Boss für ältere Spielerinnen und Spieler (ab Access 4): Hier geht
 es nicht um Wörter oder Sätze, sondern um einen **ganzen Text**. Er ist ein aufgeblähter
@@ -9,7 +9,7 @@ endlos, abschweifend und falsch nacherzählt. Deine Aufgabe ist das Gegenteil: e
 Du triffst ihn am Boss-Ort einer Unit auf der Gebietskarte: Markierst du den Boss und
 drückst „Spielen“, fragt das Spiel „Welcher Boss?“ – eine Karte für den Satzmeister, eine
 für The Rambler. Im Expertenmodus gibt es „📜 The Rambler“ in „Runde vorbereiten“
-([Kapitel 3](03-expertenmodus.md)). The Rambler steht nur zur Wahl, wenn **zwei Dinge**
+([Kapitel 25](03-expertenmodus.md)). The Rambler steht nur zur Wahl, wenn **zwei Dinge**
 stimmen: Es ist ein eigener API-Schlüssel eingetragen (siehe unten), und zur Unit gibt es
 eine Schreibaufgabe. Fehlt eins davon, startet „Spielen“ gleich den Satzmeister. Ein Sieg zählt für die Medaille am Boss-Ort wie ein Sieg über den
 Satzmeister. Es gibt **keinen Zeitdruck**.
@@ -71,14 +71,14 @@ Anthropic – **mit deinem eigenen API-Schlüssel**. Nicht mit: dein Profilname,
 Spielernummer oder irgendetwas aus der Spur.
 
 - Den Schlüssel trägt man unter „Inhalte“ im Abschnitt „Cloud-Bewertung (eigener Schlüssel)“ ein
-  ([Kapitel 15](15-vokabel-packs.md)). Dabei muss man bestätigen, dass die Texte den
+  ([Kapitel 23](15-vokabel-packs.md)). Dabei muss man bestätigen, dass die Texte den
   Rechner verlassen; ohne diese Bestätigung wird der Schlüssel nicht gespeichert.
 - Der Schlüssel wird verschlüsselt gespeichert. Lesen kann ihn nur dein Benutzerkonto auf
   diesem Rechner; eine kopierte Datei nützt niemandem. Unter Linux braucht das Spiel dafür
   `secret-tool` (Paket `libsecret-tools`); ohne das Paket lässt sich kein Schlüssel eintragen.
 - Jede Abgabe kostet den Inhaber des Schlüssels ein wenig Geld. Das Spiel schreibt den
   Verbrauch je Abgabe mit, aber nie den Text und nie den Schlüssel.
-- Der Satzmeister ([Kapitel 20](20-bosskampf.md)) bleibt davon unberührt und läuft auf
+- Der Satzmeister ([Kapitel 11](20-bosskampf.md)) bleibt davon unberührt und läuft auf
   diesem Rechner – außer man schickt ihn mit einem eigenen Kreuz ebenfalls in die Cloud.
 
 **Ohne Netz oder bei einem Fehler des Dienstes** gibt es kein Urteil. Dein Text bleibt
@@ -93,4 +93,4 @@ bringt kein Gold und keine Erfahrung und ändert den Lernstand nicht.
 
 ---
 
-← [21. Spieldaten für die Entwicklung](21-spieldaten.md) · [Inhalt](README.md) · [23. Spielstand und Sicherungen](23-spielstand-und-sicherungen.md) →
+← [11. Der Bosskampf](20-bosskampf.md) · [Inhalt](README.md) · [13. Gold, Erfahrung und Level](09-gold-erfahrung-level.md) →

@@ -767,7 +767,7 @@ func _on_fast_resolve_pressed() -> void:
 	_set_view_active(false)
 	_fast_resolve_confirm.ask("Schnell auflösen?",
 			"Die übrigen Monster laufen im Zeitraffer durch und treffen die Festung wie sonst "
-			+ "auch. Ihre Wörter zählen als nicht gewusst und werden danach aufgelöst.",
+			+ "auch. Ihre Aufgaben zählen als nicht gewusst und werden danach aufgelöst.",
 			"Auflösen")
 
 
@@ -1522,7 +1522,7 @@ func _check_level_mastered() -> void:
 		return
 	_level_mastered = true
 	_celebration.announce({"id": "level_mastered", "tier": 0, "mark": "",
-			"title": "Level gemeistert!", "detail": "Alle Wörter sitzen. Gleich geht es mit allem weiter.",
+			"title": "Level gemeistert!", "detail": "Alles sitzt. Gleich geht es mit allem weiter.",
 			"palette": &"gold", "sound": Badges.sound_of(&"gold")})
 
 

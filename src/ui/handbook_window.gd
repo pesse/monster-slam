@@ -71,19 +71,27 @@ func _trap_focus() -> void:
 		button.focus_neighbor_right = button.get_path_to(button)
 
 
-## Zeigt ein Kapitel, auf Wunsch an einer Überschrift (ihr Text oder ihr Anker).
+## Zeigt ein Kapitel, auf Wunsch an einer Überschrift (ihr Text oder ihr Anker). Ein Kapitel,
+## das im Inhalt dieser Fassung fehlt, steht ohne markierten Knopf da.
 func show_chapter(file: String, section := "") -> void:
-	if not _buttons.has(file):
+	if file == Handbook.INDEX:
+		file = Handbook.index()
+	if not _buttons.has(file) and not Handbook.exists(file):
 		push_warning("Handbuch: kein Kapitel %s" % file)
-		file = Handbook.INDEX
-	var button: Button = _buttons[file]
-	button.set_pressed_no_signal(true)
+		file = Handbook.index()
+	var button: Button = _buttons.get(file)
+	if button != null:
+		button.set_pressed_no_signal(true)
+	else:
+		for other: Button in _buttons.values():
+			other.set_pressed_no_signal(false)
 	var focus := get_viewport().gui_get_focus_owner()
-	if focus == null or not _chapter_list.is_ancestor_of(focus):
+	# Ohne Knopf kein Fokus: ein fokussierter Knopf zeigte sein Kapitel (focus_entered).
+	if button != null and (focus == null or not _chapter_list.is_ancestor_of(focus)):
 		button.grab_focus.call_deferred()
 	if file != _file:
 		_file = file
-		_fill(Handbook.blocks(Handbook.read(file)))
+		_fill(Handbook.blocks(Handbook.page(file)))
 	_scroll_to(Handbook.anchor(section))
 
 
@@ -130,7 +138,8 @@ func _scroll_to(anchor: String) -> void:
 	await get_tree().process_frame
 	if build != _build or not is_inside_tree():
 		return
-	(%ChapterScroll as ScrollContainer).ensure_control_visible(_buttons[_file])
+	if _buttons.has(_file):
+		(%ChapterScroll as ScrollContainer).ensure_control_visible(_buttons[_file])
 	if anchor != "":
 		var target: Control = _anchors[anchor]
 		_page_scroll.scroll_vertical = int(target.global_position.y - _page.global_position.y)

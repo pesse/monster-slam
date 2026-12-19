@@ -1,4 +1,4 @@
-# 5. Der Kampf
+# 5. Der Wellenkampf
 
 ## Kampfbeginn
 
@@ -39,7 +39,7 @@ beliebige Taste oder ein Klick überspringt den Flug.
   Erfahrung und Gold. Zwei Monster später kommt dasselbe Wort noch einmal, diesmal ohne
   Lösung: das ist dein erster echter Versuch, und der zählt voll. Formen wie das Past
   Participle bekommen keine Lösung, die lassen sich meist aus dem Wort ableiten. Mehr dazu
-  in [Kapitel 18](18-wie-das-spiel-lernt.md).
+  in [Kapitel 17](18-wie-das-spiel-lernt.md).
 - **Die Wortschilder** stehen über den Köpfen. Drängen sich mehrere Monster, rücken die
   Schilder zur Seite, eine dünne Linie zeigt dann auf das Monster.
 - **Die Kopfleiste** oben links:
@@ -47,7 +47,7 @@ beliebige Taste oder ein Klick überspringt den Flug.
     Ring die Erfahrung bis zum nächsten Level.
   - Daneben die Festung mit ihren **HP** (zum Beispiel „80 / 100“). Der Balken ist grün,
     wird gelb, wenn es knapp wird, und rot, wenn es brenzlig ist.
-  - Hast du Rüstung ([Kapitel 11](11-faehigkeiten.md)), steht darüber eine zweite Zeile **Rüstung**.
+  - Hast du Rüstung ([Kapitel 14](11-faehigkeiten.md)), steht darüber eine zweite Zeile **Rüstung**.
   - Unter der Festung steht dein Name.
 - **Oben rechts:**
   - Die **Welle** mit ihrer Nummer und dem Fortschritt: wie viele Monster erledigt sind,
@@ -90,7 +90,7 @@ und das P. Ist es zu, setzen die Ziffern Zauber ein, und P hält den Kampf an.
   Umlaute zählen nicht dazu: „schon“ ist nicht „schön“.
 - **Durchgelassen:** Erreicht ein Monster die Festung, steht das Spiel kurz still wie bei
   einem Schreibfehler: klein die Aufgabe, groß darunter die richtige Antwort. Nach der Welle
-  kommt sie in der Auflösung noch einmal ([Kapitel 8](08-wellenabschluss.md)). Beim
+  kommt sie in der Auflösung noch einmal ([Kapitel 10](08-wellenabschluss.md)). Beim
   Schnell-Auflösen gibt es kein Standbild.
 - **Falsch:** Es blitzt rot und das Bild wackelt. Sonst passiert nichts. Eine falsche
   Eingabe wird keinem Wort als Fehler angerechnet, weil nicht klar ist, welches Monster
@@ -129,7 +129,7 @@ einmal und ist dann verbraucht. Er bringt dir nichts beim Lernen: keine Erfahrun
 Gold, kein gemeistertes Wort. Er ist für den Moment, in dem eine Welle zu kippen droht.
 
 Du hast **vier Plätze**, mit **Kräuterbeutel** und **Arzneischrank** aus dem
-Genesungs-Baum bis zu acht ([Kapitel 11](11-faehigkeiten.md)). Gleiche Zauber liegen auf
+Genesungs-Baum bis zu acht ([Kapitel 14](11-faehigkeiten.md)). Gleiche Zauber liegen auf
 einem Platz übereinander, beliebig viele; für einen anderen Zauber brauchst du einen
 freien Platz. Brauchst du einen Platz für etwas anderes, klick im Laden auf ihn: Nach
 einer Rückfrage ist der ganze Stapel weg, Gold gibt es dafür nicht zurück. Im Kampf stehen die Plätze links unten, mit Ziffer und Anzahl. **Drück die
@@ -163,11 +163,11 @@ Bosskampf gibt es keine Zauber.
   erledigt, aber nicht als besiegt: keine Punkte, keine Erfahrung, kein Gold, und an der
   Festung kommen sie auch nicht an.
 - **Lebensquell** – die Festung bekommt 25 HP zurück.
-- **Eisenhaut** – die Rüstung füllt sich um 25 auf (nur mit Rüstung, [Kapitel 11](11-faehigkeiten.md)).
+- **Eisenhaut** – die Rüstung füllt sich um 25 auf (nur mit Rüstung, [Kapitel 14](11-faehigkeiten.md)).
 
 ## Ich-Sicht
 
-Hast du den **Späherblick** gelernt ([Kapitel 11](11-faehigkeiten.md)), steht auf der Gebietskarte unten rechts
+Hast du den **Späherblick** gelernt ([Kapitel 14](11-faehigkeiten.md)), steht auf der Gebietskarte unten rechts
 vor „Spielen“ der Schalter mit dem Auge des Späherblicks. Ist er gedrückt, stehst du im
 Wellenkampf selbst auf dem Feld, statt von oben daraufzusehen. Der Schalter leuchtet dann
 golden. Den Bosskampf gibt es nur von oben: ist der Boss markiert, ist der Schalter
@@ -216,7 +216,7 @@ langsam tippt, soll deshalb nicht verlieren. Mit dem Fähigkeitsbaum „Zeitwand
 Zeitlupe noch tiefer.
 
 Wer gerade nur mit einer Hand tippen kann, schaltet in den Einstellungen
-„Beim Tippen bleibt die Zeit stehen“ ein ([Kapitel 13](13-einstellungen.md)): Dann stehen
+„Beim Tippen bleibt die Zeit stehen“ ein ([Kapitel 18](13-einstellungen.md)): Dann stehen
 die Monster still, solange das Feld offen ist.
 
 ## Feier beim Meistern
@@ -227,7 +227,7 @@ dieser Antwort ein **Wort** in beiden Richtungen, wird es größer: ein weißer 
 ganze Bild, goldene Lichtstrahlen, zwei Funkenwellen, aufsteigende Glut, Blitze vom Rand
 und „Wort gemeistert!“, zwei Sekunden lang. Schafft eine Antwort beides,
 gibt es nur die Wort-Feier. Wann eine Aufgabe als gemeistert gilt, steht in
-[Kapitel 18](18-wie-das-spiel-lernt.md).
+[Kapitel 17](18-wie-das-spiel-lernt.md).
 
 Während der Feier stehen die Monster still und es erscheinen keine neuen. Die Zeit zählt
 auch nicht als Bedenkzeit. Du kannst weitertippen, und was du mit Enter abschickst, wird
@@ -249,11 +249,11 @@ Plakette steht, geht es ebenfalls weiter.
 
 - **Treffer heute:** 10, 25, 50 und 100 richtig besiegte Monster an einem Tag bringen eine
   Plakette aus Bronze, Silber, Gold und Diamant.
-- **Von gestern behalten:** Du triffst ein Wort, das du an einem früheren Tag zuletzt
-  richtig hattest. Eine Plakette gibt es beim ersten, fünften, zehnten und 25. Wort des Tages.
-- **Revanche:** Ein Wort, das dir zuletzt entwischt ist, triffst du jetzt.
-- **Aufholjagd:** Du triffst ein Wort, das fast schon vergessen war.
-- **Elefantengedächtnis:** Du triffst ein Wort, das du 30 Tage oder länger nicht mehr gesehen
+- **Von gestern behalten:** Du triffst eine Aufgabe, die du an einem früheren Tag zuletzt
+  richtig hattest. Eine Plakette gibt es bei der ersten, fünften, zehnten und 25. Aufgabe des Tages.
+- **Revanche:** Eine Aufgabe, die dir zuletzt entwischt ist, triffst du jetzt.
+- **Aufholjagd:** Du triffst eine Aufgabe, die fast schon vergessen war.
+- **Elefantengedächtnis:** Du triffst eine Aufgabe, die du 30 Tage oder länger nicht mehr gesehen
   hattest.
 - **Comeback des Tages:** Die Festung stand im roten Bereich, und du hast die Welle trotzdem
   gewonnen.
@@ -266,7 +266,7 @@ Revanche und Aufholjagd gibt es höchstens einmal je Welle. Elefantengedächtnis
 „In letzter Sekunde“ und „Besser als sonst“ gibt es einmal am Tag, die übrigen Tagesplaketten fangen um Mitternacht von vorn an.
 Plaketten bringen keine Erfahrung und kein Gold. Was es nur einmal gibt, etwa viele Wörter
 einer Sprache, ist ein **Erfolg**: Er erscheint klein unten rechts und hält das Spiel nicht
-an ([Kapitel 24](24-erfolge.md)).
+an ([Kapitel 15](24-erfolge.md)).
 
 ## Festung, Schaden und Rüstung
 
@@ -289,7 +289,7 @@ Monster weniger Schaden an, ab der dritten mit jeder Welle ein Stück mehr.
   Du siehst die Katapulte auf den Ecktürmen dabei zielen und werfen.
 - Ein Monster, das die Rüstung abfängt, zählt trotzdem als **durchgelassen**: für die
   Serie, für die Statistik und für die Güte der Schatzkiste.
-- Fallen die HP auf 0, ist die Festung gefallen und der Lauf zu Ende ([Kapitel 8](08-wellenabschluss.md)).
+- Fallen die HP auf 0, ist die Festung gefallen und der Lauf zu Ende ([Kapitel 10](08-wellenabschluss.md)).
 
 ## Serien
 
@@ -308,4 +308,4 @@ und die sicheren Wörter werden zum Tempo-Training.
 
 ---
 
-← [4. Schwierigkeit](04-schwierigkeit.md) · [Inhalt](README.md) · [6. „Schnell auflösen“](06-schnell-aufloesen.md) →
+← [4. Zwei Arten zu kämpfen](26-kampfformen.md) · [Inhalt](README.md) · [6. Schwierigkeit](04-schwierigkeit.md) →

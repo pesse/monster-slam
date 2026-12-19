@@ -851,7 +851,7 @@ text = "Frisch gemeistert"
 [node name="FreshHint" type="Label" parent="Window/Layout/Content/Body/Pages/OverviewPage/Gutter/Overview/ListRow/FreshSection" unique_id=1745189275]
 layout_mode = 2
 theme_type_variation = &"Hint"
-text = "Diese Wörter sitzen seit dieser Woche."
+text = "Diese Aufgaben sitzen seit dieser Woche."
 autowrap_mode = 3
 
 [node name="FreshList" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/OverviewPage/Gutter/Overview/ListRow/FreshSection" unique_id=333236853]
@@ -903,7 +903,7 @@ text = "Fahndungsliste"
 [node name="WantedHint" type="Label" parent="Window/Layout/Content/Body/Pages/OverviewPage/Gutter/Overview/WantedSection" unique_id=935081640]
 layout_mode = 2
 theme_type_variation = &"Hint"
-text = "Diese Wörter sind dir schon entwischt — hol sie dir zurück."
+text = "Diese Aufgaben sind dir schon entwischt — hol sie dir zurück."
 autowrap_mode = 3
 
 [node name="WantedList" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/OverviewPage/Gutter/Overview/WantedSection" unique_id=1114137809]
@@ -928,7 +928,7 @@ text = "Insgesamt"
 [node name="TotalHint" type="Label" parent="Window/Layout/Content/Body/Pages/OverviewPage/Gutter/Overview/TotalSection" unique_id=2081431848]
 layout_mode = 2
 theme_type_variation = &"Hint"
-text = "Alles seit dem ersten Lauf. Die Genauigkeit hier sinkt, wenn du schwere Wörter übst — das ist gewollt."
+text = "Alles seit dem ersten Lauf. Die Genauigkeit hier sinkt, wenn du schwere Aufgaben übst — das ist gewollt."
 autowrap_mode = 3
 
 [node name="TotalLines" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/OverviewPage/Gutter/Overview/TotalSection" unique_id=1427828155]
@@ -960,7 +960,7 @@ theme_type_variation = &"SectionStack"
 [node name="Legend" type="Label" parent="Window/Layout/Content/Body/Pages/ProgressPage/Gutter/Progress" unique_id=1530787420]
 layout_mode = 2
 theme_type_variation = &"Hint"
-text = "Klick auf eine Zeile zeigt ihre Wörter.  ✓ das Wort sitzt in beiden Übersetzungsrichtungen  ·  ★ eine weitere Aufgabe dazu sitzt (Form, Gegenteil, Synonym, Verwechslung)  ·  ☆ die gibt es, sie sitzt noch nicht. Zeigt der Mauszeiger auf ein Wort, stehen die Einzelstände da."
+text = "Klick auf eine Zeile zeigt ihre Wörter oder Begriffe.  ✓ sitzt in allen Richtungen  ·  ★ eine weitere Aufgabe dazu sitzt (Form, Gegenteil, Synonym, Verwechslung)  ·  ☆ die gibt es, sie sitzt noch nicht. Zeigt der Mauszeiger auf eine Zeile, stehen die Einzelstände da."
 autowrap_mode = 3
 
 [node name="WordSort" parent="Window/Layout/Content/Body/Pages/ProgressPage/Gutter/Progress" unique_id=978872044 instance=ExtResource("17_r")]
@@ -991,7 +991,7 @@ answers_f1 = false
 [node name="UnitHint" type="Label" parent="Window/Layout/Content/Body/Pages/ProgressPage/Gutter/Progress/UnitSection" unique_id=558769476]
 layout_mode = 2
 theme_type_variation = &"Hint"
-text = "Ein Wort zählt als gemeistert, wenn du es in beide Richtungen sicher übersetzt."
+text = "Ein Wort zählt als gemeistert, wenn du es in beide Richtungen sicher übersetzt, ein Begriff, wenn er in beide Richtungen und, wo es sie gibt, in Situationen sitzt."
 autowrap_mode = 3
 
 [node name="UnitList" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/ProgressPage/Gutter/Progress/UnitSection" unique_id=805342732]

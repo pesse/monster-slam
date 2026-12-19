@@ -122,6 +122,8 @@ func fill(title: String, texture: Texture2D, color: Color, stats: Dictionary) ->
 	var done := int(stats.get("done", 0))
 	var total := int(stats.get("total", 0))
 	(%Words as Label).text = "📖 %d / %d" % [done, total]
+	(%WordsNote as Label).text = "Begriffe gemeistert" if bool(stats.get("terms", false)) \
+			else "Wörter gemeistert"
 	var bar := %Bar as ProgressBar
 	bar.max_value = maxi(total, 1)
 	bar.value = done

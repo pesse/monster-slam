@@ -483,7 +483,7 @@ text = "Fortschritt zurücksetzen"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
-text = "Löscht nach einer Rückfrage den Lernstand der Wörter dieses Profils. Gold, Erfahrung und Fähigkeiten bleiben."
+text = "Löscht nach einer Rückfrage den Lernstand der Aufgaben dieses Profils. Gold, Erfahrung und Fähigkeiten bleiben."
 autowrap_mode = 3
 
 [node name="ResetRule" type="HSeparator" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1931769308]
@@ -700,7 +700,7 @@ text = "Ereignis-Protokoll"
 [node name="TraceHint" type="Label" parent="Window/Layout/Content/Body/Pages/TracePage/Controls" unique_id=1307429157]
 layout_mode = 2
 theme_type_variation = &"Caption"
-text = "Für die Fehlersuche: welches Wort wann erschienen ist, was getippt wurde und wie es bewertet wurde. Die Datei bleibt auf diesem Rechner — sie wird nirgendwohin übertragen."
+text = "Für die Fehlersuche: welche Aufgabe wann erschienen ist, was getippt wurde und wie es bewertet wurde. Die Datei bleibt auf diesem Rechner — sie wird nirgendwohin übertragen."
 autowrap_mode = 3
 
 [node name="TraceToggle" type="CheckBox" parent="Window/Layout/Content/Body/Pages/TracePage/Controls" unique_id=1810924443]

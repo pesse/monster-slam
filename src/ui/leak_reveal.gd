@@ -280,7 +280,7 @@ func _on_flag_submit() -> void:
 	var item: Dictionary = _items[_index]
 	var source_id := String(item.get("source_id", ""))
 	if source_id.is_empty():
-		_flag_status.text = "Kein Lexem zum Melden."
+		_flag_status.text = "Kein Wort zum Melden."
 		return
 	# Profilnummer ohne Namen (ADR 0022).
 	var ok := ContentRegistry.flag_lexeme(source_id, comment,

@@ -1,4 +1,4 @@
-# 13. Einstellungen
+# 18. Einstellungen
 
 **F10** öffnet die Einstellungen überall, auch mitten im Kampf, als Fenster über dem, was
 gerade zu sehen ist. Im Hauptmenü geht das auch mit „Einstellungen“, sonst mit dem
@@ -20,14 +20,22 @@ er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt has
   bleibt die Zeit stehen“.
 - **Ab der nächsten Welle** gilt die Grund-Geschwindigkeit.
 - **Ab dem nächsten Lauf** gilt die Standard-Schwierigkeit.
+<!-- ohne istqb -->
 - **Gesperrt** sind „Fortschritt zurücksetzen“ und das Laden eines Spielstands, weil beides
   den laufenden Kampf durcheinanderbrächte. „Sichern…“ geht und nimmt den Stand der letzten
   geschafften Welle.
+<!-- /ohne istqb -->
+<!-- nur istqb: - **Gesperrt** ist „Fortschritt zurücksetzen“, weil es den laufenden Kampf
+  durcheinanderbrächte. -->
 
 ## Reiter „Profil“
 
+<!-- ohne istqb -->
 - **„Profilname“**: dem Profil, das gerade spielt, mit **„Umbenennen“** einen neuen Namen
   geben. Wer spielt, wählst du nicht hier, sondern mit „Profil wechseln“ im Start-Screen.
+<!-- /ohne istqb -->
+<!-- nur istqb: - **„Spielstand-Code“**: der Code, mit dem du gerade spielst. Einen anderen
+  wählst du mit „Profil wechseln“ im Start-Screen. -->
 - **„Standard-Schwierigkeit“** (1 bis 5): damit beginnt die erste Welle jedes Laufs. Die
   gewählte Stufe steht gedrückt und golden.
 - **„Grund-Geschwindigkeit“** (50 % bis 150 %): macht alle Monster langsamer oder
@@ -42,12 +50,14 @@ er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt has
   auf dem Bildschirm stehen. „Mittel“ richtet sich nach der Anzeige-Einstellung des
   Rechners. Ein größeres Fenster gibt mehr Platz, die Schrift bleibt gleich groß.
 - **„Im Vollbild spielen“**: das Spiel füllt den ganzen Bildschirm, ohne Fensterrahmen.
-  **F11** oder **Alt+Enter** schaltet jederzeit um, auch mitten im Kampf. Beenden geht dann
-  über „Beenden“ im Startmenü.
-- **„Fortschritt zurücksetzen“**: löscht nach einer Rückfrage den Lernstand der Wörter
+  **F11** oder **Alt+Enter** schaltet jederzeit um, auch mitten im Kampf.<!-- ohne istqb --> Beenden geht dann
+  über „Beenden“ im Startmenü.<!-- /ohne istqb -->
+- **„Fortschritt zurücksetzen“**: löscht nach einer Rückfrage den Lernstand der Aufgaben
   dieses Profils. Gold, Erfahrung und gelernte Fähigkeiten sind davon nicht betroffen.
+<!-- ohne istqb -->
 - **„Spielstand“**: „Sichern…“ legt den Spielstand dieses Profils als Datei ab, „Laden…“
-  spielt so eine Datei ein ([Kapitel 23](23-spielstand-und-sicherungen.md)).
+  spielt so eine Datei ein ([Kapitel 20](23-spielstand-und-sicherungen.md)).
+<!-- /ohne istqb -->
 
 ## Reiter „Audio“
 
@@ -58,14 +68,14 @@ er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt has
   steht gedrückt; ein Wechsel ist sofort zu hören. „Latein“ bringt Mönchschor und Metal
   mit lateinischen Texten und ein eigenes Stück für den Bosskampf.
 
-- **„Musik beim Tippen dämpfen“**: solange im Kampf die Zeitlupe beim Tippen läuft, klingt
+- **„Musik beim Tippen dämpfen“**: solange im Wellenkampf die Zeitlupe beim Tippen läuft, klingt
   die Musik leiser und dumpfer. Ausgeschaltet spielt sie dabei unverändert weiter.
 
 Im Kampf läuft die Musik außerdem leiser, solange das Spiel pausiert.
 
 ## Reiter „Melden“
 
-Siehe [Kapitel 14](14-woerter-melden.md).
+Siehe [Kapitel 22](14-woerter-melden.md).
 
 ## Reiter „Protokoll“
 
@@ -85,4 +95,4 @@ beim Melden.
 
 ---
 
-← [12. Die Statistik](12-statistik.md) · [Inhalt](README.md) · [14. Wörter melden](14-woerter-melden.md) →
+← [17. Wie das Spiel lernt](18-wie-das-spiel-lernt.md) · [Inhalt](README.md) · [19. Hinweise am Mauszeiger](17-hinweise.md) →

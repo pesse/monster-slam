@@ -274,6 +274,13 @@ func _fill() -> void:
 	(%After as Label).text = str(fortress["after"])
 	_fortress_level.text = str(fortress["tier"])
 	_fortress_image.texture = fortress_image(int(fortress["tier"]))
+	var group: Dictionary = units.get("%s/%d" % [book, unit], {})
+	if bool(group.get("terms", false)):
+		group = TermQuiz.counts(ContentRegistry.terms_of(book, unit), PlayerProgress.is_mastered,
+				PlayerProgress.has_seen)
+		group["terms"] = true
+	var hint := fortress_hint(group)
+	Hints.attach(_fortress, str(hint["title"]), str(hint["body"]), str(hint["note"]))
 	var wins := int(BossRecord.wins(UserSettings.active_profile()).get("%s/%d" % [book, unit], 0))
 	_golem_ready = has_boss_sentences(book, unit)
 	_rambler_ready = WritingBoss.can_start_with(ApiKeys.available(), ["%s/%d" % [book, unit]])
@@ -345,7 +352,8 @@ static func rampart_counts(levels: Array, terms: Array, drop: int = 0) -> Dictio
 	for level: Dictionary in levels:
 		if str(level["kind"]) == MapLevel.KIND_RAMPART:
 			out[str(level["key"])] = FortressTier.term_group(
-					TermQuiz.of_topics(terms, level.get("topics", [])), PlayerProgress.is_mastered, drop)
+					TermQuiz.of_topics(terms, level.get("topics", [])), PlayerProgress.is_mastered, drop,
+					PlayerProgress.has_seen)
 	return out
 
 
@@ -412,6 +420,7 @@ static func nodes_for(levels: Array, units: Dictionary, parts: Dictionary, wins:
 				node["done"] = int(own.get("done", 0))
 				node["total"] = int(own.get("total", 0))
 				node["tier"] = int(own.get("tier", 0))
+				node["started"] = int(own.get("started", 0))
 				# Nur ohne Wörter kommt die Festung der Unit aus den Begriffen.
 				node["builds_fortress"] = bool((units.get("%s/%d" % [level["book"],
 						int(level["unit"])], {}) as Dictionary).get("terms", false))
@@ -472,6 +481,26 @@ static func fortress_state(group: Dictionary, drop: int = 0) -> Dictionary:
 	}
 
 
+## Der Hinweis am Schild: wann ein Wort oder Begriff zählt, dazu der Stand. `group` wie bei
+## fortress_state, bei Begriffen mit `started` (TermQuiz.counts).
+static func fortress_hint(group: Dictionary) -> Dictionary:
+	var done := int(group.get("done", 0))
+	var total := int(group.get("total", 0))
+	if bool(group.get("terms", false)):
+		var note := "%d von %d Begriffen gemeistert" % [done, total]
+		if int(group.get("started", 0)) > 0:
+			note += ", %d angefangen" % int(group["started"])
+		return {"title": "Deine Festung wächst mit den Begriffen",
+				"body": "Ein Begriff ist gemeistert, wenn jede seiner Aufgaben sitzt, also ab 80 % "
+				+ "Lernstand. Am schnellsten geht das mit einem Tag Abstand zwischen den Runden.",
+				"note": note}
+	return {"title": "Deine Festung wächst mit den Wörtern",
+			"body": "Ein Wort ist gemeistert, wenn jede seiner Aufgaben sitzt, also ab 80 % "
+			+ "Lernstand: beide Richtungen, bei unregelmäßigen Verben auch die Formen. Am "
+			+ "schnellsten geht das mit einem Tag Abstand zwischen den Runden.",
+			"note": "%d von %d Wörtern gemeistert" % [done, total]}
+
+
 ## Das Bild der Festung einer Stufe (72 px); über der höchsten die höchste.
 static func fortress_image(tier: int) -> Texture2D:
 	return load("res://assets/ui/fortress/tiers/tier_%d.webp" % clampi(tier, 0, FortressTier.THRESHOLDS_PERCENT.size())) as Texture2D
@@ -503,6 +532,9 @@ static func hint_lines(node: Dictionary) -> Dictionary:
 		var body := "%d von %d Begriffen gemeistert" % [done, total]
 		if not bool(node.get("topic", false)):
 			body = "Alle Begriffe · %d von %d gemeistert" % [done, total]
+		var started := int(node.get("started", 0))
+		if started > 0:
+			body += ", %d angefangen" % started
 		if done >= total:
 			body += "\nAlles gemeistert ✨"
 		elif not bool(node.get("builds_fortress", false)):
