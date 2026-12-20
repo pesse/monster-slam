@@ -107,10 +107,14 @@ Dasselbe Wort steht nie zweimal gleichzeitig auf dem Feld.
 
 ## Mini-Boss
 
-Am Ende jeder fünften Welle kommt zuletzt ein **Mini-Boss**. Er kündigt sich an: Oben
+Jede fünfte Welle gehört einem **Mini-Boss** allein, ohne gewöhnliche Monster. Es gibt
+zwei Arten, und dieselbe kommt nie zweimal hintereinander. Er kündigt sich an: Oben
 erscheint ein Schädelwappen mit „Ein Mini-Boss naht!“, es grollt, und hinten auf dem Weg
-glüht ein roter Kreis auf. Kurz danach
-steigt daraus ein großer Skelett-Magier, der langsam läuft und den Kreis mitnimmt. Über
+glüht ein roter Kreis auf. Kurz danach steigt daraus der Boss und nimmt den Kreis mit.
+
+### Formen-Boss
+
+Ein großer Skelett-Magier, der langsam läuft. Über
 seinem Wort steht „☠ Mini-Boss“. Sein Schild zeigt ein Wort, das Formen hat, zum Beispiel
 ein Verb. Tippst du
 die Grundform, zerspringt er: an seiner Stelle stehen bis zu vier kleine Monster, jedes mit
@@ -119,7 +123,31 @@ Person). Erst wenn auch sie erledigt sind, ist die Welle geschafft.
 
 Jedes Teil bringt Erfahrung und Gold wie ein gewöhnliches Monster, der Boss mit seinen
 Splittern also bis zu fünfmal so viel. Erreicht er die Festung, trifft er sie doppelt so
-hart. Hat dein Bereich kein Wort mit Formen, bleibt die Welle ohne Mini-Boss.
+hart. Hat dein Bereich kein Wort mit Formen, kommt dieser Boss nicht.
+
+### Lückentext-Boss
+
+Ein großer Golem mit dem Schild „☠ Mini-Boss · Lückentext“. Er rennt ein paar Meter vor und
+bleibt stehen. Dann **steht die Zeit**, und unten erscheint eine Tafel mit einem kurzen Text,
+in dem vier bis sechs Wörter fehlen. Unter der Überschrift steht, was gesucht ist, etwa
+„Verben im Simple Past und Wörter auf Englisch“. In jeder leeren Lücke steht grau ein
+Hinweis: die Grundform, wenn eine Form gesucht ist („go“ für „went“), sonst das deutsche
+Wort. Er verschwindet, sobald du tippst.
+
+- Die erste Lücke ist schon aktiv. **Enter** springt zur nächsten Lücke, **Tab** und
+  **Shift+Tab** gehen vor und zurück.
+- **Enter** in der letzten Lücke oder der Knopf **„Abgeben“** gibt ab. Ist noch eine Lücke
+  leer, fragt das Spiel nach; eine leere Lücke zählt als Fehler.
+- Lass dir Zeit: Solange die Tafel offen ist, läuft nichts weiter.
+
+Nach der Abgabe zeigt die Tafel in jeder Lücke die richtige Form: grün mit ✓ für richtig,
+rot mit ✕ für falsch oder leer. Mit **Enter** oder **„Weiter“** geht es weiter. Jede richtige
+Lücke bringt Erfahrung und Gold wie ein besiegtes Monster, jede falsche trifft die Festung
+wie ein Monster, das durchkommt. Danach zerplatzt der Golem.
+
+Lückentexte gibt es bisher für Green Line, Unit 1 und 2. In anderen Bereichen kommt immer
+der Formen-Boss. Gibt dein Bereich für keinen der beiden etwas her, bleibt die Welle eine
+gewöhnliche.
 
 ## Zauber
 

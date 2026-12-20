@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://dembpyqo8n7c3" path="res://scenes/ui/spell_banner.tscn" id="25_spell_banner"]
 [ext_resource type="PackedScene" uid="uid://4x478mex264u" path="res://scenes/ui/view_button.tscn" id="26_view_button"]
 [ext_resource type="PackedScene" uid="uid://caevbxirm6f3d" path="res://scenes/ui/difficulty_choice.tscn" id="27_difficulty"]
+[ext_resource type="PackedScene" path="res://scenes/battle/cloze_panel.tscn" id="28_cloze"]
 
 [sub_resource type="Environment" id="Env_1"]
 background_mode = 1
@@ -152,6 +153,8 @@ offset_bottom = -7.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+
+[node name="ClozePanel" parent="UI" instance=ExtResource("28_cloze")]
 
 [node name="DebugLayer" type="CanvasLayer" parent="UI" unique_id=1130495353]
 layer = 2

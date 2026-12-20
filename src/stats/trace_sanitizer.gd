@@ -31,6 +31,8 @@ const KEEP := {
 	"spawn": ["id", "lex", "type", "dir", "conf", "diff", "help", "mini"],
 	"answer": ["hit", "full", "id", "rt", "field", "conf", "exact", "unseen", "help", "hint"],
 	"leak": ["id", "lex", "dmg"],
+	# Lückentext (ADR 0041): je Lücke Aufgabe und Treffer, nichts Getipptes.
+	"cloze": ["id", "gaps", "dur"],
 	"catapult": ["id", "lex", "conf"],
 	"struck": ["id", "lex"],
 	"spell": ["spell", "wave"],

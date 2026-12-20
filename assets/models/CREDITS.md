@@ -67,6 +67,7 @@ kommen in mehreren Kits von Quaternius genauso vor. Wer es weiß, trägt es hier
 | ----- | ------------ | ------ | ----- |
 | `Skeleton_Mage.glb`, `Skeleton_Minion.glb`, `Skeleton_Rogue.glb`, `Skeleton_Warrior.glb`, `skeleton_texture.png` | https://kaylousberg.itch.io/kaykit-skeletons | CC0 | Kay Lousberg |
 | `Skeleton_Crossbow.gltf`, `Skeleton_Crossbow.bin` (Free 1.1) | https://kaylousberg.itch.io/kaykit-skeletons | CC0 | Kay Lousberg |
+| `Mannequin_Large.glb` (Character Animations 1.1) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
 
 Die vier `Skeleton_*_skeleton_texture.png` stehen nicht im Pack: die `.glb` tragen ihre
 Textur eingebacken (glTF-Image `skeleton_texture`, ohne URI), und Godot zieht sie beim
@@ -77,12 +78,17 @@ Die Armbrust ist ein Zubehörteil aus demselben Pack und verweist auf `skeleton_
 Die Textur im Pack 1.1 ist dieselbe Datei (gleicher Blob), deshalb kam keine neue dazu.
 Sie hängt im Wehrgang am Knochen `handslot.r` (`RampartStage._arm`).
 
+`Mannequin_Large.glb` ist die Übungsfigur des Rigs „Large“ aus dem Animations-Pack. Sie steht
+als Golem des Lückentext-Bosses (ADR 0041), bis dessen Modell aus Skeletons Extra da ist; ihre
+Textur ist eingebacken wie bei den Skeletten.
+
 ## `animations/` — geteilte Rig-Animationen
 
 | Datei | Quelle (URL) | Lizenz | Autor |
 | ----- | ------------ | ------ | ----- |
 | `Rig_Medium_General.glb`, `Rig_Medium_MovementBasic.glb` | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
 | `Rig_Medium_CombatRanged.glb`, `Rig_Medium_Tools.glb` (1.1) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
+| `Rig_Large_General.glb`, `Rig_Large_MovementBasic.glb` (1.1) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 | Kay Lousberg |
 
 Die Skelette werden nicht mit eigenen Animationen ausgeliefert, sondern über diese
 gemeinsame AnimationLibrary bewegt (dasselbe Rig „Medium"). Deshalb liegen die beiden

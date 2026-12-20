@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/battle/cloze_panel.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/confirm_dialog.tscn" id="2_confirm"]
+[ext_resource type="Texture2D" uid="uid://cryc7ik1fpfel" path="res://assets/ui/cloze/divider.webp" id="3_divider"]
+[ext_resource type="Texture2D" uid="uid://de2dfokjawmve" path="res://assets/ui/cloze/scroll_roll.webp" id="4_roll"]
+
+[node name="ClozePanel" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Veil" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.06, 0.55)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Card" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1100, 0)
+layout_mode = 2
+theme_type_variation = &"ClozeScroll"
+
+[node name="Stack" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Head" type="VBoxContainer" parent="Center/Card/Stack"]
+layout_mode = 2
+theme_type_variation = &"Tight"
+
+[node name="Title" type="Label" parent="Center/Card/Stack/Head"]
+layout_mode = 2
+theme_type_variation = &"ClozeTitle"
+text = "Der Golem verlangt: Füll die Lücken!"
+horizontal_alignment = 1
+
+[node name="WantedRow" type="HBoxContainer" parent="Center/Card/Stack/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Tight"
+
+[node name="DividerLeft" type="NinePatchRect" parent="Center/Card/Stack/Head/WantedRow"]
+custom_minimum_size = Vector2(96, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+texture = ExtResource("3_divider")
+patch_margin_left = 48
+patch_margin_right = 48
+
+[node name="Wanted" type="Label" parent="Center/Card/Stack/Head/WantedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ClozeAccent"
+
+[node name="RightSide" type="Control" parent="Center/Card/Stack/Head/WantedRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="DividerRight" type="NinePatchRect" parent="Center/Card/Stack/Head/WantedRow/RightSide"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 96.0
+offset_bottom = 24.0
+texture = ExtResource("3_divider")
+patch_margin_left = 48
+patch_margin_right = 48
+
+[node name="Lead" type="Label" parent="Center/Card/Stack/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ClozeHint"
+text = "Die Zeit steht, bis du abgibst."
+horizontal_alignment = 1
+
+[node name="Flow" type="HFlowContainer" parent="Center/Card/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(940, 0)
+layout_mode = 2
+theme_type_variation = &"ClozeFlow"
+
+[node name="Footer" type="HBoxContainer" parent="Center/Card/Stack"]
+layout_mode = 2
+
+[node name="Tally" type="Label" parent="Center/Card/Stack/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ClozeAccent"
+
+[node name="Submit" type="Button" parent="Center/Card/Stack/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"WindowPrimary"
+text = "Abgeben"
+
+[node name="Rolls" type="Node2D" parent="Center/Card"]
+
+[node name="RollTop" type="NinePatchRect" parent="Center/Card/Rolls"]
+unique_name_in_owner = true
+offset_right = 1100.0
+offset_bottom = 96.0
+scale = Vector2(0.75, 0.75)
+mouse_filter = 2
+texture = ExtResource("4_roll")
+patch_margin_left = 96
+patch_margin_right = 96
+
+[node name="RollBottom" type="NinePatchRect" parent="Center/Card/Rolls"]
+unique_name_in_owner = true
+offset_right = 1100.0
+offset_bottom = 96.0
+scale = Vector2(0.75, -0.75)
+mouse_filter = 2
+texture = ExtResource("4_roll")
+patch_margin_left = 96
+patch_margin_right = 96
+
+[node name="Confirm" parent="." instance=ExtResource("2_confirm")]
+unique_name_in_owner = true
+layout_mode = 1

@@ -102,6 +102,27 @@ focus_mode = 0
 theme_type_variation = &"DebugButton"
 text = "Plakette"
 
+[node name="MiniBossLabel" type="Label" parent="Root/Body"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Mini-Boss jetzt (räumt das Feld)"
+
+[node name="MiniBossRow" type="HBoxContainer" parent="Root/Body"]
+layout_mode = 2
+theme_type_variation = &"Tight"
+
+[node name="Cloze" type="Button" parent="Root/Body/MiniBossRow"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DebugButton"
+text = "Lückentext"
+
+[node name="Forms" type="Button" parent="Root/Body/MiniBossRow"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DebugButton"
+text = "Formen"
+
 [node name="PicksLabel" type="Label" parent="Root/Body" unique_id=1254023697]
 layout_mode = 2
 theme_type_variation = &"Caption"

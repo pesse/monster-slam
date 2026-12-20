@@ -1,13 +1,18 @@
 class_name RigAnimations
 extends RefCounted
-## Die geteilten Animationen des KayKit-Rigs „Medium“ (assets/models/animations/).
-## Die Skelette bringen keine eigenen Animationen mit. Jede Rig-Datei wird einmal geladen
+## Die geteilten Animationen der KayKit-Rigs „Medium“ und „Large“ (assets/models/animations/).
+## Die Figuren bringen keine eigenen Animationen mit. Jede Rig-Datei wird einmal geladen
 ## und ihre Library zwischen allen Figuren geteilt: eine Änderung (etwa `loop_mode`) trifft alle.
 
 const GENERAL := "res://assets/models/animations/Rig_Medium_General.glb"
 const MOVEMENT := "res://assets/models/animations/Rig_Medium_MovementBasic.glb"
 const RANGED := "res://assets/models/animations/Rig_Medium_CombatRanged.glb"
 const TOOLS := "res://assets/models/animations/Rig_Medium_Tools.glb"
+## Das Rig „Large“ (große Figuren wie der Golem, ADR 0041): eigene Knochen, eigene Dateien.
+const LARGE_GENERAL := "res://assets/models/animations/Rig_Large_General.glb"
+const LARGE_MOVEMENT := "res://assets/models/animations/Rig_Large_MovementBasic.glb"
+## Wert von `rig` an einem Monster-Eintrag für das große Rig; ohne Feld gilt „Medium“.
+const RIG_LARGE := "large"
 
 static var _cache: Dictionary = {}
 
@@ -25,6 +30,16 @@ static func movement() -> AnimationLibrary:
 ## Zielen, Schießen, Nachladen: einhändig, zweihändig, Bogen, Magie.
 static func ranged() -> AnimationLibrary:
 	return _library(RANGED)
+
+
+## Idle, Hit, Death … des Rigs `rig` (leer oder RIG_LARGE).
+static func general_of(rig: String) -> AnimationLibrary:
+	return _library(LARGE_GENERAL) if rig == RIG_LARGE else general()
+
+
+## Walking, Running … des Rigs `rig` (leer oder RIG_LARGE).
+static func movement_of(rig: String) -> AnimationLibrary:
+	return _library(LARGE_MOVEMENT) if rig == RIG_LARGE else movement()
 
 
 ## Werkzeug halten und benutzen: Holding, Chop, Dig, Fishing …

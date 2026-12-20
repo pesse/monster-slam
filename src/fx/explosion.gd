@@ -6,11 +6,14 @@ extends Node3D
 
 var _color: Color = Color(1.0, 0.6, 0.2)
 var _scale: float = 1.0
+var _flash := true
 
 
-func setup(color: Color, scale: float = 1.0) -> void:
+## `flash`: mit Licht-Blitz.
+func setup(color: Color, scale: float = 1.0, flash := true) -> void:
 	_color = color
 	_scale = scale
+	_flash = flash
 
 
 func _ready() -> void:
@@ -72,13 +75,14 @@ func _ready() -> void:
 	add_child(p)
 
 	# --- Licht-Blitz ---
-	var flash := OmniLight3D.new()
-	flash.light_color = _color
-	flash.light_energy = 9.0 * _scale
-	flash.omni_range = 10.0 * _scale
-	flash.position = Vector3(0.0, 1.0, 0.0)
-	add_child(flash)
-	create_tween().tween_property(flash, "light_energy", 0.0, 0.3)
+	if _flash:
+		var flash := OmniLight3D.new()
+		flash.light_color = _color
+		flash.light_energy = 9.0 * _scale
+		flash.omni_range = 10.0 * _scale
+		flash.position = Vector3(0.0, 1.0, 0.0)
+		add_child(flash)
+		create_tween().tween_property(flash, "light_energy", 0.0, 0.3)
 
 	# process_always = false: in der Baum-Pause bleibt die Explosion stehen.
 	await get_tree().create_timer(p.lifetime + 0.4, false).timeout

@@ -11,8 +11,9 @@ zwischen dem Anfang und dem Bosskampf auf der Karte.
 
 ## Entscheidung
 
-1. **Wann.** Jede fünfte Welle (`MiniBoss.EVERY`) endet mit einem Mini-Boss, als letzter
-   Spawn nach demselben Abstand wie die anderen. Er zählt zum Soll der Welle.
+1. **Wann.** Jede fünfte Welle (`MiniBoss.EVERY`) gehört einem Mini-Boss allein: keine
+   gewöhnlichen Monster, er kommt nach dem üblichen ersten Abstand. Er zählt zum Soll der
+   Welle. (Geändert mit ADR 0041; vorher kam er als letzter Spawn einer gewöhnlichen Welle.)
 2. **Welches Wort.** Eines mit einer Übersetzung und mindestens zwei Formaufgaben im Pool
    des Laufs (`MiniBoss.choose`), gewählt in der Reihenfolge von `WaveGenerator.listing()`,
    also nach demselben Bedarf wie jeder Spawn (ADR 0018). Der Boss fragt die Übersetzung,

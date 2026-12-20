@@ -35,6 +35,10 @@ extends Node3D
 ## Bilder des Wellenkampfs im Gerüst (Fight, Expertenmodus des Profils, ohne Buchung und Spur)
 ## nach reports/battle_themes/:
 ##     --fight [--pause | --end | --next]  laufende Welle, Pause, Abschluss Stufe 1 oder 2
+##     --fight --cloze  Lückentext-Boss (ADR 0041): Golem im Anmarsch, Tafel ausgefüllt,
+##                      Rückfrage bei leerer Lücke, Auflösung; gebucht wird nichts
+##     --fight --cloze --look  dasselbe zum Anschauen, ohne Bilder und ohne Ende: der Golem
+##                      kommt, die Tafel geht leer auf, nach „Weiter“ wieder von vorn
 ##     --fight --intro  Kampfstart: Ladebalken hinter dem Schleier, dann die Kamerafahrt in
 ##                      Schritten (mit --first-person in der Ich-Sicht, mit --rampart im
 ##                      Wehrgang mit erfundenen Begriffen); im Wellenkampf dazu die Zeit bis
@@ -56,6 +60,11 @@ const FIGHT_SCENE := "res://scenes/battle/fight.tscn"
 const RAMPART_SCENE := "res://scenes/battle/rampart_form.tscn"
 ## Wie lange (s) die Welle bei --fight läuft, bevor das Bild entsteht: Monster auf dem Feld.
 const FIGHT_SETTLE := 4.0
+## Lückentext für --cloze, was in seinen Lücken steht (richtig, nachsichtig, falsch, leer)
+## und welche Lücke den Fokus hat.
+const CLOZE_TEXT := "cloze.en.gl.u1.p2.stranger"
+const CLOZE_TYPED := ["leaned on", "lether", "approached", "glanced at", "", "shruged"]
+const CLOZE_FOCUS := 4
 ## Wie lange (s) nach dem Wellenende das Bild bei --end und --next entsteht: Abschluss steht.
 const FIGHT_END_DELAY := 1.5
 ## Treffer, Punkte und Erfahrung, mit denen --end und --next den Abschluss zeigen.
@@ -1921,6 +1930,9 @@ func _shoot_fight() -> void:
 		return
 	fight.form.zoom(1.0)
 	await get_tree().create_timer(FIGHT_SETTLE).timeout
+	if _has_arg("cloze"):
+		await _shoot_cloze(fight.form as WaveForm)
+		return
 	var name := "fight"
 	if _has_arg("pause"):
 		fight.frame.toggle_pause()
@@ -1953,6 +1965,90 @@ func _shoot_fight() -> void:
 	print("battle_theme_lab: ", path)
 	get_tree().paused = false
 	get_tree().quit()
+
+
+## Der Lückentext-Boss in vier Bildern mit einem Text aus dem Pack, allein auf dem Feld wie in
+## seiner Welle; die Lücken sind erfundene Aufgaben, und die Tafel wird nicht geschlossen,
+## also nichts gebucht.
+func _shoot_cloze(form: WaveForm) -> void:
+	var texts := ContentRegistry.all("cloze")
+	var cloze: Dictionary = ContentRegistry.get_entry("cloze", CLOZE_TEXT)
+	if cloze.is_empty() and not texts.is_empty():
+		cloze = texts[0]
+	if cloze.is_empty():
+		push_error("battle_theme_lab: kein Lückentext installiert")
+		get_tree().quit(1)
+		return
+	var plans: Array = []
+	for gap in cloze["gaps"]:
+		plans.append({"task": {"learnable_id": "zz:lab", "prompt": str(gap["hint"])},
+				"monster_def": ContentRegistry.get_entry("monsters", "monster.skeleton_minion"),
+				"speed": 35.0, "damage": 0, "reward": 0, "xp": 0})
+	form._mini_boss = {"cloze": cloze, "gaps": plans, "golem": {
+			"monster_def": ContentRegistry.get_entry("monsters", ClozeBoss.MONSTER_ID),
+			"speed": 35.0, "task": {"prompt": "Lückentext", "mini_boss": Monster.MINI_CLOZE}}}
+	# Vorwärmen wie beim Kampfstart; stockt es dabei, hebt das die Pause des Gerüsts auf.
+	await form.warm_up()
+	form._flying = false
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	var frame: FightFrame = (form.get_parent() as Fight).frame
+	if frame.is_paused():
+		frame.toggle_pause()
+	# Wie in einer Mini-Boss-Welle: nur er auf dem Feld.
+	form._wave_gen += 1
+	form._clear_active_monsters()
+	form._total = plans.size()
+	form._spawned = 0
+	EventBus.wave_totals.emit(form._total)
+	form._finished = false
+	form._prebuild_golem()
+	await get_tree().create_timer(0.5).timeout
+	form._spawn_mini_boss(form._wave_gen)
+	if _has_arg("look"):
+		_look_at_cloze(form)
+		return
+	await get_tree().create_timer(MiniBoss.ANNOUNCE_LEAD + 2.0).timeout
+	await _save_named_shot("cloze_walk")
+	var golem: Monster = form._golem
+	golem.position.z = WaveForm.SPAWN_Z + ClozeBoss.RUN_DISTANCE
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().create_timer(ClozeBoss.STAND_BEFORE_PANEL + 0.2).timeout
+	var panel: ClozePanel = form._cloze_panel
+	var typed: Array = []
+	for i in cloze["gaps"].size():
+		typed.append(CLOZE_TYPED[i] if i < CLOZE_TYPED.size() else "")
+	var fields := panel.find_children("Field", "LineEdit", true, false)
+	for i in fields.size():
+		(fields[i] as LineEdit).text = str(typed[i])
+	(fields[mini(CLOZE_FOCUS, fields.size() - 1)] as LineEdit).grab_focus()
+	await get_tree().create_timer(0.8, true, false, true).timeout
+	await _save_named_shot("cloze_open")
+	panel._on_submit_pressed()
+	await get_tree().create_timer(0.3, true, false, true).timeout
+	await _save_named_shot("cloze_confirm")
+	panel.get_node("%Confirm").hide()
+	form._on_cloze_submitted(typed)
+	await get_tree().create_timer(0.3, true, false, true).timeout
+	await _save_named_shot("cloze_result")
+	get_tree().paused = false
+	get_tree().quit()
+
+
+## --look: die Tafel bucht nicht, sondern geht nach „Weiter“ leer wieder auf.
+func _look_at_cloze(form: WaveForm) -> void:
+	var panel: ClozePanel = form._cloze_panel
+	panel.closed.disconnect(form._on_cloze_closed)
+	panel.closed.connect(func() -> void: panel.open(form._mini_boss.get("cloze", {})))
+
+
+func _save_named_shot(name: String) -> void:
+	if _has_arg("first-person"):
+		name += "_first"
+	var dir := ProjectSettings.globalize_path(SHOT_DIR)
+	DirAccess.make_dir_recursive_absolute(dir)
+	await RenderingServer.frame_post_draw
+	await _save_shot("%s/%s.png" % [dir, name])
 
 
 ## Zeitleiste des Kampfstarts (Fight mit auto_start wie aus der Karte), in ms ab dem Laden.

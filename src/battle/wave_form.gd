@@ -73,6 +73,20 @@ var _playlist_order: Array = []
 ## Der Mini-Boss der Welle (MiniBoss): {boss: Plan, splits: [Plan, …]}, leer ohne. Der Boss
 ## fällt beim Spawn heraus, die Splitter beim Treffer.
 var _mini_boss: Dictionary = {}
+## Art des letzten Mini-Bosses im Lauf (ClozeBoss.KIND_*): dieselbe kommt nie zweimal nacheinander.
+var _last_mini_kind := ""
+## Die Lückentexte, die im Lauf schon drankamen (Id -> true).
+var _cloze_used: Dictionary = {}
+## Der Golem des Lückentexts auf dem Feld, sonst null; er steht nicht in `_active`.
+var _golem: Monster = null
+## Er ist angekommen und steht, die Tafel kommt gleich.
+var _golem_standing := false
+## Der Golem der geplanten Welle, schon gebaut, aber versteckt und still (`_prebuild_golem`).
+var _golem_spare: Monster = null
+## Seit wann (ms) die Tafel des Lückentexts offen ist, -1 ohne.
+var _cloze_since_ms := -1
+## Das Ergebnis der Abgabe (ClozeBoss.judge), bis die Tafel geschlossen wird.
+var _cloze_rows: Array = []
 
 var _cam_base: Vector3
 var _shake_left: float = 0.0
@@ -173,6 +187,7 @@ var _view_was_active := false
 @onready var _spell_slots: SpellSlots = $UI/SpellSlots
 @onready var _spell_banner: SpellBanner = $UI/SpellBanner
 @onready var _mini_boss_banner: MiniBossBanner = $UI/MiniBossBanner
+@onready var _cloze_panel: ClozePanel = $UI/ClozePanel
 ## Was ein Zauber aus dem Vorrat tut (ADR 0014); wie es aussieht, macht `_spell_fx`.
 var _spells := SpellCaster.new()
 var _spell_fx := SpellFx.new()
@@ -224,6 +239,8 @@ func _ready() -> void:
 		debug_panel.fortress_tier_selected.connect(_on_debug_tier_selected)
 	if debug_panel.has_signal("celebration_requested"):
 		debug_panel.celebration_requested.connect(_on_debug_celebration)
+	if debug_panel.has_signal("mini_boss_requested"):
+		debug_panel.mini_boss_requested.connect(_on_debug_mini_boss)
 	if debug_panel.has_signal("badge_requested"):
 		debug_panel.badge_requested.connect(_on_debug_badge)
 	if debug_panel.has_signal("level_up_requested"):
@@ -241,6 +258,8 @@ func _ready() -> void:
 			monster.spawned_at_ms -= remaining_ms)
 	_spelling.started.connect(_on_spelling_started)
 	_spelling.finished.connect(_on_spelling_finished)
+	_cloze_panel.submitted.connect(_on_cloze_submitted)
+	_cloze_panel.closed.connect(_on_cloze_closed)
 	_spells.strike = _strike
 	_spells.reveal_delay = _spell_fx.reveal_delay
 	_spells.start_z = SPAWN_Z
@@ -294,6 +313,8 @@ func show_fortress(tier: int, grown_hp: int) -> void:
 ## spielbare Aufgabe steht der Hinweis da, und Esc führt zurück.
 func start_run(bonuses: Dictionary, carry: Dictionary) -> bool:
 	_skill_bonuses = bonuses
+	_last_mini_kind = ""
+	_cloze_used.clear()
 	_catapult = float(bonuses.get("auto_catapult", 0.0)) > 0.0
 	_monster_pace = SkillTree.monster_pace(bonuses)
 	_spawn_gap_scale = SkillTree.spawn_gap_scale(bonuses)
@@ -382,6 +403,13 @@ func _warm_later() -> void:
 		FxWarmup.run_hidden(_world, get_viewport().get_camera_3d(), nodes)
 
 
+## Die Aura verdeckt nachholen, wenn ein Boss früher kommt als geplant (Debug-Panel).
+func _warm_later_aura() -> void:
+	_warmed[WARMED_AURA] = true
+	var nodes: Array[Node3D] = [BossAura.new()]
+	FxWarmup.run_hidden(_world, get_viewport().get_camera_3d(), nodes)
+
+
 ## Beim ersten Wechsel in die Ich-Sicht ihren Pfeil verdeckt nachholen.
 func _warm_first_person() -> void:
 	if _warmed.has(WARMED_FIRST_PERSON):
@@ -424,6 +452,11 @@ func set_input_enabled(on: bool) -> void:
 	if on == _input_enabled:
 		return
 	_input_enabled = on
+	# Die Tafel hält die Zeit selbst an; ihre Dauer zählt _on_cloze_closed.
+	if _cloze_since_ms >= 0:
+		_cloze_panel.set_locked(not on)
+		_held_since_ms = -1
+		return
 	if not on:
 		_held_since_ms = Time.get_ticks_msec()
 		_set_controls(false)
@@ -487,7 +520,8 @@ func is_typing() -> bool:
 ## Rückfrage laufen ohne Pause zu Ende.
 func is_busy() -> bool:
 	return _cutscene or _fast_resolving or _fast_resolve_confirm.visible \
-			or _celebration.is_busy() or _celebration.is_playing() or _spelling.is_busy()
+			or _celebration.is_busy() or _celebration.is_playing() or _spelling.is_busy() \
+			or _cloze_since_ms >= 0
 
 
 ## Spawns und Zeitlupe enden; was noch läuft, bucht nichts mehr.
@@ -496,6 +530,7 @@ func stop_wave() -> void:
 	_wave_gen += 1
 	_fast_resolve_confirm.hide()
 	_slow_motion.stop()
+	_close_cloze()
 	_set_controls(false)
 
 
@@ -621,6 +656,9 @@ func _setup_view() -> void:
 func _physics_process(_delta: float) -> void:
 	for hit: Array in _spells.block(_active):
 		_spell_fx.pile_hit(hit[1])
+	if _golem != null and not _golem_standing \
+			and _golem.position.z >= SPAWN_Z + ClozeBoss.RUN_DISTANCE:
+		_golem_stops()
 
 
 func _process(delta: float) -> void:
@@ -642,6 +680,9 @@ func _process(delta: float) -> void:
 ## Ziffern zaubern, V wechselt die Sicht, F löst schnell auf, nur bei geschlossener Eingabe
 ## (Strg+F immer). Esc führt das Gerüst.
 func _input(event: InputEvent) -> void:
+	# Auf der Tafel des Lückentexts sind Ziffern und Buchstaben Eingabe.
+	if _cloze_since_ms >= 0:
+		return
 	var slot := spell_key(event)
 	if slot >= 0 and not _answer_input.is_typing():
 		get_viewport().set_input_as_handled()
@@ -873,12 +914,18 @@ func start_wave(number: int, carry: Dictionary) -> void:
 		_total += int(entry.get("count", 0))
 	# Die Aufzählung jetzt, nicht beim ersten Spawn: der stünde sonst kurz still.
 	_generator.candidates(spawns[0].get("task_pool", {}))
-	# Eine fortgesetzte Welle bringt ihn nicht mit: wer rastet, findet ihn als normales Monster.
+	# Eine fortgesetzte Welle bringt ihn nicht mit: wer rastet, findet seine Aufgaben als
+	# gewöhnliche Monster.
 	_mini_boss = _plan_mini_boss(spawns[-1].get("task_pool", {})) \
 			if carry.is_empty() and MiniBoss.due(_wave_number) else {}
 	if not _mini_boss.is_empty():
+		# Die Welle gehört ihm allein: keine gewöhnlichen Monster.
+		for entry in spawns:
+			entry["count"] = 0
 		spawns[-1]["mini_boss"] = true
-		_total += 1
+		# Jede Lücke zählt wie ein Monster, der Golem selbst nicht.
+		_total = (_mini_boss["gaps"] as Array).size() if _mini_boss.has("gaps") else 1
+		_prebuild_golem()
 	if not carry.is_empty():
 		_continue_wave(carry, spawns)
 	# Kein Sprung auf den Morgen, solange Monster laufen (_finish_wave gibt ihn frei).
@@ -928,10 +975,26 @@ func _continue_wave(carry: Dictionary, spawns: Array) -> void:
 				_wave_leaked_tasks.append(task)
 
 
-## Pläne für Boss und Splitter aus dem Pool (MiniBoss.choose), {} wenn kein Wort passt.
+## Der Mini-Boss der Welle: Formen oder Lückentext, zufällig, aber nicht wie der letzte
+## (ClozeBoss.pick_kind); {} wenn keiner passt. `only`: nur diese Art (Debug-Panel).
 ## Gerechnet zu Wellenbeginn: Punkte und Erfahrung folgen dem Stand von da.
-func _plan_mini_boss(pool: Dictionary) -> Dictionary:
+func _plan_mini_boss(pool: Dictionary, only := "") -> Dictionary:
 	var listing := _generator.listing(pool, _wave_shown, -1, _intro)
+	var plans := {}
+	if only.is_empty() or only == ClozeBoss.KIND_FORMS:
+		plans[ClozeBoss.KIND_FORMS] = _plan_forms_boss(listing)
+	if only.is_empty() or only == ClozeBoss.KIND_CLOZE:
+		plans[ClozeBoss.KIND_CLOZE] = _plan_cloze_boss(listing)
+	var available := plans.keys().filter(func(kind) -> bool: return not plans[kind].is_empty())
+	var kind := ClozeBoss.pick_kind(available, _last_mini_kind, _rng)
+	if kind.is_empty():
+		return {}
+	_last_mini_kind = kind
+	return plans[kind]
+
+
+## Pläne für Boss und Splitter (MiniBoss.choose), {} wenn kein Wort passt.
+func _plan_forms_boss(listing: Array) -> Dictionary:
 	var choice := MiniBoss.choose(listing)
 	if choice.is_empty():
 		return {}
@@ -956,6 +1019,27 @@ func _mini_plan(listing: Array, index: int, role: String) -> Dictionary:
 			int(listing[index].get("due_at", 0)))
 	plan["task"]["mini_boss"] = role
 	return plan
+
+
+## Pläne für den Lückentext (ADR 0041): der Text (ClozeBoss.choose), je Lücke der Plan ihrer
+## Aufgabe und der Golem, der ihn bringt; {} wenn kein Text ganz in den Pool passt.
+func _plan_cloze_boss(listing: Array) -> Dictionary:
+	var choice := ClozeBoss.choose(ContentRegistry.all("cloze"), listing, _cloze_used)
+	if choice.is_empty():
+		return {}
+	var gaps: Array = []
+	for i in choice["indices"]:
+		var plan := _generator.plan(listing[int(i)])
+		if plan.is_empty():
+			return {}
+		gaps.append(plan)
+	var def := ContentRegistry.get_entry("monsters", ClozeBoss.MONSTER_ID)
+	if def.is_empty():
+		def = (gaps[0]["monster_def"] as Dictionary).duplicate()
+		def["model_scale"] = float(def.get("model_scale", 1.0)) * ClozeBoss.FALLBACK_SCALE
+	var golem := {"monster_def": def,
+			"task": {"prompt": "Lückentext", "mini_boss": Monster.MINI_CLOZE}}
+	return {"cloze": choice["cloze"], "gaps": gaps, "golem": golem}
 
 
 ## Das Modell des Bosses; fehlt es im game-Pack, das gewöhnliche, nur größer.
@@ -1036,6 +1120,14 @@ func _clear_active_monsters() -> void:
 		if is_instance_valid(monster):
 			monster.queue_free()
 	_active.clear()
+	_close_cloze()
+	if _golem != null and is_instance_valid(_golem):
+		_golem.queue_free()
+	_golem = null
+	_golem_standing = false
+	if _golem_spare != null and is_instance_valid(_golem_spare):
+		_golem_spare.queue_free()
+	_golem_spare = null
 
 
 ## Coroutine; `gen` bindet sie an ihre Welle, eine neue Welle bricht sie ab. `lead` (s): der
@@ -1098,10 +1190,11 @@ func _spawn(entry: Dictionary) -> float:
 ## Zeichen am Spawnpunkt, nach MiniBoss.ANNOUNCE_LEAD kommt er daraus hervor und nimmt das
 ## Zeichen mit. Coroutine wie _run_spawn_batch, `gen` bindet sie an ihre Welle.
 func _spawn_mini_boss(gen: int) -> float:
-	var plan: Dictionary = _mini_boss.get("boss", {})
-	_mini_boss.erase("boss")
+	var cloze := _mini_boss.has("golem")
+	var plan: Dictionary = _mini_boss.get("golem" if cloze else "boss", {})
+	_mini_boss.erase("golem" if cloze else "boss")
 	if plan.is_empty():
-		_total = maxi(0, _total - 1)
+		_total = maxi(0, _total - ((_mini_boss.get("gaps", []) as Array).size() if cloze else 1))
 		EventBus.wave_totals.emit(_total)
 		_check_end()
 		return 0.0
@@ -1116,10 +1209,18 @@ func _spawn_mini_boss(gen: int) -> float:
 	if _finished or not is_inside_tree() or gen != _wave_gen:
 		aura.queue_free()
 		return 0.0
+	if cloze:
+		_golem = _spawn_golem(plan, at)
+		_cloze_panel.prepare(_mini_boss.get("cloze", {}))
+		aura.reparent(_golem, false)
+		aura.position = Vector3.ZERO
+		_spawn_explosion(at + Vector3(0.0, 1.5, 0.0), BossAura.GLOW, 2.2, false)
+		_shake(0.7)
+		return 0.0
 	var monster := _spawn_plan(plan, at, MiniBoss.PACE)
 	aura.reparent(monster, false)
 	aura.position = Vector3.ZERO
-	_spawn_explosion(at + Vector3(0.0, 1.5, 0.0), BossAura.GLOW, 2.2)
+	_spawn_explosion(at + Vector3(0.0, 1.5, 0.0), BossAura.GLOW, 2.2, false)
 	_shake(0.7)
 	_typing_monster = monster if float(plan.get("gap", 0.0)) > 0.0 else null
 	return 0.0
@@ -1137,6 +1238,179 @@ func _split_mini_boss(at: Vector3) -> void:
 	for k in splits.size():
 		var monster := _spawn_plan(splits[k], spots[k])
 		monster.flinch(at)
+
+
+## Stellt den Golem des Lückentexts bei `at` aufs Feld. Er zählt nicht und ist kein Ziel:
+## nicht in `_active`, ohne Spawn-Zeile; seine Lücken zählen erst mit der Abgabe.
+func _spawn_golem(plan: Dictionary, at: Vector3) -> Monster:
+	var golem := _golem_spare if _golem_spare != null and is_instance_valid(_golem_spare) \
+			else _build_golem(plan)
+	_golem_spare = null
+	golem.screen_sized_label = _fp != null
+	golem.position = at
+	golem.process_mode = Node.PROCESS_MODE_INHERIT
+	golem.visible = true
+	golem.add_to_group(Monster.PLATE_GROUP)
+	golem.run()
+	_golem_standing = false
+	return golem
+
+
+## Baut den Golem des geplanten Lückentexts schon zum Wellenbeginn, still und ohne Schild unter
+## dem Boden, wo die Kamera ihn einmal zeichnet (FxWarmup.hidden_point): sein großes Modell
+## aufzubauen und erstmals zu zeichnen ließe sonst das Bild beim Auftritt stocken.
+func _prebuild_golem() -> void:
+	if _golem_spare != null and is_instance_valid(_golem_spare):
+		_golem_spare.queue_free()
+	_golem_spare = null
+	var plan: Dictionary = _mini_boss.get("golem", {})
+	if plan.is_empty():
+		return
+	_golem_spare = _build_golem(plan)
+	_golem_spare.process_mode = Node.PROCESS_MODE_DISABLED
+	_golem_spare.remove_from_group(Monster.PLATE_GROUP)
+	var hidden := FxWarmup.hidden_point(get_viewport().get_camera_3d())
+	if hidden.is_finite():
+		_golem_spare.position = hidden
+	else:
+		_golem_spare.visible = false
+
+
+func _build_golem(plan: Dictionary) -> Monster:
+	var golem := MONSTER_SCENE.instantiate() as Monster
+	golem.setup(plan["monster_def"], plan["task"], GOAL_Z, ClozeBoss.RUN_SPEED * Monster.UNITS_PER_M)
+	golem.position = Vector3(0.0, 0.0, SPAWN_Z)
+	_monsters.add_child(golem)
+	return golem
+
+
+## Der Golem ist angekommen: er bleibt mit einem Stampfen stehen, kurz danach kommt die Tafel.
+func _golem_stops() -> void:
+	_golem_standing = true
+	var golem := _golem
+	golem.stand()
+	_shake(0.25)
+	await get_tree().create_timer(ClozeBoss.STAND_BEFORE_PANEL, false, true).timeout
+	if golem != _golem or not is_instance_valid(golem) or _cloze_since_ms >= 0:
+		return
+	_open_cloze()
+
+
+## Der Golem steht: die Zeit hält an (Baum-Pause wie das Standbild) und die Tafel geht auf.
+## Im Zeitraffer gibt es keine Tafel, die Lücken zählen leer.
+func _open_cloze() -> void:
+	if _finished:
+		return
+	if _fast_resolving:
+		_book_cloze([])
+		return
+	_golem.stand()
+	_cloze_since_ms = Time.get_ticks_msec()
+	get_tree().paused = true
+	_set_controls(false)
+	_cloze_panel.open(_mini_boss.get("cloze", {}))
+	_cloze_panel.set_locked(not _input_enabled)
+
+
+func _on_cloze_submitted(typed: Array) -> void:
+	var cloze: Dictionary = _mini_boss.get("cloze", {})
+	var plans: Array = _mini_boss.get("gaps", [])
+	_cloze_rows = ClozeBoss.judge(_evaluator, cloze.get("gaps", []), typed)
+	_cloze_panel.show_result(_cloze_rows)
+	var gaps: Array = []
+	for i in mini(_cloze_rows.size(), plans.size()):
+		gaps.append({"id": str(plans[i]["task"].get("learnable_id", "")),
+				"hit": _cloze_rows[i]["hit"], "exact": _cloze_rows[i]["exact"]})
+	EventBus.cloze_submitted.emit(str(cloze.get("id", "")), gaps, typed,
+			Time.get_ticks_msec() - _cloze_since_ms)
+
+
+## Die Auflösung ist gelesen: die Zeit läuft weiter, die Wartezeit der Monster verschiebt sich
+## um die Dauer der Tafel, und die Lücken werden gebucht.
+func _on_cloze_closed() -> void:
+	if _cloze_since_ms < 0:
+		return
+	var held := Time.get_ticks_msec() - _cloze_since_ms
+	_cloze_since_ms = -1
+	for monster in _active:
+		monster.spawned_at_ms += held
+	get_tree().paused = false
+	_book_cloze(_cloze_rows)
+
+
+## Bricht die Tafel ohne Buchung ab (Rasten, Wellenende); ihre Lücken bleiben offen.
+func _close_cloze() -> void:
+	if _cloze_since_ms < 0:
+		return
+	_cloze_since_ms = -1
+	_cloze_rows = []
+	_cloze_panel.dismiss()
+	get_tree().paused = false
+
+
+## Bucht die Lücken wie Monster: eine richtige wie ein besiegtes (Punkte, Erfahrung), eine
+## falsche oder leere wie ein durchgelassenes, mit dem Schaden ihrer Aufgabe. Beide gehen in
+## den Lernstand, ohne Antwortzeit. `rows` aus ClozeBoss.judge, leer heißt alles falsch.
+func _book_cloze(rows: Array) -> void:
+	var cloze: Dictionary = _mini_boss.get("cloze", {})
+	var plans: Array = _mini_boss.get("gaps", [])
+	if rows.is_empty():
+		rows = ClozeBoss.judge(_evaluator, cloze.get("gaps", []), [])
+	_cloze_used[str(cloze.get("id", ""))] = true
+	_mini_boss = {}
+	_cloze_rows = []
+	if _golem != null and is_instance_valid(_golem):
+		_spawn_explosion(_golem.position + Vector3(0.0, 2.0, 0.0), BossAura.GLOW, 3.0)
+		Sfx.play(&"monster_kill")
+		_golem.queue_free()
+	_golem = null
+	_golem_standing = false
+	var missed := 0
+	var mastered := false
+	for i in mini(rows.size(), plans.size()):
+		var plan: Dictionary = plans[i]
+		var task: Dictionary = plan["task"]
+		var hit := bool(rows[i]["hit"])
+		var task_id := str(task.get("learnable_id", ""))
+		_wave_shown[str(task.get("source_id", ""))] = _spawned
+		_spawned += 1
+		var newly := PlayerProgress.record(task_id, hit, 0,
+				float(task.get("initial_confidence", -1.0)))
+		EventBus.item_reviewed.emit(task_id, hit, 0)
+		var snapshot := _snapshot_of(task, not hit)
+		_wave_played_tasks.append(snapshot)
+		if hit:
+			_wave_correct += 1
+			PlayerLevel.gain(int(plan["xp"]))
+			_wave_xp += int(plan["xp"])
+			var info := (plan["monster_def"] as Dictionary).duplicate()
+			info["reward"] = plan["reward"]
+			EventBus.monster_defeated.emit(info, true)
+			if newly:
+				mastered = true
+				EventBus.task_mastered.emit(task_id)
+				var lexeme_id := PlayerProgress.mastered_lexeme_of(task_id)
+				if not lexeme_id.is_empty():
+					EventBus.lexeme_mastered.emit(lexeme_id)
+			continue
+		missed += 1
+		_wave_leaked += 1
+		_wave_leaked_tasks.append(snapshot)
+		EventBus.fortress_damaged.emit(int(plan["damage"]))
+		if int(plan["damage"]) > 0:
+			_wave_damaged = true
+		_wave_low_hp = mini(_wave_low_hp, GameState.fortress_health)
+	if missed > 0:
+		_spawn_explosion(Vector3(0.0, 1.0, GOAL_Z), Color(1.0, 0.45, 0.12), 2.6)
+		_shake(0.9)
+		Sfx.play(&"fortress_hit")
+	if GameState.fortress_health <= 0:
+		_finish_wave(false)
+		return
+	if mastered:
+		_check_level_mastered()
+	_set_controls(_input_enabled and not _finished)
+	_check_end()
 
 
 ## Stellt das Monster zu `plan` bei `at` aufs Feld und zählt es. `pace`: Anteil des Tempos.
@@ -1494,6 +1768,30 @@ func _on_spelling_finished() -> void:
 	_check_end()
 
 
+## Debug-Panel: der Mini-Boss der Art `kind` sofort, auf leerem Feld wie in seiner Welle.
+## Geplant aus dem Bereich des Laufs und gebucht wie im Spiel; die geräumten Monster zählen
+## nicht.
+func _on_debug_mini_boss(kind: String) -> void:
+	if _finished or not _input_enabled or _cloze_since_ms >= 0:
+		return
+	var spawns := _generate_wave(_difficulty, _wave_number)
+	var plan := _plan_mini_boss(spawns[-1].get("task_pool", {}), kind) \
+			if not spawns.is_empty() else {}
+	if plan.is_empty():
+		push_warning("WaveForm: kein Mini-Boss der Art %s im Bereich des Laufs" % kind)
+		return
+	_wave_gen += 1
+	_clear_active_monsters()
+	_mini_boss = plan
+	_total = (plan["gaps"] as Array).size() if plan.has("gaps") else 1
+	_spawned = 0
+	EventBus.wave_totals.emit(_total)
+	_prebuild_golem()
+	if not _warmed.has(WARMED_AURA):
+		_warm_later_aura()
+	_spawn_mini_boss(_wave_gen)
+
+
 ## Debug-Panel: feiert mit dem Wort des ersten Monsters, an Lernstand und Spur vorbei.
 ## Nicht in der Pause: die Feier gäbe am Ende den Baum frei.
 func _on_debug_celebration(word: bool) -> void:
@@ -1551,16 +1849,20 @@ func _flash_feedback(color: Color) -> void:
 ## Momentaufnahme der Aufgabe eines Monsters für die Auflösung nach der Welle.
 ## `leaked`: durchgelassen; source_id/learnable_id zum Flaggen im Reveal.
 func _task_snapshot(monster: Monster, leaked: bool) -> Dictionary:
+	return _snapshot_of(monster.task, leaked)
+
+
+static func _snapshot_of(task: Dictionary, leaked: bool) -> Dictionary:
 	return {
-		"prompt": String(monster.task.get("prompt", "")),
-		"prompt_alt": (monster.task.get("prompt_alt", []) as Array).duplicate(),
-		"answers": (monster.task.get("accepted_answers", []) as Array).duplicate(),
-		"lexeme_type": String(monster.task.get("lexeme_type", "")),
-		"task_type": String(monster.task.get("task_type", "")),
-		"meaning": String(monster.task.get("meaning", "")),
+		"prompt": String(task.get("prompt", "")),
+		"prompt_alt": (task.get("prompt_alt", []) as Array).duplicate(),
+		"answers": (task.get("accepted_answers", []) as Array).duplicate(),
+		"lexeme_type": String(task.get("lexeme_type", "")),
+		"task_type": String(task.get("task_type", "")),
+		"meaning": String(task.get("meaning", "")),
 		# Gemeldet wird das Wort, bei einer Endung ihr Trägerwort.
-		"source_id": String(monster.task.get("carrier_id", monster.task.get("source_id", ""))),
-		"learnable_id": String(monster.task.get("learnable_id", "")),
+		"source_id": String(task.get("carrier_id", task.get("source_id", ""))),
+		"learnable_id": String(task.get("learnable_id", "")),
 		"leaked": leaked,
 	}
 
@@ -1761,9 +2063,11 @@ func _spawn_xp_popup(pos: Vector3, amount: int) -> void:
 	popup.rise()
 
 
-func _spawn_explosion(pos: Vector3, color: Color, scale: float) -> void:
+## `flash`: mit Licht-Blitz. Ohne ihn beim Auftritt eines Bosses: verlischt das Licht neben
+## seinem großen Modell, stockt das Bild.
+func _spawn_explosion(pos: Vector3, color: Color, scale: float, flash := true) -> void:
 	var fx := Explosion.new()
-	fx.setup(color, scale)
+	fx.setup(color, scale, flash)
 	fx.position = pos
 	add_child(fx)
 	_settle(EXPLOSION_SETTLE)

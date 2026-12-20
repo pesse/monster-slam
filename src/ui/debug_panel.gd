@@ -9,6 +9,8 @@ signal celebration_requested(word: bool)
 signal badge_requested()
 ## Das Aufleuchten des Level-Badges testweise zeigen, ohne Erfahrung zu verbuchen.
 signal level_up_requested()
+## Den Mini-Boss der Art `kind` (ClozeBoss.KIND_*) sofort schicken, auf leerem Feld.
+signal mini_boss_requested(kind: String)
 
 ## So viele Spawns stehen im Protokoll, der neueste oben.
 const PICK_LINES := 4
@@ -29,6 +31,10 @@ func _ready() -> void:
 	($Root/Body/CelebrateRow/Word as Button).pressed.connect(celebration_requested.emit.bind(true))
 	($Root/Body/CelebrateRow/Level as Button).pressed.connect(level_up_requested.emit)
 	($Root/Body/CelebrateRow/Badge as Button).pressed.connect(badge_requested.emit)
+	($Root/Body/MiniBossRow/Cloze as Button).pressed.connect(
+			mini_boss_requested.emit.bind(ClozeBoss.KIND_CLOZE))
+	($Root/Body/MiniBossRow/Forms as Button).pressed.connect(
+			mini_boss_requested.emit.bind(ClozeBoss.KIND_FORMS))
 	EventBus.monster_spawned.connect(func(_monster, task): note_pick(task))
 
 
