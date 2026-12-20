@@ -218,7 +218,7 @@ static func hint_lines(unit: Dictionary, book_name: String) -> Dictionary:
 	var body := "%d von %d %s gemeistert" % [int(unit["done"]), int(unit["total"]),
 			"Begriffen" if bool(unit.get("terms", false)) else "Wörtern"]
 	if bool(unit.get("missing", false)):
-		body = "Für %s gibt es noch keine Wörter." % unit_label
+		body = "Für %s gibt es noch keine Inhalte." % unit_label
 	for line in unit.get("bonus_lines", []):
 		body += "\n" + str(line)
 	var wins := int(unit.get("wins", 0))

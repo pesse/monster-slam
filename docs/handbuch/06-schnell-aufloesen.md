@@ -6,7 +6,7 @@ Monster angekommen sind.
 
 1. Ein Klick oder **Strg+F** fragt nach: „Schnell auflösen?“ mit „Auflösen“ und
    „Abbrechen“. Solange das Eingabefeld zu ist, reicht ein **F**; ist es offen, ist das F
-   ein Buchstabe deiner Antwort. Während die Frage offen ist, **läuft das Spiel weiter**,
+   ein Buchstabe deiner Antwort. Während die Rückfrage offen ist, **läuft das Spiel weiter**,
    das Eingabefeld ist so lange weg.
 2. Nach „Auflösen“ läuft der Rest der Welle im Zeitraffer, der langsam Fahrt aufnimmt.
    Tippen geht dann nicht mehr.

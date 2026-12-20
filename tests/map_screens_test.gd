@@ -718,7 +718,7 @@ func test_a_unit_without_content_is_a_grey_locked_point() -> void:
 	assert_array(nodes.map(func(n): return n["key"])).is_equal(["b/1", "b/2", "b/3"])
 	assert_bool(bool(nodes[0].get("disabled", false))).is_false()
 	assert_bool(bool(nodes[1]["disabled"])).is_true()
-	assert_str(str(BookMap.hint_lines(nodes[2], "B")["body"])).contains("noch keine Wörter")
+	assert_str(str(BookMap.hint_lines(nodes[2], "B")["body"])).contains("noch keine Inhalte")
 	# Auch gesperrt zeigt die Karte das Gebiet, sofern es ein Bild hat.
 	var locked := BookMap.nodes_for("access3", [], {"2": Vector2(0.5, 0.5)}, {})
 	assert_object(BookMap.hint_lines(locked[0], "Access 3")["image"]) \
@@ -1013,7 +1013,7 @@ func test_an_empty_part_is_shown_locked() -> void:
 	var parts := {"b/1/2": {"tier": 1, "done": 1, "total": 5}}
 	var nodes := AreaMap.nodes_for(levels, {}, parts, 0, true, {})
 	assert_bool(bool(nodes[0].get("disabled", false))).is_true()
-	assert_str(str(AreaMap.hint_lines(nodes[0])["body"])).contains("keine Wörter")
+	assert_str(str(AreaMap.hint_lines(nodes[0])["body"])).contains("keine Inhalte")
 	assert_bool(bool(nodes[1].get("disabled", false))).is_false()
 
 

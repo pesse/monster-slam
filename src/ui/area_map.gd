@@ -545,7 +545,7 @@ static func hint_lines(node: Dictionary) -> Dictionary:
 		body += "\nAlles gemeistert ✨" if done >= total else "\nZählt nicht zur Festung."
 		return {"title": "Bonus: %s" % str(node.get("title", "")), "body": body}
 	if bool(node.get("disabled", false)):
-		return {"title": title, "body": "Für %s gibt es noch keine Wörter." % str(node.get("caption", ""))}
+		return {"title": title, "body": "Für %s gibt es noch keine Inhalte." % str(node.get("caption", ""))}
 	var body := ""
 	if str(node.get("kind", "")) == MapLevel.KIND_ALL:
 		# Gesamt ist die ganze Unit, ihre Stufe steht oben im Kopf.

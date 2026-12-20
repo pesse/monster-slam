@@ -4,9 +4,9 @@ Manche Bücher haben **Fachbegriffe**, zum Beispiel Gemeinschaftskunde. Die übs
 durch Tippen, sondern auf dem Wehrgang: Du stehst oben auf der Stadtmauer, vor dir auf dem
 Feld warten Skelette mit Armbrüsten. Es gibt keinen Zeitdruck.
 
-**So geht es.** Jedes Skelett trägt eine Frage: einen Begriff, eine Beschreibung oder
+**So geht es.** Jedes Skelett trägt eine Aufgabe: einen Begriff, eine Beschreibung oder
 eine kleine Geschichte. Wähle ein Skelett aus, mit einem Klick darauf oder mit den
-Pfeiltasten (← →) bzw. Tab. Oben steht dann die Frage, unten vier Karten:
+Pfeiltasten (← →) bzw. Tab. Oben steht dann die Aufgabe, unten vier Karten:
 
 - Trägt das Skelett einen **Begriff**, wählst du die passende **Beschreibung**.
 - Trägt es eine **Beschreibung**, wählst du den passenden **Begriff**.
@@ -37,15 +37,15 @@ auch wenn die Festung gefallen ist ([Kapitel 13](09-gold-erfahrung-level.md)).
 Erbauer und der Explosionspfeil ([Kapitel 14](11-faehigkeiten.md#auf-dem-wehrgang)).
 
 **Nach jeder Welle** kommt der Abschluss ([Kapitel 10](08-wellenabschluss.md)): die Auflösung
-deiner Fragen, beim ISTQB mit dem Lernziel zum Nachlesen, dann die Schatzkiste und die
+deiner Aufgaben, beim ISTQB mit dem Lernziel zum Nachlesen, dann die Schatzkiste und die
 Bilanz. In einer Welle kommt jeder Begriff höchstens einmal dran. In der nächsten können
-Fragen wiederkommen, nach denselben Regeln wie im Wellenkampf: vor allem die, die du noch
+Aufgaben wiederkommen, nach denselben Regeln wie im Wellenkampf: vor allem die, die du noch
 nicht gut kannst oder die wieder fällig sind. Gespeichert wird nach jeder Welle.
 
 **Pause und Rasten** gehen wie im Wellenkampf ([Kapitel 9](07-abbrechen.md)). Dein
 Wehrgang-Lauf und dein Wellenkampf-Lauf in derselben Unit lassen einander liegen.
 
-**Serie und Erfolge.** Hast du mindestens eine Frage beantwortet, zählt der Tag für deine
+**Serie und Erfolge.** Hast du mindestens eine Aufgabe beantwortet, zählt der Tag für deine
 Tages-Serie und deine Spieltage, auch wenn du vorher hinausgehst
 ([Kapitel 16](12-statistik.md)). Für gemeisterte Fachbegriffe gibt es eigene Erfolge
 ([Kapitel 15](24-erfolge.md)). Plaketten gibt es auf dem Wehrgang nicht zu sehen.
@@ -71,8 +71,8 @@ bis 100 %, eine neue beginnt bei 30 %.
   einem Tag Abstand, zehn Minuten nach dem letzten fast nichts.
 - **Falsch im ersten Versuch:** Die Aufgabe ist dir **entwischt**, ihr Lernstand halbiert
   sich, und sie kommt bald wieder. In der Statistik steht sie dann in der **Fahndungsliste**.
-- Ab **80 %** **sitzt** eine Aufgabe. **Gemeistert** ist ein Begriff, wenn alle seine
-  Aufgaben sitzen.
+- Ab **80 %** ist eine Aufgabe **gemeistert**, sie **sitzt**. Ein Begriff ist gemeistert,
+  wenn alle seine Aufgaben sitzen.
 
 Ein Begriff kommt in einer Welle höchstens einmal dran, und unter 80 % ist eine Aufgabe erst
 am nächsten Tag wieder fällig. Am ersten Abend ist deshalb noch kein Begriff gemeistert, auch wenn alles

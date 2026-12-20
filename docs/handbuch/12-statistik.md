@@ -24,7 +24,7 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
 
 - **Flamme: „… Tage in Folge“** – deine Tages-Serie. Darunter steht, ob heute schon
   dabei ist. Der laufende Tag reißt die Serie nicht, erst ein ganzer Tag ohne Lauf.
-  Ein Wehrgang zählt auch, sobald du eine Frage beantwortet hast.
+  Ein Wehrgang zählt auch, sobald du eine Aufgabe beantwortet hast.
 - **Haken: „… % richtig“** – wie viele Antworten in der letzten Sitzung gesessen haben,
   verglichen mit den Tagen davor. Kämpfe werden nur mit Kämpfen verglichen, der Wehrgang nur
   mit dem Wehrgang. Dort zählt der erste Versuch an jedem Skelett.
@@ -53,7 +53,8 @@ Genauigkeit der letzten Sitzung (dort steht dann „alle Sprachen“). Die Wahl 
   eine Aufgabe fällig wird: [Kapitel 17](18-wie-das-spiel-lernt.md)).
 - **„Lernkurve“** – die gemeisterten Aufgaben über die letzten Wochen. Diese Linie
   geht nicht zurück.
-- **„Frisch gemeistert“** – was seit dieser Woche sitzt.
+- **„Frisch gemeistert“** – Aufgaben, die in den letzten 7 Tagen zum ersten Mal gemeistert
+  wurden.
 - **„Comeback“** – Aufgaben, die dir mindestens dreimal entwischt sind und jetzt sitzen.
 - **„Fahndungsliste“** – Aufgaben, die dir entwischt sind, die mit dem niedrigsten Lernstand
   zuerst. Hol sie dir zurück! Entwischt heißt: Im Wellenkampf kam das Monster bis zur Festung, im

@@ -31,7 +31,7 @@ const MISS_FLASH := Color(0.9, 0.15, 0.1, 0.35)
 const GROWN_FLASH := Color(1.0, 0.85, 0.3, 0.4)
 const GROWN_TIME := 1.2
 ## Wie das Gerüst Auflösung und Abschluss für den Wehrgang zeigt (`presentation`).
-const PRESENTATION := {"reveal_title": "Deine Fragen — die richtigen Antworten",
+const PRESENTATION := {"reveal_title": "Deine Aufgaben — die richtigen Antworten",
 		"reveal_reportable": false, "reveal_max_hold_time": 6.0,
 		"missed_name": "Falsch beim ersten Versuch", "stats": {"shop": false}}
 

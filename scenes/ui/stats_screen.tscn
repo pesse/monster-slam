@@ -851,7 +851,7 @@ text = "Frisch gemeistert"
 [node name="FreshHint" type="Label" parent="Window/Layout/Content/Body/Pages/OverviewPage/Gutter/Overview/ListRow/FreshSection" unique_id=1745189275]
 layout_mode = 2
 theme_type_variation = &"Hint"
-text = "Diese Aufgaben sitzen seit dieser Woche."
+text = "Zum ersten Mal gemeistert in den letzten 7 Tagen."
 autowrap_mode = 3
 
 [node name="FreshList" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/OverviewPage/Gutter/Overview/ListRow/FreshSection" unique_id=333236853]
