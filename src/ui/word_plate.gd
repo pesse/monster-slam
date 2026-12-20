@@ -67,7 +67,7 @@ func setup(of: Monster, large: bool) -> void:
 		_help.theme_type_variation = &"HudPlateAltLarge"
 		_title.theme_type_variation = &"HudPlateAltLarge"
 	_text.text = (MASTERED_MARK if of.mastered else "") + of.prompt()
-	_title.visible = str(of.task.get("mini_boss", "")) == Monster.MINI_BOSS
+	_title.visible = str(of.task.get("mini_boss", "")) in [Monster.MINI_BOSS, Monster.MINI_CLOZE]
 	_title.self_modulate = TITLE_INK
 	if _text.text.length() > WRAP_CHARS:
 		_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

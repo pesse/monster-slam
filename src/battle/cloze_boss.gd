@@ -1,0 +1,179 @@
+class_name ClozeBoss
+extends RefCounted
+## Der Lückentext-Boss (ADR 0041): ein Golem, der stehen bleibt und einen Text mit Lücken
+## zeigt; die Zeit steht, bis abgegeben ist. Jede Lücke zählt wie ein Monster: richtig
+## Punkte und Erfahrung, falsch ihr Schaden an der Festung, beides aus `t - c` ihrer Aufgabe.
+
+## Art des Mini-Bosses: Formen (ADR 0034) oder Lückentext; dieselbe nie zweimal hintereinander.
+const KIND_FORMS := "forms"
+const KIND_CLOZE := "cloze"
+## So viele Lücken hat ein Text mindestens und höchstens.
+const MIN_GAPS := 4
+const MAX_GAPS := 6
+## Sein Modell, und als wie viel größer das des Formen-Bosses ohne diesen Eintrag erscheint.
+const MONSTER_ID := "monster.mini_boss_cloze"
+const FALLBACK_SCALE := 1.6
+## Er rennt so weit (m) vom Spawn nach vorn, mit diesem Tempo (m/s), und bleibt stehen.
+const RUN_DISTANCE := 8.0
+const RUN_SPEED := 4.0
+## So lange (s) steht er, bevor die Tafel aufgeht; die Zeit läuft bis dahin.
+const STAND_BEFORE_PANEL := 0.8
+## Gesuchte Zeiten: Tag aus `grammar_tags` -> Name, wie der Unterricht sie nennt.
+const TENSE_LABELS := {
+	"past_simple": "Simple Past",
+	"present_perfect": "Present Perfect",
+	"past_perfect": "Past Perfect",
+	"present_simple": "Simple Present",
+	"present_continuous": "Present Progressive",
+	"future_simple": "will-Future",
+	"going_to_future": "going to-Future",
+}
+## Der Platzhalter einer Lücke im Text: `{n}`, n zählt ab 0 in `gaps`.
+const GAP_PATTERN := "\\{(\\d+)\\}"
+
+static var _gap_re: RegEx = RegEx.create_from_string(GAP_PATTERN)
+
+
+## Was die Lücken von `cloze` verlangen, für die Zeile „Gesucht“: die Zeiten der Formlücken
+## (aus `grammar_tags`) und ob Vokabeln dabei sind. Leer, wenn nichts davon bekannt ist.
+static func wanted(cloze: Dictionary) -> String:
+	var has_form := false
+	var has_word := false
+	for gap: Dictionary in cloze.get("gaps", []):
+		if str(gap.get("form", "")).is_empty():
+			has_word = true
+		else:
+			has_form = true
+	var tenses: Array[String] = []
+	for tag in cloze.get("grammar_tags", []):
+		var label := str(TENSE_LABELS.get(GrammarRules.ALIASES.get(str(tag), str(tag)), ""))
+		if has_form and not label.is_empty() and label not in tenses:
+			tenses.append(label)
+	var parts: Array[String] = []
+	if not tenses.is_empty():
+		var last := tenses.pop_back() as String
+		parts.append("Verben im " + (last if tenses.is_empty()
+				else "%s oder %s" % [", ".join(tenses), last]))
+	if has_word:
+		parts.append("Wörter auf Englisch")
+	return " und ".join(parts)
+
+
+## Die Art des nächsten Mini-Bosses aus `available` (KIND_*): zufällig, aber nicht `last`,
+## solange es eine andere gibt. Leer, wenn keine möglich ist.
+static func pick_kind(available: Array, last: String, rng: RandomNumberGenerator) -> String:
+	if available.is_empty():
+		return ""
+	var open := available.filter(func(kind) -> bool: return kind != last)
+	if open.is_empty():
+		open = available
+	return str(open[rng.randi_range(0, open.size() - 1)])
+
+
+## Der Text in Stücke: {"text": String} oder {"gap": int}, in Lesereihenfolge.
+static func segments(text: String) -> Array:
+	var out: Array = []
+	var at := 0
+	for m in _gap_re.search_all(text):
+		if m.get_start() > at:
+			out.append({"text": text.substr(at, m.get_start() - at)})
+		out.append({"gap": int(m.get_string(1))})
+		at = m.get_end()
+	if at < text.length():
+		out.append({"text": text.substr(at)})
+	return out
+
+
+## Ist `cloze` spielbar: MIN_GAPS..MAX_GAPS Lücken, jede genau einmal im Text, jede mit Lösung?
+static func is_valid(cloze: Dictionary) -> bool:
+	var gaps: Array = cloze.get("gaps", [])
+	if gaps.size() < MIN_GAPS or gaps.size() > MAX_GAPS:
+		return false
+	var seen := {}
+	for part in segments(str(cloze.get("text", ""))):
+		if part.has("gap"):
+			var n := int(part["gap"])
+			if n < 0 or n >= gaps.size() or seen.has(n):
+				return false
+			seen[n] = true
+	if seen.size() != gaps.size():
+		return false
+	for gap in gaps:
+		if (gap.get("accepted", []) as Array).is_empty() or str(gap.get("answer", "")).is_empty():
+			return false
+	return true
+
+
+## Wählt aus `texts` den Text des Bosses für eine WaveGenerator.listing(): nur einer, dessen
+## Lücken alle eine Aufgabe in `listing` haben, und davon der, dessen Lücken dort im Schnitt
+## zuerst kommen (ADR 0018). Ein Text in `exclude` (Id -> true) nur ohne Alternative.
+## Rückgabe {cloze: Dictionary, indices: [Stelle in listing je Lücke]} oder {}.
+static func choose(texts: Array, listing: Array, exclude: Dictionary = {}) -> Dictionary:
+	var where := {}
+	for i in listing.size():
+		var key := _task_key(listing[i])
+		if not key.is_empty() and not where.has(key):
+			where[key] = i
+	var best := {}
+	var best_rank := INF
+	var best_fresh := false
+	for cloze in texts:
+		if not (cloze is Dictionary) or not is_valid(cloze):
+			continue
+		var indices: Array = []
+		for gap in cloze["gaps"]:
+			var key := gap_key(gap)
+			if not where.has(key):
+				indices = []
+				break
+			indices.append(where[key])
+		if indices.is_empty():
+			continue
+		var fresh := not exclude.has(str(cloze.get("id", "")))
+		var rank := float(indices.reduce(func(a, b): return a + b, 0)) / indices.size()
+		if (fresh and not best_fresh) or (fresh == best_fresh and rank < best_rank):
+			best = {"cloze": cloze, "indices": indices}
+			best_rank = rank
+			best_fresh = fresh
+	return best
+
+
+## Wonach eine Lücke ihre Aufgabe findet: Lexem und Form, ohne Form die Übersetzung ins
+## Englische (der Hinweis ist dann das deutsche Wort).
+static func gap_key(gap: Dictionary) -> String:
+	var form := str(gap.get("form", ""))
+	return "%s|%s" % [str(gap.get("lexeme_id", "")), form if not form.is_empty() else "translate"]
+
+
+static func _task_key(candidate: Dictionary) -> String:
+	var definition: Dictionary = candidate.get("definition", {})
+	var id := str((candidate.get("source", {}) as Dictionary).get("id", ""))
+	var form := str(definition.get("requires_form", ""))
+	if not form.is_empty():
+		return "%s|%s" % [id, form]
+	if str(definition.get("task_type", "")) == "translate" \
+			and str(definition.get("direction", "")).begins_with("de_to_"):
+		return "%s|translate" % id
+	return ""
+
+
+## Wertet die Abgabe aus: je Lücke {hit, exact, answer, marks, missing}. `answer` ist die Form
+## des Buchs, die die Auflösung zeigt; nachsichtig getroffen (ADR 0008) heißt `exact` false,
+## `marks` und `missing` sind dann die Markierungen des Standbilds (ADR 0010). Leer ist falsch.
+static func judge(evaluator: AnswerEvaluator, gaps: Array, typed: Array) -> Array:
+	var out: Array = []
+	for i in gaps.size():
+		var gap: Dictionary = gaps[i]
+		var text := str(typed[i]).strip_edges() if i < typed.size() else ""
+		var answer := str(gap.get("answer", ""))
+		var verdict := evaluator.evaluate(gap.get("accepted", []), text, true) \
+				if not text.is_empty() else {"matched": false}
+		var hit := bool(verdict.get("matched", false))
+		var exact := hit and bool(verdict.get("exact", false)) and bool(verdict.get("complete", false))
+		var row := {"hit": hit, "exact": exact, "answer": answer,
+				"marks": PackedInt32Array(), "missing": PackedInt32Array()}
+		if hit and not exact:
+			row["marks"] = AnswerEvaluator.spelling_marks(answer, text)
+			row["missing"] = AnswerEvaluator.missing_marks(answer, text)
+		out.append(row)
+	return out

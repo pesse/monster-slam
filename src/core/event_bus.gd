@@ -24,6 +24,9 @@ signal answer_submitted(text: String)
 ## exact, learnable_id, source_id, response_time_ms, canonical, candidates}, bei einer
 ## Falscheingabe dazu `unseen` (Ich-Sicht: auf dem Feld, nicht im Bild).
 signal answer_judged(text: String, verdict: Dictionary)
+## Der Lückentext des Mini-Bosses ist abgegeben (ADR 0041). `gaps` je Lücke {id: learnable_id,
+## hit, exact}, `typed` das Getippte in derselben Reihenfolge, `duration_ms` die stehende Zeit.
+signal cloze_submitted(cloze_id: String, gaps: Array, typed: Array, duration_ms: int)
 ## Jede Zeichenänderung in der Antwort-Eingabe.
 signal typing_activity()
 ## Eingabe abgeschickt oder geschlossen; die Zeitlupe endet sofort.

@@ -25,6 +25,7 @@ const LANGUAGE_CATEGORIES: Array[String] = [
 	"sentence_lexemes",
 	"writing",
 	"terms",
+	"cloze",
 ]
 
 ## Obergrenze der `difficulty`-Skala von Aufgaben und Sätzen (1..DIFFICULTY_MAX).
@@ -53,6 +54,9 @@ var writing: Dictionary = {}
 ## Fachbegriffe für den Wehrgang (ADR 0035): Themen je Unit, jedes mit seinen `terms`.
 ## Gelesen wird über `terms_of`, nicht direkt.
 var terms: Dictionary = {}
+## Lückentexte des Mini-Bosses (ADR 0041), je Unit `cloze/<sprache>_<band>_unit<n>.json`.
+## Ein Text trägt `book`, `unit`, `part`, `text` mit `{n}` je Lücke und `gaps`.
+var cloze: Dictionary = {}
 var task_definitions: Dictionary = {}
 var monster_task_rules: Dictionary = {}
 var monsters: Dictionary = {}
@@ -110,6 +114,7 @@ func _ready() -> void:
 		"sentence_lexemes": sentence_lexemes,
 		"writing": writing,
 		"terms": terms,
+		"cloze": cloze,
 		"task_definitions": task_definitions,
 		"monster_task_rules": monster_task_rules,
 		"monsters": monsters,

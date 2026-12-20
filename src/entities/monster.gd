@@ -40,6 +40,8 @@ const PLATE_GROUP := &"word_plate"
 ## in der Spur (`mini`).
 const MINI_BOSS := "boss"
 const MINI_SPLIT := "split"
+## Der Golem des Lückentext-Bosses (ADR 0041): trägt keine Aufgabe, nur den Text.
+const MINI_CLOZE := "cloze"
 
 var _speed: float = 2.0
 ## Anteil des eigenen Tempos, unter 1 nach einem Zauber (`slow_to`).
@@ -90,12 +92,16 @@ const OUTLINE_GLOW_STRENGTH := 1.0  # Emission-Faktor; genau 1.0, damit die Rand
 @onready var _placeholder: MeshInstance3D = $Placeholder
 
 
+## Tempo-Einheiten des WaveGenerators je m/s.
+const UNITS_PER_M := 20.0
+
+
 ## Vor add_child aufrufen. `speed_units` ist das Tempo aus dem WaveGenerator (die
-## Schwierigkeit); 20 dieser Einheiten sind ein Meter.
+## Schwierigkeit), UNITS_PER_M davon sind ein Meter je Sekunde.
 func setup(def: Dictionary, task_data: Dictionary, target_z: float, speed_units: float) -> void:
 	monster_def = def
 	task = task_data
-	_speed = speed_units / 20.0
+	_speed = speed_units / UNITS_PER_M
 	_target_z = target_z
 
 
@@ -423,10 +429,12 @@ func _apply_outline(root: Node3D, color: Color, model_scale: float) -> void:
 
 
 func _setup_animation(model_root: Node3D) -> void:
-	var lib := RigAnimations.movement()
+	var rig := str(monster_def.get("rig", ""))
+	var lib := RigAnimations.movement_of(rig)
 	if lib == null:
 		return
-	var anim := RigAnimations.attach_player(model_root, {"": lib})
+	var anim := RigAnimations.attach_player(model_root,
+			{"": lib, "general": RigAnimations.general_of(rig)})
 	_anim = anim
 	for candidate in ["Walking_A", "Walking_B", "Walking_C", "Running_A"]:
 		if lib.has_animation(candidate):
@@ -477,6 +485,24 @@ func velocity() -> Vector3:
 ## Bleibt stehen und erreicht die Festung nicht mehr; das Platzen kommt später.
 func halt() -> void:
 	_done = true
+
+
+## Rennt statt zu gehen (Running_A des Rigs), wo es die Animation gibt; das Tempo bleibt.
+func run() -> void:
+	if _anim != null and _anim.has_animation(&"Running_A"):
+		_anim.get_animation(&"Running_A").loop_mode = Animation.LOOP_LINEAR
+		_anim.play(&"Running_A", 0.2)
+
+
+## Bleibt stehen wie `halt` und wechselt in die Animation `anim` der Library „general“
+## (etwa `Idle_A`); ohne sie läuft die bisherige weiter.
+func stand(anim := &"Idle_A") -> void:
+	halt()
+	var name := StringName("general/%s" % anim)
+	if _anim != null and _anim.has_animation(name):
+		_anim.speed_scale = 1.0
+		_anim.get_animation(name).loop_mode = Animation.LOOP_LINEAR
+		_anim.play(name, 0.3)
 
 
 ## Neben einer Explosion bei `from`: der Körper kippt 0,55 s lang vom Knall weg und federt

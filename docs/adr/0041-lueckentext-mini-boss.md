@@ -1,0 +1,166 @@
+# ADR 0041 — Lückentext-Mini-Boss: die Zeit steht, bis abgegeben ist
+
+Status: **Angenommen** · Datum: 2026-12-20 · ergänzt ADR 0034 · baut auf ADR 0008, 0010, 0018, 0020, 0040
+
+## Kontext
+
+Der Mini-Boss (ADR 0034) bündelt die Formen eines Worts. Was er nicht zeigt: wie Wörter und
+Formen in einem Zusammenhang stehen. Genau das fragt der Unterricht oft ab, als Lückentext
+(„Setze die Verben in der richtigen Zeitform ein“). Im Wellenkampf hat jedes Monster seine
+eigene Frage, und es gibt keinen Ort für mehrere Lücken auf einmal.
+
+Ein Lückentext liest sich nicht unter Zeitdruck. Wer zuerst lesen muss, worum es geht,
+verliert sonst gegen das Tempo statt gegen die Sprache. Deshalb steht die Zeit, solange er
+offen ist.
+
+Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
+- Die Buchsätze der dritten Spalte (ADR 0026) ergeben mit „~“ als Lücke in rund einem Drittel
+  der Fälle einen falschen Satz, viele haben gar kein „~“.
+- Die Boss-Sätze (ADR 0004) gibt es nur für wenige Units. Ihr Schlüssel (`must_contain`)
+  steht in einer von mehreren gültigen Übersetzungen. Als feste Lücke in einem festen Satz
+  fehlen dazu die Alternativen, die in diesem Satz gelten.
+- Einzelne Sätze sind kein Text: der Zusammenhang ist der Grund für die Form.
+
+## Entscheidung
+
+1. **Wann.** Jede fünfte Welle (`MiniBoss.EVERY`) gehört einem Mini-Boss allein, ohne
+   gewöhnliche Monster (ADR 0034, Punkt 1 in der geänderten Fassung). Seine Art ist zufällig,
+   aber nie dieselbe wie beim letzten Mini-Boss des Laufs (`ClozeBoss.pick_kind`): Formen
+   (ADR 0034) oder Lückentext. Gibt der Bereich nur eine Art her, kommt sie auch zweimal
+   nacheinander; gibt er keine her, bleibt die Welle eine gewöhnliche. Eine fortgesetzte
+   Welle bringt keinen Mini-Boss mit (ADR 0034, Punkt 5).
+
+2. **Eigene Inhalte.** Kategorie `cloze` im Submodule, `cloze/<sprache>_<band>_unit<n>.json`,
+   erzeugt nach einer nicht öffentlichen Generierungsvorgabe. Begonnen wird mit Green Line
+   (Units 1 und 2, je Teil ein Text).
+
+   ```json
+   {
+     "id": "cloze.en.gl.u9.p1.zoo",
+     "book": "greenline", "unit": 9, "part": 1,
+     "text": "Last Sunday Tom {0} to the zoo. He {1} a big lion …",
+     "gaps": [
+       { "lexeme_id": "lex.en.gl.go", "form": "past_simple", "hint": "go",
+         "answer": "went", "accepted": ["went"] },
+       { "lexeme_id": "lex.en.gl.lion", "hint": "Löwe",
+         "answer": "lion", "accepted": ["lion"] }
+     ],
+     "grammar_tags": ["past_simple"]
+   }
+   ```
+
+   - **Vier bis sechs Lücken** (`ClozeBoss.MIN_GAPS`, `MAX_GAPS`), jede genau einmal im Text,
+     der Text höchstens ~60 Wörter, damit die Tafel bei 1152×648 unter dem Golem passt.
+   - **Der Hinweis** (`hint`) ist bei einer Form die Grundform (`go`), sonst das deutsche
+     Wort (`Löwe`). Er steht grau im leeren Feld und verschwindet mit dem ersten Buchstaben;
+     daneben in Klammern kostete er eine Zeile je Lücke.
+   - **„Gesucht“** unter dem Titel nennt die Zeiten der Formlücken aus `grammar_tags`
+     (`ClozeBoss.wanted`, „Verben im Simple Past und Wörter auf Englisch“). Ohne sie war
+     bei der Grundform offen, welche Form gemeint ist.
+   - `answer` ist die Form, die das Buch erwartet; `accepted` alles, was in genau diesem Satz
+     gilt.
+   - `grammar_tags` nur aus `GrammarRules.RULES`.
+   - Kategorie an den vier Stellen (ADR 0003) und in `packs.yaml`; `min_app_version` von
+     `language-greenline` auf 0.58.0, erst diese App kennt die Kategorie.
+
+3. **Welcher Text.** Jede Lücke zeigt auf eine vorhandene Aufgabe: mit `form` auf die
+   Formaufgabe (`definition.requires_form`), sonst auf die Übersetzung aus dem Deutschen.
+   Infrage kommen nur Texte, deren Lücken alle in `WaveGenerator.listing()` des Laufs stehen,
+   damit auch nur Texte aus dem Bereich des Laufs. Unter ihnen der, dessen Lücken dort im
+   Schnitt zuerst kommen, also nach demselben Bedarf wie jeder Spawn (ADR 0018). Ein Text, der
+   im Lauf schon dran war, kommt nur ohne Alternative (`ClozeBoss.choose`).
+
+4. **Der Golem.** Monster `monster.mini_boss_cloze`, Rig „Large“ (`rig: "large"`, eigene
+   Animationen `Rig_Large_*`). Bis das Modell aus KayKit Skeletons (Extra) gekauft ist, steht
+   `Mannequin_Large` aus den Character Animations dafür; der Tausch ist nur ein anderer `model`
+   im Monster-Eintrag.
+   - **Ankündigung** wie ADR 0034, Punkt 6: Band, Grollen, Zeichen am Spawnpunkt, nach
+     `ANNOUNCE_LEAD` kommt er hervor.
+   - **Er ist kein Ziel.** Er steht nicht in `_active`: keine Antwort, kein Zauber, kein Pfeil,
+     kein Katapult trifft ihn, und er schreibt keine Spawn-Zeile. Er zählt nicht zum Soll der
+     Welle; das tun seine Lücken.
+   - **Er rennt nur ein Stück** (`ClozeBoss.RUN_DISTANCE` vom Spawn, `RUN_SPEED`, `Running_A`),
+     bleibt mit einem Stampfen stehen und zeigt nach `STAND_BEFORE_PANEL` die Tafel. So bleibt
+     er im Iso-Bild über der Tafel, und sie darf fast den ganzen unteren Bildteil nehmen.
+     Keine Kamerafahrt: sie zöge ihn hinter die Tafel.
+   - **Ohne Stocken.** Sein Modell ist groß; es erst beim Auftritt aufzubauen und zu zeichnen
+     ließ das Bild stocken. Er wird zum Wellenbeginn gebaut, still und ohne Schild unter dem
+     Boden, wo die Kamera ihn einmal zeichnet (`_prebuild_golem`); die Tafel baut sich beim
+     Auftritt versteckt auf (`ClozePanel.prepare`). Die Explosion seines Auftritts hat kein
+     Licht: es neben dem großen Modell verlöschen zu lassen, stockte ebenso. Das gilt auch für
+     den Formen-Boss.
+
+5. **Die Zeit steht** über die Baum-Pause, wie Feier und Standbild (ADR 0010), nicht über
+   `Engine.time_scale`, das gehört `SlowMotion`. Die Tafel (`ClozePanel`) läuft mit
+   `process_mode = ALWAYS`. Die Eingabe der Welle wird geschlossen. Beim Schließen der Tafel
+   verschiebt sich `spawned_at_ms` jedes Monsters um die tatsächliche Dauer (anders als bei
+   der Feier ist sie vorher unbekannt). Ein Monster, das in der Pause des Feldes zum Golem
+   aufschließt, gibt es nicht: die Welle gehört ihm allein (Punkt 1).
+   - **Aussehen: Pergamentrolle** (`assets/ui/cloze/`, Variante 1 der Entwürfe in
+     `assets/ui/bosses/sources/cloze-mockups/`). Pergament als Nine-Slice (`ClozeScroll`),
+     darüber die Rolle oben und gespiegelt unten, Tinte statt Sprechblasentext
+     (`ClozeText`, `ClozeTitle`, `ClozeAccent`, `ClozeHint`). Die Rollen hängen an einem
+     `Node2D` in der Karte, weil ein Container sie nicht über seinen Rand ließe. Die Tafel ist
+     1100 px breit und liegt vor dem HUD, weil sie sonst unter Zauberplätzen und Legende läge.
+
+6. **Eingabe, nur mit der Tastatur.**
+   - Die erste Lücke ist aktiv. Enter springt zur nächsten, Tab und Shift+Tab gehen wie überall
+     durch die Felder. Enter in der letzten Lücke gibt ab, daneben ein Knopf „Abgeben“.
+   - Sind Lücken leer, fragt ein `ConfirmDialog`; der Fokus steht auf „Weiter ausfüllen“.
+   - **Alle Lücken sind gleich breit** (die längste `answer` oder der längste `hint` des
+     Texts), damit die Breite die Lösung nicht verrät.
+   - Ziffern, V und F sind Buchstaben, keine Zauber und keine Ansicht. Pause und Einstellungen
+     sind zu (`is_busy`), ein bares P ist ein Buchstabe. **Esc** fragt wie überall „Rasten?“
+     (ADR 0040), die Tafel sperrt dabei ihre Eingabe.
+
+7. **Wertung.** Jede Lücke für sich mit `AnswerEvaluator` gegen `accepted`, mit derselben
+   Nachsicht wie im Wellenkampf (ADR 0008). Keine Nähe, kein Modell. Leer ist falsch.
+
+8. **Auflösung.** Nach der Abgabe bleibt die Tafel stehen (die Zeit auch) und zeigt in jeder
+   Lücke die Buchform im gefärbten Feld: richtig grün mit ✓, nachsichtig dazu mit den Marken des Standbilds
+   (ADR 0010, Punkt 2), falsch oder leer rot mit ✕. Die getippte Form erscheint nicht
+   (ADR 0010, Punkt 2). Darunter „n von m richtig“. Enter oder „Weiter“ schließt sie.
+
+9. **Ein Maß, gebucht beim Schließen.** Jede Lücke bekommt zu Wellenbeginn den Plan ihrer
+   Aufgabe (`WaveGenerator.plan`), mit Punkten, Erfahrung und Schaden aus `t − c` wie jeder
+   Spawn. Beim Schließen der Auflösung zählt jede richtige Lücke wie ein besiegtes Monster,
+   jede falsche oder leere wie ein durchgelassenes: ihr Schaden an der Festung, ein Schlag
+   mit Explosion an der Mauer. Fällt die Festung, endet die Welle verloren. Danach zerplatzt
+   der Golem.
+
+10. **Lernstand.** Jede Lücke zählt für ihre Aufgabe, richtig wie falsch, ohne Antwortzeit
+    (`response_time_ms = 0`; `PlayerProgress.record` speichert die Zeit nur). Eine neue
+    Meisterung feiert nach dem Schließen. Der Lückentext bekommt kein eigenes Learnable.
+
+11. **Rasten und Zeitraffer.** Wer auf der Tafel rastet, bucht nichts: die Lücken bleiben
+    offen und kommen in der fortgesetzten Welle als gewöhnliche Monster (ADR 0020). Im
+    Zeitraffer gibt es keine Tafel, alle Lücken zählen leer, wie jedes Monster, das dort
+    durchläuft.
+
+12. **Spur.** Signal `EventBus.cloze_submitted(cloze_id, gaps, typed, duration_ms)`;
+    `TraceLog` schreibt eine Zeile `cloze` mit Text-Id, je Lücke Aufgabe, richtig und
+    nachsichtig, das Getippte und die Dauer der Tafel. `TraceSanitizer` lässt Text-Id, Lücken
+    und Dauer hinaus, nichts Getipptes.
+
+13. **Kampfzeit.** `BattleClock` zählt den angehaltenen Baum nicht, also auch die Tafel nicht;
+    die Dauer steht in der Spur.
+
+## Bewusst nicht
+
+- **Kein Zeitdruck in der Tafel**, auch kein sanfter. Das ist der Kern der Idee.
+- **Keine Wortbank** zur Auswahl. Getippt wird, wie im ganzen Wellenkampf.
+- **Keine Lücken aus Buch- oder Boss-Sätzen** (siehe Kontext).
+- **Kein Urteil über den ganzen Text** und keine Erklärung durch ein Modell.
+- **Keine eigene Aufgabendefinition** für den Lückentext: eine Lücke ist die Aufgabe, auf die
+  sie zeigt, mit deren Schwierigkeit und Lernstand.
+
+## Folgen
+
+- Neu: `ClozeBoss` (Art, Auswahl, Wertung; statisch und getestet), `ClozePanel` mit Vorlagen
+  `cloze_word.tscn` und `cloze_gap.tscn`, Theme-Typen `ClozeFlow`, `ClozeGap`, `ClozeRight`,
+  `ClozeWrong`, `Monster.stand()` und `MINI_CLOZE`, `RigAnimations.general_of`/`movement_of`.
+- Werkbank: `--fight --cloze` zeigt Anmarsch, Tafel, Rückfrage und Auflösung.
+- Die Lückentexte gibt es zuerst für Green Line 1 und 2. In einem Bereich ohne Texte kommt
+  immer der Formen-Boss.
+- Wird das Golem-Modell gekauft: Datei nach `assets/models/monsters/`, `model` im Eintrag
+  `monster.mini_boss_cloze` umstellen, CREDITS ergänzen.

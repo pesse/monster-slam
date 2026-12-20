@@ -72,6 +72,7 @@ CATEGORIES = {
     "sentence_lexemes",
     "writing",
     "terms",
+    "cloze",
     "task_definitions",
     "monster_task_rules",
     "monsters",

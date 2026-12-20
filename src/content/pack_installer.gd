@@ -18,6 +18,7 @@ const CATEGORIES: Array[String] = [
 	"sentence_lexemes",
 	"writing",
 	"terms",
+	"cloze",
 	"task_definitions",
 	"monster_task_rules",
 	"monsters",

@@ -40,6 +40,7 @@ func _ready() -> void:
 	EventBus.wave_fast_resolved.connect(note_fast_resolve)
 	EventBus.monster_spawned.connect(func(_monster, task): note_spawn(task))
 	EventBus.answer_judged.connect(note_answer)
+	EventBus.cloze_submitted.connect(note_cloze)
 	EventBus.monster_reached_fortress.connect(func(_monster, task, damage): note_leak(task, damage))
 	EventBus.monster_catapulted.connect(note_catapult)
 	EventBus.monster_struck.connect(note_struck)
@@ -291,6 +292,11 @@ func note_leak(task: Dictionary, damage: int) -> void:
 		"answers": task.get("accepted_answers", []),
 		"dmg": damage,
 	})
+
+
+## Abgabe des Lückentexts (ADR 0041); das Getippte steht nur in der Rohspur.
+func note_cloze(cloze_id: String, gaps: Array, typed: Array, duration_ms: int) -> void:
+	_write({"e": "cloze", "id": cloze_id, "gaps": gaps, "typed": typed, "dur": duration_ms})
 
 
 ## Das Wachkatapult hat ein Monster abgeschossen, dessen Aufgabe gemeistert war.
