@@ -42,7 +42,7 @@ nicht ab. Das Spiel fragt: „Rasten?“ Der Kampf hält dabei an.
   schon geschafft hast, bleibt: Lernstand, Erfahrung, Punkte und verbrauchte Zauber. Setzt
   du den Lauf auf der Karte fort ([Kapitel 3](10-festung.md#rasten-und-weiterspielen)),
   geht dieselbe Welle weiter. Im Wellenkampf kommen die Monster, die gerade auf dem Feld
-  standen, neu; auf dem Wehrgang stehen die übrigen Skelette mit neuen Fragen da. Was du
+  standen, neu; auf dem Wehrgang stehen die übrigen Skelette mit neuen Aufgaben da. Was du
   schon richtig oder falsch hattest, zählt am Ende der Welle mit.
 - **Enter** oder ein zweites **Escape** heißt „Weiterspielen“, der Kampf läuft weiter.
 - Ist das letzte Monster schon erledigt oder läuft „Schnell auflösen“, tut Escape nichts:

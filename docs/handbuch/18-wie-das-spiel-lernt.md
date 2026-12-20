@@ -22,9 +22,9 @@ sie gibt, „Situation → Begriff“ je eine Aufgabe.
 - **Entwischt dir die Aufgabe**, halbiert sich der Lernstand. Im Wellenkampf heißt das: Das
   Monster kommt bis zur Festung; eine falsche Eingabe allein zählt nicht. Im Wehrgang heißt
   es: Dein erster Versuch an einem Skelett war falsch.
-- Ab **80 %** ist die Aufgabe **gemeistert**, sie **sitzt**. Ein **Wort** ist gemeistert,
-  wenn beide Richtungen gemeistert sind, ein unregelmäßiges Verb erst mit seinen Formen. Ein
-  **Begriff** ist gemeistert, wenn alle seine Aufgaben sitzen.
+- Ab **80 %** ist die Aufgabe **gemeistert**, sie **sitzt**. Ein **Wort** oder
+  **Begriff** ist gemeistert, wenn alle seine Aufgaben sitzen: beim Wort beide Richtungen,
+  beim unregelmäßigen Verb auch seine Formen.
 
 ## Abstand zählt mehr als Menge
 

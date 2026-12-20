@@ -27,13 +27,13 @@ Aufgabe und unter der Antwort. Eine Karte steht etwa drei Sekunden. Ist dort ein
 falsch, kannst du es mit „⚑ Melden“ melden ([Kapitel 22](14-woerter-melden.md)).
 
 <!-- /ohne istqb -->
-**Auf dem Wehrgang** heißt sie „Deine Fragen — die richtigen Antworten“. Entwischt ist dort,
+**Auf dem Wehrgang** heißt sie „Deine Aufgaben — die richtigen Antworten“. Entwischt ist dort,
 wo dein erster Versuch falsch war. Beim ISTQB steht unter der Antwort klein das
 **Lernziel**, zum Beispiel „Lernziel FL-4.2.2 (K3) · Grenzwertanalyse · CTFL-Lehrplan
 4.0.2“. So findest du die Stelle zum Nachlesen: Die Nummer ist der Abschnitt im Lehrplan
 (4.2.2). Hat ein Abschnitt keine Unterabschnitte, heißt sein Lernziel zum Beispiel FL-2.3.1
 und steht in 2.3. K1 bis K3 sagt, wie gut du das Lernziel für die Prüfung können musst:
-kennen, verstehen oder anwenden. Über die Frage im Spiel sagt es nichts.
+kennen, verstehen oder anwenden. Über die Aufgabe im Spiel sagt es nichts.
 
 ## Stufe 1: Ergebnis und Schatzkiste
 

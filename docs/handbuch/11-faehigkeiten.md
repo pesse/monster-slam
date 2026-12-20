@@ -41,7 +41,7 @@ Auf dem [Wehrgang](25-wehrgang.md) wirkt nur ein Teil:
   und Fallgitter kommt zu jeder Welle ein Stück zurück. Der Schnelle Erbauer bringt die
   Stufen deiner Festung auch hier früher.
 - **Explosionspfeil:** Dein Pfeil glüht, und das getroffene Skelett vergeht in einem
-  Feuerball. Die Skelette daneben zucken nur, denn ihre Fragen sind ja noch offen.
+  Feuerball. Die Skelette daneben zucken nur, denn ihre Aufgaben sind ja noch offen.
 
 Alles andere wirkt nur im Wellenkampf: das Wachkatapult, die Zauberplätze, der Zeitwandler
 und der Rest vom Späher.
