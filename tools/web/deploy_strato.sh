@@ -9,9 +9,9 @@
 #   … tools/web/deploy_strato.sh --dry-run    # nur zeigen, was an sftp ginge
 #
 # WEB_REMOTE_DIR ist der Spielordner relativ zum SFTP-Start, etwa `istqb` oder
-# `meine-domain/istqb`; der Ordner darüber muss es geben. Statt staticwebapp.config.json
-# (Azure) kommt tools/web/strato.htaccess als .htaccess mit. Spielstände (ms-saves/) und
-# spielstand.php fasst das Skript nicht an (server/spielstand/README.md).
+# `meine-domain/istqb`; der Ordner darüber muss es geben. tools/web/strato.htaccess kommt
+# als .htaccess mit. Spielstände (ms-saves/) und spielstand.php fasst das Skript nicht an
+# (server/spielstand/README.md).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -77,7 +77,7 @@ if [[ ${#parts[@]} -eq 0 ]]; then
 	echo "tools/web/deploy_strato.sh: $SOURCE/index.html nennt keine Pack-Teile, erst tools/web/build_istqb.sh." >&2
 	exit 1
 fi
-for file in index.html index.js index.wasm "${parts[@]}"; do
+for file in index.html index.js index.wasm sw.js "${parts[@]}"; do
 	if [[ ! -f "$SOURCE/$file" ]]; then
 		echo "tools/web/deploy_strato.sh: $SOURCE/$file fehlt, erst tools/web/build_istqb.sh." >&2
 		exit 1
@@ -86,7 +86,7 @@ done
 
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
-find "$SOURCE" -maxdepth 1 -type f ! -name staticwebapp.config.json -exec cp -- {} "$stage/" \;
+find "$SOURCE" -maxdepth 1 -type f -exec cp -- {} "$stage/" \;
 cp -- "$ROOT/tools/web/strato.htaccess" "$stage/.htaccess"
 mapfile -t files < <(cd "$stage" && find . -maxdepth 1 -type f -printf '%f\n' | sort)
 

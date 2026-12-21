@@ -49,6 +49,16 @@ func _setup_remote() -> void:
 	var dialog := %CodeDialog as ConfirmDialog
 	dialog.confirmed.connect(_on_code_noted)
 	dialog.cancelled.connect(_on_code_noted)
+	# Hier, weil die Einstellungen auf dieser Seite nicht aufgehen.
+	var offline := %OfflineToggle as CheckBox
+	offline.visible = true
+	offline.set_pressed_no_signal(UserSettings.offline())
+	offline.toggled.connect(func(on: bool) -> void:
+		RemoteSave.set_offline(on)
+		_show_status(""))
+	Hints.attach(offline, "Offline spielen",
+			"Der Spielstand bleibt in diesem Browser und geht erst an den Server, wenn du "
+			+ "wieder ausschaltest. Weiterspielen geht mit Codes, die hier schon gespielt haben.")
 	# Im URL-Feld schreibt die Tastatur nichts von selbst groß und verbessert nichts; beim
 	# E-Mail-Typ scheitert Godots setSelectionRange im Browser.
 	_name_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_URL

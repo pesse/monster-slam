@@ -58,6 +58,9 @@ er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt has
 - **„Spielstand“**: „Sichern…“ legt den Spielstand dieses Profils als Datei ab, „Laden…“
   spielt so eine Datei ein ([Kapitel 20](23-spielstand-und-sicherungen.md)).
 <!-- /ohne istqb -->
+- **„Verbindung“** (nur im Browser): **„Offline spielen“** hält den Spielstand in diesem
+  Browser, bis du es wieder ausschaltest; darunter steht, ob er schon beim Server ist
+  ([Kapitel 20](23-spielstand-und-sicherungen.md#ohne-netz-spielen)).
 
 ## Reiter „Audio“
 

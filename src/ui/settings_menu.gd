@@ -1,6 +1,6 @@
 extends Control
 ## Einstellungs-Fenster mit den Reitern „Profil" (Name, Schwierigkeit, Tempo, Grafik,
-## Menügröße, Spielstand, Reset), „Audio" (Lautstärken, Musik-Set), „Melden" (Rückkanal, ADR 0022) und „Protokoll"
+## Menügröße, Spielstand, Verbindung, Reset), „Audio" (Lautstärken, Musik-Set), „Melden" (Rückkanal, ADR 0022) und „Protokoll"
 ## (TraceLog). Öffnet über `SettingsOverlay`; die Reiter sind Knöpfe über
 ## gestapelten Seiten, damit das Fenster seine Größe behält. Hier wird nur bedient und
 ## angezeigt; das aktive Profil wird nur umbenannt, nicht gewechselt.
@@ -112,6 +112,8 @@ func _ready() -> void:
 	Hints.attach(%SaveImport as Control, "Spielstand laden",
 			"Spielt eine gesicherte Datei in dieses Profil ein. Vorher zeigt das Spiel, was darin steht.")
 	ReportService.changed.connect(_refresh_report)
+	if RemoteSave.enabled():
+		_setup_offline()
 	_trace_toggle.toggled.connect(_on_trace_toggled)
 	_trace_open.pressed.connect(_on_trace_open)
 	_trace_clear.pressed.connect(_on_trace_clear)
@@ -170,6 +172,30 @@ func _refresh() -> void:
 	_refresh_sound()
 	_refresh_report()
 	_refresh_trace()
+	_refresh_offline()
+
+
+## Nur mit Server-Spielstand (Browser): der Offline-Modus und was noch nicht gesendet ist.
+func _setup_offline() -> void:
+	for node: Control in [%OfflineRule, %OfflineLabel, %OfflineToggle, %OfflineNote, %OfflineStatus]:
+		node.visible = true
+	(%OfflineToggle as CheckBox).toggled.connect(RemoteSave.set_offline)
+	RemoteSave.pending_changed.connect(_refresh_offline)
+
+
+func _refresh_offline() -> void:
+	if not RemoteSave.enabled():
+		return
+	(%OfflineToggle as CheckBox).set_pressed_no_signal(UserSettings.offline())
+	var id := UserSettings.active_profile()
+	var status := %OfflineStatus as Label
+	if SaveCode.of_profile(id).is_empty():
+		status.text = ""
+	elif RemoteSave.unsent(id):
+		status.text = "Spielstand: nicht gesendet"
+	else:
+		status.text = "Spielstand: beim Server"
+	status.visible = not status.text.is_empty()
 
 
 func _refresh_name() -> void:

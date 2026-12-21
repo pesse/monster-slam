@@ -17,6 +17,14 @@ Das Spiel speichert nach jeder Welle auf dem Server. Kacheln gibt es nur für
 Codes, mit denen in diesem Browser schon gespielt wurde. Wer den Code kennt, kann mit
 deinem Spielstand spielen.
 
+Einmal geladen, startet das Spiel im Browser auch **ohne Netz**, etwa unterwegs. Gibt es
+eine neue Fassung, lädt die Seite sie beim nächsten Start mit Netz erst ganz herunter und
+startet dann neu. Ohne Netz spielst du mit einem Code weiter, der in diesem Browser schon
+gespielt hat; der Spielstand geht an den Server, sobald wieder Netz da ist. **„Offline
+spielen“** unter den Knöpfen hält ihn ganz zurück, etwa in einem WLAN mit Anmeldeseite.
+Für einen neuen Code braucht es den Server
+([Kapitel 20](23-spielstand-und-sicherungen.md#ohne-netz-spielen)).
+
 Hinter dem Menü steht ein Lager am Waldrand mit einem Skelett in roter Kapuze – das Bild
 bewegt sich leise, und ab und zu geht das Skelett hinüber zum Marktstand, schaut sich um
 und kommt zurück (manchmal bis ins Bild von „Wer spielt?“). Spielen kann man dort nichts.

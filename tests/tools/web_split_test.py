@@ -57,5 +57,43 @@ class SplitTest(unittest.TestCase):
         self.assertEqual(1, shell.count(split_pack.MARKER))
 
 
+class ServiceWorkerTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.folder = Path(self._tmp.name)
+        (self.folder / "index.pck").write_bytes(b"GDPC" + b"x" * 2500)
+        (self.folder / "index.html").write_text(f"const PACK_PARTS = {split_pack.MARKER};\n")
+        for name in ("index.js", "index.wasm", "index.audio.worklet.js", "index.apple-touch-icon.png"):
+            (self.folder / name).write_bytes(name.encode())
+        (self.folder / "staticwebapp.config.json").write_text("{}")
+        split_pack.split(self.folder, 1000)
+
+    def _manifest(self) -> dict:
+        source = (self.folder / "sw.js").read_text()
+        line = next(l for l in source.splitlines() if l.startswith("const MANIFEST = "))
+        return json.loads(line.removeprefix("const MANIFEST = ").rstrip(";"))
+
+    def test_lists_page_program_and_parts_with_hashes(self):
+        split_pack.write_service_worker(self.folder)
+        files = {f["file"]: f for f in self._manifest()["files"]}
+        parts = {p.name for p in self.folder.glob("index-*.pck")}
+        self.assertEqual({"index.html", "index.js", "index.wasm", "index.audio.worklet.js",
+                          "index.apple-touch-icon.png"} | parts, set(files))
+        html = (self.folder / "index.html").read_bytes()
+        self.assertEqual(hashlib.sha256(html).hexdigest(), files["index.html"]["sha256"])
+        self.assertEqual(len(html), files["index.html"]["size"])
+
+    def test_version_follows_the_content(self):
+        first = split_pack.write_service_worker(self.folder)["version"]
+        self.assertEqual(first, split_pack.write_service_worker(self.folder)["version"])
+        (self.folder / "index.wasm").write_bytes(b"neu")
+        self.assertNotEqual(first, split_pack.write_service_worker(self.folder)["version"])
+
+    def test_template_has_the_marker_once(self):
+        source = split_pack.SW_TEMPLATE.read_text(encoding="utf-8")
+        self.assertEqual(1, source.count(split_pack.SW_MARKER))
+
+
 if __name__ == "__main__":
     unittest.main()

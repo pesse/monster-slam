@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Zerlegt index.pck der Browser-Fassung in Teile und trägt sie in index.html ein (ADR 0038).
+"""Zerlegt index.pck der Browser-Fassung in Teile und trägt sie in index.html ein (ADR 0038),
+dann schreibt es den Service Worker sw.js mit der Liste dieser Fassung (ADR 0041).
 
   tools/web/split_pack.py exports/web
 
@@ -15,6 +16,10 @@ from pathlib import Path
 PART_BYTES = 8_000_000
 MARKER = "/*PACK_PARTS*/null"
 PART_NAME = re.compile(r"index-\d{2}-[0-9a-f]{12}\.pck")
+SW_TEMPLATE = Path(__file__).with_name("sw.js")
+SW_MARKER = "/*SW_MANIFEST*/null"
+# Was der Export neben dem Pack schreibt: Seite, Programm, Worklets, Bilder.
+SHELL_FILE = re.compile(r"index(\.[a-z.-]+)?\.(html|js|wasm|png)")
 
 
 def split(folder: Path, part_bytes: int = PART_BYTES) -> list[dict]:
@@ -42,8 +47,29 @@ def split(folder: Path, part_bytes: int = PART_BYTES) -> list[dict]:
     return parts
 
 
+def write_service_worker(folder: Path, template: Path = SW_TEMPLATE) -> dict:
+    """Schreibt folder/sw.js; die Fassung ist ein Hash über Namen und Inhalte aller Dateien."""
+    source = template.read_text(encoding="utf-8")
+    if source.count(SW_MARKER) != 1:
+        raise SystemExit(f"split_pack.py: {template} enthält {SW_MARKER} nicht genau einmal.")
+    names = sorted(p.name for p in folder.iterdir()
+                   if p.is_file() and (SHELL_FILE.fullmatch(p.name) or PART_NAME.fullmatch(p.name)))
+    if "index.html" not in names:
+        raise SystemExit(f"split_pack.py: {folder}/index.html fehlt.")
+    files = []
+    for name in names:
+        data = (folder / name).read_bytes()
+        files.append({"file": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+    lines = "".join(f"{f['file']}:{f['sha256']}\n" for f in files)
+    manifest = {"version": hashlib.sha256(lines.encode()).hexdigest()[:16], "files": files}
+    (folder / "sw.js").write_text(source.replace(SW_MARKER, json.dumps(manifest)), encoding="utf-8")
+    return manifest
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     result = split(Path(sys.argv[1]))
     print(f"split_pack.py: {len(result)} Teile, zusammen {sum(p['size'] for p in result)} Bytes.")
+    manifest = write_service_worker(Path(sys.argv[1]))
+    print(f"split_pack.py: sw.js, Fassung {manifest['version']}, {len(manifest['files'])} Dateien.")

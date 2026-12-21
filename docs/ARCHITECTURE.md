@@ -1472,6 +1472,12 @@ ISTQB“ nutzt `tools/web/shell.html`. `tools/web/split_pack.py` zerlegt nach de
 ein. Die Seite lädt sie, prüft jeden Teil, setzt sie im Speicher zusammen und startet die
 Engine; ein gesperrter oder veränderter Download wird erklärt, mit Angaben für die IT.
 
+Offline (ADR 0041): `split_pack.py` schreibt aus `tools/web/sw.js` den Service Worker mit
+Name, Größe und SHA-256 jeder Datei. Er hält genau eine Fassung in Cache Storage und
+antwortet nur für diese Dateien. Die Seite registriert ihn nach dem Start; bei jedem
+weiteren Start fragt sie bis zu 8 s nach einer neuen Fassung, wartet auf deren Download und
+lädt neu, ohne Antwort startet die gespeicherte.
+
 ## Der Spielstand-Kanal: Spielstand-Code im Browser
 
 Entscheidung und Begründung: `docs/adr/0036-spielstand-code.md`.

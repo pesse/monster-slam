@@ -137,6 +137,8 @@ const RETRY_DELAY_MS = 1000;
 const STALL_MS = 60000;
 // So viel von einer falschen Antwort zeigt die Fehlermeldung.
 const PREVIEW_BYTES = 200;
+// So lange darf die Frage nach einer neuen Fassung dauern, danach startet die gespeicherte (ms).
+const UPDATE_CHECK_MS = 8000;
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -144,9 +146,12 @@ const PREVIEW_BYTES = 200;
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 	let failed = false;
+	let started = false;
+	// Nur die echte Fassung mit Pack-Teilen, und nur über HTTPS oder localhost (ADR 0041).
+	const offlineCapable = PACK_PARTS !== null && 'serviceWorker' in navigator && window.isSecureContext;
 
 	function showProgress(loaded, total) {
-		if (failed) {
+		if (failed || started) {
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
@@ -199,6 +204,11 @@ const PREVIEW_BYTES = 200;
 			details.push(`Anfang der Antwort: ${preview.replace(/[^\x20-\x7e -ɏ]+/g, ' ').trim() || '(leer)'}`);
 		}
 		details.push(`Zeit: ${new Date().toISOString()}`);
+		if (!response && navigator.onLine === false) {
+			return loadError('Keine Verbindung',
+				'Das Spiel ist auf diesem Gerät noch nicht vollständig gespeichert. '
+				+ 'Bitte einmal mit Netz starten, danach geht es auch ohne.', details);
+		}
 		if (response && response.status === 404) {
 			return loadError('Ein Teil der Spieldaten fehlt',
 				'Vermutlich gibt es eine neue Fassung. Bitte lade die Seite neu.', details);
@@ -285,6 +295,18 @@ const PREVIEW_BYTES = 200;
 		}
 	}
 
+	// Beim ersten Besuch übernimmt der Service Worker die Teile von hier, statt sie ein zweites
+	// Mal zu laden; der HTTP-Cache hält Dateien dieser Größe nicht verlässlich (ADR 0041).
+	function stage(part, bytes) {
+		if (!offlineCapable || navigator.serviceWorker.controller) {
+			return;
+		}
+		caches.open(`ms:${new URL('.', location.href).href}:staging`)
+			.then((cache) => cache.put(new URL(part.file, location.href).href,
+				new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })))
+			.catch((err) => console.warn('Teil nicht zwischengespeichert:', err));
+	}
+
 	async function loadPack(parts, onProgress) {
 		const pack = new Uint8Array(parts.reduce((sum, part) => sum + part.size, 0));
 		const offsets = [];
@@ -302,6 +324,7 @@ const PREVIEW_BYTES = 200;
 					onProgress(loaded.reduce((a, b) => a + b, 0));
 				});
 				pack.set(bytes, offsets[i]);
+				stage(parts[i], bytes);
 			}
 		}
 		await Promise.all(Array.from({ length: PARALLEL_DOWNLOADS }, worker));
@@ -315,35 +338,106 @@ const PREVIEW_BYTES = 200;
 		return;
 	}
 
-	const exe = GODOT_CONFIG.executable;
-	const packName = `${exe}.pck`;
-	const wasmSize = GODOT_CONFIG.fileSizes[`${exe}.wasm`];
-	const parts = PACK_PARTS || [{ file: packName, size: GODOT_CONFIG.fileSizes[packName] }];
-	const total = wasmSize + parts.reduce((sum, part) => sum + part.size, 0);
-	let wasmLoaded = 0;
-	let packLoaded = 0;
-	const update = () => showProgress(wasmLoaded + packLoaded, total);
+	// Liegt eine neuere Fassung auf dem Server, wird sie erst vollständig gespeichert und die
+	// Seite neu geladen; ohne Netz startet die gespeicherte.
+	async function freshest() {
+		if (!offlineCapable || !navigator.serviceWorker.controller) {
+			return;
+		}
+		const reg = await navigator.serviceWorker.getRegistration();
+		if (!reg) {
+			return;
+		}
+		try {
+			await Promise.race([reg.update(), new Promise((resolve, reject) => {
+				setTimeout(() => reject(new Error('keine Antwort')), UPDATE_CHECK_MS);
+			})]);
+		} catch (err) {
+			console.warn('Keine neue Fassung abgefragt:', err);
+			return;
+		}
+		const worker = reg.installing || reg.waiting;
+		if (!worker) {
+			return;
+		}
+		showProgress(0, 1);
+		const activated = await new Promise((resolve) => {
+			const check = () => {
+				if (worker.state === 'activated' || worker.state === 'redundant') {
+					resolve(worker.state === 'activated');
+				}
+			};
+			worker.addEventListener('statechange', check);
+			check();
+		});
+		if (activated) {
+			location.reload();
+			await new Promise(() => {});
+		}
+		console.warn('Neue Fassung nicht gespeichert, es startet die vorige.');
+	}
 
-	const engine = new Engine(Object.assign({}, GODOT_CONFIG, {
-		onProgress: (current) => {
-			wasmLoaded = current;
-			update();
-		},
-	}));
-	update();
-	// Engine.init() bliebe bei einem gescheiterten Download hängen, Engine.load() meldet ihn.
-	const wasm = Engine.load(exe, wasmSize).catch((err) => {
-		throw blockedError({ file: `${exe}.wasm`, size: wasmSize }, err.message);
-	});
-	Promise.all([
-		wasm.then(() => engine.init(exe)),
-		loadPack(parts, (count) => {
-			packLoaded = count;
-			update();
-		}).then((buffer) => engine.preloadFile(buffer, packName)),
-	]).then(() => engine.start({ args: ['--main-pack', packName].concat(GODOT_CONFIG.args) })).then(() => {
-		statusOverlay.remove();
-	}).catch(showFailure);
+	function keepOffline() {
+		if (!offlineCapable) {
+			return;
+		}
+		navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service Worker:', err));
+		if (navigator.storage && navigator.storage.persist) {
+			navigator.storage.persist().catch(() => {});
+		}
+	}
+
+	if (offlineCapable) {
+		navigator.serviceWorker.addEventListener('message', (event) => {
+			if (event.data && event.data.source === 'ms-sw' && event.data.type === 'progress') {
+				showProgress(event.data.loaded, event.data.total);
+			}
+		});
+		// Eine neue Fassung, die während des Ladens übernimmt, hat die Dateien dieser Seite schon
+		// weggeräumt. Ohne vorigen Worker ist es der erste, der die laufende Seite übernimmt.
+		const hadController = Boolean(navigator.serviceWorker.controller);
+		navigator.serviceWorker.addEventListener('controllerchange', () => {
+			if (hadController && !started && !failed) {
+				location.reload();
+			}
+		});
+	}
+
+	function boot() {
+		const exe = GODOT_CONFIG.executable;
+		const packName = `${exe}.pck`;
+		const wasmSize = GODOT_CONFIG.fileSizes[`${exe}.wasm`];
+		const parts = PACK_PARTS || [{ file: packName, size: GODOT_CONFIG.fileSizes[packName] }];
+		const total = wasmSize + parts.reduce((sum, part) => sum + part.size, 0);
+		let wasmLoaded = 0;
+		let packLoaded = 0;
+		const update = () => showProgress(wasmLoaded + packLoaded, total);
+
+		const engine = new Engine(Object.assign({}, GODOT_CONFIG, {
+			onProgress: (current) => {
+				wasmLoaded = current;
+				update();
+			},
+		}));
+		update();
+		// Engine.init() bliebe bei einem gescheiterten Download hängen, Engine.load() meldet ihn.
+		const wasm = Engine.load(exe, wasmSize).catch((err) => {
+			throw blockedError({ file: `${exe}.wasm`, size: wasmSize }, err.message);
+		});
+		Promise.all([
+			wasm.then(() => engine.init(exe)),
+			loadPack(parts, (count) => {
+				packLoaded = count;
+				update();
+			}).then((buffer) => engine.preloadFile(buffer, packName)),
+		]).then(() => engine.start({ args: ['--main-pack', packName].concat(GODOT_CONFIG.args) })).then(() => {
+			started = true;
+			statusOverlay.remove();
+			keepOffline();
+		}).catch(showFailure);
+	}
+
+	freshest().catch((err) => console.warn('Abfrage der Fassung gescheitert:', err)).then(boot);
 }());
 		</script>
 	</body>

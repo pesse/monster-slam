@@ -8,6 +8,7 @@ extends GdUnitTestSuite
 const PROGRESS := "user://zz-remote-progress"
 const BASE := "user://zz-remote-base"
 const SETTINGS := "user://zz-remote-settings.cfg"
+const STATE := "user://zz-remote-state.cfg"
 const PROFILE := "k7m2-q9xh-4trw"
 const SUFFIXES := ["", "_level"]
 const NOW := 1_760_100_000_000
@@ -30,6 +31,7 @@ func _cleanup() -> void:
 		DirAccess.remove_absolute(PROGRESS.path_join(Backups.file_name(PROFILE, suffix)))
 	DirAccess.remove_absolute(PROGRESS)
 	DirAccess.remove_absolute(SETTINGS)
+	DirAccess.remove_absolute(STATE)
 
 
 # --- Code ---------------------------------------------------------------------
@@ -153,3 +155,35 @@ func test_empty_server_state_decodes_to_nothing() -> void:
 
 func test_remote_save_is_off_outside_the_browser() -> void:
 	assert_bool(RemoteSave.enabled()).is_false()
+
+
+# --- Offline-Modus (ADR 0041) -------------------------------------------------
+
+func _offline_remote() -> Node:
+	var settings := auto_free(load("res://src/core/user_settings.gd").new()) as Node
+	settings.config_path = SETTINGS
+	var remote := auto_free(load("res://src/core/remote_save.gd").new()) as Node
+	remote.settings = settings
+	remote.state_path = STATE
+	# Nie erreicht: im Offline-Modus geht keine Anfrage hinaus.
+	remote.endpoint = "http://127.0.0.1:9/spielstand.php"
+	return remote
+
+
+func test_offline_mode_sends_nothing() -> void:
+	var remote := _offline_remote()
+	remote.set_offline(true)
+	var answer: Dictionary = await remote._call({"action": "load", "code": "y82KbQ9xHm"})
+	assert_str(str(answer.get("error"))).is_equal("offline")
+	assert_int(remote.get_child_count()).is_equal(0)
+	assert_bool(remote.settings.offline()).is_true()
+
+
+func test_unsent_state_is_reported_when_it_changes() -> void:
+	var remote := _offline_remote()
+	var seen := []
+	remote.pending_changed.connect(func() -> void: seen.append(remote.unsent(PROFILE)))
+	remote._set_state(PROFILE, 2, true)
+	remote._set_state(PROFILE, 2, true)
+	remote._set_state(PROFILE, 3, false)
+	assert_array(seen).is_equal([true, false])
