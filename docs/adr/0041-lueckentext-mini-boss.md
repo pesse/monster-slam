@@ -28,7 +28,7 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
    aber nie dieselbe wie beim letzten Mini-Boss des Laufs (`ClozeBoss.pick_kind`): Formen
    (ADR 0034) oder Lückentext. Gibt der Bereich nur eine Art her, kommt sie auch zweimal
    nacheinander; gibt er keine her, bleibt die Welle eine gewöhnliche. Eine fortgesetzte
-   Welle bringt keinen Mini-Boss mit (ADR 0034, Punkt 5).
+   Welle bringt ihren Mini-Boss wieder, solange er nicht besiegt war (ADR 0034, Punkt 5).
 
 2. **Eigene Inhalte.** Kategorie `cloze` im Submodule, `cloze/<sprache>_<band>_unit<n>.json`,
    erzeugt nach einer nicht öffentlichen Generierungsvorgabe. Begonnen wird mit Green Line
@@ -56,7 +56,9 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
      daneben in Klammern kostete er eine Zeile je Lücke.
    - **„Gesucht“** unter dem Titel nennt die Zeiten der Formlücken aus `grammar_tags`
      (`ClozeBoss.wanted`, „Verben im Simple Past und Wörter auf Englisch“). Ohne sie war
-     bei der Grundform offen, welche Form gemeint ist.
+     bei der Grundform offen, welche Form gemeint ist. Zeiten ohne Regel in `GrammarRules`
+     (Französisch) nennt sie aus der Form der Lücke (`ClozeBoss.FORM_LABELS`), die Sprache
+     der Wörter aus der Lexem-Id.
    - `answer` ist die Form, die das Buch erwartet; `accepted` alles, was in genau diesem Satz
      gilt.
    - `grammar_tags` nur aus `GrammarRules.RULES`.
@@ -65,10 +67,20 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
 
 3. **Welcher Text.** Jede Lücke zeigt auf eine vorhandene Aufgabe: mit `form` auf die
    Formaufgabe (`definition.requires_form`), sonst auf die Übersetzung aus dem Deutschen.
+   **Gebeugte Form ohne Formaufgabe** (Nachtrag 2026-12-21): Im Französischen haben nur
+   unregelmäßige, reflexive und *être*-Verben Formen (ADR 0008, Punkt 7), Passé composé und
+   Conditionnel nur mit *je*. Damit Lückentexte trotzdem Verben in Zeiten abfragen, darf eine
+   Lücke ohne `form` eine gebeugte Form verlangen (*j'ai {0}* → „caché“) und trägt dann
+   `tense` mit dem Formtyp der Zeit (`fr_passe_compose`, `fr_pres_3sg` …). Der Hinweis ist das
+   deutsche Wort, die Lücke zählt für die Übersetzung, und „Gesucht“ nennt die Zeit. Der Satz
+   muss die Form eindeutig festlegen (Subjekt oder Hilfsverb im Text).
    Infrage kommen nur Texte, deren Lücken alle in `WaveGenerator.listing()` des Laufs stehen,
    damit auch nur Texte aus dem Bereich des Laufs. Unter ihnen der, dessen Lücken dort im
-   Schnitt zuerst kommen, also nach demselben Bedarf wie jeder Spawn (ADR 0018). Ein Text, der
-   im Lauf schon dran war, kommt nur ohne Alternative (`ClozeBoss.choose`).
+   Schnitt zuerst kommen, also nach demselben Bedarf wie jeder Spawn (ADR 0018). Gezeigt wird
+   zuerst der Text, den das Profil am längsten nicht gesehen hat (nie gesehen zuerst), bei
+   Gleichstand der nach Bedarf (`ClozeBoss.choose`). Den letzten Auftritt je Text merkt sich
+   `ClozeHistory` in der Profildatei `_cloze`, über Läufe und Tage hinweg: wer tagelang
+   denselben Teil spielt, sieht sonst immer den Text mit dem größten Bedarf.
 
 4. **Der Golem.** Monster `monster.mini_boss_cloze`, Rig „Large“ (`rig: "large"`, eigene
    Animationen `Rig_Large_*`). Bis das Modell aus KayKit Skeletons (Extra) gekauft ist, steht
@@ -133,7 +145,9 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
     Meisterung feiert nach dem Schließen. Der Lückentext bekommt kein eigenes Learnable.
 
 11. **Rasten und Zeitraffer.** Wer auf der Tafel rastet, bucht nichts: die Lücken bleiben
-    offen und kommen in der fortgesetzten Welle als gewöhnliche Monster (ADR 0020). Im
+    offen, und die fortgesetzte Welle bringt den Golem mit demselben Text wieder (ADR 0034,
+    Punkt 5). Passt der Text nicht mehr in den Pool, kommt ein anderer; passt keiner, kommen
+    die Lücken als gewöhnliche Monster. Besiegt ist der Golem, sobald der Text gebucht ist. Im
     Zeitraffer gibt es keine Tafel, alle Lücken zählen leer, wie jedes Monster, das dort
     durchläuft.
 
@@ -164,3 +178,55 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
   immer der Formen-Boss.
 - Wird das Golem-Modell gekauft: Datei nach `assets/models/monsters/`, `model` im Eintrag
   `monster.mini_boss_cloze` umstellen, CREDITS ergänzen.
+
+## Nachtrag 2026-12-21: Lückentext im Wehrgang
+
+Der Wehrgang (ADR 0035) fragt jeden Fachbegriff für sich. Die Prüfung fragt aber auch, wie
+Begriffe zusammenhängen (Fehlhandlung, Fehlerzustand, Fehlerwirkung; die Testaktivitäten in
+ihrer Folge). Ein Text mit Lücken fragt genau das, und der Wehrgang hat Wellen wie der
+Wellenkampf.
+
+1. **Wann.** Auch im Wehrgang gehört jede fünfte Welle (`MiniBoss.EVERY`) dem Golem allein.
+   Einen Formen-Boss gibt es dort nicht: Passt kein Text, bleibt die Welle eine gewöhnliche.
+   Eine fortgesetzte Welle bringt ihn wieder, solange sein Text nicht gebucht war (Punkt 8).
+2. **Lücke mit Begriff.** Eine Lücke trägt `term_id` statt `lexeme_id` und `form` und zählt für
+   `term:def_to_term:<id>` (Beschreibung → Begriff): Der Text beschreibt, die Lücke nennt.
+   Infrage kommen nur Texte, deren Lücken alle im Pool des Laufs stehen, also in den
+   gewählten Themen; gewählt wird wie in Punkt 3. `hint` darf fehlen, „Gesucht“ nennt
+   „Fachbegriffe“. `accepted` führt die Synonyme des Glossars.
+
+   ```json
+   {
+     "id": "cloze.istqb.u1.grundlagen.fehlerkette",
+     "book": "istqb", "unit": 1, "topic": "topic.istqb.grundlagen",
+     "text": "Eine {0} der Entwicklerin führt zu einem {1} im Code …",
+     "gaps": [
+       { "term_id": "term.istqb.fehlhandlung", "answer": "Fehlhandlung",
+         "accepted": ["Fehlhandlung", "Irrtum"] }
+     ]
+   }
+   ```
+3. **Getippt**, nicht gewählt: Den Begriff selbst zu nennen ist schwerer als ihn unter vier
+   Karten zu erkennen, und genau das soll der Text üben. Gewertet wird wie in Punkt 7.
+4. **Ein Maß wie im Wehrgang.** Eine richtige Lücke zählt wie ein Treffer im ersten Versuch:
+   Punkte und Erfahrung aus `t − c` mit `TermQuiz.DIFFICULTY` der Richtung, und sie heilt
+   (`heal_for_correct`). Eine falsche oder leere zählt wie ein Fehlschuss und kostet die Mauer
+   `RampartForm.miss_damage` der Welle. Fällt sie, endet der Lauf. Jede Lücke geht in den
+   Lernstand und kommt als Karte (Beschreibung → Begriff) in die Auflösung nach der Welle.
+5. **Die Zeit läuft weiter.** Der Wehrgang hat keinen Zeitdruck, den die Tafel anhalten
+   müsste; der Baum bleibt frei, die Kampfzeit zählt mit. Pause und Rasten gehen wie in jeder
+   Welle, die Tafel sperrt dabei ihre Eingabe.
+6. **Tastatur.** Solange die Tafel offen ist, gehören ihr alle Tasten: Tab und die Pfeile
+   wechseln keine Monster, ein bares P ist ein Buchstabe (`is_typing`).
+7. **Der Golem** steigt hinter dem mittleren Platz aus dem Boden, läuft ein Stück auf die
+   Mauer zu, bleibt mit einem Stampfen stehen, und die Tafel geht auf. Nach dem Schließen
+   trifft jede falsche Lücke die Mauer, dann zerplatzt er. Modell und Explosion zeigt der
+   Wehrgang hinter dem Schleier einmal (`FxWarmup`).
+8. **Rasten** auf der Tafel bucht nichts; die fortgesetzte Welle bringt den Golem mit
+   demselben Text wieder, wie im Wellenkampf (Punkt 11). Passt keiner mehr, stellt sie so
+   viele gewöhnliche Monster, wie der Text Lücken hatte (ADR 0040, Punkt 7).
+9. **Spur.** `cloze_submitted` wie im Wellenkampf, dazu je Lücke `rampart_answered` ohne Karten
+   (`chosen` -1): Die Sitzung zählt die Lücken als Antworten des Wehrgangs.
+10. **Packs.** `cloze/de_istqb_*.json` gehört zu `language-istqb`, dessen `min_app_version`
+    auf die App steigt, die Begriffslücken kennt. Die Browser-Fassung nimmt aus `cloze/` nur
+    die ISTQB-Texte mit; die der Bücher sind geschützt wie ihre Sätze.

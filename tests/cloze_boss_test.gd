@@ -85,14 +85,25 @@ func test_the_text_whose_gaps_come_first_wins() -> void:
 	assert_array(choice["indices"]).is_equal([0, 1, 2, 3])
 
 
-func test_a_used_text_only_comes_without_another() -> void:
+func test_a_shown_text_only_comes_without_another() -> void:
 	var late := _cloze("late", ["e", "f", "g", "h"])
 	var early := _cloze("early", ["a", "b", "c", "d"])
 	var listing := _listing(["a", "b", "c", "d", "e", "f", "g", "h"])
-	assert_str(str(ClozeBoss.choose([late, early], listing, {"early": true})["cloze"]["id"])) \
+	assert_str(str(ClozeBoss.choose([late, early], listing, {"early": 100})["cloze"]["id"])) \
 			.is_equal("late")
-	assert_str(str(ClozeBoss.choose([early], listing, {"early": true})["cloze"]["id"])) \
+	assert_str(str(ClozeBoss.choose([early], listing, {"early": 100})["cloze"]["id"])) \
 			.is_equal("early")
+
+
+func test_the_text_shown_longest_ago_comes_first() -> void:
+	var a := _cloze("a", ["a", "b", "c", "d"])
+	var b := _cloze("b", ["e", "f", "g", "h"])
+	var c := _cloze("c", ["a", "c", "e", "g"])
+	var listing := _listing(["a", "b", "c", "d", "e", "f", "g", "h"])
+	var shown := {"a": 300, "b": 100, "c": 200}
+	assert_str(str(ClozeBoss.choose([a, b, c], listing, shown)["cloze"]["id"])).is_equal("b")
+	shown["b"] = 400
+	assert_str(str(ClozeBoss.choose([a, b, c], listing, shown)["cloze"]["id"])).is_equal("c")
 
 
 func test_a_form_gap_finds_the_form_task() -> void:
@@ -131,3 +142,21 @@ func test_wanted_names_the_tenses_and_the_words() -> void:
 	assert_str(ClozeBoss.wanted(cloze)).is_equal("Verben im Simple Past")
 	cloze["gaps"] = [_gap("x", "a")]
 	assert_str(ClozeBoss.wanted(cloze)).is_equal("Wörter auf Englisch")
+
+
+func test_wanted_names_french_tenses_from_the_forms() -> void:
+	var cloze := _cloze("w", ["a"])
+	cloze["gaps"] = [_gap("lex.fr.x.prevenir", "j'ai prévenu", "fr_passe_compose"),
+			_gap("lex.fr.x.suivre", "suit", "fr_pres_3sg"), _gap("lex.fr.x.tente", "tente")]
+	assert_str(ClozeBoss.wanted(cloze)) \
+			.is_equal("Verben im Passé composé oder Présent und Wörter auf Französisch")
+
+
+func test_a_tense_gap_names_its_tense_and_counts_as_the_word() -> void:
+	var gap := _gap("lex.fr.x.cacher", "caché")
+	gap["tense"] = "fr_passe_compose"
+	var cloze := _cloze("w", ["lex.fr.x.a", "lex.fr.x.b", "lex.fr.x.c"])
+	cloze["gaps"].append(gap)
+	assert_str(ClozeBoss.wanted(cloze)) \
+			.is_equal("Verben im Passé composé und Wörter auf Französisch")
+	assert_str(ClozeBoss.gap_key(gap)).is_equal("lex.fr.x.cacher|translate")

@@ -14,7 +14,14 @@ const GAP_SCENE := preload("res://scenes/battle/cloze_gap.tscn")
 ## Zeichen, um die jedes Feld breiter ist als die längste Lösung des Texts.
 const FIELD_SPARE := "mm"
 
+## Die Zeile unter dem Titel beim Ausfüllen; ohne Zeitdruck (Wehrgang) EDIT_LEAD_UNTIMED.
+const EDIT_LEAD := "Die Zeit steht, bis du abgibst. Enter oder Tab: nächste Lücke."
+const EDIT_LEAD_UNTIMED := "Enter oder Tab: nächste Lücke."
+
 enum Stage { CLOSED, EDIT, RESULT }
+
+## Was beim Ausfüllen unter dem Titel steht; vor `open` setzen.
+var edit_lead := EDIT_LEAD
 
 @onready var _card: PanelContainer = %Card
 @onready var _roll_top: NinePatchRect = %RollTop
@@ -112,7 +119,7 @@ func _build(cloze: Dictionary) -> void:
 	var wanted := ClozeBoss.wanted(cloze)
 	_wanted.text = "Gesucht: " + wanted
 	_wanted.visible = not wanted.is_empty()
-	_lead.text = "Die Zeit steht, bis du abgibst. Enter oder Tab: nächste Lücke."
+	_lead.text = edit_lead
 
 
 ## Schließt ohne Meldung (Rasten, Wellenende).

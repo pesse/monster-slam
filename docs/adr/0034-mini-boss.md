@@ -30,8 +30,12 @@ zwischen dem Anfang und dem Bosskampf auf der Karte.
    Splittern bis zu fünf Monster ein. Eigen sind nur zwei Faktoren, die keine Schwierigkeit
    messen: Er läuft mit 60 % seines Tempos (`PACE`), damit nach dem Treffer Weg bleibt, und
    macht doppelten Schaden (`DAMAGE_FACTOR`), wie `wave_damage_scale` nur am Schaden.
-5. **Rasten.** Eine fortgesetzte Welle (ADR 0020) bringt keinen Mini-Boss mit; ist er noch
-   nicht erschienen, kommt an seiner Stelle ein gewöhnliches Monster.
+5. **Rasten.** Die Welle gehört ihm auch nach dem Rasten (ADR 0020): Ist er noch nicht
+   besiegt, kommt er in der fortgesetzten Welle wieder, mit Ankündigung, und zwar mit
+   demselben Wort, solange es noch in den Pool passt, sonst mit einem anderen. Die offene
+   Welle merkt sich dafür Art und Wort (`open_wave` → `mini_boss`). Besiegt ist der
+   Formen-Boss, sobald er zersprungen ist; übrige Splitter kommen als gewöhnliche Monster.
+   Gibt der Pool keinen Boss mehr her, kommen die offenen Aufgaben als gewöhnliche Monster.
 6. **Ankündigung und Bild.** Bevor er erscheint, kündigt er sich an: Wappen und Band
    „Ein Mini-Boss naht!“ oben über dem Feld (`MiniBossBanner`), Grollen und sein Zeichen
    (`BossAura`, karminroter Kreis mit Glut) am Spawnpunkt; 2,5 s später

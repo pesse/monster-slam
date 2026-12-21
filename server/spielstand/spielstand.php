@@ -40,7 +40,7 @@ const MS_SAVE_DEPTH = 8;
 
 /** Wie SaveCoordinator.PROFILE_SUFFIXES. */
 const MS_SAVE_SUFFIXES = ['', '_sessions', '_wallet', '_level', '_skills', '_inventory',
-    '_bosses', '_badges', '_achievements', '_test_lists', '_writing'];
+    '_bosses', '_badges', '_achievements', '_test_lists', '_writing', '_cloze'];
 
 /** Wie SaveCode.ALPHABET in der App: ohne 0, O, o, 1, I, l. Groß und klein zählt. */
 const MS_SAVE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz';

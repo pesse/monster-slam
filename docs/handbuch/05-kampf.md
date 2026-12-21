@@ -112,6 +112,9 @@ zwei Arten, und dieselbe kommt nie zweimal hintereinander. Er kündigt sich an: 
 erscheint ein Schädelwappen mit „Ein Mini-Boss naht!“, es grollt, und hinten auf dem Weg
 glüht ein roter Kreis auf. Kurz danach steigt daraus der Boss und nimmt den Kreis mit.
 
+Rastest du, bevor du ihn besiegt hast, wartet er auf dich: Setzt du den Lauf fort, kommt er
+in dieser Welle wieder, mit demselben Wort oder demselben Text.
+
 ### Formen-Boss
 
 Ein großer Skelett-Magier, der langsam läuft. Über

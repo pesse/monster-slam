@@ -85,3 +85,11 @@ func test_splits_keep_their_distance_from_the_fortress() -> void:
 	var spots := MiniBoss.split_positions(Vector3(0.0, 0.0, 15.0), 3, 16.5, 8.0)
 	for spot in spots:
 		assert_float(spot.z).is_equal_approx(16.5 - MiniBoss.SPLIT_MIN_DISTANCE, 0.001)
+
+
+## Der Boss einer gerasteten Welle kommt wieder, solange sein Wort noch passt.
+func test_the_word_of_a_rested_wave_comes_first() -> void:
+	var listing := [_translate("first"), _form("first", "a"), _form("first", "b"),
+		_translate("rested"), _form("rested", "a"), _form("rested", "b")]
+	assert_int(int(MiniBoss.choose(listing, {}, "rested")["boss"])).is_equal(3)
+	assert_int(int(MiniBoss.choose(listing, {}, "gone")["boss"])).is_equal(0)

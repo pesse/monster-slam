@@ -27,6 +27,16 @@ Das Skelett
 bleibt stehen und bleibt ausgewählt, die falsche Karte ist gesperrt. Du kannst gleich
 noch einmal wählen oder erst ein anderes Skelett nehmen.
 
+**Der Golem.** In jeder fünften Welle kommt statt der Skelette ein großer Golem, wenn das
+Fach Lückentexte hat. Er läuft auf die Mauer zu und bleibt stehen, dann erscheint eine Tafel
+mit einem kurzen Text, in dem vier bis sechs Fachbegriffe fehlen. Die tippst du selbst ein,
+es gibt keine Karten zur Auswahl. **Enter** oder **Tab** springt zur nächsten Lücke,
+**Enter** in der letzten oder **„Abgeben“** gibt ab; eine leere Lücke zählt als Fehler.
+Danach zeigt die Tafel jeden Begriff grün oder rot. Jede richtige Lücke zählt wie ein
+Treffer im ersten Versuch, jede falsche wie ein Schuss auf deine Festung. In der Auflösung
+nach der Welle steht zu jeder Lücke die Beschreibung des Begriffs. Rastest du vor der
+Abgabe, kommt der Golem beim Fortsetzen mit demselben Text wieder.
+
 **Was zählt.** Für deinen Lernstand zählt nur der **erste Versuch** an jedem Skelett.
 Wer rät, bis es passt, lernt nichts dazu. Punkte und Erfahrung gibt es wie im Wellenkampf,
 Begriffe, die du noch nicht gut kannst, bringen mehr. Triffst du im ersten Versuch, steigt

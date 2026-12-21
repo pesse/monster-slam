@@ -33,8 +33,9 @@ static func due(wave_number: int) -> bool:
 ## Übersetzung und mindestens MIN_SPLITS Formaufgaben. Gibt Stellen in `listing` zurück,
 ## {boss: int, splits: [int, …]}, oder {}. Ein Wort in `exclude` (Lexem-Id -> true) und
 ## eine Übersetzung mit der Lösung auf dem Schild (`help`) kommen nur, wenn sonst keins geht.
-## Gefragt wird lieber aus dem Deutschen, dann ist die Lösung die Grundform.
-static func choose(listing: Array, exclude: Dictionary = {}) -> Dictionary:
+## Gefragt wird lieber aus dem Deutschen, dann ist die Lösung die Grundform. `prefer`
+## (Lexem-Id) kommt vor allen anderen, wenn es geht: der Boss einer gerasteten Welle.
+static func choose(listing: Array, exclude: Dictionary = {}, prefer := "") -> Dictionary:
 	var words := {}
 	var order: Array = []
 	for i in listing.size():
@@ -48,6 +49,9 @@ static func choose(listing: Array, exclude: Dictionary = {}) -> Dictionary:
 			words[id]["boss"].append(i)
 		elif not str(definition.get("requires_form", "")).is_empty():
 			words[id]["splits"].append(i)
+	if order.has(prefer):
+		order.erase(prefer)
+		order.push_front(prefer)
 	for strict in [[true, true], [false, true], [true, false], [false, false]]:
 		for id in order:
 			if strict[0] and exclude.has(id):
