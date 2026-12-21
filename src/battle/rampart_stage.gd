@@ -88,6 +88,15 @@ const HIT := &"general/Hit_A"
 const DEATH := &"general/Death_A"
 const SPAWN := &"general/Spawn_Ground"
 
+## Der Golem des Lückentexts (ADR 0041, Nachtrag): steigt bei GOLEM_FROM (x, z in m) aus dem
+## Boden, läuft mit ClozeBoss.RUN_SPEED bis GOLEM_TO und steht dort über der Tafel.
+const GOLEM_FROM := Vector2(0.0, FORT_FRONT_Z - 54.0)
+const GOLEM_TO := Vector2(0.0, FORT_FRONT_Z - 46.0)
+## Farbe und Größe seiner Explosionen, beim Auftritt und beim Zerplatzen.
+const GOLEM_BURST_COLOR := BossAura.GLOW
+const GOLEM_BURST_SCALE := 2.6
+const GOLEM_IDLE := &"general/Idle_A"
+const GOLEM_RUN := &"movement/Running_A"
 const CROSSBOW := preload("res://assets/models/monsters/Skeleton_Crossbow.gltf")
 
 ## Ein Pfeil oder Bolzen ist eingeschlagen.
@@ -117,6 +126,8 @@ var _turn: Tween
 var _shake_left := 0.0
 ## Läuft die Kamerafahrt (`fly`)? Dann führt sie die Kamera.
 var _flying := false
+## Der Golem: { root, anim }, leer ohne.
+var _golem: Dictionary = {}
 
 
 func _ready() -> void:
@@ -550,9 +561,90 @@ func _play(anim: AnimationPlayer, name: StringName, fallback: StringName) -> voi
 		anim.play(fallback)
 
 
+## Baut den Golem aus dem Monster-Eintrag `def` schon versteckt auf, damit sein Auftritt
+## (`raise_golem`) nicht stockt.
+func prepare_golem(def: Dictionary) -> void:
+	clear_golem()
+	var path := str(def.get("model", ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return
+	var root := Node3D.new()
+	root.position = _ground_at(GOLEM_FROM)
+	root.visible = false
+	_monsters.add_child(root)
+	var model := (load(path) as PackedScene).instantiate() as Node3D
+	model.scale = Vector3.ONE * float(def.get("model_scale", 2.4))
+	model.rotation.y = deg_to_rad(float(def.get("model_yaw", 0.0)))
+	root.add_child(model)
+	_face_camera(root, GOLEM_FROM)
+	var rig := str(def.get("rig", ""))
+	var anim := RigAnimations.attach_player(model, {"general": RigAnimations.general_of(rig),
+			"movement": RigAnimations.movement_of(rig)})
+	anim.playback_default_blend_time = BLEND_TIME
+	for name: StringName in [GOLEM_IDLE, GOLEM_RUN]:
+		if anim.has_animation(name):
+			anim.get_animation(name).loop_mode = Animation.LOOP_LINEAR
+	_golem = {"root": root, "anim": anim}
+
+
+## Der Golem erscheint mit einer Explosion, läuft auf die Mauer zu und bleibt mit einem
+## Stampfen stehen. Awaitbar; ohne `prepare_golem` sofort fertig.
+func raise_golem() -> void:
+	if _golem.is_empty():
+		return
+	var root: Node3D = _golem["root"]
+	var anim: AnimationPlayer = _golem["anim"]
+	_burst(_ground_at(GOLEM_FROM))
+	root.visible = true
+	_play(anim, GOLEM_RUN, GOLEM_IDLE)
+	var time := GOLEM_FROM.distance_to(GOLEM_TO) / ClozeBoss.RUN_SPEED
+	var walk := create_tween()
+	walk.tween_method(func(t: float) -> void:
+		var at := GOLEM_FROM.lerp(GOLEM_TO, t)
+		root.position = _ground_at(at), 0.0, 1.0, time)
+	await walk.finished
+	if not is_instance_valid(root):
+		return
+	_play(anim, GOLEM_IDLE, &"")
+	shake()
+
+
+## Der Golem zerplatzt.
+func burst_golem() -> void:
+	if _golem.is_empty():
+		return
+	var root: Node3D = _golem["root"]
+	_burst(root.position)
+	clear_golem()
+
+
+func clear_golem() -> void:
+	if not _golem.is_empty() and is_instance_valid(_golem["root"]):
+		(_golem["root"] as Node3D).queue_free()
+	_golem = {}
+
+
+func has_golem() -> bool:
+	return not _golem.is_empty()
+
+
+## Die Kamera bebt einmal (Treffer an der Mauer, Stampfen).
+func shake() -> void:
+	_shake_left = SHAKE_TIME
+
+
+func _burst(at: Vector3) -> void:
+	var fx := Explosion.new()
+	fx.setup(GOLEM_BURST_COLOR, GOLEM_BURST_SCALE, false)
+	fx.position = at + Vector3(0.0, 1.5, 0.0)
+	add_child(fx)
+	shake()
+
+
 ## Alles einmal zeigen, solange der Schleier zu ist (FxWarmup): Monster, Pfeil, Ring, „+XP“
-## und mit dem Explosionspfeil seine Glut und der Knall.
-func warm_up() -> void:
+## und mit dem Explosionspfeil seine Glut und der Knall; mit `golem` (Monster-Eintrag) dessen
+## Modell und Explosion.
+func warm_up(golem: Dictionary = {}) -> void:
 	_ring.visible = true
 	var arrow := Arrow.new()
 	arrow.trail = true
@@ -573,7 +665,20 @@ func warm_up() -> void:
 			add_child(node)
 			node.global_position = xp.global_position
 			shown.append(node)
+	if not golem.is_empty():
+		prepare_golem(golem)
+		if has_golem():
+			var root: Node3D = _golem["root"]
+			root.visible = true
+			root.global_position = FxWarmup.point_in_view(_camera, LOOK_AT)
+		var fx := Explosion.new()
+		fx.setup(GOLEM_BURST_COLOR, GOLEM_BURST_SCALE, false)
+		add_child(fx)
+		fx.global_position = xp.global_position
+		shown.append(fx)
 	await FxWarmup.frames()
 	for node in shown:
-		node.queue_free()
+		if is_instance_valid(node):
+			node.queue_free()
+	clear_golem()
 	_ring.visible = false

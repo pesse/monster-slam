@@ -28,7 +28,7 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
    aber nie dieselbe wie beim letzten Mini-Boss des Laufs (`ClozeBoss.pick_kind`): Formen
    (ADR 0034) oder Lückentext. Gibt der Bereich nur eine Art her, kommt sie auch zweimal
    nacheinander; gibt er keine her, bleibt die Welle eine gewöhnliche. Eine fortgesetzte
-   Welle bringt keinen Mini-Boss mit (ADR 0034, Punkt 5).
+   Welle bringt ihren Mini-Boss wieder, solange er nicht besiegt war (ADR 0034, Punkt 5).
 
 2. **Eigene Inhalte.** Kategorie `cloze` im Submodule, `cloze/<sprache>_<band>_unit<n>.json`,
    erzeugt nach einer nicht öffentlichen Generierungsvorgabe. Begonnen wird mit Green Line
@@ -145,7 +145,9 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
     Meisterung feiert nach dem Schließen. Der Lückentext bekommt kein eigenes Learnable.
 
 11. **Rasten und Zeitraffer.** Wer auf der Tafel rastet, bucht nichts: die Lücken bleiben
-    offen und kommen in der fortgesetzten Welle als gewöhnliche Monster (ADR 0020). Im
+    offen, und die fortgesetzte Welle bringt den Golem mit demselben Text wieder (ADR 0034,
+    Punkt 5). Passt der Text nicht mehr in den Pool, kommt ein anderer; passt keiner, kommen
+    die Lücken als gewöhnliche Monster. Besiegt ist der Golem, sobald der Text gebucht ist. Im
     Zeitraffer gibt es keine Tafel, alle Lücken zählen leer, wie jedes Monster, das dort
     durchläuft.
 
@@ -176,3 +178,55 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
   immer der Formen-Boss.
 - Wird das Golem-Modell gekauft: Datei nach `assets/models/monsters/`, `model` im Eintrag
   `monster.mini_boss_cloze` umstellen, CREDITS ergänzen.
+
+## Nachtrag 2026-12-21: Lückentext im Wehrgang
+
+Der Wehrgang (ADR 0035) fragt jeden Fachbegriff für sich. Die Prüfung fragt aber auch, wie
+Begriffe zusammenhängen (Fehlhandlung, Fehlerzustand, Fehlerwirkung; die Testaktivitäten in
+ihrer Folge). Ein Text mit Lücken fragt genau das, und der Wehrgang hat Wellen wie der
+Wellenkampf.
+
+1. **Wann.** Auch im Wehrgang gehört jede fünfte Welle (`MiniBoss.EVERY`) dem Golem allein.
+   Einen Formen-Boss gibt es dort nicht: Passt kein Text, bleibt die Welle eine gewöhnliche.
+   Eine fortgesetzte Welle bringt ihn wieder, solange sein Text nicht gebucht war (Punkt 8).
+2. **Lücke mit Begriff.** Eine Lücke trägt `term_id` statt `lexeme_id` und `form` und zählt für
+   `term:def_to_term:<id>` (Beschreibung → Begriff): Der Text beschreibt, die Lücke nennt.
+   Infrage kommen nur Texte, deren Lücken alle im Pool des Laufs stehen, also in den
+   gewählten Themen; gewählt wird wie in Punkt 3. `hint` darf fehlen, „Gesucht“ nennt
+   „Fachbegriffe“. `accepted` führt die Synonyme des Glossars.
+
+   ```json
+   {
+     "id": "cloze.istqb.u1.grundlagen.fehlerkette",
+     "book": "istqb", "unit": 1, "topic": "topic.istqb.grundlagen",
+     "text": "Eine {0} der Entwicklerin führt zu einem {1} im Code …",
+     "gaps": [
+       { "term_id": "term.istqb.fehlhandlung", "answer": "Fehlhandlung",
+         "accepted": ["Fehlhandlung", "Irrtum"] }
+     ]
+   }
+   ```
+3. **Getippt**, nicht gewählt: Den Begriff selbst zu nennen ist schwerer als ihn unter vier
+   Karten zu erkennen, und genau das soll der Text üben. Gewertet wird wie in Punkt 7.
+4. **Ein Maß wie im Wehrgang.** Eine richtige Lücke zählt wie ein Treffer im ersten Versuch:
+   Punkte und Erfahrung aus `t − c` mit `TermQuiz.DIFFICULTY` der Richtung, und sie heilt
+   (`heal_for_correct`). Eine falsche oder leere zählt wie ein Fehlschuss und kostet die Mauer
+   `RampartForm.miss_damage` der Welle. Fällt sie, endet der Lauf. Jede Lücke geht in den
+   Lernstand und kommt als Karte (Beschreibung → Begriff) in die Auflösung nach der Welle.
+5. **Die Zeit läuft weiter.** Der Wehrgang hat keinen Zeitdruck, den die Tafel anhalten
+   müsste; der Baum bleibt frei, die Kampfzeit zählt mit. Pause und Rasten gehen wie in jeder
+   Welle, die Tafel sperrt dabei ihre Eingabe.
+6. **Tastatur.** Solange die Tafel offen ist, gehören ihr alle Tasten: Tab und die Pfeile
+   wechseln keine Monster, ein bares P ist ein Buchstabe (`is_typing`).
+7. **Der Golem** steigt hinter dem mittleren Platz aus dem Boden, läuft ein Stück auf die
+   Mauer zu, bleibt mit einem Stampfen stehen, und die Tafel geht auf. Nach dem Schließen
+   trifft jede falsche Lücke die Mauer, dann zerplatzt er. Modell und Explosion zeigt der
+   Wehrgang hinter dem Schleier einmal (`FxWarmup`).
+8. **Rasten** auf der Tafel bucht nichts; die fortgesetzte Welle bringt den Golem mit
+   demselben Text wieder, wie im Wellenkampf (Punkt 11). Passt keiner mehr, stellt sie so
+   viele gewöhnliche Monster, wie der Text Lücken hatte (ADR 0040, Punkt 7).
+9. **Spur.** `cloze_submitted` wie im Wellenkampf, dazu je Lücke `rampart_answered` ohne Karten
+   (`chosen` -1): Die Sitzung zählt die Lücken als Antworten des Wehrgangs.
+10. **Packs.** `cloze/de_istqb_*.json` gehört zu `language-istqb`, dessen `min_app_version`
+    auf die App steigt, die Begriffslücken kennt. Die Browser-Fassung nimmt aus `cloze/` nur
+    die ISTQB-Texte mit; die der Bücher sind geschützt wie ihre Sätze.

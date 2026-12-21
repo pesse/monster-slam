@@ -122,6 +122,10 @@ func test_a_rest_on_the_board_books_nothing() -> void:
 	assert_bool((battle.get("_cloze_panel") as ClozePanel).is_open()).is_false()
 	assert_int(battle.get("_spawned")).is_equal(0)
 	assert_dict(PlayerProgress.record_of(IDS[0])).is_empty()
+	# Der Text bleibt offen: die fortgesetzte Welle bringt den Golem mit ihm wieder.
+	var open := battle.open_wave()
+	assert_dict(open["mini_boss"]).is_equal({"kind": ClozeBoss.KIND_CLOZE, "id": "cloze.zz"})
+	assert_int(int(open["remaining"])).is_equal(IDS.size())
 
 
 ## Zum Wellenbeginn steht der Golem schon gebaut bereit, still und ohne Schild; sein Auftritt

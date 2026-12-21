@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://camndw0ux4gp4" path="res://src/battle/rampart_form.gd" id="1_form"]
 [ext_resource type="PackedScene" uid="uid://de7qljnrowsv0" path="res://scenes/battle/rampart_stage.tscn" id="2_stage"]
 [ext_resource type="Script" uid="uid://dkphjuyqlpubu" path="res://src/ui/speech_bubble.gd" id="3_bubble"]
+[ext_resource type="PackedScene" uid="uid://c8otnnnwnt0ei" path="res://scenes/ui/mini_boss_banner.tscn" id="4_banner"]
+[ext_resource type="PackedScene" path="res://scenes/battle/cloze_panel.tscn" id="5_cloze"]
 
 [node name="RampartForm" type="Node" unique_id=1328366243]
 script = ExtResource("1_form")
@@ -148,3 +150,11 @@ size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"AnswerCard"
 autowrap_mode = 3
+
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=559676982]
+
+[node name="MiniBossBanner" parent="Overlay" unique_id=1621315804 instance=ExtResource("4_banner")]
+unique_name_in_owner = true
+
+[node name="ClozePanel" parent="Overlay" unique_id=12418087 instance=ExtResource("5_cloze")]
+unique_name_in_owner = true

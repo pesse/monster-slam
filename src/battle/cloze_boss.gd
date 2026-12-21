@@ -36,6 +36,8 @@ const FORM_LABELS := {
 }
 ## Sprache der Lücken nach dem Kürzel der Lexem-Id (`lex.<kürzel>.…`); ohne Kürzel Englisch.
 const LANGUAGE_NAMES := {"en": "Englisch", "fr": "Französisch", "la": "Latein"}
+## „Gesucht“ bei Lücken mit Fachbegriff (Wehrgang).
+const TERMS_WANTED := "Fachbegriffe"
 ## Der Platzhalter einer Lücke im Text: `{n}`, n zählt ab 0 in `gaps`.
 const GAP_PATTERN := "\\{(\\d+)\\}"
 
@@ -46,6 +48,8 @@ static var _gap_re: RegEx = RegEx.create_from_string(GAP_PATTERN)
 ## (aus `grammar_tags`, sonst aus `FORM_LABELS` nach `form` oder `tense` der Lücke) und ob
 ## Vokabeln dabei sind, in der Sprache der Lücken. Leer, wenn nichts davon bekannt ist.
 static func wanted(cloze: Dictionary) -> String:
+	if has_terms(cloze):
+		return TERMS_WANTED
 	var has_form := false
 	var word_language := ""
 	var tenses: Array[String] = []
@@ -75,6 +79,10 @@ static func wanted(cloze: Dictionary) -> String:
 static func _language_of(lexeme_id: String) -> String:
 	var code := lexeme_id.get_slice(".", 1) if lexeme_id.begins_with("lex.") else ""
 	return str(LANGUAGE_NAMES.get(code, LANGUAGE_NAMES["en"]))
+## Fragt `cloze` Fachbegriffe (Lücken mit `term_id`, Wehrgang) statt Wörter?
+static func has_terms(cloze: Dictionary) -> bool:
+	return (cloze.get("gaps", []) as Array).any(func(gap) -> bool:
+		return gap is Dictionary and gap.has("term_id"))
 
 
 ## Die Art des nächsten Mini-Bosses aus `available` (KIND_*): zufällig, aber nicht `last`,
@@ -158,14 +166,21 @@ static func choose(texts: Array, listing: Array, shown: Dictionary = {}) -> Dict
 
 
 ## Wonach eine Lücke ihre Aufgabe findet: Lexem und Form, ohne Form die Übersetzung in die
-## Fremdsprache (der Hinweis ist dann das deutsche Wort). Eine Lücke mit `tense`, aber ohne
-## `form` verlangt eine gebeugte Form ohne eigene Formaufgabe und zählt für die Übersetzung.
+## Fremdsprache (der Hinweis ist dann das deutsche Wort); mit `term_id` die Frage
+## Beschreibung → Begriff des Wehrgangs. Eine Lücke mit `tense`, aber ohne `form` verlangt
+## eine gebeugte Form ohne eigene Formaufgabe und zählt für die Übersetzung.
 static func gap_key(gap: Dictionary) -> String:
+	if gap.has("term_id"):
+		return "term|%s" % str(gap["term_id"])
 	var form := str(gap.get("form", ""))
 	return "%s|%s" % [str(gap.get("lexeme_id", "")), form if not form.is_empty() else "translate"]
 
 
+## Der Schlüssel einer Aufgabe aus WaveGenerator.listing() oder einer Frage des Wehrgangs
+## (TermQuiz.questions); "" für eine, auf die keine Lücke zeigen kann.
 static func _task_key(candidate: Dictionary) -> String:
+	if str(candidate.get("direction", "")) == TermQuiz.DEF_TO_TERM and candidate.has("term"):
+		return "term|%s" % str((candidate["term"] as Dictionary).get("id", ""))
 	var definition: Dictionary = candidate.get("definition", {})
 	var id := str((candidate.get("source", {}) as Dictionary).get("id", ""))
 	var form := str(definition.get("requires_form", ""))

@@ -112,3 +112,25 @@ func test_an_announcement_of_a_past_wave_comes_to_nothing() -> void:
 	assert_int((battle.get("_active") as Array).size()).is_equal(0)
 	assert_bool(is_instance_valid(aura)).is_false()
 	battle.set("_finished", true)
+
+
+## Rasten merkt sich den Boss, solange er nicht zersprungen ist (ADR 0034, Punkt 5).
+func test_a_rest_keeps_the_boss_until_it_bursts() -> void:
+	var battle := await _battle()
+	battle.set("_mini_boss", {"boss": _plan("boss", Monster.MINI_BOSS),
+		"splits": [_plan("a", Monster.MINI_SPLIT), _plan("b", Monster.MINI_SPLIT)],
+		"word": "zz.verb"})
+	battle.set("_total", 1)
+	battle.set("_spawned", 0)
+	assert_dict(battle.open_wave()["mini_boss"]).is_equal(
+			{"kind": ClozeBoss.KIND_FORMS, "id": "zz.verb"})
+	battle._spawn_mini_boss(battle.get("_wave_gen"))
+	await _past_the_announcement()
+	var active: Array = battle.get("_active")
+	assert_dict(battle.open_wave()["mini_boss"]).is_not_empty()
+	var boss: Monster = active[0]
+	boss.position.z = 15.0
+	battle._book_defeat(boss)
+	assert_bool(battle.open_wave().has("mini_boss")).is_false()
+	boss.queue_free()
+	battle.set("_finished", true)

@@ -4,7 +4,8 @@ extends FightForm
 ## Choice ohne Zeitdruck. Wellen in der Auswahl des Wellenkampfs (WaveGenerator.ordered),
 ## je Begriff eine Frage (TermQuiz.pick_wave), bis die Mauer fällt (ADR 0040, Punkt 8); gebucht wird nur der erste Versuch je Monster. Eine falsche Karte kostet die
 ## Mauer `miss_damage`, das Monster bleibt stehen. Leben und Rüstung stehen nur in GameState.
-## Karten per Maus, Ziehen schwenkt die Kamera; ←/→ und Tab wechseln das Monster.
+## Karten per Maus, Ziehen schwenkt die Kamera; ←/→ und Tab wechseln das Monster. Jede
+## fünfte Welle bringt den Lückentext-Golem, wenn ein Text passt (ADR 0041, Nachtrag).
 
 ## Monster in der ersten Welle; nach je WAVES_PER_EXTRA Wellen kommt eines dazu, bis jeder
 ## Platz der Bühne besetzt ist.
@@ -79,6 +80,18 @@ var _wave_damaged := false
 var _played: Array = []
 ## Verdiente Erfahrung dieser Welle.
 var _wave_xp := 0
+## Der Lückentext der Welle: { cloze, questions: [Frage je Lücke] }; leer ohne oder gebucht.
+var _cloze: Dictionary = {}
+## Wann welcher Lückentext zuletzt drankam, über Läufe hinweg.
+var _cloze_history := ClozeHistory.new()
+## Die Tafel ist offen, bis zum Schließen der Auflösung.
+var _cloze_open := false
+var _cloze_since_ms := -1
+## Das Ergebnis der Abgabe (ClozeBoss.judge), bis die Tafel geschlossen wird.
+var _cloze_rows: Array = []
+## Zählt hoch, wenn eine Welle beginnt oder endet; ein Auftritt, der darüber wartet, verfällt.
+var _wave_gen := 0
+var _evaluator := AnswerEvaluator.new()
 
 @onready var _field: Control = %Field
 @onready var _stage: RampartStage = %Stage
@@ -89,6 +102,8 @@ var _wave_xp := 0
 @onready var _next_monster: Button = %NextMonster
 @onready var _answers: GridContainer = %Answers
 @onready var _bar_place: Control = %BarPlace
+@onready var _cloze_panel: ClozePanel = %ClozePanel
+@onready var _banner: MiniBossBanner = %MiniBossBanner
 
 
 func _ready() -> void:
@@ -98,7 +113,15 @@ func _ready() -> void:
 	for i in _answers.get_child_count():
 		(_answers.get_child(i) as Button).pressed.connect(choose.bind(i))
 	_stage.setup(BattleTheme.for_level(RunRequest.theme_level()))
+	_cloze_panel.edit_lead = ClozePanel.EDIT_LEAD_UNTIMED
+	_cloze_panel.submitted.connect(_on_cloze_submitted)
+	_cloze_panel.closed.connect(_on_cloze_closed)
+	SaveCoordinator.register(_cloze_history)
 	_select(-1)
+
+
+func _exit_tree() -> void:
+	SaveCoordinator.unregister(_cloze_history)
 
 
 ## Setzt die Begriffe einer Unit (wie ContentRegistry.terms_of) vor dem Start; gefragt
@@ -170,7 +193,11 @@ func start_run(bonuses: Dictionary, _carry: Dictionary) -> bool:
 
 func warm_up() -> void:
 	_flying = true
-	await _stage.warm_up()
+	fortress_tier()
+	var pool := TermQuiz.questions(TermQuiz.of_topics(_terms, _topics))
+	var golem := ContentRegistry.get_entry("monsters", ClozeBoss.MONSTER_ID) \
+			if not ClozeBoss.choose(ContentRegistry.all("cloze"), pool).is_empty() else {}
+	await _stage.warm_up(golem)
 
 
 func intro_time() -> float:
@@ -199,9 +226,11 @@ func zoom(factor: float) -> void:
 
 
 ## Eine gerastete Welle (`carry`) bringt ihre Zähler und gespielten Fragen mit; ihre übrigen
-## Monster kommen mit neu gezogenen Fragen, keine zu einem Begriff, den sie schon hatte.
+## Monster kommen mit neu gezogenen Fragen, keine zu einem Begriff, den sie schon hatte. War
+## ihr Lückentext noch offen, kommt der Golem wieder.
 func start_wave(number: int, carry: Dictionary) -> void:
 	wave = number
+	_wave_gen += 1
 	_wave_score = int(carry.get("score", 0))
 	_wave_correct = int(carry.get("correct", 0))
 	_wave_missed = int(carry.get("missed", 0))
@@ -211,6 +240,14 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	for slot: int in _slots:
 		_stage.clear(slot)
 	_slots.clear()
+	_stage.clear_golem()
+	var resumed: Dictionary = carry.get("mini_boss", {}) if carry.get("mini_boss") is Dictionary \
+			else {}
+	_cloze = _plan_cloze(str(resumed.get("id", ""))) \
+			if MiniBoss.due(number) and (carry.is_empty() or not resumed.is_empty()) else {}
+	if not _cloze.is_empty():
+		_start_cloze_wave(int(carry.get("total", 0)) - int(carry.get("remaining", 0)))
+		return
 	var used := {}
 	for card in _played:
 		used[str(card.get("learnable_id", ""))] = true
@@ -242,12 +279,32 @@ func set_input_enabled(on: bool) -> void:
 	_press = Vector2.INF
 	_dragging = false
 	_sync_next_monster()
+	if _cloze_open:
+		_cloze_panel.set_locked(not on)
 
 
+## Ein nicht gebuchter Lückentext zählt mit allen Lücken als offen.
 func open_wave() -> Dictionary:
-	return {"correct": _wave_correct, "missed": _wave_missed, "score": _wave_score,
+	var remaining := _slots.size() + (_cloze["questions"] as Array).size() \
+			if not _cloze.is_empty() else _slots.size()
+	var open := {"correct": _wave_correct, "missed": _wave_missed, "score": _wave_score,
 			"xp": _wave_xp, "damaged": _wave_damaged, "played": _played.duplicate(),
-			"remaining": _slots.size(), "total": _wave_total}
+			"remaining": remaining, "total": _wave_total}
+	if not _cloze.is_empty():
+		open["mini_boss"] = {"kind": ClozeBoss.KIND_CLOZE, "id": str(_cloze["cloze"].get("id", ""))}
+	return open
+
+
+## Die Tafel schließt ohne Buchung; ihre Lücken bleiben offen (ADR 0041, Nachtrag, Punkt 8).
+func stop_wave() -> void:
+	_wave_gen += 1
+	_cloze_open = false
+	_cloze_rows = []
+	_cloze_panel.dismiss()
+
+
+func is_typing() -> bool:
+	return _cloze_open
 
 
 func presentation() -> Dictionary:
@@ -327,7 +384,8 @@ func _on_field_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _input_enabled or not event is InputEventKey or not event.pressed or event.echo:
+	if not _input_enabled or _cloze_open or not event is InputEventKey or not event.pressed \
+			or event.echo:
 		return
 	var key := (event as InputEventKey).keycode
 	if key == KEY_RIGHT or (key == KEY_TAB and not event.shift_pressed):
@@ -426,7 +484,7 @@ func _book(question: Dictionary, correct: bool, chosen: int) -> int:
 	var id := str(question["learnable_id"])
 	booked.append({"learnable_id": id, "correct": correct})
 	_played.append({"ask": ASK.get(question["direction"], ASK_DEFINITION),
-			"prompt": question["prompt"], "answers": [question["options"][question["answer"]]],
+			"prompt": question["prompt"], "answers": [_solution_of(question)],
 			"source": question["objective_line"], "learnable_id": id, "leaked": not correct})
 	if correct:
 		_wave_correct += 1
@@ -445,6 +503,14 @@ func _book(question: Dictionary, correct: bool, chosen: int) -> int:
 		PlayerLevel.gain(xp)
 	EventBus.rampart_answered.emit(id, correct, question, chosen)
 	return xp
+
+
+## Die richtige Antwort: die Karte `answer`, bei einer Lücke (`options` leer) der Begriff.
+static func _solution_of(question: Dictionary) -> String:
+	var options: Array = question["options"]
+	var answer := int(question["answer"])
+	return str(options[answer]) if answer >= 0 and answer < options.size() \
+			else str(question.get("solution", ""))
 
 
 ## `xp` über 0 steigt am getroffenen Monster auf. Nur der erste Versuch (`first`) heilt.
@@ -518,6 +584,133 @@ func _lose() -> void:
 	fortress_fell.emit(open_wave())
 
 
+# --- Lückentext (ADR 0041, Nachtrag) ---------------------------------------------
+
+## Der Text für diese Welle (ClozeBoss.choose über die Fragen in der Reihenfolge der Auswahl),
+## je Lücke ihre Frage Beschreibung → Begriff; {} wenn keiner ganz in den Pool passt.
+## `prefer`: der Text einer gerasteten Welle, solange er noch passt.
+func _plan_cloze(prefer := "") -> Dictionary:
+	var listing := _ordered_pool()
+	var texts := ContentRegistry.all("cloze")
+	var same := texts.filter(func(text: Dictionary) -> bool:
+		return not prefer.is_empty() and str(text.get("id", "")) == prefer)
+	var choice := ClozeBoss.choose(same, listing)
+	if choice.is_empty():
+		choice = ClozeBoss.choose(texts, listing, _cloze_history.shown())
+	if choice.is_empty():
+		return {}
+	var questions: Array = []
+	for i: int in choice["indices"]:
+		var term: Dictionary = listing[i]["term"]
+		questions.append({"learnable_id": str(listing[i]["learnable_id"]),
+				"direction": TermQuiz.DEF_TO_TERM, "term_id": str(term.get("id", "")),
+				"prompt": TermQuiz.prompt_of(term, TermQuiz.DEF_TO_TERM), "options": [],
+				"answer": -1, "solution": TermQuiz.answer_of(term, TermQuiz.DEF_TO_TERM),
+				"objective_line": TermQuiz.objective_line(term)})
+	return {"cloze": choice["cloze"], "questions": questions}
+
+
+## Die Welle gehört dem Golem: keine Monster, jede Lücke zählt wie eines. `done`: was eine
+## gerastete Welle schon erledigt hatte.
+func _start_cloze_wave(done := 0) -> void:
+	_wave_total = maxi(0, done) + (_cloze["questions"] as Array).size()
+	GameState.wave_number = wave
+	GameState.current_wave = "rampart_%d" % wave
+	GameState.wave_total = _wave_total
+	GameState.wave_resolved = 0
+	_last = -1
+	_select(-1)
+	_stage.look_home()
+	_stage.prepare_golem(ContentRegistry.get_entry("monsters", ClozeBoss.MONSTER_ID))
+	_announce_golem.call_deferred(_wave_gen)
+
+
+## Banner und Grollen, nach MiniBoss.ANNOUNCE_LEAD kommt der Golem, läuft heran und bleibt
+## stehen; dann geht die Tafel auf. `gen` bindet den Auftritt an seine Welle.
+func _announce_golem(gen: int) -> void:
+	_banner.play(MiniBoss.ANNOUNCE_LEAD)
+	Sfx.play(&"spell_thunder_windup")
+	_stage.shake()
+	await get_tree().create_timer(MiniBoss.ANNOUNCE_LEAD, false).timeout
+	if gen != _wave_gen or _over:
+		return
+	_cloze_panel.prepare(_cloze["cloze"])
+	await _stage.raise_golem()
+	if gen != _wave_gen or _over:
+		return
+	await get_tree().create_timer(ClozeBoss.STAND_BEFORE_PANEL, false).timeout
+	if gen != _wave_gen or _over:
+		return
+	_open_cloze()
+
+
+func _open_cloze() -> void:
+	_cloze_open = true
+	_cloze_since_ms = Time.get_ticks_msec()
+	_cloze_panel.open(_cloze["cloze"])
+	_cloze_panel.set_locked(not _input_enabled)
+
+
+func _on_cloze_submitted(typed: Array) -> void:
+	if not _cloze_open:
+		return
+	var cloze: Dictionary = _cloze["cloze"]
+	var questions: Array = _cloze["questions"]
+	_cloze_rows = ClozeBoss.judge(_evaluator, cloze.get("gaps", []), typed)
+	_cloze_panel.show_result(_cloze_rows)
+	var gaps: Array = []
+	for i in mini(_cloze_rows.size(), questions.size()):
+		gaps.append({"id": str(questions[i]["learnable_id"]), "hit": _cloze_rows[i]["hit"],
+				"exact": _cloze_rows[i]["exact"]})
+	if book_results:
+		EventBus.cloze_submitted.emit(str(cloze.get("id", "")), gaps, typed,
+				Time.get_ticks_msec() - _cloze_since_ms)
+
+
+func _on_cloze_closed() -> void:
+	if not _cloze_open:
+		return
+	_cloze_open = false
+	await _book_cloze(_cloze_rows)
+
+
+## Bucht jede Lücke wie den ersten Versuch an einem Monster: richtig heilt und bringt Punkte
+## und Erfahrung, falsch oder leer kostet die Mauer `miss_damage`. Dann zerplatzt der Golem.
+func _book_cloze(rows: Array) -> void:
+	var cloze: Dictionary = _cloze["cloze"]
+	var questions: Array = _cloze["questions"]
+	_cloze_history.note_shown(str(cloze.get("id", "")))
+	_cloze = {}
+	_cloze_rows = []
+	var missed := 0
+	for i in questions.size():
+		var hit := i < rows.size() and bool(rows[i]["hit"])
+		_book(questions[i], hit, -1)
+		GameState.wave_resolved += 1
+		if hit:
+			GameState.monsters_defeated += 1
+			GameState.heal_for_correct()
+		else:
+			missed += 1
+			GameState.damage_fortress(miss_damage(wave))
+	state_changed.emit()
+	if missed > 0:
+		_wave_damaged = true
+		Sfx.play(&"fortress_hit")
+		_flash_once(MISS_FLASH)
+		_stage.shake()
+	else:
+		_flash_once(HIT_FLASH)
+	Sfx.play(&"monster_kill")
+	_stage.burst_golem()
+	if GameState.fortress_health <= 0:
+		_lose()
+		return
+	await get_tree().create_timer(LAST_XP_TIME, false).timeout
+	if is_inside_tree() and not _over:
+		_end_wave()
+
+
 ## Ist der Kampf vorbei? Für Tests.
 func over() -> bool:
 	return _over
@@ -526,6 +719,11 @@ func over() -> bool:
 ## Wie viele Monster stehen gerade? Für Tests.
 func standing() -> int:
 	return _slots.size()
+
+
+## Der Lückentext der Welle, {} ohne; für Tests.
+func cloze() -> Dictionary:
+	return _cloze.get("cloze", {})
 
 
 ## Die Frage des gewählten Monsters, für Tests.

@@ -478,7 +478,7 @@ func open_wave() -> Dictionary:
 	var played: Array = []
 	for task in _wave_played_tasks:
 		played.append(task)
-	return {
+	var open := {
 		"remaining": 0 if _fast_resolving else maxi(0, _total - _spawned) + _active.size(),
 		"total": _total,
 		"correct": _wave_correct,
@@ -497,6 +497,21 @@ func open_wave() -> Dictionary:
 		"piles": _spells.piles.map(func(pile: Dictionary) -> Array:
 			return [pile["at"].x, pile["at"].z]),
 	}
+	var boss := _mini_boss_left()
+	if not boss.is_empty():
+		open["mini_boss"] = boss
+	return open
+
+
+## Der Mini-Boss, der noch nicht besiegt ist, für das Rasten: { kind, id } mit der Text-Id des
+## Lückentexts oder dem Wort des Formen-Bosses; {} ohne. Der Formen-Boss ist besiegt, sobald er
+## zersprungen ist, der Lückentext, sobald er gebucht ist.
+func _mini_boss_left() -> Dictionary:
+	if _mini_boss.has("cloze"):
+		return {"kind": ClozeBoss.KIND_CLOZE, "id": str(_mini_boss["cloze"].get("id", ""))}
+	if _mini_boss.has("splits"):
+		return {"kind": ClozeBoss.KIND_FORMS, "id": str(_mini_boss.get("word", ""))}
+	return {}
 
 
 ## Auflösung und Pause wie im Gerüst vorgegeben; der Abschluss nennt die Schwierigkeit.
@@ -915,20 +930,25 @@ func start_wave(number: int, carry: Dictionary) -> void:
 		_total += int(entry.get("count", 0))
 	# Die Aufzählung jetzt, nicht beim ersten Spawn: der stünde sonst kurz still.
 	_generator.candidates(spawns[0].get("task_pool", {}))
-	# Eine fortgesetzte Welle bringt ihn nicht mit: wer rastet, findet seine Aufgaben als
-	# gewöhnliche Monster.
-	_mini_boss = _plan_mini_boss(spawns[-1].get("task_pool", {})) \
-			if carry.is_empty() and MiniBoss.due(_wave_number) else {}
+	# Eine gerastete Welle bringt ihn wieder, solange er nicht besiegt war (ADR 0034, Punkt 5).
+	var resumed: Dictionary = carry.get("mini_boss", {}) if carry.get("mini_boss") is Dictionary \
+			else {}
+	_mini_boss = {}
+	if MiniBoss.due(_wave_number) and (carry.is_empty() or not resumed.is_empty()):
+		var pool: Dictionary = spawns[-1].get("task_pool", {})
+		_mini_boss = _plan_mini_boss(pool, str(resumed.get("kind", "")), str(resumed.get("id", "")))
+		if _mini_boss.is_empty() and not resumed.is_empty():
+			_mini_boss = _plan_mini_boss(pool)
+	if not carry.is_empty():
+		_continue_wave(carry, spawns)
 	if not _mini_boss.is_empty():
 		# Die Welle gehört ihm allein: keine gewöhnlichen Monster.
 		for entry in spawns:
 			entry["count"] = 0
 		spawns[-1]["mini_boss"] = true
 		# Jede Lücke zählt wie ein Monster, der Golem selbst nicht.
-		_total = (_mini_boss["gaps"] as Array).size() if _mini_boss.has("gaps") else 1
+		_total = _spawned + ((_mini_boss["gaps"] as Array).size() if _mini_boss.has("gaps") else 1)
 		_prebuild_golem()
-	if not carry.is_empty():
-		_continue_wave(carry, spawns)
 	# Kein Sprung auf den Morgen, solange Monster laufen (_finish_wave gibt ihn frei).
 	if _sun_cycle != null:
 		_sun_cycle.hold = true
@@ -977,15 +997,16 @@ func _continue_wave(carry: Dictionary, spawns: Array) -> void:
 
 
 ## Der Mini-Boss der Welle: Formen oder Lückentext, zufällig, aber nicht wie der letzte
-## (ClozeBoss.pick_kind); {} wenn keiner passt. `only`: nur diese Art (Debug-Panel).
+## (ClozeBoss.pick_kind); {} wenn keiner passt. `only`: nur diese Art (Debug-Panel, gerastete
+## Welle), `prefer`: Wort oder Text-Id des Bosses einer gerasteten Welle, wenn er noch passt.
 ## Gerechnet zu Wellenbeginn: Punkte und Erfahrung folgen dem Stand von da.
-func _plan_mini_boss(pool: Dictionary, only := "") -> Dictionary:
+func _plan_mini_boss(pool: Dictionary, only := "", prefer := "") -> Dictionary:
 	var listing := _generator.listing(pool, _wave_shown, -1, _intro)
 	var plans := {}
 	if only.is_empty() or only == ClozeBoss.KIND_FORMS:
-		plans[ClozeBoss.KIND_FORMS] = _plan_forms_boss(listing)
+		plans[ClozeBoss.KIND_FORMS] = _plan_forms_boss(listing, prefer)
 	if only.is_empty() or only == ClozeBoss.KIND_CLOZE:
-		plans[ClozeBoss.KIND_CLOZE] = _plan_cloze_boss(listing)
+		plans[ClozeBoss.KIND_CLOZE] = _plan_cloze_boss(listing, prefer)
 	var available := plans.keys().filter(func(kind) -> bool: return not plans[kind].is_empty())
 	var kind := ClozeBoss.pick_kind(available, _last_mini_kind, _rng)
 	if kind.is_empty():
@@ -995,8 +1016,8 @@ func _plan_mini_boss(pool: Dictionary, only := "") -> Dictionary:
 
 
 ## Pläne für Boss und Splitter (MiniBoss.choose), {} wenn kein Wort passt.
-func _plan_forms_boss(listing: Array) -> Dictionary:
-	var choice := MiniBoss.choose(listing)
+func _plan_forms_boss(listing: Array, prefer := "") -> Dictionary:
+	var choice := MiniBoss.choose(listing, {}, prefer)
 	if choice.is_empty():
 		return {}
 	var boss := _mini_plan(listing, int(choice["boss"]), Monster.MINI_BOSS)
@@ -1009,7 +1030,8 @@ func _plan_forms_boss(listing: Array) -> Dictionary:
 		return {}
 	boss["monster_def"] = _mini_boss_def(boss["monster_def"])
 	boss["damage"] = maxi(1, roundi(int(boss["damage"]) * MiniBoss.DAMAGE_FACTOR))
-	return {"boss": boss, "splits": splits}
+	return {"boss": boss, "splits": splits,
+			"word": str(listing[int(choice["boss"])]["source"].get("id", ""))}
 
 
 func _mini_plan(listing: Array, index: int, role: String) -> Dictionary:
@@ -1024,8 +1046,13 @@ func _mini_plan(listing: Array, index: int, role: String) -> Dictionary:
 
 ## Pläne für den Lückentext (ADR 0041): der Text (ClozeBoss.choose), je Lücke der Plan ihrer
 ## Aufgabe und der Golem, der ihn bringt; {} wenn kein Text ganz in den Pool passt.
-func _plan_cloze_boss(listing: Array) -> Dictionary:
-	var choice := ClozeBoss.choose(ContentRegistry.all("cloze"), listing, _cloze_history.shown())
+func _plan_cloze_boss(listing: Array, prefer := "") -> Dictionary:
+	var texts := ContentRegistry.all("cloze")
+	var same := texts.filter(func(text: Dictionary) -> bool:
+		return not prefer.is_empty() and str(text.get("id", "")) == prefer)
+	var choice := ClozeBoss.choose(same, listing)
+	if choice.is_empty():
+		choice = ClozeBoss.choose(texts, listing, _cloze_history.shown())
 	if choice.is_empty():
 		return {}
 	var gaps: Array = []

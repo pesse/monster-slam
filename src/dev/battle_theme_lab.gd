@@ -38,6 +38,8 @@ extends Node3D
 ##     --fight --cloze  Lückentext-Boss (ADR 0041): Golem im Anmarsch, Tafel ausgefüllt,
 ##                      Rückfrage bei leerer Lücke, Auflösung; gebucht wird nichts.
 ##                      --cloze-id=<id> nimmt diesen Text, getippt sind seine Lösungen
+##     --fight --rampart --cloze  dasselbe im Wehrgang (ADR 0041, Nachtrag) mit einem
+##                      erfundenen Text über erfundene Begriffe
 ##     --fight --cloze --look  dasselbe zum Anschauen, ohne Bilder und ohne Ende: der Golem
 ##                      kommt, die Tafel geht leer auf, nach „Weiter“ wieder von vorn
 ##     --fight --intro  Kampfstart: Ladebalken hinter dem Schleier, dann die Kamerafahrt in
@@ -66,6 +68,13 @@ const FIGHT_SETTLE := 4.0
 const CLOZE_TEXT := "cloze.en.gl.u1.p2.stranger"
 const CLOZE_TYPED := ["leaned on", "lether", "approached", "glanced at", "", "shruged"]
 const CLOZE_FOCUS := 4
+## Der erfundene Lückentext für --rampart --cloze: Text, Lösungen und was getippt wird.
+const RAMPART_CLOZE_TEXT := "Eine {0} im Team führt zu einem {1} im Code. Wird dieser Code " \
+		+ "ausgeführt, kann eine {2} auftreten. Beim {3} sucht das Team die Ursache und " \
+		+ "behebt sie, und ein {4} zeigt danach, dass die Korrektur nichts anderes beschädigt hat."
+const RAMPART_CLOZE_ANSWERS := ["Fehlhandlung", "Fehlerzustand", "Fehlerwirkung", "Debugging",
+		"Regressionstest"]
+const RAMPART_CLOZE_TYPED := ["Fehlhandlung", "Fehlerzustant", "Ausfall", "", "Regressionstest"]
 ## Wie lange (s) nach dem Wellenende das Bild bei --end und --next entsteht: Abschluss steht.
 const FIGHT_END_DELAY := 1.5
 ## Treffer, Punkte und Erfahrung, mit denen --end und --next den Abschluss zeigen.
@@ -1931,6 +1940,9 @@ func _shoot_fight() -> void:
 		return
 	fight.form.zoom(1.0)
 	await get_tree().create_timer(FIGHT_SETTLE).timeout
+	if _has_arg("cloze") and rampart != null:
+		await _shoot_rampart_cloze(fight, rampart)
+		return
 	if _has_arg("cloze"):
 		await _shoot_cloze(fight.form as WaveForm)
 		return
@@ -2038,6 +2050,35 @@ func _shoot_cloze(form: WaveForm) -> void:
 	await get_tree().create_timer(0.3, true, false, true).timeout
 	await _save_named_shot("cloze_result")
 	get_tree().paused = false
+	get_tree().quit()
+
+
+## Der Lückentext im Wehrgang in drei Bildern: Golem im Anmarsch, Tafel ausgefüllt, Auflösung.
+## Der Text zeigt auf die erfundenen Begriffe der Werkbank; geschlossen wird nicht.
+func _shoot_rampart_cloze(fight: Fight, form: RampartForm) -> void:
+	var gaps: Array = []
+	for i in RAMPART_CLOZE_ANSWERS.size():
+		gaps.append({"term_id": "term.zz.lab%d" % i, "answer": RAMPART_CLOZE_ANSWERS[i],
+				"accepted": [RAMPART_CLOZE_ANSWERS[i]]})
+	ContentRegistry.cloze["cloze.zz.lab"] = {"id": "cloze.zz.lab", "text": RAMPART_CLOZE_TEXT,
+			"gaps": gaps}
+	fight._start_wave(MiniBoss.EVERY)
+	form.set_input_enabled(true)
+	await get_tree().create_timer(MiniBoss.ANNOUNCE_LEAD + 1.0).timeout
+	await _save_named_shot("rampart_cloze_walk")
+	var panel: ClozePanel = form._cloze_panel
+	var until := Time.get_ticks_msec() + 15000
+	while not panel.is_open() and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	var fields := panel.find_children("Field", "LineEdit", true, false)
+	for i in fields.size():
+		(fields[i] as LineEdit).text = RAMPART_CLOZE_TYPED[i]
+	(fields[3] as LineEdit).grab_focus()
+	await get_tree().create_timer(0.8).timeout
+	await _save_named_shot("rampart_cloze_open")
+	form._on_cloze_submitted(RAMPART_CLOZE_TYPED)
+	await get_tree().create_timer(0.3).timeout
+	await _save_named_shot("rampart_cloze_result")
 	get_tree().quit()
 
 
