@@ -36,7 +36,8 @@ extends Node3D
 ## nach reports/battle_themes/:
 ##     --fight [--pause | --end | --next]  laufende Welle, Pause, Abschluss Stufe 1 oder 2
 ##     --fight --cloze  Lückentext-Boss (ADR 0041): Golem im Anmarsch, Tafel ausgefüllt,
-##                      Rückfrage bei leerer Lücke, Auflösung; gebucht wird nichts
+##                      Rückfrage bei leerer Lücke, Auflösung; gebucht wird nichts.
+##                      --cloze-id=<id> nimmt diesen Text, getippt sind seine Lösungen
 ##     --fight --cloze --look  dasselbe zum Anschauen, ohne Bilder und ohne Ende: der Golem
 ##                      kommt, die Tafel geht leer auf, nach „Weiter“ wieder von vorn
 ##     --fight --intro  Kampfstart: Ladebalken hinter dem Schleier, dann die Kamerafahrt in
@@ -1972,7 +1973,9 @@ func _shoot_fight() -> void:
 ## also nichts gebucht.
 func _shoot_cloze(form: WaveForm) -> void:
 	var texts := ContentRegistry.all("cloze")
-	var cloze: Dictionary = ContentRegistry.get_entry("cloze", CLOZE_TEXT)
+	var chosen := _arg("cloze-id")
+	var cloze: Dictionary = ContentRegistry.get_entry("cloze",
+			CLOZE_TEXT if chosen.is_empty() else chosen)
 	if cloze.is_empty() and not texts.is_empty():
 		cloze = texts[0]
 	if cloze.is_empty():
@@ -2017,7 +2020,10 @@ func _shoot_cloze(form: WaveForm) -> void:
 	var panel: ClozePanel = form._cloze_panel
 	var typed: Array = []
 	for i in cloze["gaps"].size():
-		typed.append(CLOZE_TYPED[i] if i < CLOZE_TYPED.size() else "")
+		if not chosen.is_empty():
+			typed.append(str(cloze["gaps"][i]["answer"]) if i != CLOZE_FOCUS else "")
+		else:
+			typed.append(CLOZE_TYPED[i] if i < CLOZE_TYPED.size() else "")
 	var fields := panel.find_children("Field", "LineEdit", true, false)
 	for i in fields.size():
 		(fields[i] as LineEdit).text = str(typed[i])

@@ -16,6 +16,7 @@ const PARTS := {
 	"_badges": "Abzeichen",
 	"_test_lists": "Testlisten",
 	"_writing": "Schreib-Boss",
+	"_cloze": "Lückentexte",
 }
 
 

@@ -75,8 +75,8 @@ var _playlist_order: Array = []
 var _mini_boss: Dictionary = {}
 ## Art des letzten Mini-Bosses im Lauf (ClozeBoss.KIND_*): dieselbe kommt nie zweimal nacheinander.
 var _last_mini_kind := ""
-## Die Lückentexte, die im Lauf schon drankamen (Id -> true).
-var _cloze_used: Dictionary = {}
+## Wann welcher Lückentext zuletzt drankam, über Läufe hinweg.
+var _cloze_history := ClozeHistory.new()
 ## Der Golem des Lückentexts auf dem Feld, sonst null; er steht nicht in `_active`.
 var _golem: Monster = null
 ## Er ist angekommen und steht, die Tafel kommt gleich.
@@ -231,6 +231,7 @@ func _ready() -> void:
 	_scenery.add_air(air_area, func() -> bool: return _fp != null)
 	_cam_base = _camera.position
 	SaveCoordinator.register(_badges)
+	SaveCoordinator.register(_cloze_history)
 	EventBus.answer_submitted.connect(_on_answer_submitted)
 	# Vor dem Gerüst verbunden: die gestockte Zeit fällt aus der Bedenkzeit, bevor es pausiert.
 	EventBus.frame_stalled.connect(_on_frame_stalled)
@@ -278,6 +279,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	SaveCoordinator.unregister(_badges)
+	SaveCoordinator.unregister(_cloze_history)
 
 
 # --- FightForm --------------------------------------------------------------------
@@ -314,7 +316,6 @@ func show_fortress(tier: int, grown_hp: int) -> void:
 func start_run(bonuses: Dictionary, carry: Dictionary) -> bool:
 	_skill_bonuses = bonuses
 	_last_mini_kind = ""
-	_cloze_used.clear()
 	_catapult = float(bonuses.get("auto_catapult", 0.0)) > 0.0
 	_monster_pace = SkillTree.monster_pace(bonuses)
 	_spawn_gap_scale = SkillTree.spawn_gap_scale(bonuses)
@@ -1024,7 +1025,7 @@ func _mini_plan(listing: Array, index: int, role: String) -> Dictionary:
 ## Pläne für den Lückentext (ADR 0041): der Text (ClozeBoss.choose), je Lücke der Plan ihrer
 ## Aufgabe und der Golem, der ihn bringt; {} wenn kein Text ganz in den Pool passt.
 func _plan_cloze_boss(listing: Array) -> Dictionary:
-	var choice := ClozeBoss.choose(ContentRegistry.all("cloze"), listing, _cloze_used)
+	var choice := ClozeBoss.choose(ContentRegistry.all("cloze"), listing, _cloze_history.shown())
 	if choice.is_empty():
 		return {}
 	var gaps: Array = []
@@ -1356,7 +1357,7 @@ func _book_cloze(rows: Array) -> void:
 	var plans: Array = _mini_boss.get("gaps", [])
 	if rows.is_empty():
 		rows = ClozeBoss.judge(_evaluator, cloze.get("gaps", []), [])
-	_cloze_used[str(cloze.get("id", ""))] = true
+	_cloze_history.note_shown(str(cloze.get("id", "")))
 	_mini_boss = {}
 	_cloze_rows = []
 	if _golem != null and is_instance_valid(_golem):

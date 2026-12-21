@@ -28,6 +28,14 @@ const TENSE_LABELS := {
 	"future_simple": "will-Future",
 	"going_to_future": "going to-Future",
 }
+## Zeiten, die keine Regel in `GrammarRules` haben: Präfix der Form einer Lücke -> Name.
+const FORM_LABELS := {
+	"fr_pres_": "Présent",
+	"fr_passe_compose": "Passé composé",
+	"fr_conditionnel": "Conditionnel",
+}
+## Sprache der Lücken nach dem Kürzel der Lexem-Id (`lex.<kürzel>.…`); ohne Kürzel Englisch.
+const LANGUAGE_NAMES := {"en": "Englisch", "fr": "Französisch", "la": "Latein"}
 ## Der Platzhalter einer Lücke im Text: `{n}`, n zählt ab 0 in `gaps`.
 const GAP_PATTERN := "\\{(\\d+)\\}"
 
@@ -35,16 +43,21 @@ static var _gap_re: RegEx = RegEx.create_from_string(GAP_PATTERN)
 
 
 ## Was die Lücken von `cloze` verlangen, für die Zeile „Gesucht“: die Zeiten der Formlücken
-## (aus `grammar_tags`) und ob Vokabeln dabei sind. Leer, wenn nichts davon bekannt ist.
+## (aus `grammar_tags`, sonst aus `FORM_LABELS` nach `form` oder `tense` der Lücke) und ob
+## Vokabeln dabei sind, in der Sprache der Lücken. Leer, wenn nichts davon bekannt ist.
 static func wanted(cloze: Dictionary) -> String:
 	var has_form := false
-	var has_word := false
-	for gap: Dictionary in cloze.get("gaps", []):
-		if str(gap.get("form", "")).is_empty():
-			has_word = true
-		else:
-			has_form = true
+	var word_language := ""
 	var tenses: Array[String] = []
+	for gap: Dictionary in cloze.get("gaps", []):
+		var form := str(gap.get("form", gap.get("tense", "")))
+		if form.is_empty():
+			word_language = _language_of(str(gap.get("lexeme_id", "")))
+			continue
+		has_form = true
+		for prefix: String in FORM_LABELS:
+			if form.begins_with(prefix) and FORM_LABELS[prefix] not in tenses:
+				tenses.append(FORM_LABELS[prefix])
 	for tag in cloze.get("grammar_tags", []):
 		var label := str(TENSE_LABELS.get(GrammarRules.ALIASES.get(str(tag), str(tag)), ""))
 		if has_form and not label.is_empty() and label not in tenses:
@@ -54,9 +67,14 @@ static func wanted(cloze: Dictionary) -> String:
 		var last := tenses.pop_back() as String
 		parts.append("Verben im " + (last if tenses.is_empty()
 				else "%s oder %s" % [", ".join(tenses), last]))
-	if has_word:
-		parts.append("Wörter auf Englisch")
+	if not word_language.is_empty():
+		parts.append("Wörter auf " + word_language)
 	return " und ".join(parts)
+
+
+static func _language_of(lexeme_id: String) -> String:
+	var code := lexeme_id.get_slice(".", 1) if lexeme_id.begins_with("lex.") else ""
+	return str(LANGUAGE_NAMES.get(code, LANGUAGE_NAMES["en"]))
 
 
 ## Die Art des nächsten Mini-Bosses aus `available` (KIND_*): zufällig, aber nicht `last`,
@@ -105,10 +123,11 @@ static func is_valid(cloze: Dictionary) -> bool:
 
 
 ## Wählt aus `texts` den Text des Bosses für eine WaveGenerator.listing(): nur einer, dessen
-## Lücken alle eine Aufgabe in `listing` haben, und davon der, dessen Lücken dort im Schnitt
-## zuerst kommen (ADR 0018). Ein Text in `exclude` (Id -> true) nur ohne Alternative.
+## Lücken alle eine Aufgabe in `listing` haben. Davon der am längsten nicht gezeigte
+## (`shown`: Id -> Unix-Zeit des letzten Auftritts, ClozeHistory; nie gezeigt zuerst), bei
+## Gleichstand der, dessen Lücken dort im Schnitt zuerst kommen (ADR 0018).
 ## Rückgabe {cloze: Dictionary, indices: [Stelle in listing je Lücke]} oder {}.
-static func choose(texts: Array, listing: Array, exclude: Dictionary = {}) -> Dictionary:
+static func choose(texts: Array, listing: Array, shown: Dictionary = {}) -> Dictionary:
 	var where := {}
 	for i in listing.size():
 		var key := _task_key(listing[i])
@@ -116,7 +135,7 @@ static func choose(texts: Array, listing: Array, exclude: Dictionary = {}) -> Di
 			where[key] = i
 	var best := {}
 	var best_rank := INF
-	var best_fresh := false
+	var best_seen := 0
 	for cloze in texts:
 		if not (cloze is Dictionary) or not is_valid(cloze):
 			continue
@@ -129,17 +148,18 @@ static func choose(texts: Array, listing: Array, exclude: Dictionary = {}) -> Di
 			indices.append(where[key])
 		if indices.is_empty():
 			continue
-		var fresh := not exclude.has(str(cloze.get("id", "")))
+		var seen := int(shown.get(str(cloze.get("id", "")), 0))
 		var rank := float(indices.reduce(func(a, b): return a + b, 0)) / indices.size()
-		if (fresh and not best_fresh) or (fresh == best_fresh and rank < best_rank):
+		if best.is_empty() or seen < best_seen or (seen == best_seen and rank < best_rank):
 			best = {"cloze": cloze, "indices": indices}
 			best_rank = rank
-			best_fresh = fresh
+			best_seen = seen
 	return best
 
 
-## Wonach eine Lücke ihre Aufgabe findet: Lexem und Form, ohne Form die Übersetzung ins
-## Englische (der Hinweis ist dann das deutsche Wort).
+## Wonach eine Lücke ihre Aufgabe findet: Lexem und Form, ohne Form die Übersetzung in die
+## Fremdsprache (der Hinweis ist dann das deutsche Wort). Eine Lücke mit `tense`, aber ohne
+## `form` verlangt eine gebeugte Form ohne eigene Formaufgabe und zählt für die Übersetzung.
 static func gap_key(gap: Dictionary) -> String:
 	var form := str(gap.get("form", ""))
 	return "%s|%s" % [str(gap.get("lexeme_id", "")), form if not form.is_empty() else "translate"]

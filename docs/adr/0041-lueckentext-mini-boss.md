@@ -56,7 +56,9 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
      daneben in Klammern kostete er eine Zeile je Lücke.
    - **„Gesucht“** unter dem Titel nennt die Zeiten der Formlücken aus `grammar_tags`
      (`ClozeBoss.wanted`, „Verben im Simple Past und Wörter auf Englisch“). Ohne sie war
-     bei der Grundform offen, welche Form gemeint ist.
+     bei der Grundform offen, welche Form gemeint ist. Zeiten ohne Regel in `GrammarRules`
+     (Französisch) nennt sie aus der Form der Lücke (`ClozeBoss.FORM_LABELS`), die Sprache
+     der Wörter aus der Lexem-Id.
    - `answer` ist die Form, die das Buch erwartet; `accepted` alles, was in genau diesem Satz
      gilt.
    - `grammar_tags` nur aus `GrammarRules.RULES`.
@@ -65,10 +67,20 @@ Lücken aus den vorhandenen Daten abzuleiten, reicht nicht:
 
 3. **Welcher Text.** Jede Lücke zeigt auf eine vorhandene Aufgabe: mit `form` auf die
    Formaufgabe (`definition.requires_form`), sonst auf die Übersetzung aus dem Deutschen.
+   **Gebeugte Form ohne Formaufgabe** (Nachtrag 2026-12-21): Im Französischen haben nur
+   unregelmäßige, reflexive und *être*-Verben Formen (ADR 0008, Punkt 7), Passé composé und
+   Conditionnel nur mit *je*. Damit Lückentexte trotzdem Verben in Zeiten abfragen, darf eine
+   Lücke ohne `form` eine gebeugte Form verlangen (*j'ai {0}* → „caché“) und trägt dann
+   `tense` mit dem Formtyp der Zeit (`fr_passe_compose`, `fr_pres_3sg` …). Der Hinweis ist das
+   deutsche Wort, die Lücke zählt für die Übersetzung, und „Gesucht“ nennt die Zeit. Der Satz
+   muss die Form eindeutig festlegen (Subjekt oder Hilfsverb im Text).
    Infrage kommen nur Texte, deren Lücken alle in `WaveGenerator.listing()` des Laufs stehen,
    damit auch nur Texte aus dem Bereich des Laufs. Unter ihnen der, dessen Lücken dort im
-   Schnitt zuerst kommen, also nach demselben Bedarf wie jeder Spawn (ADR 0018). Ein Text, der
-   im Lauf schon dran war, kommt nur ohne Alternative (`ClozeBoss.choose`).
+   Schnitt zuerst kommen, also nach demselben Bedarf wie jeder Spawn (ADR 0018). Gezeigt wird
+   zuerst der Text, den das Profil am längsten nicht gesehen hat (nie gesehen zuerst), bei
+   Gleichstand der nach Bedarf (`ClozeBoss.choose`). Den letzten Auftritt je Text merkt sich
+   `ClozeHistory` in der Profildatei `_cloze`, über Läufe und Tage hinweg: wer tagelang
+   denselben Teil spielt, sieht sonst immer den Text mit dem größten Bedarf.
 
 4. **Der Golem.** Monster `monster.mini_boss_cloze`, Rig „Large“ (`rig: "large"`, eigene
    Animationen `Rig_Large_*`). Bis das Modell aus KayKit Skeletons (Extra) gekauft ist, steht

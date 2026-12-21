@@ -15,6 +15,7 @@ const MONOTONIC := {
 	"_badges": ["#days"],
 	"_achievements": ["#unlocked", "+secrets"],
 	"_writing": ["#submissions"],
+	"_cloze": ["#shown"],
 }
 
 
