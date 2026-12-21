@@ -183,9 +183,11 @@ func test_wrong_gaps_can_fell_the_wall() -> void:
 func test_the_panel_owns_the_keys() -> void:
 	_open_cloze_wave()
 	assert_bool(_form.is_typing()).is_true()
-	var tab := _key(KEY_TAB)
-	_form._input(tab)
-	assert_bool(get_viewport().is_input_handled()).is_false()
+	var handled := get_viewport().is_input_handled()
+	var selected := _form._selected
+	_form._input(_key(KEY_TAB))
+	assert_bool(get_viewport().is_input_handled()).is_equal(handled)
+	assert_int(_form._selected).is_equal(selected)
 
 
 func test_a_locked_fight_locks_the_panel() -> void:
