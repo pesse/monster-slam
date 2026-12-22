@@ -50,9 +50,13 @@ const FOLLOW_SPEED := 0.4
 const LUNGE := 1.8
 const LUNGE_BACK := 0.5
 
-## Ausweichen: Versatz (m) und Neigung (rad) der Kamera, hin und zurück (s).
-const DODGE := Vector3(1.6, -0.35, 0.0)
+## Ausweichen in Richtung der gewählten Karte (oben links, oben rechts, unten links, unten
+## rechts): Versatz der Kamera (m); sie neigt sich um DODGE_ROLL (rad) in die Richtung.
+## Eine falsche Karte kommt nur so weit (Anteil), dann trifft der Hieb.
+const DODGES := [Vector3(-1.5, 0.5, 0.0), Vector3(1.5, 0.5, 0.0),
+		Vector3(-1.3, -0.6, 0.0), Vector3(1.3, -0.6, 0.0)]
 const DODGE_ROLL := 0.18
+const MISSED_DODGE := 0.35
 const DODGE_TIME := 0.16
 const RETURN_TIME := 0.45
 ## Wackeln beim Treffer (m Bildversatz).
@@ -68,14 +72,31 @@ const BLOCK_UPPER := Vector3(0.35, -0.2, 0.9)
 const BLOCK_LOWER := Vector3(-0.85, 0.35, 0.4)
 const BLOCK_TIME := 0.12
 
-## Eigenes Schwert vor der Kamera je Haltung: [Lage (m), Drehung (rad, Euler)]. Die Klinge
-## liegt auf +y des Modells.
+## Eigenes Schwert in der Faust am Ende eines Arms: Schulter relativ zur Kamera (m),
+## Armlänge (m). Je Haltung [Drehung der Schulter, Drehung des Schwerts in der Faust]
+## (rad, Euler); der Arm zeigt ohne Drehung nach vorn, die Klinge nach oben. Die Winkel sind
+## so gerechnet, dass Faust und Spitze an festen Bildstellen stehen: Ruhe unten rechts, Spitze
+## zur Bildmitte; ausgeholt am rechten Rand, Spitze über dem Bild; der Hieb geht durch die
+## Mitte („mid") nach unten links aus dem Bild.
+const SHOULDER := Vector3(0.38, -0.45, 0.05)
+const ARM := 0.7
 const HELD := {
-	"rest": [Vector3(0.5, -0.5, -0.85), Vector3(-1.0, 0.0, 0.5)],
-	"raised": [Vector3(0.45, -0.3, -0.7), Vector3(0.5, 0.0, 0.35)],
-	"cut": [Vector3(-0.15, -0.4, -0.8), Vector3(-1.3, 0.0, 1.2)],
-	"clang": [Vector3(0.25, -0.35, -0.7), Vector3(-1.2, 0.0, 0.5)],
+	"rest": [Vector3(0.19, -0.06, 0.0), Vector3(-1.22, 0.0, 0.12)],
+	"raised": [Vector3(0.49, -0.2, 0.0), Vector3(-0.76, 0.0, 0.31)],
+	"mid": [Vector3(0.43, 0.3, 0.0), Vector3(-1.85, 0.0, 0.91)],
+	"cut": [Vector3(0.05, 0.46, 0.0), Vector3(-1.98, 0.0, 0.94)],
+	"clang": [Vector3(0.35, 0.35, 0.0), Vector3(-1.72, 0.0, -0.31)],
 }
+## Arm und Faust (m, Farbe).
+const SLEEVE_RADIUS := 0.05
+const FIST := Vector3(0.09, 0.11, 0.1)
+const SLEEVE_COLOR := Color(0.36, 0.24, 0.16)
+const FIST_COLOR := Color(0.5, 0.34, 0.2)
+## Karten: Einflug (s) aus der Bildmitte (px), danach Schweben (px Ausschlag, rad/s).
+const CARD_IN := 0.22
+const CARD_FROM := 40.0
+const CARD_BOB := Vector2(2.0, 4.0)
+const CARD_BOB_SPEED := Vector2(1.3, 1.7)
 ## Angriff: Abstand (m) zum Champion beim Hieb; Vorstoß (s Spielzeit, in der Zeitlupe
 ## gedehnt über das Tippen), Rest des Wegs nach der Antwort, Hieb, Rückweg (s).
 const REACH := 3.6
@@ -121,7 +142,10 @@ var _sword: Node3D
 var _shield: Node3D
 var _glow: StandardMaterial3D
 var _block: BoneBend
+var _shoulder: Node3D
 var _held: Node3D
+var _card_in := 1.0
+var _card_time := 0.0
 var _slow: SlowMotion
 var _mode := ""
 var _boss_hp := HP
@@ -148,8 +172,13 @@ func _ready() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = FOV
 	_rig.add_child(_camera)
+	_shoulder = Node3D.new()
+	_shoulder.position = SHOULDER
+	_camera.add_child(_shoulder)
 	_held = BLADE.instantiate() as Node3D
-	_camera.add_child(_held)
+	_held.position = Vector3(0.0, 0.0, -ARM)
+	_shoulder.add_child(_held)
+	_build_arm()
 	_pose_held("rest")
 	_slow = SlowMotion.new()
 	add_child(_slow)
@@ -157,6 +186,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_float_cards(delta)
 	if not _waiting:
 		return
 	# Die Antwortzeit läuft in Echtzeit, auch in der Zeitlupe.
@@ -206,6 +236,35 @@ func start() -> void:
 	else:
 		_set_prompt("Die Festung ist gefallen")
 		await _moment("fallen")
+
+
+## Ärmel von der Schulter zur Hand, Faust um den Griff.
+func _build_arm() -> void:
+	var sleeve := CylinderMesh.new()
+	sleeve.top_radius = SLEEVE_RADIUS * 0.85
+	sleeve.bottom_radius = SLEEVE_RADIUS
+	sleeve.height = ARM
+	sleeve.radial_segments = 6
+	sleeve.rings = 1
+	sleeve.material = _flat(SLEEVE_COLOR)
+	var arm := MeshInstance3D.new()
+	arm.mesh = sleeve
+	arm.rotation.x = -PI / 2.0
+	arm.position = Vector3(0.0, 0.0, -ARM / 2.0)
+	_shoulder.add_child(arm)
+	var box := BoxMesh.new()
+	box.size = FIST
+	box.material = _flat(FIST_COLOR)
+	var fist := MeshInstance3D.new()
+	fist.mesh = box
+	_held.add_child(fist)
+
+
+func _flat(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.9
+	return mat
 
 
 func _build_champion() -> void:
@@ -326,9 +385,9 @@ func _defend(run: int, q: Dictionary) -> void:
 	var spot := _boss_spot()
 	var lunge := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	lunge.tween_property(_model, "position", spot + Vector3(0.0, 0.0, LUNGE), to_impact)
-	if right:
+	if chosen != null:
 		await _wait(maxf(to_impact - DODGE_TIME, 0.0))
-		_dodge()
+		_dodge(DODGES[int(chosen)] * (1.0 if right else MISSED_DODGE))
 		await _wait(minf(DODGE_TIME, to_impact))
 	else:
 		await _wait(to_impact)
@@ -381,12 +440,13 @@ func _attack(run: int, q: Dictionary) -> void:
 	close.tween_property(_rig, "position", strike, CLOSE_TIME)
 	await close.finished
 	if right:
-		await _wield("cut", CUT_TIME).finished
+		await _wield("mid", CUT_TIME * 0.5).finished
 		_spark(_chest().lerp(_camera.global_position, 0.15), 0.3)
 		_anim.play(HIT, 0.05)
 		_boss_hp -= 1
 		_update_bars()
 		await _moment("slash_hit")
+		await _wield("cut", CUT_TIME * 0.5).finished
 	else:
 		await _wield("clang", CUT_TIME * 0.6).finished
 		_spark(_shield.global_position.lerp(_camera.global_position, 0.15), 0.3)
@@ -466,6 +526,10 @@ func _show_input(mode: String, options: Array = []) -> void:
 		card.visible = mode == "cards" and i < options.size()
 		if card.visible:
 			card.text = "%d  %s" % [i + 1, options[i]]
+	if mode == "cards":
+		_card_in = 0.0
+		create_tween().tween_property(self, "_card_in", 1.0, CARD_IN) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var row := _hud.get_node("%TypeRow") as Control
 	row.visible = mode == "typed"
 	var line := _typed()
@@ -502,10 +566,10 @@ func _chest() -> Vector3:
 	return _skeleton.global_transform * _skeleton.get_bone_global_pose(bone).origin
 
 
-func _dodge() -> void:
+func _dodge(offset: Vector3) -> void:
 	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_camera, "position", DODGE, DODGE_TIME)
-	tw.parallel().tween_property(_camera, "rotation:z", -DODGE_ROLL, DODGE_TIME)
+	tw.tween_property(_camera, "position", offset, DODGE_TIME)
+	tw.parallel().tween_property(_camera, "rotation:z", -signf(offset.x) * DODGE_ROLL, DODGE_TIME)
 	tw.tween_interval(0.25)
 	tw.set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(_camera, "position", Vector3.ZERO, RETURN_TIME)
@@ -522,14 +586,28 @@ func _shake(strength: float) -> void:
 	tw.parallel().tween_property(_camera, "v_offset", 0.0, 0.05)
 
 
+## Einflug zur Ecke und Schweben; Echtzeit, damit die Zeitlupe es nicht anhält.
+func _float_cards(delta: float) -> void:
+	_card_time += delta / maxf(Engine.time_scale, 0.01)
+	var cards := _cards()
+	for i in cards.size():
+		var toward_center := Vector2(1.0 if i % 2 == 0 else -1.0, 1.0 if i < 2 else -1.0)
+		var phase := i * 1.9
+		var bob := Vector2(cos(_card_time * CARD_BOB_SPEED.x + phase) * CARD_BOB.x,
+				sin(_card_time * CARD_BOB_SPEED.y + phase) * CARD_BOB.y)
+		cards[i].position = toward_center * CARD_FROM * (1.0 - _card_in) + bob
+		cards[i].modulate.a = clampf(_card_in * 1.5, 0.0, 1.0)
+
+
 func _pose_held(pose: String) -> void:
-	_held.position = HELD[pose][0]
+	_shoulder.rotation = HELD[pose][0]
 	_held.rotation = HELD[pose][1]
 
 
+## Die Schulter dreht, das Schwert folgt auf dem Bogen des Arms.
 func _wield(pose: String, seconds: float) -> Tween:
 	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_held, "position", HELD[pose][0], seconds)
+	tw.tween_property(_shoulder, "rotation", HELD[pose][0], seconds)
 	tw.parallel().tween_property(_held, "rotation", HELD[pose][1], seconds)
 	return tw
 

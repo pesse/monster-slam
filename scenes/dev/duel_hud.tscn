@@ -129,58 +129,97 @@ text = "Neu (N)"
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+alignment = 1
 
 [node name="Left" type="VBoxContainer" parent="Margin/Root/Middle" unique_id=1700000002]
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Answer1" type="Button" parent="Margin/Root/Middle/Left" unique_id=902975072]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 72)
+[node name="Slot1" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000011]
+custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer1" type="Button" parent="Margin/Root/Middle/Left/Slot1" unique_id=902975072]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_mode = 0
 theme_type_variation = &"AnswerCard"
 text = "1  went"
 
 [node name="Gap" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000003]
+custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Answer3" type="Button" parent="Margin/Root/Middle/Left" unique_id=998207419]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 72)
+[node name="Slot3" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000013]
+custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer3" type="Button" parent="Margin/Root/Middle/Left/Slot3" unique_id=998207419]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_mode = 0
 theme_type_variation = &"AnswerCard"
 text = "3  gone"
 
 [node name="Center" type="Control" parent="Margin/Root/Middle" unique_id=1700000004]
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Right" type="VBoxContainer" parent="Margin/Root/Middle" unique_id=1700000005]
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Answer2" type="Button" parent="Margin/Root/Middle/Right" unique_id=694311122]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 72)
+[node name="Slot2" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000012]
+custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer2" type="Button" parent="Margin/Root/Middle/Right/Slot2" unique_id=694311122]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_mode = 0
 theme_type_variation = &"AnswerCard"
 text = "2  goed"
 
 [node name="Gap" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000006]
+custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Answer4" type="Button" parent="Margin/Root/Middle/Right" unique_id=1689248183]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 72)
+[node name="Slot4" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000014]
+custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer4" type="Button" parent="Margin/Root/Middle/Right/Slot4" unique_id=1689248183]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 focus_mode = 0
 theme_type_variation = &"AnswerCard"
 text = "4  wented"
