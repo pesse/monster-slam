@@ -71,6 +71,9 @@ const SHIELD_BASIS := Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)
 const BLOCK_UPPER := Vector3(0.35, -0.2, 0.9)
 const BLOCK_LOWER := Vector3(-0.85, 0.35, 0.4)
 const BLOCK_TIME := 0.12
+## Schild in der Ruhehaltung so weit (Skelettraum, vor der Skalierung) nach außen (+x) und
+## vorn (+z) vom Handknochen weg, sonst schneidet er in Hüfte und Bein.
+const SHIELD_OFFSET := Vector3(0.14, 0.0, 0.12)
 
 ## Eigenes Schwert in der Faust am Ende eines Arms: Schulter relativ zur Kamera (m),
 ## Armlänge (m). Je Haltung [Drehung der Schulter, Drehung des Schwerts in der Faust]
@@ -109,9 +112,10 @@ const BACK_TIME := 0.45
 const SPARK_COLOR := Color(1.0, 0.85, 0.55)
 const DEFEAT_COLOR := Color(0.75, 0.08, 0.06)
 const SWORD_GLOW := Color(1.0, 0.3, 0.15)
-## Nach der Antwort blenden Karten und Frage so schnell aus (s); die Färbung bleibt kurz
-## sichtbar.
-const FADE_TIME := 0.25
+## Nach der aufgelösten Wahl blenden Karten und Frage so schnell aus (s).
+const FADE_TIME := 0.4
+## So lange (s) steht die aufgelöste Wahl, bevor der Hieb weitergeht.
+const RESOLVE_TIME := 0.5
 const RIGHT_TINT := Color(0.55, 1.0, 0.55)
 const WRONG_TINT := Color(1.0, 0.45, 0.45)
 
@@ -291,6 +295,8 @@ func _build_champion() -> void:
 	_anim.play(IDLE)
 	_anim.seek(0.0, true)
 	_skeleton.force_update_all_bone_transforms()
+	var slot := _skeleton.get_bone_global_pose(_skeleton.find_bone("handslot.l")).basis.orthonormalized()
+	_shield.position = slot.inverse() * SHIELD_OFFSET
 	_block = BoneBend.new()
 	_block.bends = _block_bends()
 	_block.influence = 0.0
@@ -383,6 +389,10 @@ func _defend(run: int, q: Dictionary) -> void:
 		return
 	var right: bool = chosen != null and int(chosen) == int(q["answer"])
 	_mark_cards(int(q["answer"]), chosen)
+	await get_tree().create_timer(RESOLVE_TIME).timeout
+	if _run != run:
+		pulse.kill()
+		return
 	_fade_input()
 	_anim.speed_scale = SWING_SPEED
 	var to_impact := (SWING_IMPACT - SWING_APEX) / SWING_SPEED
