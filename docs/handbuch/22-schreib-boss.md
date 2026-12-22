@@ -70,9 +70,10 @@ Dafür geht bei jeder Abgabe dein Text zusammen mit der Geschichte und der Aufga
 Anthropic – **mit deinem eigenen API-Schlüssel**. Nicht mit: dein Profilname, deine
 Spielernummer oder irgendetwas aus der Spur.
 
-- Den Schlüssel trägt man unter „Inhalte“ im Abschnitt „Cloud-Bewertung (eigener Schlüssel)“ ein
-  ([Kapitel 23](15-vokabel-packs.md)). Dabei muss man bestätigen, dass die Texte den
-  Rechner verlassen; ohne diese Bestätigung wird der Schlüssel nicht gespeichert.
+- Den Schlüssel trägt man unter „Inhalte“ im Reiter „KI-Unterstützung“, Abschnitt
+  „Cloud-Bewertung (eigener Schlüssel)“ ein ([Kapitel 23](15-vokabel-packs.md)). Dabei
+  muss man bestätigen, dass die Texte den Rechner verlassen; ohne diese Bestätigung wird
+  der Schlüssel nicht gespeichert.
 - Der Schlüssel wird verschlüsselt gespeichert. Lesen kann ihn nur dein Benutzerkonto auf
   diesem Rechner; eine kopierte Datei nützt niemandem. Unter Linux braucht das Spiel dafür
   `secret-tool` (Paket `libsecret-tools`); ohne das Paket lässt sich kein Schlüssel eintragen.

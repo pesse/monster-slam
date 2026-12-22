@@ -1,10 +1,18 @@
 extends Control
-## Inhalte-Verwaltung: zeigt die verfügbaren Content-Packs, ihren Zustand und holt sie.
+## Inhalte-Verwaltung in zwei Reitern: „Inhalte“ zeigt die Content-Packs je Sprache und
+## Klassenstufe und holt sie, „KI-Unterstützung“ das Sprachmodell und den Cloud-Schlüssel.
 ## Öffnet als Fenster über dem Hauptmenü; eine Zeile je Pack aus content_pack_row.tscn.
 
 const PROFILE_SCENE := "res://scenes/ui/profile_menu.tscn"
 ## Einblenden des Fensters (s).
 const FADE_IN := 0.15
+## Pack mit der Spielkonfiguration: gilt für jede Sprache und steht über der Sprachwahl.
+const GAME_PACK := "game"
+## Sprachwahl für Packs ohne Sprache.
+const OTHER_SHELF := ""
+const OTHER_LABEL := "Weitere"
+const NO_GRADE_LABEL := "Ohne Klassenstufe"
+const INSTALL_LABEL := "Ausgewählte holen"
 
 ## Das Fenster will zu; der Öffnende nimmt es weg. Ohne Verbindung geht es ins Startmenü.
 signal closed()
@@ -13,9 +21,16 @@ signal closed()
 @export var row_template: PackedScene
 ## Vorlage einer Zeile je Teil des Sprachmodells.
 @export var part_template: PackedScene
+## Vorlage eines Knopfs der Sprachwahl.
+@export var shelf_template: PackedScene
+## Vorlage der Überschrift je Klassenstufe.
+@export var heading_template: PackedScene
 
 @onready var _packs: VBoxContainer = %Packs
 @onready var _status: Label = %Status
+@onready var _game_row: Node = %GameRow
+@onready var _game_rule: Control = %GameRule
+@onready var _shelves: HBoxContainer = %Shelves
 @onready var _install: Button = %InstallButton
 @onready var _adopt: Button = %AdoptButton
 @onready var _refresh: Button = %RefreshButton
@@ -33,11 +48,25 @@ signal closed()
 @onready var _cloud_confirm: ConfirmDialog = %CloudConfirm
 @onready var _sentence_cloud: CheckBox = %SentenceCloudToggle
 @onready var _model_parts: VBoxContainer = %ModelParts
+## Reiter → Abschnitt im Handbuch: das „?“ im Titelband führt zum offenen Reiter.
+@onready var _handbook_sections := {
+	%ContentTab: "Reiter „Inhalte“",
+	%AiTab: "Reiter „KI-Unterstützung“",
+}
+## Reiter → Seite, in der Reihenfolge der Knöpfe.
+@onready var _pages := {
+	%ContentTab: %ContentPage,
+	%AiTab: %AiPage,
+}
 
-## Auswahl je Pack, damit sie einen Neuaufbau der Liste übersteht.
+## Auswahl je Pack, damit sie einen Neuaufbau der Liste und den Wechsel der Sprache übersteht.
 var _selected: Dictionary = {}
 ## Erst nach dem ersten Verzeichnis vorbelegen — danach entscheidet der Nutzer.
 var _preselected := false
+## Die gezeigte Sprachwahl (Sprachcode oder OTHER_SHELF); null, solange keine gewählt ist.
+var _shelf: Variant = null
+## Die Sprachwahlen, für die Knöpfe in `_shelves` stehen, in deren Reihenfolge.
+var _shelf_keys: Array[String] = []
 ## Für „Schlüssel prüfen": ein eigenes Backend, das nur nach dem Modell fragt (kostet nichts).
 var _cloud: CloudModelBackend
 ## Was die letzte Prüfung ergab — "" = noch nicht geprüft.
@@ -50,9 +79,16 @@ var _asking := ""
 func _ready() -> void:
 	(%CloseButton as BaseButton).pressed.connect(close)
 	Hints.attach(%CloseButton as Control, "Schließen", "", "Esc")
+	for tab: Button in _pages:
+		tab.toggled.connect(func(on: bool) -> void:
+			if on:
+				_show_page(tab))
 	_refresh.pressed.connect(func(): ContentService.refresh(true))
 	_install.pressed.connect(_on_install)
 	_adopt.pressed.connect(func(): ContentService.install_many(ContentService.needs_adopt, true))
+	_game_row.selection_changed.connect(_on_row_selection.bind(_game_row))
+	_game_row.redeem_requested.connect(func(code): ContentService.redeem(code))
+	_game_row.forget_requested.connect(func(): ContentService.forget_code(GAME_PACK))
 	_model_button.pressed.connect(func(): ModelService.install())
 	_model_remove.pressed.connect(func(): ModelService.remove())
 	ContentService.changed.connect(_render)
@@ -66,6 +102,7 @@ func _ready() -> void:
 	_sentence_cloud.toggled.connect(_on_sentence_cloud_toggled)
 	_cloud_remove.pressed.connect(_on_key_remove)
 	_cloud_check.pressed.connect(_on_key_check)
+	_show_page(%ContentTab as Button)
 	_render()
 	_render_model()
 	_render_cloud()
@@ -91,16 +128,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 
 
+func _show_page(tab: Button) -> void:
+	for each: Button in _pages:
+		(_pages[each] as Control).visible = each == tab
+	(%HandbookLink as HandbookLink).section = _handbook_sections[tab]
+
+
+## Geholt wird die ganze Auswahl, auch was unter einer anderen Sprache gewählt ist; die Zahl
+## am Knopf sagt, wie viele es sind.
 func _on_install() -> void:
-	var ids: Array = []
-	for id in _selected:
-		if bool(_selected[id]):
-			ids.append(id)
+	var ids := _chosen_ids()
 	if not ids.is_empty():
 		ContentService.install_many(ids)
 
 
-## Baut die Liste neu, Zeile für Zeile aus der Vorlage.
+func _chosen_ids() -> Array:
+	var ids: Array = []
+	for pack in ContentService.listed():
+		if bool(_selected.get(pack.id, false)) and pack.installable():
+			ids.append(pack.id)
+	return ids
+
+
+## Baut die Liste neu: Spielkonfiguration, Sprachwahl, dann die Packs der gewählten Sprache
+## nach Klassenstufe.
 func _render() -> void:
 	var busy := ContentService.state in [ContentService.State.LOADING, ContentService.State.WORKING]
 	_status.text = _status_text()
@@ -117,26 +168,151 @@ func _render() -> void:
 			_selected[pack.id] = pack.wants_attention() \
 				or pack.install == PackStatus.Install.AVAILABLE
 
+	var shelved: Array[PackStatus] = []
+	var game: PackStatus = null
+	for pack in rows:
+		if pack.id == GAME_PACK:
+			game = pack
+		else:
+			shelved.append(pack)
+	_game_row.visible = game != null
+	_game_rule.visible = game != null
+	if game != null:
+		_game_row.setup(game, bool(_selected.get(game.id, false)))
+
+	_render_shelves(shelved)
+	_render_packs(shelved.filter(func(p: PackStatus): return shelf_of(p) == _shelf))
+	_install.visible = not rows.is_empty()
+	_update_install_label()
+
+
+## Ein Knopf je Sprache, die ein Pack trägt, „Weitere“ zuletzt. Neu angelegt nur, wenn sich
+## die Sprachen ändern; bei nur einer bleibt die Leiste weg.
+func _render_shelves(shelved: Array[PackStatus]) -> void:
+	var keys := shelf_keys(shelved)
+	if _shelf == null or not keys.has(_shelf):
+		_shelf = first_shelf(shelved, keys)
+	if keys != _shelf_keys:
+		_shelf_keys = keys
+		for child in _shelves.get_children():
+			_shelves.remove_child(child)
+			child.queue_free()
+		var group := ButtonGroup.new()
+		for i in keys.size():
+			var button := shelf_template.instantiate() as Button
+			button.text = shelf_label(keys[i])
+			button.button_group = group
+			if keys.size() > 1:
+				button.theme_type_variation = &"SegmentFirst" if i == 0 \
+						else &"SegmentLast" if i == keys.size() - 1 else &"SegmentMid"
+			button.pressed.connect(_on_shelf_pressed.bind(keys[i]))
+			_shelves.add_child(button)
+	for i in _shelves.get_child_count():
+		(_shelves.get_child(i) as Button).set_pressed_no_signal(_shelf_keys[i] == _shelf)
+	_shelves.visible = keys.size() > 1
+
+
+func _on_shelf_pressed(key: String) -> void:
+	if key == _shelf:
+		return
+	_shelf = key
+	_render()
+
+
+## Die Packs einer Sprache, unter einer Überschrift je Klassenstufe.
+func _render_packs(packs: Array) -> void:
 	for child in _packs.get_children():
 		child.queue_free()
-	for pack in rows:
-		# Die alten Zeilen sind erst am Frame-Ende weg — gezählt wird deshalb die Liste.
-		if pack != rows[0]:
-			var rule := HSeparator.new()
-			rule.theme_type_variation = &"StatRule"
-			_packs.add_child(rule)
-		var row := row_template.instantiate()
-		_packs.add_child(row)
-		row.setup(pack, bool(_selected.get(pack.id, false)))
-		row.selection_changed.connect(_on_row_selection.bind(row))
-		row.redeem_requested.connect(func(code): ContentService.redeem(code))
-		row.forget_requested.connect(ContentService.forget_code.bind(pack.id))
-
-	_install.visible = not rows.is_empty()
+	var groups := grade_groups(packs)
+	for g in groups.size():
+		var group: Dictionary = groups[g]
+		# Eine einzige Gruppe ohne Stufe braucht keine Überschrift.
+		if groups.size() > 1 or not str(group.label).is_empty():
+			var heading := heading_template.instantiate() as Label
+			heading.text = NO_GRADE_LABEL if str(group.label).is_empty() else str(group.label)
+			_packs.add_child(heading)
+		var members: Array = group.packs
+		for i in members.size():
+			var pack: PackStatus = members[i]
+			# Die alten Zeilen sind erst am Frame-Ende weg — gezählt wird deshalb die Liste.
+			if i > 0:
+				var rule := HSeparator.new()
+				rule.theme_type_variation = &"StatRule"
+				_packs.add_child(rule)
+			var row := row_template.instantiate()
+			_packs.add_child(row)
+			row.setup(pack, bool(_selected.get(pack.id, false)))
+			row.selection_changed.connect(_on_row_selection.bind(row))
+			row.redeem_requested.connect(func(code): ContentService.redeem(code))
+			row.forget_requested.connect(ContentService.forget_code.bind(pack.id))
 
 
 func _on_row_selection(row: Node) -> void:
 	_selected[row.pack_id] = row.selected()
+	_update_install_label()
+
+
+func _update_install_label() -> void:
+	var count := _chosen_ids().size()
+	_install.text = INSTALL_LABEL if count == 0 else "%s (%d)" % [INSTALL_LABEL, count]
+
+
+## Die Sprachwahl eines Packs: sein Sprachcode, wenn das Spiel die Sprache kennt, sonst
+## OTHER_SHELF.
+static func shelf_of(pack: PackStatus) -> String:
+	return pack.language if Lexeme.LANGUAGE_NAMES.has(pack.language) else OTHER_SHELF
+
+
+## Die Sprachwahlen, die `packs` belegen: Sprachen in der Reihenfolge von
+## `Lexeme.LANGUAGE_NAMES`, OTHER_SHELF zuletzt.
+static func shelf_keys(packs: Array[PackStatus]) -> Array[String]:
+	var used := {}
+	for pack in packs:
+		used[shelf_of(pack)] = true
+	var keys: Array[String] = []
+	for code in Lexeme.LANGUAGE_NAMES:
+		if used.has(code):
+			keys.append(code)
+	if used.has(OTHER_SHELF):
+		keys.append(OTHER_SHELF)
+	return keys
+
+
+## Womit das Fenster öffnet: die erste Sprache mit einem Pack, der Aufmerksamkeit verlangt,
+## sonst die erste.
+static func first_shelf(packs: Array[PackStatus], keys: Array[String]) -> String:
+	for key in keys:
+		for pack in packs:
+			if shelf_of(pack) == key and pack.wants_attention() and pack.installable():
+				return key
+	return keys[0] if not keys.is_empty() else OTHER_SHELF
+
+
+static func shelf_label(key: String) -> String:
+	return OTHER_LABEL if key == OTHER_SHELF else Lexeme.language_name(key)
+
+
+## Gruppen {label, packs} nach Klassenstufe, aufsteigend nach der ersten Stufe; Packs ohne
+## Stufe zuletzt mit label "". Innerhalb einer Gruppe bleibt die Reihenfolge des Verzeichnisses.
+static func grade_groups(packs: Array) -> Array:
+	var by_label := {}
+	var order: Array = []
+	for pack: PackStatus in packs:
+		var label := pack.grade_label()
+		if not by_label.has(label):
+			by_label[label] = {"label": label, "packs": [], "key": pack.grades.duplicate()}
+			order.append(label)
+		(by_label[label].packs as Array).append(pack)
+	order.sort_custom(func(a: String, b: String) -> bool:
+		var ka: Array = by_label[a].key
+		var kb: Array = by_label[b].key
+		if ka.is_empty() or kb.is_empty():
+			return kb.is_empty() and not ka.is_empty()
+		return ka < kb)
+	var out: Array = []
+	for label in order:
+		out.append({"label": label, "packs": by_label[label].packs})
+	return out
 
 
 func _status_text() -> String:

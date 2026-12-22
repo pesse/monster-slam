@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://cd5blsxkbtd4q"]
+
+[node name="ContentGradeHeading" type="Label" unique_id=740219863]
+theme_type_variation = &"StatHeading"
+text = "Klasse 6"

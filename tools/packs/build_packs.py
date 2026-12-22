@@ -56,8 +56,11 @@ LABEL_MAC = b"monster-slam:mac"
 LABEL_VERIFY = b"monster-slam:verify"
 
 # `schemaVersion` 2 = Eintraege tragen `minVersion`. 3 = Begleit-Packs stehen unter
-# `companions` (ADR 0031). Rein additiv.
+# `companions` (ADR 0031). Rein additiv, auch die optionalen `language` und `grades`.
 INDEX_SCHEMA_VERSION = 3
+
+# Sprachen, nach denen die Inhalte-Seite Reiter bildet (Lexeme.LANGUAGE_NAMES in der App).
+PACK_LANGUAGES = {"en", "fr", "la"}
 
 # Verzeichnisse, in die ein Pack schreiben darf — muss mit ContentRegistry.categories()
 # (src/core/content_registry.gd) und CATEGORIES in src/content/pack_installer.gd
@@ -117,6 +120,17 @@ def load_config(path: Path) -> dict:
             )
         if pack["distribution"] == "protected" and "password_env" not in pack:
             raise BuildError(f"Pack '{pack_id}': geschuetzt, aber ohne password_env.")
+        if "language" in pack and pack["language"] not in PACK_LANGUAGES:
+            raise BuildError(
+                f"Pack '{pack_id}': language muss eine von {sorted(PACK_LANGUAGES)} sein."
+            )
+        grades = pack.get("grades", [])
+        if not isinstance(grades, list) or not all(
+            isinstance(g, int) and not isinstance(g, bool) and 1 <= g <= 13 for g in grades
+        ) or grades != sorted(set(grades)):
+            raise BuildError(
+                f"Pack '{pack_id}': grades muss eine aufsteigende Liste von Klassenstufen sein."
+            )
         companion_of = pack.get("companion_of")
         if companion_of is not None:
             host = cfg["packs"].get(companion_of)
@@ -468,6 +482,10 @@ def main() -> int:
                 "fileCount": len(files),
                 "minVersion": min_app_version(cfg, pack),
             }
+            if "language" in pack:
+                entry["language"] = pack["language"]
+            if pack.get("grades"):
+                entry["grades"] = pack["grades"]
             listing = "packs"
             if "companion_of" in pack:
                 entry["companionOf"] = pack["companion_of"]

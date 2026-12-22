@@ -11,8 +11,12 @@
 [ext_resource type="PackedScene" uid="uid://di641kf6lhoh" path="res://scenes/ui/content_pack_row.tscn" id="9_row"]
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="10_confirm"]
 [ext_resource type="PackedScene" uid="uid://cokerytfqw4v4" path="res://scenes/ui/model_part_row.tscn" id="10_part"]
+[ext_resource type="PackedScene" uid="uid://cd5blsxkbtd4q" path="res://scenes/ui/content_grade_heading.tscn" id="grade_heading"]
 [ext_resource type="PackedScene" uid="uid://badeio0oospuy" path="res://scenes/ui/handbook_link.tscn" id="handbook_link"]
+[ext_resource type="PackedScene" uid="uid://h2u0e4h1q2gx" path="res://scenes/ui/content_shelf_tab.tscn" id="shelf_tab"]
 [ext_resource type="Material" uid="uid://dxo2j2mfichtf" path="res://scenes/ui/title_metal.tres" id="title_metal"]
+
+[sub_resource type="ButtonGroup" id="tab_group"]
 
 [node name="ContentManager" type="Control" unique_id=164898685]
 layout_mode = 3
@@ -24,6 +28,8 @@ grow_vertical = 2
 script = ExtResource("1_content")
 row_template = ExtResource("9_row")
 part_template = ExtResource("10_part")
+shelf_template = ExtResource("shelf_tab")
+heading_template = ExtResource("grade_heading")
 
 [node name="Dim" type="ColorRect" parent="." unique_id=603794662]
 layout_mode = 1
@@ -140,34 +146,162 @@ theme_type_variation = &"WindowContent"
 [node name="Body" type="VBoxContainer" parent="Window/Layout/Content" unique_id=1130959374]
 layout_mode = 2
 
-[node name="Status" type="Label" parent="Window/Layout/Content/Body" unique_id=1676151057]
+[node name="Tabs" type="HBoxContainer" parent="Window/Layout/Content/Body" unique_id=1290847731]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TabRow"
+
+[node name="ContentTab" type="Button" parent="Window/Layout/Content/Body/Tabs" unique_id=903871245]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 44)
+layout_mode = 2
+theme_type_variation = &"WindowTab"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("tab_group")
+text = "Inhalte"
+
+[node name="AiTab" type="Button" parent="Window/Layout/Content/Body/Tabs" unique_id=1488302957]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 44)
+layout_mode = 2
+theme_type_variation = &"WindowTab"
+toggle_mode = true
+button_group = SubResource("tab_group")
+text = "KI-Unterstützung"
+
+[node name="TabRail" type="PanelContainer" parent="Window/Layout/Content/Body/Tabs" unique_id=377120684]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabRail"
+
+[node name="Pages" type="Control" parent="Window/Layout/Content/Body" unique_id=1655301428]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ContentPage" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages" unique_id=1220394876]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Status" type="Label" parent="Window/Layout/Content/Body/Pages/ContentPage" unique_id=1676151057]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"StatSubline"
 autowrap_mode = 3
 
-[node name="Model" type="VBoxContainer" parent="Window/Layout/Content/Body" unique_id=1422145642]
+[node name="GameRow" parent="Window/Layout/Content/Body/Pages/ContentPage" unique_id=1958204317 instance=ExtResource("9_row")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Head" type="HBoxContainer" parent="Window/Layout/Content/Body/Model" unique_id=1160833841]
+[node name="GameRule" type="HSeparator" parent="Window/Layout/Content/Body/Pages/ContentPage" unique_id=468530921]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StatRule"
+
+[node name="Shelves" type="HBoxContainer" parent="Window/Layout/Content/Body/Pages/ContentPage" unique_id=1131926570]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SegmentRow"
+
+[node name="Scroll" type="ScrollContainer" parent="Window/Layout/Content/Body/Pages/ContentPage" unique_id=183762483]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Gutter" type="MarginContainer" parent="Window/Layout/Content/Body/Pages/ContentPage/Scroll" unique_id=861391335]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScrollGutter"
+
+[node name="Packs" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/ContentPage/Scroll/Gutter" unique_id=1463699059]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FooterRule" type="HSeparator" parent="Window/Layout/Content/Body/Pages/ContentPage" unique_id=625933615]
+layout_mode = 2
+theme_type_variation = &"StatRule"
+
+[node name="Footer" type="HBoxContainer" parent="Window/Layout/Content/Body/Pages/ContentPage" unique_id=1574400494]
 layout_mode = 2
 
-[node name="ModelTitle" type="Label" parent="Window/Layout/Content/Body/Model/Head" unique_id=1834004437]
+[node name="RefreshButton" type="Button" parent="Window/Layout/Content/Body/Pages/ContentPage/Footer" unique_id=1783077175]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+theme_type_variation = &"WindowButton"
+text = "↺ Neu suchen"
+
+[node name="Spacer" type="Control" parent="Window/Layout/Content/Body/Pages/ContentPage/Footer" unique_id=1631746132]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="AdoptButton" type="Button" parent="Window/Layout/Content/Body/Pages/ContentPage/Footer" unique_id=89403295]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"WindowButton"
+text = "Vorhandene Dateien übernehmen"
+
+[node name="InstallButton" type="Button" parent="Window/Layout/Content/Body/Pages/ContentPage/Footer" unique_id=449589354]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_type_variation = &"WindowButton"
+text = "Ausgewählte holen"
+
+[node name="AiPage" type="ScrollContainer" parent="Window/Layout/Content/Body/Pages" unique_id=1702483319]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Gutter" type="MarginContainer" parent="Window/Layout/Content/Body/Pages/AiPage" unique_id=1067724519]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScrollGutter"
+
+[node name="Ai" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter" unique_id=2069341126]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Model" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai" unique_id=1422145642]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Head" type="HBoxContainer" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Model" unique_id=1160833841]
+layout_mode = 2
+
+[node name="ModelTitle" type="Label" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Model/Head" unique_id=1834004437]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"StatHeading"
 text = "Sprachmodell für Bosskämpfe"
 
-[node name="ModelButton" type="Button" parent="Window/Layout/Content/Body/Model/Head" unique_id=1810307856]
+[node name="ModelButton" type="Button" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Model/Head" unique_id=1810307856]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 44)
 layout_mode = 2
 theme_type_variation = &"WindowButton"
 text = "Herunterladen"
 
-[node name="ModelRemoveButton" type="Button" parent="Window/Layout/Content/Body/Model/Head" unique_id=800779445]
+[node name="ModelRemoveButton" type="Button" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Model/Head" unique_id=800779445]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(200, 44)
@@ -175,19 +309,19 @@ layout_mode = 2
 theme_type_variation = &"WindowButton"
 text = "Entfernen"
 
-[node name="ModelHint" type="Label" parent="Window/Layout/Content/Body/Model" unique_id=329786838]
+[node name="ModelHint" type="Label" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Model" unique_id=329786838]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
 autowrap_mode = 3
 
-[node name="ModelParts" type="VBoxContainer" parent="Window/Layout/Content/Body/Model" unique_id=628588892]
+[node name="ModelParts" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Model" unique_id=628588892]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"Tight"
 
-[node name="ModelProgress" type="ProgressBar" parent="Window/Layout/Content/Body/Model" unique_id=1969943310]
+[node name="ModelProgress" type="ProgressBar" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Model" unique_id=1969943310]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 12)
@@ -197,24 +331,24 @@ max_value = 1.0
 step = 0.001
 show_percentage = false
 
-[node name="ModelRule" type="HSeparator" parent="Window/Layout/Content/Body/Model" unique_id=606642728]
+[node name="ModelRule" type="HSeparator" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Model" unique_id=606642728]
 layout_mode = 2
 theme_type_variation = &"StatRule"
 
-[node name="Cloud" type="VBoxContainer" parent="Window/Layout/Content/Body" unique_id=1404410507]
+[node name="Cloud" type="VBoxContainer" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai" unique_id=1404410507]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Head" type="HBoxContainer" parent="Window/Layout/Content/Body/Cloud" unique_id=798507757]
+[node name="Head" type="HBoxContainer" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud" unique_id=798507757]
 layout_mode = 2
 
-[node name="CloudTitle" type="Label" parent="Window/Layout/Content/Body/Cloud/Head" unique_id=796653930]
+[node name="CloudTitle" type="Label" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud/Head" unique_id=796653930]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"StatHeading"
 text = "Cloud-Bewertung (eigener Schlüssel)"
 
-[node name="CloudCheckButton" type="Button" parent="Window/Layout/Content/Body/Cloud/Head" unique_id=869350445]
+[node name="CloudCheckButton" type="Button" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud/Head" unique_id=869350445]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(200, 44)
@@ -222,7 +356,7 @@ layout_mode = 2
 theme_type_variation = &"WindowButton"
 text = "Schlüssel prüfen"
 
-[node name="CloudRemoveButton" type="Button" parent="Window/Layout/Content/Body/Cloud/Head" unique_id=1355140155]
+[node name="CloudRemoveButton" type="Button" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud/Head" unique_id=1355140155]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(200, 44)
@@ -230,11 +364,11 @@ layout_mode = 2
 theme_type_variation = &"WindowButton"
 text = "Entfernen"
 
-[node name="KeyRow" type="HBoxContainer" parent="Window/Layout/Content/Body/Cloud" unique_id=1293990838]
+[node name="KeyRow" type="HBoxContainer" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud" unique_id=1293990838]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="KeyInput" type="LineEdit" parent="Window/Layout/Content/Body/Cloud/KeyRow" unique_id=2054924900]
+[node name="KeyInput" type="LineEdit" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud/KeyRow" unique_id=2054924900]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -242,82 +376,24 @@ size_flags_horizontal = 3
 placeholder_text = "Eigener API-Schlüssel von Anthropic (sk-ant-…)"
 secret = true
 
-[node name="KeySaveButton" type="Button" parent="Window/Layout/Content/Body/Cloud/KeyRow" unique_id=712171352]
+[node name="KeySaveButton" type="Button" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud/KeyRow" unique_id=712171352]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 44)
 layout_mode = 2
 theme_type_variation = &"WindowButton"
 text = "Eintragen"
 
-[node name="CloudHint" type="Label" parent="Window/Layout/Content/Body/Cloud" unique_id=839088729]
+[node name="CloudHint" type="Label" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud" unique_id=839088729]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
 autowrap_mode = 3
 
-[node name="SentenceCloudToggle" type="CheckBox" parent="Window/Layout/Content/Body/Cloud" unique_id=883634504]
+[node name="SentenceCloudToggle" type="CheckBox" parent="Window/Layout/Content/Body/Pages/AiPage/Gutter/Ai/Cloud" unique_id=883634504]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Auch den Satzmeister in der Cloud bewerten"
-
-[node name="CloudRule" type="HSeparator" parent="Window/Layout/Content/Body/Cloud" unique_id=2103937915]
-layout_mode = 2
-theme_type_variation = &"StatRule"
-
-[node name="PacksTitle" type="Label" parent="Window/Layout/Content/Body" unique_id=1423300824]
-layout_mode = 2
-theme_type_variation = &"StatHeading"
-text = "Vokabel-Packs"
-
-[node name="Scroll" type="ScrollContainer" parent="Window/Layout/Content/Body" unique_id=183762483]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Gutter" type="MarginContainer" parent="Window/Layout/Content/Body/Scroll" unique_id=861391335]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"ScrollGutter"
-
-[node name="Packs" type="VBoxContainer" parent="Window/Layout/Content/Body/Scroll/Gutter" unique_id=1463699059]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="FooterRule" type="HSeparator" parent="Window/Layout/Content/Body" unique_id=625933615]
-layout_mode = 2
-theme_type_variation = &"StatRule"
-
-[node name="Footer" type="HBoxContainer" parent="Window/Layout/Content/Body" unique_id=1574400494]
-layout_mode = 2
-
-[node name="RefreshButton" type="Button" parent="Window/Layout/Content/Body/Footer" unique_id=1783077175]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 44)
-layout_mode = 2
-theme_type_variation = &"WindowButton"
-text = "↺ Neu suchen"
-
-[node name="Spacer" type="Control" parent="Window/Layout/Content/Body/Footer" unique_id=1631746132]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="AdoptButton" type="Button" parent="Window/Layout/Content/Body/Footer" unique_id=89403295]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_type_variation = &"WindowButton"
-text = "Vorhandene Dateien übernehmen"
-
-[node name="InstallButton" type="Button" parent="Window/Layout/Content/Body/Footer" unique_id=449589354]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 44)
-layout_mode = 2
-theme_type_variation = &"WindowButton"
-text = "Ausgewählte holen"
 
 [node name="JointLeft" type="TextureRect" parent="Window" unique_id=1233536212]
 texture_filter = 4

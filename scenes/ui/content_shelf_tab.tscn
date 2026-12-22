@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://h2u0e4h1q2gx"]
+
+[node name="ContentShelfTab" type="Button" unique_id=1873402215]
+custom_minimum_size = Vector2(128, 40)
+theme_type_variation = &"SegmentMid"
+toggle_mode = true
+text = "Englisch"

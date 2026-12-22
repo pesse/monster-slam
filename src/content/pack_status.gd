@@ -20,6 +20,10 @@ var size := 0
 var file_count := 0
 var min_version := ""
 var key_version := 1
+## Sprachcode („en“), nach dem die Inhalte-Seite den Reiter wählt; "" für einen Pack ohne Sprache.
+var language := ""
+## Klassenstufen, aufsteigend; leer, wenn der Pack keiner Stufe gehört.
+var grades: Array[int] = []
 ## Id des Packs, den dieser begleitet (ADR 0031), "" für einen eigenständigen.
 var companion_of := ""
 ## Die Begleit-Packs dieses Packs; füllt ContentService.rebuild.
@@ -50,6 +54,12 @@ static func evaluate(
 	status.min_version = str(entry.get("minVersion", ""))
 	status.key_version = int(entry.get("keyVersion", 1))
 	status.companion_of = str(entry.get("companionOf", ""))
+	status.language = str(entry.get("language", ""))
+	var grades: Variant = entry.get("grades", [])
+	if grades is Array:
+		for grade in grades:
+			if grade is int or grade is float:
+				status.grades.append(int(grade))
 	status.installed_version = str(installed.get("version", ""))
 
 	# Installationen ohne `minVersion` erzeugen keine Schranke.
@@ -106,3 +116,12 @@ func total_size() -> int:
 	for companion in companions:
 		total += companion.size
 	return total
+
+
+## „Klasse 6“, „Klasse 9–10“; "" ohne Stufe.
+func grade_label() -> String:
+	if grades.is_empty():
+		return ""
+	if grades.size() == 1:
+		return "Klasse %d" % grades[0]
+	return "Klasse %d–%d" % [grades[0], grades[-1]]

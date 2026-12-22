@@ -31,6 +31,14 @@ Ein Pack mit `companion_of: <pack-id>` in `packs.yaml` steht im `index.json` nic
 `packs`, sondern unter `companions` (Schema 3) und trägt `companionOf`. Eine ältere App
 liest nur `packs` und sieht ihn nicht; die aktuelle holt ihn mit dem Pack, den er begleitet.
 
+## Sprache und Klassenstufe
+
+`language` (`en`, `fr`, `la`) und `grades` (aufsteigende Klassenstufen, z. B. `[9, 10]`) in
+`packs.yaml` gehen unverändert in den Index-Eintrag. Die Inhalte-Seite bildet daraus die
+Sprachwahl und die Abschnitte je Klassenstufe; ein Pack ohne `language` steht unter
+„Weitere“, der Pack `game` über der Sprachwahl. Beide Felder sind optional und ändern nichts
+am Laden.
+
 ## Ein Pack ist referenz-abgeschlossen
 
 Jede Id, auf die ein Objekt zeigt, liegt **im selben Pack**. Wer nur „Access 2" installiert,
