@@ -143,17 +143,18 @@ func _on_id_pressed(id: int) -> void:
 	changed.emit()
 
 
-## Häkchen und Sperren in die Popups, die Zahl der gewählten Einträge an ihr Untermenü.
+## Häkchen und Sperren in die Popups, die Zahl der gewählten Einträge an ihr Untermenü. Ein
+## gesperrter Schalter zeigt kein Häkchen und zählt nicht, bleibt aber eingeschaltet.
 func _sync() -> void:
 	for i in _popup_of:
 		var popup: PopupMenu = _popup_of[i]
 		var index := popup.get_item_index(i)
-		popup.set_item_checked(index, _checked.has(_options[i]["value"]))
+		popup.set_item_checked(index, _shows_check(i))
 		popup.set_item_disabled(index, _disabled.has(_options[i]["value"]))
 	var main := get_popup()
 	for i in _groups:
 		var members: Array = _groups[i][1]
-		var count := members.filter(func(m): return _checked.has(_options[m]["value"])).size()
+		var count := members.filter(_shows_check).size()
 		var index := main.get_item_index(i)
 		var heading := str(_options[i]["heading"])
 		main.set_item_text(index, heading if count == 0 else "%s (%d)" % [heading, count])
@@ -172,6 +173,12 @@ func _render() -> void:
 		text = str(chosen[0]["text"]) + " ▾"
 	else:
 		text = "%s +%d ▾" % [chosen[0]["text"], chosen.size() - 1]
+
+
+func _shows_check(i: int) -> bool:
+	var value: Variant = _options[i]["value"]
+	return _checked.has(value) \
+			and not (bool(_options[i].get("switch", false)) and _disabled.has(value))
 
 
 ## Die wählbaren Einträge, ohne Zwischenüberschriften und Schalter.
