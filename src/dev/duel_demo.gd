@@ -109,6 +109,9 @@ const BACK_TIME := 0.45
 const SPARK_COLOR := Color(1.0, 0.85, 0.55)
 const DEFEAT_COLOR := Color(0.75, 0.08, 0.06)
 const SWORD_GLOW := Color(1.0, 0.3, 0.15)
+## Nach der Antwort blenden Karten und Frage so schnell aus (s); die Färbung bleibt kurz
+## sichtbar.
+const FADE_TIME := 0.25
 const RIGHT_TINT := Color(0.55, 1.0, 0.55)
 const WRONG_TINT := Color(1.0, 0.45, 0.45)
 
@@ -380,6 +383,7 @@ func _defend(run: int, q: Dictionary) -> void:
 		return
 	var right: bool = chosen != null and int(chosen) == int(q["answer"])
 	_mark_cards(int(q["answer"]), chosen)
+	_fade_input()
 	_anim.speed_scale = SWING_SPEED
 	var to_impact := (SWING_IMPACT - SWING_APEX) / SWING_SPEED
 	var spot := _boss_spot()
@@ -410,7 +414,6 @@ func _defend(run: int, q: Dictionary) -> void:
 	_anim.play(IDLE, 0.3)
 	var back := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	back.tween_property(_model, "position", spot, LUNGE_BACK)
-	_show_input("")
 	await _wait(0.7)
 
 
@@ -540,6 +543,21 @@ func _show_input(mode: String, options: Array = []) -> void:
 		line.release_focus()
 	(_hud.get_node("%Ring") as Control).visible = mode != ""
 	(_hud.get_node("%PromptRow") as Control).modulate.a = 1.0 if mode != "" else 0.0
+
+
+## Blendet Karten und Frage aus und räumt danach ab, damit der Blick frei ist.
+func _fade_input() -> void:
+	var parts: Array[CanvasItem] = [_hud.get_node("Margin/Root/Middle") as CanvasItem,
+			_hud.get_node("%PromptRow") as CanvasItem]
+	var tw := create_tween().set_parallel()
+	for part in parts:
+		tw.tween_property(part, "modulate:a", 0.0, FADE_TIME)
+	await tw.finished
+	parts[0].modulate.a = 1.0
+	if _mode == "cards":
+		_show_input("")
+	else:
+		parts[1].modulate.a = 1.0 if _mode != "" else 0.0
 
 
 func _mark_cards(answer: int, chosen: Variant) -> void:
