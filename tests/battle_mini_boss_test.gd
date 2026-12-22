@@ -87,6 +87,29 @@ func test_the_boss_bursts_into_its_splits() -> void:
 	battle.set("_finished", true)
 
 
+## Besiegt ist er mit dem letzten Splitter; ohne fehlerfrei, wenn einer durchkam (ADR 0043).
+func test_the_last_split_wins_and_a_leaked_one_spoils_flawless() -> void:
+	var battle := await _battle()
+	var wins: Array = []
+	var note := func(kind: String, flawless: bool) -> void: wins.append([kind, flawless])
+	EventBus.mini_boss_won.connect(note)
+	battle.set("_mini_boss", {"splits": [_plan("a", Monster.MINI_SPLIT),
+		_plan("b", Monster.MINI_SPLIT)]})
+	battle._split_mini_boss(Vector3(0.0, 0.0, 15.0))
+	var active: Array = battle.get("_active")
+	var first: Monster = active[0]
+	var second: Monster = active[1]
+	battle._book_defeat(first)
+	assert_array(wins).is_empty()
+	battle._split_resolved(second, true)
+	battle._book_defeat(second)
+	EventBus.mini_boss_won.disconnect(note)
+	assert_array(wins).is_equal([[ClozeBoss.KIND_FORMS, false]])
+	first.queue_free()
+	second.queue_free()
+	battle.set("_finished", true)
+
+
 ## Ohne Plan fällt der Boss aus dem Soll, sonst wartete das Wellenende auf ihn.
 func test_a_missing_boss_leaves_the_count() -> void:
 	var battle := await _battle()

@@ -22,6 +22,13 @@ func test_every_fifth_wave_ends_with_a_mini_boss() -> void:
 	assert_array(due).is_equal([5, 10, 15])
 
 
+## Gespeichert wird, was aus ist: eine neue Art ist von selbst dabei (ADR 0043).
+func test_chosen_kinds_are_all_but_the_switched_off() -> void:
+	assert_array(MiniBoss.kinds_without([])).is_equal(MiniBoss.KINDS)
+	assert_array(MiniBoss.kinds_without(["cloze", "unknown"])).is_equal(["forms", "duel"])
+	assert_array(MiniBoss.kinds_without(MiniBoss.KINDS)).is_empty()
+
+
 func test_the_boss_is_a_word_with_translation_and_forms() -> void:
 	var listing := [_translate("plain"), _form("one", "a"), _translate("verb"),
 		_form("verb", "a"), _form("verb", "b"), _form("verb", "c")]

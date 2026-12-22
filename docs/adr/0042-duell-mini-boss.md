@@ -1,6 +1,6 @@
 # ADR 0042 — Duell-Mini-Boss: Schlagabtausch mit dem Skelett-Champion
 
-Status: **Entwurf** · Datum: 2026-12-22 · ergänzt ADR 0034, 0041 · baut auf ADR 0008, 0018, 0020
+Status: **Angenommen** · Datum: 2026-12-22 · ergänzt ADR 0034, 0041 · baut auf ADR 0008, 0018, 0020
 
 ## Kontext
 

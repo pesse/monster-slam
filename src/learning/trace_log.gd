@@ -43,6 +43,7 @@ func _ready() -> void:
 	EventBus.cloze_submitted.connect(note_cloze)
 	EventBus.duel_answered.connect(note_duel)
 	EventBus.duel_ended.connect(note_duel_end)
+	EventBus.mini_boss_won.connect(note_mini_win)
 	EventBus.monster_reached_fortress.connect(func(_monster, task, damage): note_leak(task, damage))
 	EventBus.monster_catapulted.connect(note_catapult)
 	EventBus.monster_struck.connect(note_struck)
@@ -309,6 +310,10 @@ func note_duel(learnable_id: String, phase: String, correct: bool, chosen: int, 
 
 func note_duel_end(rounds: int) -> void:
 	_write({"e": "duel_end", "rounds": rounds})
+
+
+func note_mini_win(kind: String, flawless: bool) -> void:
+	_write({"e": "mini_win", "kind": kind, "flawless": flawless})
 
 
 ## Das Wachkatapult hat ein Monster abgeschossen, dessen Aufgabe gemeistert war.

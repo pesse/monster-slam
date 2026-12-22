@@ -24,6 +24,15 @@ const SPLIT_MIN_DISTANCE := 12.0
 const SPLIT_SPACING := 2.5
 
 
+## Die Arten der Mini-Bosse (ADR 0043), in der Reihenfolge der Wahl auf der Buchkarte.
+const KINDS := ["forms", "cloze", "duel"]
+
+
+## Die gewählten Arten: alle aus KINDS ohne `off` (UserSettings.mini_boss_off).
+static func kinds_without(off: Array) -> Array:
+	return KINDS.filter(func(kind: String) -> bool: return not kind in off)
+
+
 ## Endet die Welle `wave_number` mit einem Mini-Boss?
 static func due(wave_number: int) -> bool:
 	return wave_number > 0 and wave_number % EVERY == 0

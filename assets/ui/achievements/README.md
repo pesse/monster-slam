@@ -1,6 +1,6 @@
 # Monster-Slam-Erfolgs-Icons
 
-56 Icons mit 256 × 256 Pixeln als verlustfreie RGBA-WebP-Dateien in `icons/`. Die bemalten Kacheln reichen bis zum schmalen Metallrahmen. Außerhalb der abgerundeten Ecken (Radius 25,6 px) transparent, innen deckend; geglättete Alphakante. Licht von oben links, keine Schrift oder Zahlen. Für 64 px in der Statistik und 56 px in der Erfolgseinblendung.
+68 Icons mit 256 × 256 Pixeln als verlustfreie RGBA-WebP-Dateien in `icons/`. Die bemalten Kacheln reichen bis zum schmalen Metallrahmen. Außerhalb der abgerundeten Ecken (Radius 25,6 px) transparent, innen deckend; geglättete Alphakante. Licht von oben links, keine Schrift oder Zahlen. Für 64 px in der Statistik und 56 px in der Erfolgseinblendung.
 
 | Datei unter icons/ | Motiv | Rahmen / Hintergrund |
 | --- | --- | --- |
@@ -68,3 +68,15 @@ Herkunft: am 26.10.2026 mit dem integrierten OpenAI-ImageGen-Werkzeug für diese
 `preview/all.png` zeigt alle 24 Icons mit Dateinamen auf #1b2233, `preview/all_gray.png` dieselben Icons in abgedunkelten Graustufen als gesperrte Vorschau. `preview/size_check.png` ergänzt eine Sichtprüfung bei 64 und 56 px. `sources/` und `preview/` enthalten jeweils eine leere `.gdignore` und werden von Godot nicht importiert.
 
 Die Exportprüfung kontrolliert für jede Datei Maße, RGBA, VP8L-Kodierung, pixelgleichen Dekodierungsvergleich aller sichtbaren Farbwerte und sämtlicher Alphawerte sowie die vollständige Alphakontur mit deckendem Innenbereich. Unsichtbare RGB-Werte unter Alpha null dürfen durch den WebP-Encoder ersetzt werden.
+| mini_forms_1.webp | Zerspringender Amethyst-Totenkopf mit Splittern | Bronze / Violett |
+| mini_forms_10.webp | Zerspringender Totenkopf, viele Splitter und Funken | Silber / Tiefviolett |
+| mini_forms_50.webp | Zerspringender Totenkopf mit Krone, leuchtender Splitterkranz | Gold / Violett und Gold |
+| mini_forms_flawless.webp | Leuchtring fängt alle Splitter eines Totenkopfs ein | Diamant / Cyan und Violett |
+| mini_cloze_1.webp | Geborstener Steingolem-Kopf vor Steintafel mit leeren Rillen | Bronze / Moosgrün |
+| mini_cloze_10.webp | Golem-Kopf mit vielen Rissen, leuchtende Rillen | Silber / Waldgrün |
+| mini_cloze_50.webp | Golem-Kopf mit Krone, goldene Rillen | Gold / Smaragd |
+| mini_cloze_flawless.webp | Steintafel mit lückenlos golden leuchtenden Rillen | Diamant / Cyan und Smaragd |
+| mini_duel_1.webp | Gekreuzte Langschwerter vor rotem Rundschild mit Eisenrand | Bronze / Dunkelorange |
+| mini_duel_10.webp | Gekreuzte Langschwerter vor Rundschild, Funkenschlag | Silber / Glutrot |
+| mini_duel_50.webp | Gekreuzte Langschwerter vor Rundschild, Krone und Lorbeer | Gold / Weinrot |
+| mini_duel_flawless.webp | Unversehrter Rundschild, an dem eine Klinge abprallt, Lichtkranz | Diamant / Cyan und Rot |

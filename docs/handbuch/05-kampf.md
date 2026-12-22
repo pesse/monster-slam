@@ -112,6 +112,12 @@ drei Arten, und dieselbe kommt nie zweimal hintereinander. Er kündigt sich an: 
 erscheint ein Schädelwappen mit „Ein Mini-Boss naht!“, es grollt, und hinten auf dem Weg
 glüht ein roter Kreis auf. Kurz danach steigt daraus der Boss und nimmt den Kreis mit.
 
+Welchen Mini-Bossen du begegnen willst, wählst du auf der Buchkarte über den Knopf unten
+links (**„◆ Mini-Bosse“**, in Büchern mit Endungen **„◆ Endungen & Mini-Bosse“**). Dort
+steht auch, wie oft du jeden schon besiegt hast. Wen du abwählst, der kommt ab der nächsten
+Mini-Boss-Welle nicht mehr, auch in einem gerasteten Lauf. Sind alle aus, bleibt die Welle
+eine gewöhnliche.
+
 Rastest du, bevor du ihn besiegt hast, wartet er auf dich: Setzt du den Lauf fort, kommt er
 in dieser Welle wieder, mit demselben Wort, demselben Text oder den Leben, die der Champion
 noch hatte.

@@ -521,6 +521,150 @@
         "run_untouched.webp"
       ],
       "prompt": "Erzeuge ein einzelnes quadratisches Monster-Slam-Erfolgs-Icon. Die drei angehängten Kacheln dienen als Stilreferenzen für malerische Fantasy-Spielillustration, leuchtende Materialreflexe, Licht von oben links und einen schmalen, randfüllenden, abgerundeten Rahmen. Ein großes, klares, zentriertes Motiv, auch bei 64 und 56 px lesbar. Die bemalte Fläche ist bis zum Rahmen vollständig deckend. Echte Transparenz nur in den vier Außenecken, etwa 10 % Eckenradius, ohne Außenabstand. Keine Schrift, Zahlen, Buchstaben oder Wasserzeichen. Eine prächtige breite Zinnenmauer von vorn mit Fahnen und durchgehender waagerechter Silhouette. Keine Türme oder Burgdächer. Direkt darüber füllt ein großer gespannter Bogen mit leuchtendem aufgelegtem Pfeil die obere Bildhälfte. Schmaler facettierter Diamant-Kristallrahmen und kräftiges Abendrot im Hintergrund."
+    },
+    {
+      "file": "mini_forms_1_raw.png",
+      "output": "mini_forms_1.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Zerspringender Amethyst-Totenkopf mit Splittern; frame / background: Bronze / Violett (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_forms_10_raw.png",
+      "output": "mini_forms_10.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Zerspringender Totenkopf, viele Splitter und Funken; frame / background: Silber / Tiefviolett (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_forms_50_raw.png",
+      "output": "mini_forms_50.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Zerspringender Totenkopf mit Krone, leuchtender Splitterkranz; frame / background: Gold / Violett und Gold (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_forms_flawless_raw.png",
+      "output": "mini_forms_flawless.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Leuchtring fängt alle Splitter eines Totenkopfs ein; frame / background: Diamant / Cyan und Violett (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_cloze_1_raw.png",
+      "output": "mini_cloze_1.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Geborstener Steingolem-Kopf vor Steintafel mit leeren Rillen; frame / background: Bronze / Moosgrün (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_cloze_10_raw.png",
+      "output": "mini_cloze_10.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Golem-Kopf mit vielen Rissen, leuchtende Rillen; frame / background: Silber / Waldgrün (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_cloze_50_raw.png",
+      "output": "mini_cloze_50.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Golem-Kopf mit Krone, goldene Rillen; frame / background: Gold / Smaragd (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_cloze_flawless_raw.png",
+      "output": "mini_cloze_flawless.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Steintafel mit lückenlos golden leuchtenden Rillen; frame / background: Diamant / Cyan und Smaragd (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_duel_1_raw.png",
+      "output": "mini_duel_1.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Gekreuzte Langschwerter vor rotem Rundschild mit Eisenrand; frame / background: Bronze / Dunkelorange (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_duel_10_raw.png",
+      "output": "mini_duel_10.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Gekreuzte Langschwerter vor Rundschild, Funkenschlag; frame / background: Silber / Glutrot (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_duel_50_raw.png",
+      "output": "mini_duel_50.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Gekreuzte Langschwerter vor Rundschild, Krone und Lorbeer; frame / background: Gold / Weinrot (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "mini_duel_flawless_raw.png",
+      "output": "mini_duel_flawless.webp",
+      "date": "2026-12-22",
+      "references": [
+        "boss_first.webp",
+        "boss_5.webp",
+        "boss_10.webp",
+        "boss_flawless.webp"
+      ],
+      "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Unversehrter Rundschild, an dem eine Klinge abprallt, Lichtkranz; frame / background: Diamant / Cyan und Rot (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
     }
   ]
 }

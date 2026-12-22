@@ -20,6 +20,8 @@ const REVENGES := 3
 ## Spielzeuge der Gebietskarte (EventBus.secret_found), die AchievementBook zählt; jedes ist
 ## ein Fakt gleichen Namens.
 const SECRETS := ["fish", "stone7", "volcano_rage", "torch_out", "birds", "dust_devil"]
+## Fakt der Siege über eine Art Mini-Boss (MiniBoss.KINDS): MINI_FACT + Art.
+const MINI_FACT := "mini_wins_"
 
 ## Ein Erfolg: id, fact (Schlüssel in den Fakten, leer bei `moment`), need, title, body,
 ## hidden, dazu `icon`, wo das Bild nicht wie die Id heißt. Die Wort-Erfolge je Sprache
@@ -61,6 +63,24 @@ const FIXED := [
 			"title": "Bossjäger", "body": "5 Bosskämpfe gewonnen."},
 	{"id": "boss_10", "fact": "boss_wins", "need": 10,
 			"title": "Bossschreck", "body": "10 Bosskämpfe gewonnen."},
+	{"id": "mini_forms_1", "fact": "mini_wins_forms", "need": 1,
+			"title": "Formensprenger", "body": "Einen Formen-Boss gesprengt und alle seine Splitter erledigt."},
+	{"id": "mini_forms_10", "fact": "mini_wins_forms", "need": 10,
+			"title": "Splitterjäger", "body": "10 Formen-Bosse besiegt."},
+	{"id": "mini_forms_50", "fact": "mini_wins_forms", "need": 50,
+			"title": "Herr der Formen", "body": "50 Formen-Bosse besiegt."},
+	{"id": "mini_cloze_1", "fact": "mini_wins_cloze", "need": 1,
+			"title": "Lückenfüller", "body": "Einen Lückentext-Golem besiegt."},
+	{"id": "mini_cloze_10", "fact": "mini_wins_cloze", "need": 10,
+			"title": "Golembrecher", "body": "10 Lückentext-Golems besiegt."},
+	{"id": "mini_cloze_50", "fact": "mini_wins_cloze", "need": 50,
+			"title": "Golemmeister", "body": "50 Lückentext-Golems besiegt."},
+	{"id": "mini_duel_1", "fact": "mini_wins_duel", "need": 1,
+			"title": "Klingenkreuzer", "body": "Den Skelett-Champion im Duell besiegt."},
+	{"id": "mini_duel_10", "fact": "mini_wins_duel", "need": 10,
+			"title": "Duellant", "body": "10 Duelle gewonnen."},
+	{"id": "mini_duel_50", "fact": "mini_wins_duel", "need": 50,
+			"title": "Champion der Champions", "body": "50 Duelle gewonnen."},
 	{"id": "boss_book", "fact": "boss_books", "need": 1,
 			"title": "Kein Boss mehr übrig", "body": "Jeden Boss eines Buchs besiegt."},
 	{"id": "boss_book_gold", "fact": "boss_books_gold", "need": 1,
@@ -115,6 +135,13 @@ const FIXED := [
 			"title": "Unberührt", "body": "Drei Wellen eines Laufs ohne einen Kratzer an der Festung."},
 	{"id": "boss_flawless", "moment": true, "hidden": true,
 			"title": "Kein einziger Fehler", "body": "Einen Boss ohne falsche Antwort besiegt."},
+	{"id": "mini_forms_flawless", "moment": true, "hidden": true,
+			"title": "Kein Splitter entwischt",
+			"body": "Einen Formen-Boss besiegt, ohne dass ein Splitter die Festung erreicht hat."},
+	{"id": "mini_cloze_flawless", "moment": true, "hidden": true,
+			"title": "Lückenlos", "body": "Einen Lückentext mit allen Lücken richtig gefüllt."},
+	{"id": "mini_duel_flawless", "moment": true, "hidden": true,
+			"title": "Unantastbar", "body": "Ein Duell gewonnen, ohne einen Hieb einzustecken."},
 	{"id": "revenge_3", "moment": true, "hidden": true,
 			"title": "Dreifache Revanche", "body": "Drei Aufgaben in einer Welle getroffen, die dir zuletzt entwischt sind."},
 	{"id": "fish_10", "fact": "fish", "need": 10, "hidden": true,
@@ -130,6 +157,11 @@ const FIXED := [
 	{"id": "dust_devil_5", "fact": "dust_devil", "need": 5, "hidden": true,
 			"title": "Wirbelbrecher", "body": "5 Staubteufel auf der Karte zerstieben lassen."},
 ]
+
+
+## Der versteckte Erfolg eines Siegs ohne Fehler über die Art `kind` (MiniBoss.KINDS).
+static func mini_flawless_id(kind: String) -> String:
+	return "mini_%s_flawless" % kind
 
 
 ## Alle Erfolge in der Reihenfolge der Ansicht: zuerst die Wörter je Sprache aus `languages`.
@@ -352,4 +384,6 @@ static func live_facts(languages: Array) -> Dictionary:
 		facts["words_" + lang] = func() -> int: return PlayerProgress.lexemes_answered(lang)
 	for secret: String in SECRETS:
 		facts[secret] = AchievementBook.secret_count(secret)
+	for kind: String in MiniBoss.KINDS:
+		facts[MINI_FACT + kind] = AchievementBook.mini_wins(kind)
 	return facts

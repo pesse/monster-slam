@@ -33,6 +33,9 @@ signal duel_answered(learnable_id: String, phase: String, correct: bool, chosen:
 		typed: String, duration_ms: int)
 ## Der Champion des Duells ist gefallen, nach `rounds` gestellten Fragen.
 signal duel_ended(rounds: int)
+## Ein Mini-Boss ist besiegt (ADR 0043, Punkt 3); `kind` aus MiniBoss.KINDS, `flawless`:
+## ohne durchgelassenen Splitter, ohne falsche Lücke, ohne eingesteckten Hieb.
+signal mini_boss_won(kind: String, flawless: bool)
 ## Jede Zeichenänderung in der Antwort-Eingabe.
 signal typing_activity()
 ## Eingabe abgeschickt oder geschlossen; die Zeitlupe endet sofort.

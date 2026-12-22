@@ -74,6 +74,11 @@ var _playlist_order: Array = []
 ## Der Mini-Boss der Welle (MiniBoss): {boss: Plan, splits: [Plan, …]}, leer ohne. Der Boss
 ## fällt beim Spawn heraus, die Splitter beim Treffer.
 var _mini_boss: Dictionary = {}
+## Splitter des Formen-Bosses, die noch stehen, und ob einer durchkam (ADR 0043).
+var _splits_left := 0
+var _split_leaked := false
+## Das Duell hat einen Hieb an der Festung gekostet.
+var _duel_hurt := false
 ## Art des letzten Mini-Bosses im Lauf (ClozeBoss.KIND_*): dieselbe kommt nie zweimal nacheinander.
 var _last_mini_kind := ""
 ## Wann welcher Lückentext zuletzt drankam, über Läufe hinweg.
@@ -957,9 +962,13 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	_mini_boss = {}
 	if MiniBoss.due(_wave_number) and (carry.is_empty() or not resumed.is_empty()):
 		var pool: Dictionary = spawns[-1].get("task_pool", {})
-		_mini_boss = _plan_mini_boss(pool, str(resumed.get("kind", "")), str(resumed.get("id", "")))
-		if _mini_boss.is_empty() and not resumed.is_empty():
-			_mini_boss = _plan_mini_boss(pool)
+		# Abgewählt gilt ab der nächsten Mini-Boss-Welle, auch in einem gerasteten Lauf (ADR 0043).
+		var kinds := RunRequest.mini_boss_kinds()
+		var kind := str(resumed.get("kind", ""))
+		if not kind.is_empty() and kind in kinds:
+			_mini_boss = _plan_mini_boss(pool, kind, str(resumed.get("id", "")))
+		if _mini_boss.is_empty() and not kinds.is_empty():
+			_mini_boss = _plan_mini_boss(pool, "", "", kinds)
 		if _mini_boss.has("duel") and resumed.has("hp"):
 			_mini_boss["hp"] = clampi(int(resumed["hp"]), 1, DuelStage.HP)
 	if not carry.is_empty():
@@ -1019,18 +1028,21 @@ func _continue_wave(carry: Dictionary, spawns: Array) -> void:
 				_wave_leaked_tasks.append(task)
 
 
-## Der Mini-Boss der Welle: Formen oder Lückentext, zufällig, aber nicht wie der letzte
-## (ClozeBoss.pick_kind); {} wenn keiner passt. `only`: nur diese Art (Debug-Panel, gerastete
-## Welle), `prefer`: Wort oder Text-Id des Bosses einer gerasteten Welle, wenn er noch passt.
+## Der Mini-Boss der Welle: eine Art aus `kinds`, zufällig, aber nicht wie der letzte
+## (ClozeBoss.pick_kind); {} wenn keiner passt. `only`: nur diese Art, auch abgewählt
+## (Debug-Panel, gerastete Welle), `prefer`: Wort oder Text-Id des Bosses einer gerasteten Welle, wenn er noch passt.
 ## Gerechnet zu Wellenbeginn: Punkte und Erfahrung folgen dem Stand von da.
-func _plan_mini_boss(pool: Dictionary, only := "", prefer := "") -> Dictionary:
+func _plan_mini_boss(pool: Dictionary, only := "", prefer := "",
+		kinds: Array = MiniBoss.KINDS) -> Dictionary:
 	var listing := _generator.listing(pool, _wave_shown, -1, _intro)
 	var plans := {}
-	if only.is_empty() or only == ClozeBoss.KIND_FORMS:
+	var wanted := func(kind: String) -> bool:
+		return kind == only if not only.is_empty() else kind in kinds
+	if wanted.call(ClozeBoss.KIND_FORMS):
 		plans[ClozeBoss.KIND_FORMS] = _plan_forms_boss(listing, prefer)
-	if only.is_empty() or only == ClozeBoss.KIND_CLOZE:
+	if wanted.call(ClozeBoss.KIND_CLOZE):
 		plans[ClozeBoss.KIND_CLOZE] = _plan_cloze_boss(listing, prefer)
-	if only.is_empty() or only == DuelBoss.KIND:
+	if wanted.call(DuelBoss.KIND):
 		plans[DuelBoss.KIND] = _plan_duel_boss(listing)
 	var available := plans.keys().filter(func(kind) -> bool: return not plans[kind].is_empty())
 	var kind := ClozeBoss.pick_kind(available, _last_mini_kind, _rng)
@@ -1327,6 +1339,7 @@ func _open_duel() -> void:
 	_duel_asked = {}
 	_duel_last = {}
 	_duel_rounds = 0
+	_duel_hurt = false
 	_set_controls(false)
 	_spell_slots.visible = false
 	_legend.visible = false
@@ -1443,6 +1456,7 @@ func _on_duel_answered(q: Dictionary, phase: String, correct: bool, chosen: int,
 		return
 	if not picked:
 		return
+	_duel_hurt = true
 	_wave_leaked += 1
 	_wave_leaked_tasks.append(snapshot)
 	EventBus.fortress_damaged.emit(int(plan["damage"]))
@@ -1459,6 +1473,8 @@ func _on_duel_answered(q: Dictionary, phase: String, correct: bool, chosen: int,
 func _end_duel() -> void:
 	if _duel_on:
 		EventBus.duel_ended.emit(_duel_rounds)
+		if _duel.hp <= 0:
+			EventBus.mini_boss_won.emit(DuelBoss.KIND, not _duel_hurt)
 	_release_duel()
 	_mini_boss = {}
 	_spawned += 1
@@ -1491,6 +1507,8 @@ func _split_mini_boss(at: Vector3) -> void:
 	if splits.is_empty():
 		return
 	_total += splits.size()
+	_splits_left = splits.size()
+	_split_leaked = false
 	EventBus.wave_totals.emit(_total)
 	var spots := MiniBoss.split_positions(at, splits.size(), GOAL_Z, LANE_HALF_WIDTH)
 	for k in splits.size():
@@ -1612,6 +1630,7 @@ func _close_cloze() -> void:
 func _book_cloze(rows: Array) -> void:
 	var cloze: Dictionary = _mini_boss.get("cloze", {})
 	var plans: Array = _mini_boss.get("gaps", [])
+	var judged := not rows.is_empty()
 	if rows.is_empty():
 		rows = ClozeBoss.judge(_evaluator, cloze.get("gaps", []), [])
 	_cloze_history.note_shown(str(cloze.get("id", "")))
@@ -1665,6 +1684,8 @@ func _book_cloze(rows: Array) -> void:
 	if GameState.fortress_health <= 0:
 		_finish_wave(false)
 		return
+	if judged:
+		EventBus.mini_boss_won.emit(ClozeBoss.KIND_CLOZE, missed == 0)
 	if mastered:
 		_check_level_mastered()
 	_set_controls(_input_enabled and not _finished)
@@ -2312,6 +2333,17 @@ func _book_defeat(monster: Monster) -> void:
 	EventBus.monster_defeated.emit(info, true)
 	if str(monster.task.get("mini_boss", "")) == Monster.MINI_BOSS:
 		_split_mini_boss(monster.position)
+	_split_resolved(monster, false)
+
+
+## Ein Splitter ist erledigt; mit dem letzten ist der Formen-Boss besiegt (ADR 0043, Punkt 3).
+func _split_resolved(monster: Monster, leaked: bool) -> void:
+	if str(monster.task.get("mini_boss", "")) != Monster.MINI_SPLIT or _splits_left <= 0:
+		return
+	_splits_left -= 1
+	_split_leaked = _split_leaked or leaked
+	if _splits_left == 0:
+		EventBus.mini_boss_won.emit(ClozeBoss.KIND_FORMS, not _split_leaked)
 
 
 ## „+XP“ an der Trefferstelle.
@@ -2367,6 +2399,7 @@ func _on_monster_reached_goal(monster: Monster) -> void:
 	if GameState.fortress_health <= 0:
 		_finish_wave(false)
 		return
+	_split_resolved(monster, true)
 	_reveal_leak(monster)
 	_check_end()
 

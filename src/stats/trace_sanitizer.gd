@@ -36,6 +36,7 @@ const KEEP := {
 	# Duell (ADR 0042): Aufgabe, Phase, Treffer, Karte und Zeit, nichts Getipptes.
 	"duel": ["id", "phase", "hit", "card", "rt"],
 	"duel_end": ["rounds"],
+	"mini_win": ["kind", "flawless"],
 	"catapult": ["id", "lex", "conf"],
 	"struck": ["id", "lex"],
 	"spell": ["spell", "wave"],

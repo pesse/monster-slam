@@ -244,7 +244,8 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	var resumed: Dictionary = carry.get("mini_boss", {}) if carry.get("mini_boss") is Dictionary \
 			else {}
 	_cloze = _plan_cloze(str(resumed.get("id", ""))) \
-			if MiniBoss.due(number) and (carry.is_empty() or not resumed.is_empty()) else {}
+			if MiniBoss.due(number) and (carry.is_empty() or not resumed.is_empty()) \
+			and ClozeBoss.KIND_CLOZE in RunRequest.mini_boss_kinds() else {}
 	if not _cloze.is_empty():
 		_start_cloze_wave(int(carry.get("total", 0)) - int(carry.get("remaining", 0)))
 		return
@@ -706,6 +707,7 @@ func _book_cloze(rows: Array) -> void:
 	if GameState.fortress_health <= 0:
 		_lose()
 		return
+	EventBus.mini_boss_won.emit(ClozeBoss.KIND_CLOZE, missed == 0)
 	await get_tree().create_timer(LAST_XP_TIME, false).timeout
 	if is_inside_tree() and not _over:
 		_end_wave()
