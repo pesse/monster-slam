@@ -33,6 +33,9 @@ const KEEP := {
 	"leak": ["id", "lex", "dmg"],
 	# Lückentext (ADR 0041): je Lücke Aufgabe und Treffer, nichts Getipptes.
 	"cloze": ["id", "gaps", "dur"],
+	# Duell (ADR 0042): Aufgabe, Phase, Treffer, Karte und Zeit, nichts Getipptes.
+	"duel": ["id", "phase", "hit", "card", "rt"],
+	"duel_end": ["rounds"],
 	"catapult": ["id", "lex", "conf"],
 	"struck": ["id", "lex"],
 	"spell": ["spell", "wave"],

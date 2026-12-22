@@ -41,6 +41,8 @@ func _ready() -> void:
 	EventBus.monster_spawned.connect(func(_monster, task): note_spawn(task))
 	EventBus.answer_judged.connect(note_answer)
 	EventBus.cloze_submitted.connect(note_cloze)
+	EventBus.duel_answered.connect(note_duel)
+	EventBus.duel_ended.connect(note_duel_end)
 	EventBus.monster_reached_fortress.connect(func(_monster, task, damage): note_leak(task, damage))
 	EventBus.monster_catapulted.connect(note_catapult)
 	EventBus.monster_struck.connect(note_struck)
@@ -297,6 +299,16 @@ func note_leak(task: Dictionary, damage: int) -> void:
 ## Abgabe des Lückentexts (ADR 0041); das Getippte steht nur in der Rohspur.
 func note_cloze(cloze_id: String, gaps: Array, typed: Array, duration_ms: int) -> void:
 	_write({"e": "cloze", "id": cloze_id, "gaps": gaps, "typed": typed, "dur": duration_ms})
+
+
+func note_duel(learnable_id: String, phase: String, correct: bool, chosen: int, typed: String,
+		duration_ms: int) -> void:
+	_write({"e": "duel", "id": learnable_id, "phase": phase, "hit": correct, "card": chosen,
+			"typed": typed, "rt": duration_ms})
+
+
+func note_duel_end(rounds: int) -> void:
+	_write({"e": "duel_end", "rounds": rounds})
 
 
 ## Das Wachkatapult hat ein Monster abgeschossen, dessen Aufgabe gemeistert war.

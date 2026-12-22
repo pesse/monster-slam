@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://cl05typg0mkgi" path="res://scenes/ui/ui_theme.tres" id="1_theme"]
 [ext_resource type="Shader" uid="uid://8sywylapjeuj" path="res://assets/shaders/slow_mo_vignette.gdshader" id="2_vignette"]
-[ext_resource type="Script" uid="uid://dl567jw0wlkh2" path="res://src/dev/duel_ring.gd" id="3_ring"]
+[ext_resource type="Script" uid="uid://dl567jw0wlkh2" path="res://src/battle/duel_ring.gd" id="3_ring"]
 [ext_resource type="Script" uid="uid://c5w2h4ous6q8g" path="res://src/ui/slow_mo_vignette.gd" id="4_slow"]
 [ext_resource type="Shader" uid="uid://ccnnipg2vhs3m" path="res://assets/shaders/word_plate.gdshader" id="5_plate_shader"]
 [ext_resource type="Texture2D" uid="uid://bl1hdjve62u7e" path="res://assets/ui/gameplay/frames/word_plate_base.webp" id="6_plate_base"]
@@ -47,6 +47,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Slow" type="ColorRect" parent="." unique_id=1700000001]
+unique_name_in_owner = true
 material = SubResource("SlowMat")
 layout_mode = 1
 anchors_preset = 15
@@ -72,11 +73,19 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"ScreenStack"
 
+[node name="HeaderSpace" type="Control" parent="Margin/Root" unique_id=1700000020]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Top" type="HBoxContainer" parent="Margin/Root" unique_id=233414943]
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Fortress" type="VBoxContainer" parent="Margin/Root/Top" unique_id=1006210689]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"Tight"

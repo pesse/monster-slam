@@ -35,6 +35,8 @@ func _ready() -> void:
 			mini_boss_requested.emit.bind(ClozeBoss.KIND_CLOZE))
 	($Root/Body/MiniBossRow/Forms as Button).pressed.connect(
 			mini_boss_requested.emit.bind(ClozeBoss.KIND_FORMS))
+	($Root/Body/MiniBossRow/Duel as Button).pressed.connect(
+			mini_boss_requested.emit.bind(DuelBoss.KIND))
 	EventBus.monster_spawned.connect(func(_monster, task): note_pick(task))
 
 

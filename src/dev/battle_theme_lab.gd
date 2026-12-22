@@ -46,7 +46,7 @@ extends Node3D
 ##                      Schritten (mit --first-person in der Ich-Sicht, mit --rampart im
 ##                      Wehrgang mit erfundenen Begriffen); im Wellenkampf dazu die Zeit bis
 ##                      zum ersten Monster
-## Duell-Mini-Boss, Entwurf (src/dev/duel_demo.gd, erfundene Fragen, ohne Buchung und Spur):
+## Duell-Mini-Boss (DuelStage, ADR 0042) mit erfundenen Fragen (src/dev/duel_demo.gd):
 ##     --duel           spielbar: 1–4 wählt eine Karte, getippt wird mit Enter, N von vorn
 ##     --duel --shoot   Bilder der markanten Stellen nach reports/battle_themes/duel_*.png
 ## Bilder der Bosse (erfundener Satz und erfundene Aufgabe, ohne Dienst und Spur):
@@ -1954,6 +1954,9 @@ func _shoot_fight() -> void:
 	if _has_arg("cloze"):
 		await _shoot_cloze(fight.form as WaveForm)
 		return
+	if _has_arg("duel"):
+		await _shoot_fight_duel(fight.form as WaveForm)
+		return
 	var name := "fight"
 	if _has_arg("pause"):
 		fight.frame.toggle_pause()
@@ -1985,6 +1988,42 @@ func _shoot_fight() -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	print("battle_theme_lab: ", path)
 	get_tree().paused = false
+	get_tree().quit()
+
+
+## Das Duell im Wellenkampf (ADR 0042) mit Aufgaben aus dem Pool des Laufs, Antworten wie im
+## Bildlauf der Werkbank. Gebucht wird nicht: die Antworten gehen nur in die Konsole.
+func _shoot_fight_duel(form: WaveForm) -> void:
+	var spawns := form._generate_wave(form._difficulty, form._wave_number)
+	var plan := form._plan_mini_boss(spawns[-1].get("task_pool", {}), DuelBoss.KIND) \
+			if not spawns.is_empty() else {}
+	if plan.is_empty():
+		push_error("battle_theme_lab: kein Duell im Bereich des Laufs")
+		get_tree().quit(1)
+		return
+	form._wave_gen += 1
+	form._clear_active_monsters()
+	form._mini_boss = plan
+	form._total = 1
+	form._spawned = 0
+	EventBus.wave_totals.emit(1)
+	form._open_duel()
+	var duel: DuelStage = form._duel
+	duel.answered.disconnect(form._on_duel_answered)
+	duel.answered.connect(func(q: Dictionary, phase: String, correct: bool, chosen: int,
+			typed: String, ms: int) -> void:
+		print("battle_theme_lab: duel %s %s → %s (Karte %d, »%s«, %d ms, %.1f s)" % [phase,
+				q.get("prompt", ""), correct, chosen, typed, ms, float(q.get("seconds", 0.0))]))
+	duel.autoplay = DUEL_SHOTS.duplicate()
+	var taken := {}
+	duel.on_moment = func(moment: String) -> void:
+		if taken.has(moment):
+			return
+		taken[moment] = true
+		await _save_named_shot("fight_duel_" + moment)
+	await duel.finished
+	await get_tree().create_timer(0.5).timeout
+	await _save_named_shot("fight_duel_after")
 	get_tree().quit()
 
 
@@ -2227,7 +2266,7 @@ func _start_duel() -> void:
 				return
 			taken[moment] = true
 			await _save_named_shot("duel_" + moment)
-			if moment in ["defeated", "fallen"]:
+			if moment == "defeated":
 				await get_tree().create_timer(0.8).timeout
 				await _save_named_shot("duel_" + moment + "_after")
 				get_tree().quit()
