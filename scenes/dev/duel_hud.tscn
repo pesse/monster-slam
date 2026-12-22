@@ -1,0 +1,192 @@
+[gd_scene format=3 uid="uid://cmwm1am2o2lm"]
+
+[ext_resource type="Theme" uid="uid://cl05typg0mkgi" path="res://scenes/ui/ui_theme.tres" id="1_theme"]
+[ext_resource type="Shader" uid="uid://8sywylapjeuj" path="res://assets/shaders/slow_mo_vignette.gdshader" id="2_vignette"]
+[ext_resource type="Script" uid="uid://dl567jw0wlkh2" path="res://src/dev/duel_ring.gd" id="3_ring"]
+
+[sub_resource type="ShaderMaterial" id="FlashMat"]
+shader = ExtResource("2_vignette")
+shader_parameter/tint = Color(0.75, 0.05, 0.03, 0.85)
+shader_parameter/strength = 0.0
+shader_parameter/inner_radius = 0.25
+shader_parameter/outer_radius = 0.8
+
+[node name="DuelHud" type="Control" unique_id=1020766932]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="Flash" type="ColorRect" parent="." unique_id=1195374009]
+material = SubResource("FlashMat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=792049907]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenMargin"
+
+[node name="Root" type="VBoxContainer" parent="Margin" unique_id=985187648]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="Top" type="HBoxContainer" parent="Margin/Root" unique_id=233414943]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Fortress" type="VBoxContainer" parent="Margin/Root/Top" unique_id=1006210689]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Tight"
+
+[node name="FortressName" type="Label" parent="Margin/Root/Top/Fortress" unique_id=1625083040]
+layout_mode = 2
+theme_type_variation = &"HudText"
+text = "Festung"
+
+[node name="FortressHp" type="ProgressBar" parent="Margin/Root/Top/Fortress" unique_id=2121309382]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+theme_type_variation = &"HudHp"
+value = 100.0
+show_percentage = false
+
+[node name="LeftSpace" type="Control" parent="Margin/Root/Top" unique_id=1477011117]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Boss" type="VBoxContainer" parent="Margin/Root/Top" unique_id=423844839]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Tight"
+
+[node name="BossName" type="Label" parent="Margin/Root/Top/Boss" unique_id=1848700076]
+layout_mode = 2
+theme_type_variation = &"HudTitle"
+text = "Skelett-Champion"
+horizontal_alignment = 1
+
+[node name="BossHp" type="ProgressBar" parent="Margin/Root/Top/Boss" unique_id=649410117]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 16)
+layout_mode = 2
+theme_type_variation = &"BossHp"
+max_value = 3.0
+value = 3.0
+show_percentage = false
+
+[node name="RightSpace" type="Control" parent="Margin/Root/Top" unique_id=281887285]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Restart" type="Button" parent="Margin/Root/Top" unique_id=295919393]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+focus_mode = 0
+theme_type_variation = &"DebugButton"
+text = "Neu (N)"
+
+[node name="Space" type="Control" parent="Margin/Root" unique_id=1111194376]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PromptRow" type="HBoxContainer" parent="Margin/Root" unique_id=332788742]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Plate" type="PanelContainer" parent="Margin/Root/PromptRow" unique_id=262594495]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"HudWordPlateLarge"
+
+[node name="Prompt" type="Label" parent="Margin/Root/PromptRow/Plate" unique_id=1699892083]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudPlateTextLarge"
+text = "go → Simple Past"
+horizontal_alignment = 1
+
+[node name="Ring" type="Control" parent="Margin/Root/PromptRow" unique_id=676382038]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_ring")
+
+[node name="Answers" type="HBoxContainer" parent="Margin/Root" unique_id=1446077923]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Answer1" type="Button" parent="Margin/Root/Answers" unique_id=902975072]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "1  went"
+
+[node name="Answer2" type="Button" parent="Margin/Root/Answers" unique_id=694311122]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "2  goed"
+
+[node name="Answer3" type="Button" parent="Margin/Root/Answers" unique_id=998207419]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "3  gone"
+
+[node name="Answer4" type="Button" parent="Margin/Root/Answers" unique_id=1689248183]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "4  wented"
+
+[node name="TypeRow" type="HBoxContainer" parent="Margin/Root" unique_id=358746923]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+
+[node name="Answer" type="LineEdit" parent="Margin/Root/TypeRow" unique_id=2137253358]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"HudAnswer"
+placeholder_text = "Antwort tippen, Enter"
+
+[node name="Send" type="Button" parent="Margin/Root/TypeRow" unique_id=1169544876]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"DebugButton"
+text = "Los (Enter)"

@@ -46,6 +46,9 @@ extends Node3D
 ##                      Schritten (mit --first-person in der Ich-Sicht, mit --rampart im
 ##                      Wehrgang mit erfundenen Begriffen); im Wellenkampf dazu die Zeit bis
 ##                      zum ersten Monster
+## Duell-Mini-Boss, Entwurf (src/dev/duel_demo.gd, erfundene Fragen, ohne Buchung und Spur):
+##     --duel           spielbar: 1–4 wählt eine Karte, getippt wird mit Enter, N von vorn
+##     --duel --shoot   Bilder der markanten Stellen nach reports/battle_themes/duel_*.png
 ## Bilder der Bosse (erfundener Satz und erfundene Aufgabe, ohne Dienst und Spur):
 ##     --boss[=writing] [--pause | --leave]  Satzmeister oder The Rambler, Pause, Rückfrage
 ## Messen (Ausgabe in der Konsole):
@@ -94,6 +97,9 @@ const BOSS_SHOT_TASK := {"id": "writing.zz.lab", "kind": "summary", "title": "Th
 		"author": "Mara Linden", "genre": "short story", "target_words": [60, 120],
 		"text": "An old keeper and his cat look after a lighthouse on a stormy island."}
 const BOSS_SHOT_TEXT := "In the story The Lighthouse Cat by Mara Linden, an old keeper looks after a lighthouse."
+const DUEL := preload("res://src/dev/duel_demo.gd")
+## Antworten des Bildlaufs --duel --shoot (richtig/falsch), Abwehr und Angriff im Wechsel.
+const DUEL_SHOTS := [true, true, false, false, true, true, true, true]
 const CELEBRATION_SCENE := preload("res://scenes/ui/mastery_celebration.tscn")
 const SHOT_DIR := "res://reports/battle_themes"
 ## Fester Samen: dieselben Hügel und dieselbe Deko in jedem Thema.
@@ -273,6 +279,8 @@ func _ready() -> void:
 		_shoot_specimens.call_deferred()
 	elif _has_arg("fortress"):
 		_shoot_fortress.call_deferred()
+	elif _has_arg("duel"):
+		_start_duel.call_deferred()
 	elif _has_arg("shoot"):
 		_shoot_all.call_deferred()
 
@@ -2202,6 +2210,29 @@ func _save_shot(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
 	print("battle_theme_lab: ", path)
+
+
+## Der Duell-Entwurf auf dem ersten Thema; die Regler bleiben weg. Mit --shoot je
+## markanter Stelle ein Bild, dann Ende.
+func _start_duel() -> void:
+	$UI.visible = false
+	var duel := DUEL.new()
+	duel.ground = func(x: float, z: float) -> float: return BattleScenery.terrain_height(x, z, _noise)
+	duel.goal_z = _goal()
+	if _has_arg("shoot"):
+		duel.autoplay = DUEL_SHOTS.duplicate()
+		var taken := {}
+		duel.on_moment = func(moment: String) -> void:
+			if taken.has(moment):
+				return
+			taken[moment] = true
+			await _save_named_shot("duel_" + moment)
+			if moment in ["defeated", "fallen"]:
+				await get_tree().create_timer(0.8).timeout
+				await _save_named_shot("duel_" + moment + "_after")
+				get_tree().quit()
+	add_child(duel)
+	duel.start()
 
 
 ## Ein Bosskampf statt der Werkbank: ein Bild, dann Ende. Der Satz und die Aufgabe sind
