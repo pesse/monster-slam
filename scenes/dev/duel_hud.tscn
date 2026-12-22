@@ -3,6 +3,7 @@
 [ext_resource type="Theme" uid="uid://cl05typg0mkgi" path="res://scenes/ui/ui_theme.tres" id="1_theme"]
 [ext_resource type="Shader" uid="uid://8sywylapjeuj" path="res://assets/shaders/slow_mo_vignette.gdshader" id="2_vignette"]
 [ext_resource type="Script" uid="uid://dl567jw0wlkh2" path="res://src/dev/duel_ring.gd" id="3_ring"]
+[ext_resource type="Script" uid="uid://c5w2h4ous6q8g" path="res://src/ui/slow_mo_vignette.gd" id="4_slow"]
 
 [sub_resource type="ShaderMaterial" id="FlashMat"]
 shader = ExtResource("2_vignette")
@@ -10,6 +11,13 @@ shader_parameter/tint = Color(0.75, 0.05, 0.03, 0.85)
 shader_parameter/strength = 0.0
 shader_parameter/inner_radius = 0.25
 shader_parameter/outer_radius = 0.8
+
+[sub_resource type="ShaderMaterial" id="SlowMat"]
+shader = ExtResource("2_vignette")
+shader_parameter/tint = null
+shader_parameter/strength = 0.0
+shader_parameter/inner_radius = null
+shader_parameter/outer_radius = null
 
 [node name="DuelHud" type="Control" unique_id=1020766932]
 layout_mode = 3
@@ -30,6 +38,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Slow" type="ColorRect" parent="." unique_id=1700000001]
+material = SubResource("SlowMat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_slow")
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=792049907]
 layout_mode = 1
@@ -106,10 +125,65 @@ focus_mode = 0
 theme_type_variation = &"DebugButton"
 text = "Neu (N)"
 
-[node name="Space" type="Control" parent="Margin/Root" unique_id=1111194376]
+[node name="Middle" type="HBoxContainer" parent="Margin/Root" unique_id=1111194376]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+
+[node name="Left" type="VBoxContainer" parent="Margin/Root/Middle" unique_id=1700000002]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer1" type="Button" parent="Margin/Root/Middle/Left" unique_id=902975072]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 72)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "1  went"
+
+[node name="Gap" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000003]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Answer3" type="Button" parent="Margin/Root/Middle/Left" unique_id=998207419]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 72)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "3  gone"
+
+[node name="Center" type="Control" parent="Margin/Root/Middle" unique_id=1700000004]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Right" type="VBoxContainer" parent="Margin/Root/Middle" unique_id=1700000005]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer2" type="Button" parent="Margin/Root/Middle/Right" unique_id=694311122]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 72)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "2  goed"
+
+[node name="Gap" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000006]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Answer4" type="Button" parent="Margin/Root/Middle/Right" unique_id=1689248183]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 72)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "4  wented"
 
 [node name="PromptRow" type="HBoxContainer" parent="Margin/Root" unique_id=332788742]
 unique_name_in_owner = true
@@ -136,57 +210,22 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3_ring")
 
-[node name="Answers" type="HBoxContainer" parent="Margin/Root" unique_id=1446077923]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Answer1" type="Button" parent="Margin/Root/Answers" unique_id=902975072]
-custom_minimum_size = Vector2(0, 72)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"AnswerCard"
-text = "1  went"
-
-[node name="Answer2" type="Button" parent="Margin/Root/Answers" unique_id=694311122]
-custom_minimum_size = Vector2(0, 72)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"AnswerCard"
-text = "2  goed"
-
-[node name="Answer3" type="Button" parent="Margin/Root/Answers" unique_id=998207419]
-custom_minimum_size = Vector2(0, 72)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"AnswerCard"
-text = "3  gone"
-
-[node name="Answer4" type="Button" parent="Margin/Root/Answers" unique_id=1689248183]
-custom_minimum_size = Vector2(0, 72)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"AnswerCard"
-text = "4  wented"
-
 [node name="TypeRow" type="HBoxContainer" parent="Margin/Root" unique_id=358746923]
 unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
 
-[node name="Answer" type="LineEdit" parent="Margin/Root/TypeRow" unique_id=2137253358]
+[node name="Typed" type="LineEdit" parent="Margin/Root/TypeRow" unique_id=2137253358]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(360, 0)
+custom_minimum_size = Vector2(560, 72)
 layout_mode = 2
-theme_type_variation = &"HudAnswer"
+theme_type_variation = &"HudAnswerLarge"
 placeholder_text = "Antwort tippen, Enter"
 
 [node name="Send" type="Button" parent="Margin/Root/TypeRow" unique_id=1169544876]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"DebugButton"
 text = "Los (Enter)"

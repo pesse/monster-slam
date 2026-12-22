@@ -1,14 +1,16 @@
 extends Node3D
 ## Entwurf eines Duell-Mini-Bosses für die Werkbank (battle_theme_lab -- --duel), ohne
 ## Lernstand, Buchung und Spur, mit erfundenen Fragen. Der Champion holt aus, eine von vier
-## Karten weicht aus; dann trifft eine getippte Antwort ihn mit einem Pfeil, eine falsche
-## fängt sein Schild. Die Kamera ist der Blick von der Mauer, eine Figur gibt es nicht.
+## Karten weicht aus; dann stürmt die Kamera in Zeitlupe auf ihn zu, solange getippt wird,
+## und eine richtige Antwort trifft ihn mit dem Schwert, eine falsche fängt sein Schild.
+## Eine Figur gibt es nicht, nur das eigene Schwert vor der Kamera.
 
 signal _answered(value: Variant)
 
 const MODEL := preload("res://assets/models/monsters/Skeleton_Warrior.glb")
 const SWORD := preload("res://assets/models/forge/greatsword.glb")
 const SHIELD := preload("res://assets/models/forge/round_shield.glb")
+const BLADE := preload("res://assets/models/forge/sword.glb")
 const HUD := preload("res://scenes/dev/duel_hud.tscn")
 
 ## Größe des Champions gegenüber dem gewöhnlichen Skelett.
@@ -66,10 +68,22 @@ const BLOCK_UPPER := Vector3(0.35, -0.2, 0.9)
 const BLOCK_LOWER := Vector3(-0.85, 0.35, 0.4)
 const BLOCK_TIME := 0.12
 
-## Pfeil: Abschuss relativ zur Kamera (m), Bogenhöhe (m), Flugzeit (s).
-const ARROW_FROM := Vector3(0.35, -0.45, -0.8)
-const ARROW_LIFT := 0.15
-const ARROW_TIME := 0.32
+## Eigenes Schwert vor der Kamera je Haltung: [Lage (m), Drehung (rad, Euler)]. Die Klinge
+## liegt auf +y des Modells.
+const HELD := {
+	"rest": [Vector3(0.5, -0.5, -0.85), Vector3(-1.0, 0.0, 0.5)],
+	"raised": [Vector3(0.45, -0.3, -0.7), Vector3(0.5, 0.0, 0.35)],
+	"cut": [Vector3(-0.15, -0.4, -0.8), Vector3(-1.3, 0.0, 1.2)],
+	"clang": [Vector3(0.25, -0.35, -0.7), Vector3(-1.2, 0.0, 0.5)],
+}
+## Angriff: Abstand (m) zum Champion beim Hieb; Vorstoß (s Spielzeit, in der Zeitlupe
+## gedehnt über das Tippen), Rest des Wegs nach der Antwort, Hieb, Rückweg (s).
+const REACH := 3.6
+const DASH_TIME := 1.2
+const CLOSE_TIME := 0.12
+const RAISE_TIME := 0.25
+const CUT_TIME := 0.12
+const BACK_TIME := 0.45
 
 const SPARK_COLOR := Color(1.0, 0.85, 0.55)
 const DEFEAT_COLOR := Color(0.75, 0.08, 0.06)
@@ -107,6 +121,9 @@ var _sword: Node3D
 var _shield: Node3D
 var _glow: StandardMaterial3D
 var _block: BoneBend
+var _held: Node3D
+var _slow: SlowMotion
+var _mode := ""
 var _boss_hp := HP
 var _fortress_hp := FORTRESS_HP
 var _run := 0
@@ -122,24 +139,28 @@ func _ready() -> void:
 	_hud = HUD.instantiate() as Control
 	layer.add_child(_hud)
 	for i in 4:
-		var card := _cards().get_child(i) as Button
-		card.pressed.connect(func() -> void: _answer(i))
-	(_hud.get_node("%Answer") as LineEdit).text_submitted.connect(func(text: String) -> void: _answer(text))
-	(_hud.get_node("%Send") as Button).pressed.connect(func() -> void:
-		_answer((_hud.get_node("%Answer") as LineEdit).text))
+		(_cards()[i] as Button).pressed.connect(func() -> void: _answer(i))
+	_typed().text_submitted.connect(func(text: String) -> void: _answer(text))
+	(_hud.get_node("%Send") as Button).pressed.connect(func() -> void: _answer(_typed().text))
 	(_hud.get_node("%Restart") as Button).pressed.connect(start)
 	_rig = Node3D.new()
 	add_child(_rig)
 	_camera = Camera3D.new()
 	_camera.fov = FOV
 	_rig.add_child(_camera)
+	_held = BLADE.instantiate() as Node3D
+	_camera.add_child(_held)
+	_pose_held("rest")
+	_slow = SlowMotion.new()
+	add_child(_slow)
 	_build_champion()
 
 
 func _process(delta: float) -> void:
 	if not _waiting:
 		return
-	_left -= delta
+	# Die Antwortzeit läuft in Echtzeit, auch in der Zeitlupe.
+	_left -= delta / maxf(Engine.time_scale, 0.01)
 	(_hud.get_node("%Ring") as Control).set("ratio", _left / _limit)
 	if _left <= 0.0:
 		_answer(null)
@@ -152,7 +173,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if key.keycode == KEY_N:
 		start()
-	elif key.keycode >= KEY_1 and key.keycode <= KEY_4 and _cards().visible:
+	elif key.keycode >= KEY_1 and key.keycode <= KEY_4 and _mode == "cards":
 		_answer(key.keycode - KEY_1)
 
 
@@ -166,6 +187,8 @@ func start() -> void:
 	_model.visible = true
 	_block.influence = 0.0
 	_glow.albedo_color.a = 0.0
+	_slow.stop()
+	_pose_held("rest")
 	_show_input("")
 	_update_bars()
 	await _arrive(run)
@@ -320,7 +343,7 @@ func _defend(run: int, q: Dictionary) -> void:
 	else:
 		_fortress_hp -= HIT_DAMAGE
 		_update_bars()
-		_shake()
+		_shake(SHAKE)
 		_flash()
 		await _moment("hit")
 	await _wait(0.3)
@@ -332,49 +355,52 @@ func _defend(run: int, q: Dictionary) -> void:
 	await _wait(0.7)
 
 
-## Getippt: richtig trifft der Pfeil, falsch oder zu spät fängt ihn der Schild.
+## Getippt, während die Kamera in Zeitlupe vorstürmt: richtig trifft das Schwert, falsch
+## oder zu spät fängt es der Schild.
 func _attack(run: int, q: Dictionary) -> void:
 	_set_prompt(str(q["prompt"]))
 	_show_input("typed")
+	_wield("raised", RAISE_TIME)
+	_slow.hold_open()
+	var home := _rig.position
+	var z := _boss_spot().z + REACH
+	var strike := Vector3(0.0, ground.call(0.0, z) + EYE, z)
+	var dash := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	dash.tween_property(_rig, "position", strike, DASH_TIME)
 	var typed: Variant = await _ask(run, "typing", ATTACK_TIME,
 			func(right: bool) -> Variant: return str(q["accepted"][0]) if right else "hause")
+	_slow.stop()
+	dash.kill()
 	if _run != run:
 		return
 	var right := typed != null and Array(q["accepted"]).has(str(typed).strip_edges().to_lower())
 	_show_input("")
 	if not right:
-		var lift := create_tween()
-		lift.tween_property(_block, "influence", 1.0, BLOCK_TIME)
-		await lift.finished
-	var arrow := Arrow.new()
-	arrow.trail = true
-	add_child(arrow)
-	arrow.global_position = _camera.global_transform * ARROW_FROM
-	var target := _chest() if right else _shield.global_position
-	arrow.look_at(target)
-	await arrow.fly(target, ARROW_LIFT, ARROW_TIME)
-	if _run != run:
-		arrow.queue_free()
-		return
+		create_tween().tween_property(_block, "influence", 1.0, BLOCK_TIME)
+	var close := create_tween()
+	close.tween_property(_rig, "position", strike, CLOSE_TIME)
+	await close.finished
 	if right:
-		# Der Pfeil steckt kurz, dann ist er weg.
-		arrow.create_tween().tween_callback(arrow.queue_free).set_delay(0.25)
-		_spark(target.lerp(_camera.global_position, 0.1), 0.5)
+		await _wield("cut", CUT_TIME).finished
+		_spark(_chest().lerp(_camera.global_position, 0.15), 0.3)
 		_anim.play(HIT, 0.05)
 		_boss_hp -= 1
 		_update_bars()
-		await _moment("arrow_hit")
+		await _moment("slash_hit")
 	else:
-		_spark(target, 0.3)
-		var fall := arrow.create_tween()
-		fall.tween_property(arrow, "global_position", Vector3(target.x + 0.6,
-				ground.call(target.x, target.z), target.z + 1.2), 0.4)
-		fall.parallel().tween_property(arrow, "rotation:x", arrow.rotation.x - 2.5, 0.4)
-		fall.tween_callback(arrow.stick)
+		await _wield("clang", CUT_TIME * 0.6).finished
+		_spark(_shield.global_position.lerp(_camera.global_position, 0.15), 0.3)
+		_shake(0.4)
 		await _moment("block")
-		await _wait(0.4)
-		var lower := create_tween()
-		lower.tween_property(_block, "influence", 0.0, 0.3)
+		await _wield("raised", 0.15).finished
+	if _run != run:
+		return
+	await _wait(0.25)
+	var back := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(_rig, "position", home, BACK_TIME)
+	_wield("rest", BACK_TIME)
+	if not right:
+		create_tween().tween_property(_block, "influence", 0.0, 0.3)
 	await _wait(0.7)
 
 
@@ -400,11 +426,11 @@ func _ask(run: int, moment: String, seconds: float, pick: Callable) -> Variant:
 	_waiting = true
 	if not autoplay.is_empty():
 		var value: Variant = pick.call(bool(autoplay.pop_front()))
-		await _wait(1.0)
+		await get_tree().create_timer(1.0, true, false, true).timeout
 		if _run != run:
 			return null
 		if value is String:
-			(_hud.get_node("%Answer") as LineEdit).text = value
+			_typed().text = value
 		await _moment(moment)
 		_answer(value)
 		return value
@@ -418,23 +444,31 @@ func _answer(value: Variant) -> void:
 	_answered.emit(value)
 
 
-func _cards() -> Control:
-	return _hud.get_node("%Answers") as Control
+## Oben links, oben rechts, unten links, unten rechts (Tasten 1–4).
+func _cards() -> Array[Button]:
+	var cards: Array[Button] = []
+	for i in 4:
+		cards.append(_hud.get_node("%%Answer%d" % (i + 1)) as Button)
+	return cards
+
+
+func _typed() -> LineEdit:
+	return _hud.get_node("%Typed") as LineEdit
 
 
 ## "cards" mit `options`, "typed" oder "" für keine Eingabe.
 func _show_input(mode: String, options: Array = []) -> void:
+	_mode = mode
 	var cards := _cards()
-	cards.visible = mode == "cards"
-	for i in cards.get_child_count():
-		var card := cards.get_child(i) as Button
+	for i in cards.size():
+		var card := cards[i]
 		card.modulate = Color.WHITE
-		card.visible = i < options.size()
+		card.visible = mode == "cards" and i < options.size()
 		if card.visible:
 			card.text = "%d  %s" % [i + 1, options[i]]
 	var row := _hud.get_node("%TypeRow") as Control
 	row.visible = mode == "typed"
-	var line := _hud.get_node("%Answer") as LineEdit
+	var line := _typed()
 	line.text = ""
 	if row.visible:
 		line.grab_focus()
@@ -446,9 +480,9 @@ func _show_input(mode: String, options: Array = []) -> void:
 
 func _mark_cards(answer: int, chosen: Variant) -> void:
 	var cards := _cards()
-	(cards.get_child(answer) as Control).modulate = RIGHT_TINT
+	cards[answer].modulate = RIGHT_TINT
 	if chosen != null and int(chosen) != answer:
-		(cards.get_child(int(chosen)) as Control).modulate = WRONG_TINT
+		cards[int(chosen)].modulate = WRONG_TINT
 
 
 func _set_prompt(text: String) -> void:
@@ -478,14 +512,26 @@ func _dodge() -> void:
 	tw.parallel().tween_property(_camera, "rotation:z", 0.0, RETURN_TIME)
 
 
-func _shake() -> void:
+func _shake(strength: float) -> void:
 	var tw := create_tween()
 	for i in 8:
-		var k := SHAKE * (1.0 - i / 8.0)
+		var k := strength * (1.0 - i / 8.0)
 		tw.tween_property(_camera, "h_offset", randf_range(-k, k), 0.04)
 		tw.parallel().tween_property(_camera, "v_offset", randf_range(-k, k), 0.04)
 	tw.tween_property(_camera, "h_offset", 0.0, 0.05)
 	tw.parallel().tween_property(_camera, "v_offset", 0.0, 0.05)
+
+
+func _pose_held(pose: String) -> void:
+	_held.position = HELD[pose][0]
+	_held.rotation = HELD[pose][1]
+
+
+func _wield(pose: String, seconds: float) -> Tween:
+	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_held, "position", HELD[pose][0], seconds)
+	tw.parallel().tween_property(_held, "rotation", HELD[pose][1], seconds)
+	return tw
 
 
 func _flash() -> void:
