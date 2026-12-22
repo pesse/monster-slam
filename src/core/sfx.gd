@@ -70,8 +70,7 @@ const SOUNDS := {
 	&"duel_swing": {"file": "duel_swing.mp3", "db": -3.0},
 	&"duel_dodge": {"file": "duel_dodge.mp3", "db": 0.0},
 	&"duel_slash_hit": {"file": "duel_slash_hit.mp3", "db": 1.5},
-	# Kurzer Anschlag in viel Ausklang: RMS -26 dBFS, Lautheit -22 LUFS.
-	&"duel_shield_clang": {"file": "duel_shield_clang.mp3", "db": 2.5},
+	&"duel_shield_clang": {"file": "duel_shield_clang.mp3", "db": 2.0},
 }
 
 const BUS_SFX := &"SFX"

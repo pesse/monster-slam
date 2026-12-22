@@ -128,7 +128,7 @@ gewählt nach `sound-eval`-Rang; unbearbeitete MP3s.
 - `sfx/duel_swing.mp3`: „A heavy longsword swung hard through the air: one deep fast whoosh with a short metallic shimmer, no impact, close, clean cartoon fantasy game sound effect", 0,6 s, Variante 2.
 - `sfx/duel_dodge.mp3`: „A very quick light whoosh of someone dodging aside, short airy swish, soft cloth flutter, no impact, clean playful fantasy game sound effect", 0,5 s, Variante 2.
 - `sfx/duel_slash_hit.mp3`: „A sword slash hitting a cartoon skeleton warrior: bright quick blade swish ending in a dry hollow wooden bone clack and a light armor rattle, punchy, satisfying, no blood, no gore, clean fantasy game sound effect", 0,5 s, Variante 3.
-- `sfx/duel_shield_clang.mp3`: „A sword blocked by a round wooden shield with an iron rim: one solid wooden thud with a bright short metallic clang ringing out briefly, close, clean fantasy game sound effect", 0,55 s, Variante 1.
+- `sfx/duel_shield_clang.mp3`: „A sword blocked by a round wooden shield with an iron rim: one solid wooden thud with a bright short metallic clang ringing out briefly, close, clean fantasy game sound effect", 0,55 s, Variante 3 (nach Gehör).
 
 Die Stücke unter `music/standard/` und `music/latein/` sind Suno-MP3s (Id aus dem
 Kommentar-Tag der Datei), ohne Metadaten als OGG Vorbis (Qualität 4) neu kodiert und linear
