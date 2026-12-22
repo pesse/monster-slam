@@ -33,6 +33,17 @@ static func kinds_without(off: Array) -> Array:
 	return KINDS.filter(func(kind: String) -> bool: return not kind in off)
 
 
+## Die Arten, die mit den Aufgaben aus `candidates` (WaveGenerator.candidates) auftreten
+## können, nach denselben Bedingungen wie im Kampf, in der Reihenfolge von KINDS.
+static func kinds_in(candidates: Array, cloze_texts: Array) -> Array:
+	var possible := {
+		"forms": not choose(candidates).is_empty(),
+		"cloze": not ClozeBoss.choose(cloze_texts, candidates).is_empty(),
+		"duel": not DuelBoss.tasks(candidates).is_empty(),
+	}
+	return KINDS.filter(func(kind: String) -> bool: return possible[kind])
+
+
 ## Endet die Welle `wave_number` mit einem Mini-Boss?
 static func due(wave_number: int) -> bool:
 	return wave_number > 0 and wave_number % EVERY == 0

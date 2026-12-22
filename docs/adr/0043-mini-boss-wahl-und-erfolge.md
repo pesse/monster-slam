@@ -18,9 +18,11 @@ Mini-Bosse speichert das Spiel nirgends, also kann es sie auch nicht als Erfolge
 
 2. **Ort: das Fenster der Endungen auf der Buchkarte** bekommt oben einen Abschnitt
    „Mini-Bosse“: je Art eine Zeile mit Bild, Name, einem Satz, den Siegen und einem Schalter.
-   Gezeigt
-   werden nur die Arten, die das Buch kennen kann (in einem Buch mit Fachbegriffen nur der
-   Golem). Der Knopf steht jetzt in jedem Buch: mit Endungen „◆ Endungen & Mini-Bosse“,
+   Gezeigt werden nur die Arten, die das Buch kennen kann: `MiniBoss.kinds_in` prüft die
+   Aufgaben des ganzen Buchs mit denselben Bedingungen wie der Kampf (ein Wort mit Formen,
+   ein Lückentext, dessen Lücken alle Aufgaben finden, genug Aufgaben fürs Duell). Ein Buch
+   ohne Formaufgaben zeigt den Formen-Boss erst, wenn es welche bekommt; in einem Buch mit
+   Fachbegriffen steht nur der Golem. Der Knopf steht jetzt in jedem Buch: mit Endungen „◆ Endungen & Mini-Bosse“,
    sonst „◆ Mini-Bosse“; der Titel des Fensters folgt. Eine Änderung gilt ab der nächsten
    Mini-Boss-Welle, auch in einem gerasteten Lauf.
 

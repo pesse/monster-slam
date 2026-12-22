@@ -114,7 +114,8 @@ glüht ein roter Kreis auf. Kurz danach steigt daraus der Boss und nimmt den Kre
 
 Welchen Mini-Bossen du begegnen willst, wählst du auf der Buchkarte über den Knopf unten
 links (**„◆ Mini-Bosse“**, in Büchern mit Endungen **„◆ Endungen & Mini-Bosse“**). Dort
-steht auch, wie oft du jeden schon besiegt hast. Wen du abwählst, der kommt ab der nächsten
+stehen die Mini-Bosse, die in diesem Buch vorkommen können, und wie oft du jeden schon
+besiegt hast. Wen du abwählst, der kommt ab der nächsten
 Mini-Boss-Welle nicht mehr, auch in einem gerasteten Lauf. Sind alle aus, bleibt die Welle
 eine gewöhnliche.
 

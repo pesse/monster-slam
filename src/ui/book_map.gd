@@ -64,12 +64,16 @@ func _setup_resume() -> void:
 
 
 ## Die Wahl der Mini-Bosse (ADR 0043) und der Stand der Endungen des Buchs (ADR 0032), wenn
-## Wörter des Buchs welche tragen. Ein Buch nur mit Fachbegriffen kennt nur den Golem.
+## Wörter des Buchs welche tragen. Gezeigt werden die Arten, die mit den Aufgaben des Buchs
+## auftreten können; ein Buch nur mit Fachbegriffen kennt nur den Golem.
 func _setup_endings() -> void:
 	var book := MapSelection.book
 	var words := ContentRegistry.lexemes_scoped([book], [])
 	var present := Endings.present_units(words, [book])
-	var kinds: Array = MiniBoss.KINDS if not words.is_empty() else [ClozeBoss.KIND_CLOZE]
+	var kinds: Array = [ClozeBoss.KIND_CLOZE]
+	if not words.is_empty():
+		kinds = MiniBoss.kinds_in(WaveGenerator.new().candidates({"scope": [book]}),
+				ContentRegistry.all("cloze"))
 	var button := %EndingsButton as Button
 	button.visible = true
 	var title := EndingSheet.label(not present.is_empty())
