@@ -7,6 +7,7 @@ extends Node3D
 
 signal _answered(value: Variant)
 
+const SLOW_MO_SFX := preload("res://src/battle/slow_mo_sfx.gd")
 const MODEL := preload("res://assets/models/monsters/Skeleton_Warrior.glb")
 const SWORD := preload("res://assets/models/forge/greatsword.glb")
 const SHIELD := preload("res://assets/models/forge/round_shield.glb")
@@ -211,6 +212,9 @@ func _ready() -> void:
 	_build_trail()
 	_pose_held("rest")
 	_slow = SlowMotion.new()
+	var woosh := Node.new()
+	woosh.set_script(SLOW_MO_SFX)
+	_slow.add_child(woosh)
 	add_child(_slow)
 	_build_champion()
 
@@ -462,6 +466,7 @@ func _defend(run: int, q: Dictionary) -> void:
 	if _run != run:
 		return
 	_anim.speed_scale = 0.0
+	Sfx.play(&"spell_thunder_windup")
 	var pulse := create_tween().set_loops()
 	pulse.tween_property(_glow, "albedo_color:a", 0.9, 0.35)
 	pulse.tween_property(_glow, "albedo_color:a", 0.15, 0.35)
@@ -478,6 +483,7 @@ func _defend(run: int, q: Dictionary) -> void:
 		pulse.kill()
 		return
 	_fade_input()
+	Sfx.play(&"duel_swing")
 	_anim.speed_scale = SWING_SPEED
 	var to_impact := (SWING_IMPACT - SWING_APEX) / SWING_SPEED
 	var spot := _boss_spot()
@@ -486,6 +492,7 @@ func _defend(run: int, q: Dictionary) -> void:
 	if chosen != null:
 		await _wait(maxf(to_impact - DODGE_TIME, 0.0))
 		_dodge(DODGES[int(chosen)] * (1.0 if right else MISSED_DODGE))
+		Sfx.play(&"duel_dodge")
 		await _wait(minf(DODGE_TIME, to_impact))
 	else:
 		await _wait(to_impact)
@@ -498,6 +505,7 @@ func _defend(run: int, q: Dictionary) -> void:
 		_spark(_sword.global_transform * Vector3(0.0, 1.2, 0.0), 0.15)
 		await _moment("dodge")
 	else:
+		Sfx.play(&"fortress_hit")
 		_fortress_hp -= HIT_DAMAGE
 		_update_bars()
 		_shake(SHAKE)
@@ -538,6 +546,7 @@ func _attack(run: int, q: Dictionary) -> void:
 	await close.finished
 	if right:
 		_start_trail()
+		Sfx.play(&"duel_slash_hit")
 		await _wield("mid", CUT_TIME * 0.5).finished
 		_spark(_chest().lerp(_camera.global_position, 0.15), 0.3)
 		_anim.play(HIT, 0.05)
@@ -548,6 +557,7 @@ func _attack(run: int, q: Dictionary) -> void:
 		_end_trail()
 	else:
 		await _wield("clang", CUT_TIME * 0.6).finished
+		Sfx.play(&"duel_shield_clang")
 		_spark(_shield.global_position.lerp(_camera.global_position, 0.15), 0.3)
 		_shake(0.4)
 		await _moment("block")
@@ -574,6 +584,7 @@ func _defeat(run: int) -> void:
 	add_child(fx)
 	fx.global_position = _model.global_position
 	_model.visible = false
+	Sfx.play(&"wave_cleared")
 	await _moment("defeated")
 
 
@@ -660,6 +671,8 @@ func _fade_input() -> void:
 func _mark_cards(answer: int, chosen: Variant) -> void:
 	var cards := _cards()
 	_flash_card(cards[answer], RIGHT_TINT)
+	if chosen == null or int(chosen) != answer:
+		Sfx.play(&"wrong_answer")
 	if chosen != null and int(chosen) != answer:
 		_flash_card(cards[int(chosen)], WRONG_TINT)
 

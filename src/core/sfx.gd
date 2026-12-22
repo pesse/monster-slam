@@ -66,6 +66,12 @@ const SOUNDS := {
 	# Quelle an der Grenze: -15 dBFS RMS.
 	&"spell_thunder": {"file": "spell_thunder.wav", "db": -1.5},
 	&"spell_heal": {"file": "spell_heal.wav", "db": 0.0},
+	# Duell-Werkbank (src/dev/duel_demo.gd), am Zielband ausgerichtet.
+	&"duel_swing": {"file": "duel_swing.mp3", "db": -3.0},
+	&"duel_dodge": {"file": "duel_dodge.mp3", "db": 0.0},
+	&"duel_slash_hit": {"file": "duel_slash_hit.mp3", "db": 1.5},
+	# Kurzer Anschlag in viel Ausklang: RMS -26 dBFS, Lautheit -22 LUFS.
+	&"duel_shield_clang": {"file": "duel_shield_clang.mp3", "db": 2.5},
 }
 
 const BUS_SFX := &"SFX"
