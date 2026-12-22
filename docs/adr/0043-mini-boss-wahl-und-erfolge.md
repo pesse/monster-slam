@@ -10,21 +10,23 @@ Mini-Bosse speichert das Spiel nirgends, also kann es sie auch nicht als Erfolge
 
 ## Entscheidung
 
-1. **Wahl je Profil**, für alle Bücher gleich. `UserSettings` speichert die **abgewählten**
-   Arten (`mini_boss_off`), damit eine neue Art von selbst dabei ist (`MiniBoss.KINDS`). Der
-   Kampf liest die Wahl über `RunRequest.mini_boss_kinds()`, nie direkt (ADR 0006).
+1. **Wahl je Profil und Buch.** `UserSettings` speichert je Buch die **abgewählten** Arten
+   (`mini_boss_off`, Buch -> Arten), damit eine neue Art von selbst dabei ist
+   (`MiniBoss.KINDS`). Der Kampf liest die Wahl über `RunRequest.mini_boss_kinds()` für das
+   Buch des Levels, nie direkt (ADR 0006); ein Lauf ohne Level kennt kein Buch und spielt alle.
    `ClozeBoss.pick_kind` wählt nur unter den gewählten Arten; das Debug-Panel ruft jede. Sind alle aus, kommt keine Mini-Boss-Welle, an ihrer Stelle
    läuft eine gewöhnliche. Das gilt auch für den Golem im Wehrgang.
 
-2. **Ort: das Fenster der Endungen auf der Buchkarte** bekommt oben einen Abschnitt
-   „Mini-Bosse“: je Art eine Zeile mit Bild, Name, einem Satz, den Siegen und einem Schalter.
-   Gezeigt werden nur die Arten, die das Buch kennen kann: `MiniBoss.kinds_in` prüft die
-   Aufgaben des ganzen Buchs mit denselben Bedingungen wie der Kampf (ein Wort mit Formen,
-   ein Lückentext, dessen Lücken alle Aufgaben finden, genug Aufgaben fürs Duell). Ein Buch
-   ohne Formaufgaben zeigt den Formen-Boss erst, wenn es welche bekommt; in einem Buch mit
-   Fachbegriffen steht nur der Golem. Der Knopf steht jetzt in jedem Buch: mit Endungen „◆ Endungen & Mini-Bosse“,
-   sonst „◆ Mini-Bosse“; der Titel des Fensters folgt. Eine Änderung gilt ab der nächsten
-   Mini-Boss-Welle, auch in einem gerasteten Lauf.
+2. **Ort: die Abfragewahl der Gebietskarte** (das Menü neben „Spielen“, in dem auch Vokabeln,
+   Formen und in Latein die Deklinationen stehen) bekommt ein Untermenü „Mini-Bosse“ mit
+   einem Schalter je Art. Die Schalter (`switch` im `CheckMenu`) stehen neben der Wahl: sie
+   zählen nicht zu ihr und „Meistern“ nimmt sie nicht heraus. Gesperrt ist eine Art, die mit
+   den Aufgaben des gewählten Levels nicht auftreten kann: `MiniBoss.kinds_in` prüft sie mit
+   denselben Bedingungen wie der Kampf (ein Wort mit Formen, ein Lückentext, dessen Lücken
+   alle Aufgaben finden, genug Aufgaben fürs Duell). Das Menü steht deshalb auch in einem
+   Level mit nur einer Art Aufgaben, im Wehrgang nur mit dem Golem, beim Boss nicht. Eine
+   Änderung gilt ab der nächsten Mini-Boss-Welle, auch in einem gerasteten Lauf. Die Siege
+   stehen in den Erfolgen (Punkt 4).
 
 3. **Siege zählen.** Die Siege je Art stehen in der Datei der Erfolge
    (`<profil>_achievements.json`, Feld `mini_wins`), wie die Funde auf der Karte (`secrets`).
@@ -41,13 +43,12 @@ Mini-Bosse speichert das Spiel nirgends, also kann es sie auch nicht als Erfolge
    Spur (`mini_win`).
 
 4. **Erfolge** (ADR 0029), je Art drei sichtbare mit Balken und ein versteckter:
-   - 1, 10 und 50 Siege, Fakt `mini_wins_<art>` aus der neuen Datei.
+   - 1, 10 und 50 Siege, Fakt `mini_wins_<art>` aus der Datei der Erfolge.
    - Versteckt, ein Moment: Formen ohne einen Splitter durchzulassen, Lückentext mit allen
      Lücken richtig, Duell ohne einen Treffer einzustecken.
    - Je Erfolg ein Bild unter `assets/ui/achievements/icons/` (`achievements_test`), erzeugt
      über den Design-Agenten; die drei Stufen einer Art teilen sich ein Motiv mit steigendem
-     Rahmen (Bronze, Silber, Gold), der versteckte hat Diamant. Das Bild der ersten Stufe
-     steht auch in der Wahl auf der Buchkarte.
+     Rahmen (Bronze, Silber, Gold), der versteckte hat Diamant.
    - Bestehende Profile starten bei null: Frühere Siege stehen nirgends, auch nicht
      vollständig in der Spur.
 

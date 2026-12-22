@@ -63,30 +63,20 @@ func _setup_resume() -> void:
 		_on_unit_selected("%s/%d" % [MapSelection.book, int(level.get("unit", 0))]))
 
 
-## Die Wahl der Mini-Bosse (ADR 0043) und der Stand der Endungen des Buchs (ADR 0032), wenn
-## Wörter des Buchs welche tragen. Gezeigt werden die Arten, die mit den Aufgaben des Buchs
-## auftreten können; ein Buch nur mit Fachbegriffen kennt nur den Golem.
+## Der Stand der Endungen des Buchs (ADR 0032); nur, wenn Wörter des Buchs welche tragen.
 func _setup_endings() -> void:
 	var book := MapSelection.book
-	var words := ContentRegistry.lexemes_scoped([book], [])
-	var present := Endings.present_units(words, [book])
-	var kinds: Array = [ClozeBoss.KIND_CLOZE]
-	if not words.is_empty():
-		kinds = MiniBoss.kinds_in(WaveGenerator.new().candidates({"scope": [book]}),
-				ContentRegistry.all("cloze"))
+	var present := Endings.present_units(ContentRegistry.lexemes_scoped([book], []), [book])
 	var button := %EndingsButton as Button
-	button.visible = true
-	var title := EndingSheet.label(not present.is_empty())
-	button.text = "◆ " + title
-	if not present.is_empty():
-		var count := EndingTable.summary(present, PlayerProgress.is_mastered)
-		button.text += " · %d / %d" % [count["done"], count["total"]]
-	Hints.attach(button, title,
-			"Welchen Mini-Bossen du begegnen willst%s." % (
-				"" if present.is_empty() else ", und die Endungen als Tabelle: welche schon sitzen"),
-			"" if present.is_empty() else
-				"Gezählt wird jede Endung einmal, auch wenn mehrere Klassen sie teilen.")
-	button.pressed.connect(func() -> void: EndingSheet.open(self, present, kinds))
+	button.visible = not present.is_empty()
+	if present.is_empty():
+		return
+	var count := EndingTable.summary(present, PlayerProgress.is_mastered)
+	button.text = "◆ Endungen · %d / %d" % [count["done"], count["total"]]
+	Hints.attach(button, "Endungen",
+			"Die Endungen als Tabelle: welche schon sitzen.",
+			"Gezählt wird jede Endung einmal, auch wenn mehrere Klassen sie teilen.")
+	button.pressed.connect(func() -> void: EndingSheet.open(self, present))
 
 
 ## Der Kopf weicht den Orten aus, bevor er zu sehen ist — die Größen stehen erst nach

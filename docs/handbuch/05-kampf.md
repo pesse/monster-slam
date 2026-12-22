@@ -112,12 +112,12 @@ drei Arten, und dieselbe kommt nie zweimal hintereinander. Er kündigt sich an: 
 erscheint ein Schädelwappen mit „Ein Mini-Boss naht!“, es grollt, und hinten auf dem Weg
 glüht ein roter Kreis auf. Kurz danach steigt daraus der Boss und nimmt den Kreis mit.
 
-Welchen Mini-Bossen du begegnen willst, wählst du auf der Buchkarte über den Knopf unten
-links (**„◆ Mini-Bosse“**, in Büchern mit Endungen **„◆ Endungen & Mini-Bosse“**). Dort
-stehen die Mini-Bosse, die in diesem Buch vorkommen können, und wie oft du jeden schon
-besiegt hast. Wen du abwählst, der kommt ab der nächsten
-Mini-Boss-Welle nicht mehr, auch in einem gerasteten Lauf. Sind alle aus, bleibt die Welle
-eine gewöhnliche.
+Welchen Mini-Bossen du begegnen willst, wählst du auf der Gebietskarte im Menü neben
+„Spielen“, unter **„Mini-Bosse“**. Die Wahl gilt für das ganze Buch. Grau ist ein
+Mini-Boss, der im gewählten Level nicht vorkommen kann, etwa der Formen-Boss ohne
+Verbformen. Wen du abwählst, der kommt ab der nächsten Mini-Boss-Welle nicht mehr, auch in
+einem gerasteten Lauf. Sind alle aus, bleibt die Welle eine gewöhnliche. Wie oft du jeden
+schon besiegt hast, zeigen die Erfolge.
 
 Rastest du, bevor du ihn besiegt hast, wartet er auf dich: Setzt du den Lauf fort, kommt er
 in dieser Welle wieder, mit demselben Wort, demselben Text oder den Leben, die der Champion

@@ -99,9 +99,12 @@ static func wanted_content(book: String) -> Array:
 	return Array(_content.get(book, [])).duplicate()
 
 
-## Die Arten der Mini-Bosse, die das Profil sehen will (ADR 0043); leer heißt keine.
-static func mini_boss_kinds() -> Array:
-	return MiniBoss.kinds_without(Array(UserSettings.mini_boss_off()))
+## Die Arten der Mini-Bosse, die das Profil in `book` sehen will (ADR 0043), ohne Angabe im
+## Buch des Levels; leer heißt keine.
+static func mini_boss_kinds(book := "") -> Array:
+	if book.is_empty():
+		book = str(_level.get("book", ""))
+	return MiniBoss.kinds_without(Array(UserSettings.mini_boss_off(book)))
 
 
 ## Der Scope eines Levels; „Gesamt“ mit `examples` nimmt den Buchsatz-Bonus seiner Unit dazu.

@@ -43,6 +43,9 @@ const BossFight := preload("res://src/battle/boss_fight.gd")
 
 ## Überschrift über den Zeiten der Abfragewahl je Sprache.
 const VERB_HEADINGS := {"la": "Konjugationen", "fr": "Konjugation", "en": "Verbformen"}
+## Namen der Mini-Bosse in der Abfragewahl (MiniBoss.KINDS, ADR 0043).
+const MINI_BOSS_LABELS := {"forms": "Formen-Boss", "cloze": "Lückentext-Golem",
+		"duel": "Skelett-Champion"}
 ## Beschriftung der Teile der Abfragewahl (WaveGenerator.CONTENT_PARTS); die lateinische
 ## Deklination nennt LatinMorphology.group_label.
 const PART_LABELS := {"pres": "Präsens", "impf": "Imperfekt", "perf": "Perfekt",
@@ -70,6 +73,10 @@ var _golem_ready := false
 ## Generation und Scope -> was die Abfragewahl dort hat (_show_content_pick). Der Lernstand
 ## ändert sich auf der Karte nicht, und jede Wahl zählt sonst den ganzen Pool neu durch.
 var _present_by_scope: Dictionary = {}
+## Wie `_present_by_scope`: die Mini-Bosse, die dort auftreten können (MiniBoss.kinds_in).
+var _minis_by_scope: Dictionary = {}
+## Hat das gewählte Level mehr als eine Art Aufgaben? Nur dann gilt die Abfragewahl.
+var _parts_shown := false
 var _rambler_ready := false
 
 
@@ -165,14 +172,20 @@ func _setup_content_pick() -> void:
 	var language := ContentRegistry.book_language(MapSelection.book)
 	_content.set_options(content_options(language))
 	_content.set_values(RunRequest.wanted_content(MapSelection.book))
+	_content.set_switch_values(RunRequest.mini_boss_kinds(MapSelection.book))
 	_content.changed.connect(func() -> void:
 		RunRequest.want_content(MapSelection.book, _content.values())
+		var on := _content.switch_values()
+		UserSettings.set_mini_boss_off(MapSelection.book, PackedStringArray(
+				MiniBoss.KINDS.filter(func(kind: String) -> bool: return not kind in on)))
 		_select(_selected))
 	Hints.attach(_content, "Was abgefragt wird",
 			("Grundformen sind die Wörter mit Genitiv, Genus und Stammformen, die übrigen "
 					+ "Einträge die Endungen je Deklination und je Zeit." if language == "la"
 					else "Vokabeln sind die Wörter, die übrigen Einträge ihre Formen je Zeit.")
 					+ " „Meistern“ fragt nur, was den Wörtern bis zum goldenen Ring fehlt, auch ihre Formen."
+					+ " Unter „Mini-Bosse“ wählst du für dieses Buch, wer jede fünfte Welle kommt;"
+					+ " sind alle aus, bleibt sie eine gewöhnliche."
 					+ " Grau ist, was dieses Level noch nicht hat.",
 			"Umschalten geht jederzeit, auch in einem begonnenen Lauf.")
 
@@ -193,38 +206,65 @@ static func content_options(language: String) -> Array:
 			out.append({"heading": heading})
 		out.append({"text": LatinMorphology.group_label(part) if part.begins_with("decl.")
 				else str(PART_LABELS.get(part, part)), "value": part})
+	out.append({"heading": "Mini-Bosse"})
+	for kind: String in MiniBoss.KINDS:
+		out.append({"text": MINI_BOSS_LABELS[kind], "value": kind, "switch": true})
 	return out
 
 
-## Die Wahl steht nur, wo das Level mehr als eine Art Aufgaben hat; nicht bei Boss und
-## Wehrgang. Gesperrt ist, was das Level nicht hat (Perfekt vor seiner Lektion), „Meistern“,
-## wenn nichts fehlt.
+## Die Wahl steht, wo das Level mehr als eine Art Aufgaben oder einen möglichen Mini-Boss hat;
+## nicht beim Boss, im Wehrgang nur für den Golem. Gesperrt ist, was das Level nicht hat
+## (Perfekt vor seiner Lektion, ein Mini-Boss ohne passende Aufgaben), „Meistern“, wenn nichts
+## fehlt.
 func _show_content_pick(level: Dictionary) -> void:
 	var present := {}
-	if not level.is_empty() \
-			and not str(level["kind"]) in [MapLevel.KIND_BOSS, MapLevel.KIND_RAMPART]:
+	var minis: Array = []
+	var kind := "" if level.is_empty() else str(level["kind"])
+	if kind == MapLevel.KIND_RAMPART:
+		minis = _rampart_minis(level)
+	elif not kind.is_empty() and kind != MapLevel.KIND_BOSS:
 		present = _content_present(level)
-	_content.visible = present.size() > 1
+		minis = _minis_by_scope[_scope_key(level)]
+	_parts_shown = present.size() > 1
+	_content.visible = _parts_shown or not minis.is_empty()
 	var parts: Array = WaveGenerator.content_parts(ContentRegistry.book_language(MapSelection.book))
 	_content.disable_values(([WaveGenerator.CONTENT_MASTER] + parts).filter(func(part):
-		return not present.has(part)))
+		return not present.has(part)) + MiniBoss.KINDS.filter(func(kind):
+		return not kind in minis))
 
 
 func _content_present(level: Dictionary) -> Dictionary:
 	var scope := RunRequest.level_scope(level, false)
-	var key := "%d %s" % [ContentRegistry.generation, scope]
+	var key := _scope_key(level)
 	if not _present_by_scope.has(key):
-		var present := WaveGenerator.new().content_present({"scope": scope})
+		var generator := WaveGenerator.new()
+		var present := generator.content_present({"scope": scope})
 		if not RunRequest.missing_ids(Array(level.get("scope", []))).is_empty():
 			present[WaveGenerator.CONTENT_MASTER] = true
+		_minis_by_scope[key] = MiniBoss.kinds_in(generator.candidates({"scope": scope}),
+				ContentRegistry.all("cloze"))
 		_present_by_scope[key] = present
 	return _present_by_scope[key]
+
+
+## Der Golem, wenn ein Lückentext ganz aus den Begriffen dieses Wehrgangs besteht.
+func _rampart_minis(level: Dictionary) -> Array:
+	var terms := ContentRegistry.terms_of(str(level.get("book", "")), int(level.get("unit", 0)))
+	var questions := TermQuiz.questions(TermQuiz.of_topics(terms, level.get("topics", [])))
+	var candidates: Array = questions.map(func(q: Dictionary) -> Dictionary:
+		return q.merged({"source": q["term"]}))
+	return [ClozeBoss.KIND_CLOZE] \
+			if not ClozeBoss.choose(ContentRegistry.all("cloze"), candidates).is_empty() else []
+
+
+func _scope_key(level: Dictionary) -> String:
+	return "%d %s" % [ContentRegistry.generation, RunRequest.level_scope(level, false)]
 
 
 ## Hat das Level nichts von dem, was die Abfragewahl will? Keine Wahl heißt alles.
 func _content_empty() -> bool:
 	var chosen := _content.values()
-	return _content.visible and not chosen.is_empty() \
+	return _parts_shown and not chosen.is_empty() \
 			and chosen.all(func(part): return _content.is_value_disabled(part))
 
 
