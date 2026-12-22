@@ -4,6 +4,8 @@
 [ext_resource type="Shader" uid="uid://8sywylapjeuj" path="res://assets/shaders/slow_mo_vignette.gdshader" id="2_vignette"]
 [ext_resource type="Script" uid="uid://dl567jw0wlkh2" path="res://src/dev/duel_ring.gd" id="3_ring"]
 [ext_resource type="Script" uid="uid://c5w2h4ous6q8g" path="res://src/ui/slow_mo_vignette.gd" id="4_slow"]
+[ext_resource type="Shader" uid="uid://ccnnipg2vhs3m" path="res://assets/shaders/word_plate.gdshader" id="5_plate_shader"]
+[ext_resource type="Texture2D" uid="uid://bl1hdjve62u7e" path="res://assets/ui/gameplay/frames/word_plate_base.webp" id="6_plate_base"]
 
 [sub_resource type="ShaderMaterial" id="FlashMat"]
 shader = ExtResource("2_vignette")
@@ -18,6 +20,11 @@ shader_parameter/tint = null
 shader_parameter/strength = 0.0
 shader_parameter/inner_radius = null
 shader_parameter/outer_radius = null
+
+[sub_resource type="ShaderMaterial" id="PlateLayers"]
+shader = ExtResource("5_plate_shader")
+shader_parameter/base = ExtResource("6_plate_base")
+shader_parameter/base_tint = null
 
 [node name="DuelHud" type="Control" unique_id=1020766932]
 layout_mode = 3
@@ -137,7 +144,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 
 [node name="Slot1" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000011]
-custom_minimum_size = Vector2(240, 72)
+custom_minimum_size = Vector2(300, 88)
 layout_mode = 2
 mouse_filter = 2
 
@@ -159,7 +166,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Slot3" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000013]
-custom_minimum_size = Vector2(240, 72)
+custom_minimum_size = Vector2(300, 88)
 layout_mode = 2
 mouse_filter = 2
 
@@ -176,7 +183,7 @@ theme_type_variation = &"AnswerCard"
 text = "3  gone"
 
 [node name="Center" type="Control" parent="Margin/Root/Middle" unique_id=1700000004]
-custom_minimum_size = Vector2(360, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 mouse_filter = 2
 
@@ -186,7 +193,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 
 [node name="Slot2" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000012]
-custom_minimum_size = Vector2(240, 72)
+custom_minimum_size = Vector2(300, 88)
 layout_mode = 2
 mouse_filter = 2
 
@@ -208,7 +215,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Slot4" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000014]
-custom_minimum_size = Vector2(240, 72)
+custom_minimum_size = Vector2(300, 88)
 layout_mode = 2
 mouse_filter = 2
 
@@ -230,12 +237,14 @@ layout_mode = 2
 mouse_filter = 2
 alignment = 1
 
-[node name="Plate" type="PanelContainer" parent="Margin/Root/PromptRow" unique_id=262594495]
+[node name="PromptPlate" type="PanelContainer" parent="Margin/Root/PromptRow" unique_id=262594495]
+unique_name_in_owner = true
+material = SubResource("PlateLayers")
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"HudWordPlateLarge"
 
-[node name="Prompt" type="Label" parent="Margin/Root/PromptRow/Plate" unique_id=1699892083]
+[node name="Prompt" type="Label" parent="Margin/Root/PromptRow/PromptPlate" unique_id=1699892083]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudPlateTextLarge"

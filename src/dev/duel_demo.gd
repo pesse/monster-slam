@@ -114,14 +114,14 @@ const WRONG_TINT := Color(1.0, 0.45, 0.45)
 
 ## Erfundene Fragen; einzelne Wörter.
 const DEFEND := [
-	{"prompt": "go → Simple Past", "options": ["went", "goed", "gone", "wented"], "answer": 0},
-	{"prompt": "see → Past Participle", "options": ["saw", "seen", "seed", "sawn"], "answer": 1},
-	{"prompt": "write → Simple Past", "options": ["writed", "written", "wrote", "writ"], "answer": 2},
+	{"prompt": "go → Simple Past", "type": "verb", "options": ["went", "goed", "gone", "wented"], "answer": 0},
+	{"prompt": "see → Past Participle", "type": "verb", "options": ["saw", "seen", "seed", "sawn"], "answer": 1},
+	{"prompt": "write → Simple Past", "type": "verb", "options": ["writed", "written", "wrote", "writ"], "answer": 2},
 ]
 const ATTACK := [
-	{"prompt": "Haus", "accepted": ["house"]},
-	{"prompt": "Baum", "accepted": ["tree"]},
-	{"prompt": "Burg", "accepted": ["castle"]},
+	{"prompt": "Haus", "type": "noun", "accepted": ["house"]},
+	{"prompt": "Baum", "type": "noun", "accepted": ["tree"]},
+	{"prompt": "Burg", "type": "noun", "accepted": ["castle"]},
 ]
 
 ## Bodenhöhe an (x, z) und z der Festungslinie, von der Werkbank.
@@ -362,7 +362,7 @@ func _arrive(run: int) -> void:
 
 ## Der Champion holt aus und hält oben; die richtige Karte weicht dem Hieb aus.
 func _defend(run: int, q: Dictionary) -> void:
-	_set_prompt(str(q["prompt"]))
+	_set_prompt(str(q["prompt"]), WordTypePalette.color_for(str(q["type"])))
 	_anim.play(SWING, 0.1)
 	_anim.speed_scale = SWING_APEX / WINDUP_TIME
 	await _wait(WINDUP_TIME)
@@ -417,7 +417,7 @@ func _defend(run: int, q: Dictionary) -> void:
 ## Getippt, während die Kamera in Zeitlupe vorstürmt: richtig trifft das Schwert, falsch
 ## oder zu spät fängt es der Schild.
 func _attack(run: int, q: Dictionary) -> void:
-	_set_prompt(str(q["prompt"]))
+	_set_prompt(str(q["prompt"]), WordTypePalette.color_for(str(q["type"])))
 	_show_input("typed")
 	_wield("raised", RAISE_TIME)
 	_slow.hold_open()
@@ -549,8 +549,13 @@ func _mark_cards(answer: int, chosen: Variant) -> void:
 		cards[int(chosen)].modulate = WRONG_TINT
 
 
-func _set_prompt(text: String) -> void:
-	(_hud.get_node("%Prompt") as Label).text = text
+## Mit `color` wie das Wortschild am Monster: Rand in der Wortartfarbe, Schrift aufgehellt;
+## ohne (Weiß) schlicht.
+func _set_prompt(text: String, color := Color.WHITE) -> void:
+	var label := _hud.get_node("%Prompt") as Label
+	label.text = text
+	label.self_modulate = color.lerp(Color.WHITE, WordPlate.TEXT_LIGHTEN)
+	(_hud.get_node("%PromptPlate") as Control).self_modulate = color
 	(_hud.get_node("%PromptRow") as Control).modulate.a = 1.0
 
 
@@ -596,7 +601,8 @@ func _float_cards(delta: float) -> void:
 		var bob := Vector2(cos(_card_time * CARD_BOB_SPEED.x + phase) * CARD_BOB.x,
 				sin(_card_time * CARD_BOB_SPEED.y + phase) * CARD_BOB.y)
 		cards[i].position = toward_center * CARD_FROM * (1.0 - _card_in) + bob
-		cards[i].modulate.a = clampf(_card_in * 1.5, 0.0, 1.0)
+		if _card_in < 1.0:
+			cards[i].modulate.a = clampf(_card_in * 1.5, 0.0, 1.0)
 
 
 func _pose_held(pose: String) -> void:
