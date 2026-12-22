@@ -108,12 +108,20 @@ Dasselbe Wort steht nie zweimal gleichzeitig auf dem Feld.
 ## Mini-Boss
 
 Jede fünfte Welle gehört einem **Mini-Boss** allein, ohne gewöhnliche Monster. Es gibt
-zwei Arten, und dieselbe kommt nie zweimal hintereinander. Er kündigt sich an: Oben
+drei Arten, und dieselbe kommt nie zweimal hintereinander. Er kündigt sich an: Oben
 erscheint ein Schädelwappen mit „Ein Mini-Boss naht!“, es grollt, und hinten auf dem Weg
 glüht ein roter Kreis auf. Kurz danach steigt daraus der Boss und nimmt den Kreis mit.
 
+Welchen Mini-Bossen du begegnen willst, wählst du auf der Buchkarte über den Knopf unten
+links (**„◆ Mini-Bosse“**, in Büchern mit Endungen **„◆ Endungen & Mini-Bosse“**). Dort
+stehen die Mini-Bosse, die in diesem Buch vorkommen können, und wie oft du jeden schon
+besiegt hast. Wen du abwählst, der kommt ab der nächsten
+Mini-Boss-Welle nicht mehr, auch in einem gerasteten Lauf. Sind alle aus, bleibt die Welle
+eine gewöhnliche.
+
 Rastest du, bevor du ihn besiegt hast, wartet er auf dich: Setzt du den Lauf fort, kommt er
-in dieser Welle wieder, mit demselben Wort oder demselben Text.
+in dieser Welle wieder, mit demselben Wort, demselben Text oder den Leben, die der Champion
+noch hatte.
 
 ### Formen-Boss
 
@@ -148,9 +156,30 @@ rot mit ✕ für falsch oder leer. Mit **Enter** oder **„Weiter“** geht es w
 Lücke bringt Erfahrung und Gold wie ein besiegtes Monster, jede falsche trifft die Festung
 wie ein Monster, das durchkommt. Danach zerplatzt der Golem.
 
-Lückentexte gibt es bisher für Green Line, Unit 1 und 2. In anderen Bereichen kommt immer
-der Formen-Boss. Gibt dein Bereich für keinen der beiden etwas her, bleibt die Welle eine
-gewöhnliche.
+Lückentexte gibt es bisher für Green Line, Unit 1 und 2.
+
+### Skelett-Champion
+
+Ein Skelett mit Langschwert und Rundschild. Die Kamera fliegt zu ihm hinunter, bis du ihm
+Auge in Auge gegenüberstehst, und du ziehst dein Schwert. Oben bleiben Festung und Welle
+stehen, darunter der Balken mit seinen drei Leben. Dann wechseln sich zwei Züge ab, bis er
+fällt:
+
+- **Er greift an.** Er holt aus und hält das Schwert oben. Unten steht eine Frage, etwa
+  „go → Simple Past“, und neben ihm erscheinen vier Karten. Wähle die richtige mit den
+  Tasten **1–4** oder mit der Maus, bevor der Ring abgelaufen ist. Richtig weichst du in die
+  Richtung der Karte aus. Falsch oder zu spät trifft er die Festung wie ein Monster, das
+  durchkommt.
+- **Du greifst an.** Unten steht ein deutsches Wort. Tippe es in der anderen Sprache und
+  drücke **Enter**. Solange du tippst, läuft die Zeit langsam und du stürmst auf ihn zu.
+  Richtig trifft dein Schwert und nimmt ihm ein Leben. Falsch oder zu spät fängt sein Schild
+  den Hieb, das kostet nichts.
+
+Schwere und lange Antworten bekommen mehr Zeit. Jede richtige Antwort bringt Erfahrung und
+Gold wie ein besiegtes Monster. Eine gewählte Karte zählt beim Lernen nur halb so viel wie
+ein getipptes Wort, denn erkennen ist leichter als selbst schreiben.
+
+Gibt dein Bereich für keinen der drei etwas her, bleibt die Welle eine gewöhnliche.
 
 ## Zauber
 

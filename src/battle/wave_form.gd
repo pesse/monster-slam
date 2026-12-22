@@ -26,6 +26,7 @@ const FLIGHT_TIME := 4.0
 ## Schlüssel in `_warmed` außer den Zauberwirkungen.
 const WARMED_AURA := "boss_aura"
 const WARMED_FIRST_PERSON := "first_person"
+const WARMED_DUEL := "duel"
 const SPELLING_ISO_SIZE := 0.6
 const SPELLING_ISO_PAN := 0.6
 const FLASH_CORRECT := Color(0.3, 1.0, 0.45)
@@ -73,6 +74,11 @@ var _playlist_order: Array = []
 ## Der Mini-Boss der Welle (MiniBoss): {boss: Plan, splits: [Plan, …]}, leer ohne. Der Boss
 ## fällt beim Spawn heraus, die Splitter beim Treffer.
 var _mini_boss: Dictionary = {}
+## Splitter des Formen-Bosses, die noch stehen, und ob einer durchkam (ADR 0043).
+var _splits_left := 0
+var _split_leaked := false
+## Das Duell hat einen Hieb an der Festung gekostet.
+var _duel_hurt := false
 ## Art des letzten Mini-Bosses im Lauf (ClozeBoss.KIND_*): dieselbe kommt nie zweimal nacheinander.
 var _last_mini_kind := ""
 ## Wann welcher Lückentext zuletzt drankam, über Läufe hinweg.
@@ -87,6 +93,13 @@ var _golem_spare: Monster = null
 var _cloze_since_ms := -1
 ## Das Ergebnis der Abgabe (ClozeBoss.judge), bis die Tafel geschlossen wird.
 var _cloze_rows: Array = []
+## Das Duell (ADR 0042): Bild, ob es läuft, wie oft je Aufgabe (Index der Auflistung) gefragt
+## wurde, die letzte je Phase und die Zahl der Fragen.
+var _duel: DuelStage = null
+var _duel_on := false
+var _duel_asked := {}
+var _duel_last := {}
+var _duel_rounds := 0
 
 var _cam_base: Vector3
 var _shake_left: float = 0.0
@@ -185,6 +198,7 @@ var _view_was_active := false
 @onready var _celebration: MasteryCelebration = $UI/MasteryCelebration
 @onready var _spelling: SpellingFreeze = $UI/SpellingFreeze
 @onready var _spell_slots: SpellSlots = $UI/SpellSlots
+@onready var _legend: Control = $UI/WordTypeLegend
 @onready var _spell_banner: SpellBanner = $UI/SpellBanner
 @onready var _mini_boss_banner: MiniBossBanner = $UI/MiniBossBanner
 @onready var _cloze_panel: ClozePanel = $UI/ClozePanel
@@ -394,6 +408,9 @@ func _fresh_specimens(at: Vector3) -> Array[Node3D]:
 	if not _warmed.has(WARMED_AURA) and (_wave_number > 1 or MiniBoss.due(_wave_number)):
 		_warmed[WARMED_AURA] = true
 		out.append(BossAura.new())
+	if not _warmed.has(WARMED_DUEL) and MiniBoss.due(_wave_number):
+		_warmed[WARMED_DUEL] = true
+		out.append_array(DuelStage.specimens())
 	return out
 
 
@@ -458,6 +475,10 @@ func set_input_enabled(on: bool) -> void:
 		_cloze_panel.set_locked(not on)
 		_held_since_ms = -1
 		return
+	if _duel_on:
+		_duel.set_locked(not on)
+		_held_since_ms = -1
+		return
 	if not on:
 		_held_since_ms = Time.get_ticks_msec()
 		_set_controls(false)
@@ -511,6 +532,9 @@ func _mini_boss_left() -> Dictionary:
 		return {"kind": ClozeBoss.KIND_CLOZE, "id": str(_mini_boss["cloze"].get("id", ""))}
 	if _mini_boss.has("splits"):
 		return {"kind": ClozeBoss.KIND_FORMS, "id": str(_mini_boss.get("word", ""))}
+	if _mini_boss.has("duel"):
+		return {"kind": DuelBoss.KIND, "id": "",
+				"hp": _duel.hp if _duel_on else int(_mini_boss.get("hp", DuelStage.HP))}
 	return {}
 
 
@@ -529,7 +553,7 @@ func bar_place() -> Control:
 
 
 func is_typing() -> bool:
-	return _answer_input.is_typing()
+	return _answer_input.is_typing() or (_duel_on and _duel.is_typing())
 
 
 ## Feier, Standbild und Ausbau geben den Baum selbst wieder frei; der Zeitraffer und seine
@@ -547,16 +571,18 @@ func stop_wave() -> void:
 	_fast_resolve_confirm.hide()
 	_slow_motion.stop()
 	_close_cloze()
+	_stop_duel()
 	_set_controls(false)
 
 
 ## Eingabe, Knöpfe und der Mausfang der Ich-Sicht; im Zeitraffer wird nur noch gelaufen.
 func _set_controls(on: bool) -> void:
-	var typing := on and not _fast_resolving
+	# Im Duell gehört die Eingabe dem Duell (DuelStage).
+	var typing := on and not _fast_resolving and not _duel_on
 	_answer_input.visible = typing
 	_fast_resolve_button.disabled = not typing
 	_view_button.disabled = not typing
-	_set_view_active(on)
+	_set_view_active(on and not _duel_on)
 
 
 ## Festung aus dem KayKit Medieval Hexagon Pack (CC0, Kay Lousberg), siehe FortressModel.
@@ -696,8 +722,8 @@ func _process(delta: float) -> void:
 ## Ziffern zaubern, V wechselt die Sicht, F löst schnell auf, nur bei geschlossener Eingabe
 ## (Strg+F immer). Esc führt das Gerüst.
 func _input(event: InputEvent) -> void:
-	# Auf der Tafel des Lückentexts sind Ziffern und Buchstaben Eingabe.
-	if _cloze_since_ms >= 0:
+	# Auf der Tafel des Lückentexts und im Duell sind Ziffern und Buchstaben Eingabe.
+	if _cloze_since_ms >= 0 or _duel_on:
 		return
 	var slot := spell_key(event)
 	if slot >= 0 and not _answer_input.is_typing():
@@ -936,9 +962,15 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	_mini_boss = {}
 	if MiniBoss.due(_wave_number) and (carry.is_empty() or not resumed.is_empty()):
 		var pool: Dictionary = spawns[-1].get("task_pool", {})
-		_mini_boss = _plan_mini_boss(pool, str(resumed.get("kind", "")), str(resumed.get("id", "")))
-		if _mini_boss.is_empty() and not resumed.is_empty():
-			_mini_boss = _plan_mini_boss(pool)
+		# Abgewählt gilt ab der nächsten Mini-Boss-Welle, auch in einem gerasteten Lauf (ADR 0043).
+		var kinds := RunRequest.mini_boss_kinds()
+		var kind := str(resumed.get("kind", ""))
+		if not kind.is_empty() and kind in kinds:
+			_mini_boss = _plan_mini_boss(pool, kind, str(resumed.get("id", "")))
+		if _mini_boss.is_empty() and not kinds.is_empty():
+			_mini_boss = _plan_mini_boss(pool, "", "", kinds)
+		if _mini_boss.has("duel") and resumed.has("hp"):
+			_mini_boss["hp"] = clampi(int(resumed["hp"]), 1, DuelStage.HP)
 	if not carry.is_empty():
 		_continue_wave(carry, spawns)
 	if not _mini_boss.is_empty():
@@ -996,17 +1028,22 @@ func _continue_wave(carry: Dictionary, spawns: Array) -> void:
 				_wave_leaked_tasks.append(task)
 
 
-## Der Mini-Boss der Welle: Formen oder Lückentext, zufällig, aber nicht wie der letzte
-## (ClozeBoss.pick_kind); {} wenn keiner passt. `only`: nur diese Art (Debug-Panel, gerastete
-## Welle), `prefer`: Wort oder Text-Id des Bosses einer gerasteten Welle, wenn er noch passt.
+## Der Mini-Boss der Welle: eine Art aus `kinds`, zufällig, aber nicht wie der letzte
+## (ClozeBoss.pick_kind); {} wenn keiner passt. `only`: nur diese Art, auch abgewählt
+## (Debug-Panel, gerastete Welle), `prefer`: Wort oder Text-Id des Bosses einer gerasteten Welle, wenn er noch passt.
 ## Gerechnet zu Wellenbeginn: Punkte und Erfahrung folgen dem Stand von da.
-func _plan_mini_boss(pool: Dictionary, only := "", prefer := "") -> Dictionary:
+func _plan_mini_boss(pool: Dictionary, only := "", prefer := "",
+		kinds: Array = MiniBoss.KINDS) -> Dictionary:
 	var listing := _generator.listing(pool, _wave_shown, -1, _intro)
 	var plans := {}
-	if only.is_empty() or only == ClozeBoss.KIND_FORMS:
+	var wanted := func(kind: String) -> bool:
+		return kind == only if not only.is_empty() else kind in kinds
+	if wanted.call(ClozeBoss.KIND_FORMS):
 		plans[ClozeBoss.KIND_FORMS] = _plan_forms_boss(listing, prefer)
-	if only.is_empty() or only == ClozeBoss.KIND_CLOZE:
+	if wanted.call(ClozeBoss.KIND_CLOZE):
 		plans[ClozeBoss.KIND_CLOZE] = _plan_cloze_boss(listing, prefer)
+	if wanted.call(DuelBoss.KIND):
+		plans[DuelBoss.KIND] = _plan_duel_boss(listing)
 	var available := plans.keys().filter(func(kind) -> bool: return not plans[kind].is_empty())
 	var kind := ClozeBoss.pick_kind(available, _last_mini_kind, _rng)
 	if kind.is_empty():
@@ -1068,6 +1105,16 @@ func _plan_cloze_boss(listing: Array, prefer := "") -> Dictionary:
 	var golem := {"monster_def": def,
 			"task": {"prompt": "Lückentext", "mini_boss": Monster.MINI_CLOZE}}
 	return {"cloze": choice["cloze"], "gaps": gaps, "golem": golem}
+
+
+## Das Duell (ADR 0042, Punkt 3): die Auflistung und darin die Aufgaben je Phase
+## (DuelBoss.tasks); die Pläne entstehen erst beim Fragen. {} ohne genug Aufgaben.
+func _plan_duel_boss(listing: Array) -> Dictionary:
+	var tasks := DuelBoss.tasks(listing)
+	if tasks.is_empty():
+		return {}
+	return {"duel": true, "listing": listing, "pick": tasks["pick"], "type": tasks["type"],
+			"hp": DuelStage.HP}
 
 
 ## Das Modell des Bosses; fehlt es im game-Pack, das gewöhnliche, nur größer.
@@ -1218,6 +1265,9 @@ func _spawn(entry: Dictionary) -> float:
 ## Zeichen am Spawnpunkt, nach MiniBoss.ANNOUNCE_LEAD kommt er daraus hervor und nimmt das
 ## Zeichen mit. Coroutine wie _run_spawn_batch, `gen` bindet sie an ihre Welle.
 func _spawn_mini_boss(gen: int) -> float:
+	if _mini_boss.has("duel"):
+		await _announce_duel(gen)
+		return 0.0
 	var cloze := _mini_boss.has("golem")
 	var plan: Dictionary = _mini_boss.get("golem" if cloze else "boss", {})
 	_mini_boss.erase("golem" if cloze else "boss")
@@ -1254,6 +1304,202 @@ func _spawn_mini_boss(gen: int) -> float:
 	return 0.0
 
 
+## Wie beim Formen-Boss angekündigt, dann übernimmt das Duell das Bild.
+func _announce_duel(gen: int) -> void:
+	var aura := BossAura.new()
+	aura.position = Vector3(0.0, 0.0, SPAWN_Z)
+	add_child(aura)
+	_mini_boss_banner.play(MiniBoss.ANNOUNCE_LEAD)
+	Sfx.play(&"spell_thunder_windup")
+	_shake(0.4)
+	await get_tree().create_timer(MiniBoss.ANNOUNCE_LEAD, false, true).timeout
+	aura.queue_free()
+	if _finished or not is_inside_tree() or gen != _wave_gen:
+		return
+	_open_duel()
+
+
+## Das Duell beginnt (ADR 0042): die Kopfleiste bleibt, Eingabe, Zauber und Ansicht ruhen.
+## Im Zeitraffer gibt es kein Duell; er zählt dann als erledigt, ohne Antworten.
+func _open_duel() -> void:
+	if _finished:
+		return
+	if _fast_resolving:
+		_end_duel()
+		return
+	if _duel == null:
+		_duel = DuelStage.new()
+		_duel.ground = _scenery.ground_y
+		_duel.goal_z = GOAL_Z
+		_duel.slow = _slow_motion
+		add_child(_duel)
+		_duel.answered.connect(_on_duel_answered)
+		_duel.finished.connect(_end_duel)
+	_duel_on = true
+	_duel_asked = {}
+	_duel_last = {}
+	_duel_rounds = 0
+	_duel_hurt = false
+	_set_controls(false)
+	_spell_slots.visible = false
+	_legend.visible = false
+	_fast_resolve_button.visible = false
+	_view_button.visible = false
+	_duel.run(_duel_question, _duel_judge, int(_mini_boss.get("hp", DuelStage.HP)))
+	_duel.set_locked(not _input_enabled)
+
+
+## Die Frage der Phase (DuelStage.PICK/TYPE), geplant jetzt (WaveGenerator.plan); {} ohne.
+func _duel_question(phase: String) -> Dictionary:
+	var listing: Array = _mini_boss.get("listing", [])
+	var indices: Array = _mini_boss.get("pick" if phase == DuelStage.PICK else "type", [])
+	for attempt in indices.size():
+		var i := DuelBoss.next_task(indices, _duel_asked, int(_duel_last.get(phase, -1)))
+		if i < 0:
+			return {}
+		_duel_asked[i] = int(_duel_asked.get(i, 0)) + 1
+		_duel_last[phase] = i
+		var plan := _generator.plan(listing[i])
+		if plan.is_empty():
+			continue
+		var task: Dictionary = plan["task"]
+		var accepted: Array = task.get("accepted_answers", [])
+		if accepted.is_empty():
+			continue
+		var q := {"plan": plan, "prompt": str(task.get("prompt", "")),
+				"type": str(task.get("lexeme_type", "")), "accepted": accepted}
+		if phase == DuelStage.TYPE:
+			q["seconds"] = DuelBoss.window(DuelBoss.BASE_TYPE, float(plan["speed"]))
+		else:
+			var cards := DuelBoss.options(str(accepted[0]), accepted, _duel_near(listing[i]),
+					_duel_far(listing, i), _evaluator, _rng)
+			if cards.is_empty():
+				continue
+			q["options"] = cards["options"]
+			q["answer"] = cards["answer"]
+			q["seconds"] = DuelBoss.window(DuelBoss.BASE_PICK, float(plan["speed"]))
+		_duel_rounds += 1
+		return q
+	return {}
+
+
+## Falsche Karten aus demselben Wort: seine übrigen Formen und die Grundform.
+static func _duel_near(candidate: Dictionary) -> Array:
+	if not DuelBoss.is_form(candidate):
+		return []
+	var source: Dictionary = candidate["source"]
+	var near: Array = [Lexeme.foreign(source)]
+	for form in ContentRegistry.forms_for(str(source.get("id", ""))):
+		near.append(str(form.get("value", "")))
+	return near
+
+
+## Falsche Karten aus anderen Wörtern der Auflistung: dieselbe Form, bei einer Übersetzung
+## die Grundform eines Worts derselben Wortart.
+static func _duel_far(listing: Array, index: int) -> Array:
+	var candidate: Dictionary = listing[index]
+	var own := str(candidate["source"].get("id", ""))
+	var form_type := str((candidate.get("extra", {}) as Dictionary).get("form_type", ""))
+	var word_type := str(candidate["source"].get("type", ""))
+	var far: Array = []
+	var seen := {own: true}
+	for c in listing:
+		var source: Dictionary = c["source"]
+		var id := str(source.get("id", ""))
+		if seen.has(id):
+			continue
+		seen[id] = true
+		if form_type.is_empty():
+			if str(source.get("type", "")) == word_type:
+				far.append(Lexeme.foreign(source))
+			continue
+		for form in ContentRegistry.forms_for(id, form_type):
+			far.append(str(form.get("value", "")))
+	return far
+
+
+func _duel_judge(q: Dictionary, typed: String) -> bool:
+	return bool(_evaluator.evaluate(q.get("accepted", []), typed, true)["matched"])
+
+
+## Bucht eine Antwort sofort (ADR 0042, Punkt 5): richtig wie ein besiegtes Monster, eine
+## verpatzte Abwehr wie ein durchgebrochenes, ein falscher Angriff kostet nichts.
+func _on_duel_answered(q: Dictionary, phase: String, correct: bool, chosen: int, typed: String,
+		ms: int) -> void:
+	if not _duel_on or _finished:
+		return
+	var plan: Dictionary = q.get("plan", {})
+	var task: Dictionary = plan.get("task", {})
+	var task_id := str(task.get("learnable_id", ""))
+	var picked := phase == DuelStage.PICK
+	_wave_shown[str(task.get("source_id", ""))] = _spawned
+	var newly := PlayerProgress.record(task_id, correct, ms,
+			float(task.get("initial_confidence", -1.0)), -1,
+			DuelBoss.PICK_GAIN if picked else 1.0)
+	EventBus.item_reviewed.emit(task_id, correct, ms)
+	EventBus.duel_answered.emit(task_id, phase, correct, chosen, typed, ms)
+	var snapshot := _snapshot_of(task, not correct)
+	_wave_played_tasks.append(snapshot)
+	if correct:
+		_wave_correct += 1
+		PlayerLevel.gain(int(plan["xp"]))
+		_wave_xp += int(plan["xp"])
+		var info := (plan["monster_def"] as Dictionary).duplicate()
+		info["reward"] = plan["reward"]
+		EventBus.monster_defeated.emit(info, true)
+		if newly:
+			EventBus.task_mastered.emit(task_id)
+			var lexeme_id := PlayerProgress.mastered_lexeme_of(task_id)
+			if not lexeme_id.is_empty():
+				EventBus.lexeme_mastered.emit(lexeme_id)
+			_check_level_mastered()
+		return
+	if not picked:
+		return
+	_duel_hurt = true
+	_wave_leaked += 1
+	_wave_leaked_tasks.append(snapshot)
+	EventBus.fortress_damaged.emit(int(plan["damage"]))
+	if int(plan["damage"]) > 0:
+		_wave_damaged = true
+	_wave_low_hp = mini(_wave_low_hp, GameState.fortress_health)
+	if GameState.fortress_health <= 0:
+		_stop_duel()
+		_finish_wave(false)
+
+
+## Der Champion ist gefallen (oder das Duell fiel im Zeitraffer aus): er zählt als ein
+## erschienenes Monster, die Welle geht zu Ende.
+func _end_duel() -> void:
+	if _duel_on:
+		EventBus.duel_ended.emit(_duel_rounds)
+		if _duel.hp <= 0:
+			EventBus.mini_boss_won.emit(DuelBoss.KIND, not _duel_hurt)
+	_release_duel()
+	_mini_boss = {}
+	_spawned += 1
+	_check_end()
+
+
+## Bricht ein laufendes Duell ab (Rasten, Wellenende); gebucht bleibt, was gebucht ist.
+func _stop_duel() -> void:
+	if not _duel_on:
+		return
+	_duel.stop()
+	_release_duel()
+
+
+func _release_duel() -> void:
+	_duel_on = false
+	_legend.visible = true
+	if _finished:
+		return
+	_spell_slots.visible = true
+	_fast_resolve_button.visible = true
+	_view_button.visible = _view_selectable
+	_set_controls(_input_enabled)
+
+
 ## Der Boss ist getroffen: an seiner Stelle stehen seine Formen (MiniBoss.split_positions).
 func _split_mini_boss(at: Vector3) -> void:
 	var splits: Array = _mini_boss.get("splits", [])
@@ -1261,6 +1507,8 @@ func _split_mini_boss(at: Vector3) -> void:
 	if splits.is_empty():
 		return
 	_total += splits.size()
+	_splits_left = splits.size()
+	_split_leaked = false
 	EventBus.wave_totals.emit(_total)
 	var spots := MiniBoss.split_positions(at, splits.size(), GOAL_Z, LANE_HALF_WIDTH)
 	for k in splits.size():
@@ -1382,6 +1630,7 @@ func _close_cloze() -> void:
 func _book_cloze(rows: Array) -> void:
 	var cloze: Dictionary = _mini_boss.get("cloze", {})
 	var plans: Array = _mini_boss.get("gaps", [])
+	var judged := not rows.is_empty()
 	if rows.is_empty():
 		rows = ClozeBoss.judge(_evaluator, cloze.get("gaps", []), [])
 	_cloze_history.note_shown(str(cloze.get("id", "")))
@@ -1435,6 +1684,8 @@ func _book_cloze(rows: Array) -> void:
 	if GameState.fortress_health <= 0:
 		_finish_wave(false)
 		return
+	if judged:
+		EventBus.mini_boss_won.emit(ClozeBoss.KIND_CLOZE, missed == 0)
 	if mastered:
 		_check_level_mastered()
 	_set_controls(_input_enabled and not _finished)
@@ -1800,7 +2051,7 @@ func _on_spelling_finished() -> void:
 ## Geplant aus dem Bereich des Laufs und gebucht wie im Spiel; die geräumten Monster zählen
 ## nicht.
 func _on_debug_mini_boss(kind: String) -> void:
-	if _finished or not _input_enabled or _cloze_since_ms >= 0:
+	if _finished or not _input_enabled or _cloze_since_ms >= 0 or _duel_on:
 		return
 	var spawns := _generate_wave(_difficulty, _wave_number)
 	var plan := _plan_mini_boss(spawns[-1].get("task_pool", {}), kind) \
@@ -1817,6 +2068,9 @@ func _on_debug_mini_boss(kind: String) -> void:
 	_prebuild_golem()
 	if not _warmed.has(WARMED_AURA):
 		_warm_later_aura()
+	if plan.has("duel") and not _warmed.has(WARMED_DUEL):
+		_warmed[WARMED_DUEL] = true
+		FxWarmup.run_hidden(_world, get_viewport().get_camera_3d(), DuelStage.specimens())
 	_spawn_mini_boss(_wave_gen)
 
 
@@ -2079,6 +2333,17 @@ func _book_defeat(monster: Monster) -> void:
 	EventBus.monster_defeated.emit(info, true)
 	if str(monster.task.get("mini_boss", "")) == Monster.MINI_BOSS:
 		_split_mini_boss(monster.position)
+	_split_resolved(monster, false)
+
+
+## Ein Splitter ist erledigt; mit dem letzten ist der Formen-Boss besiegt (ADR 0043, Punkt 3).
+func _split_resolved(monster: Monster, leaked: bool) -> void:
+	if str(monster.task.get("mini_boss", "")) != Monster.MINI_SPLIT or _splits_left <= 0:
+		return
+	_splits_left -= 1
+	_split_leaked = _split_leaked or leaked
+	if _splits_left == 0:
+		EventBus.mini_boss_won.emit(ClozeBoss.KIND_FORMS, not _split_leaked)
 
 
 ## „+XP“ an der Trefferstelle.
@@ -2134,6 +2399,7 @@ func _on_monster_reached_goal(monster: Monster) -> void:
 	if GameState.fortress_health <= 0:
 		_finish_wave(false)
 		return
+	_split_resolved(monster, true)
 	_reveal_leak(monster)
 	_check_end()
 

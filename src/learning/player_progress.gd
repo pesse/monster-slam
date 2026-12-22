@@ -55,9 +55,10 @@ func _ensure(task_id: String, initial_confidence: float = -1.0) -> void:
 ## Verbucht ein Antwort-Ergebnis für eine Aufgabe. Rückgabe: true genau dann, wenn diese Antwort die Aufgabe zum ersten Mal gemeistert hat
 ## (`mastered_at` springt von 0 auf einen Zeitstempel, die Confidence lag vorher unter der
 ## Schwelle). Ob damit auch das Wort sitzt, sagt mastered_lexeme_of().
-## `now`: unix, < 0 = Systemzeit.
+## `now`: unix, < 0 = Systemzeit. `gain_factor` (0..1) kürzt den Zuwachs einer richtigen
+## Antwort, z. B. für eine gewählte statt getippte (ADR 0042, Punkt 6).
 func record(task_id: String, correct: bool, response_time_ms: int = 0, initial_confidence: float = -1.0,
-		now := -1) -> bool:
+		now := -1, gain_factor := 1.0) -> bool:
 	_ensure(task_id, initial_confidence)
 	var rec: Dictionary = _records[task_id]
 	var was_below := float(rec["confidence"]) < MASTERY_CONFIDENCE
@@ -78,7 +79,7 @@ func record(task_id: String, correct: bool, response_time_ms: int = 0, initial_c
 		rec["current_streak"] += 1
 		rec["best_streak"] = max(rec["best_streak"], rec["current_streak"])
 		# Nähert sich 1.0, schneller mit mehr Abstand zur letzten Antwort (ADR 0018).
-		var gain := SpacedRepetition.spacing_gain(elapsed, interval)
+		var gain := SpacedRepetition.spacing_gain(elapsed, interval) * clampf(gain_factor, 0.0, 1.0)
 		rec["confidence"] = minf(1.0, rec["confidence"] + gain * (1.0 - rec["confidence"]))
 	else:
 		rec["current_streak"] = 0

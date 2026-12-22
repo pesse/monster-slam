@@ -22,6 +22,28 @@ func test_every_fifth_wave_ends_with_a_mini_boss() -> void:
 	assert_array(due).is_equal([5, 10, 15])
 
 
+## Gespeichert wird, was aus ist: eine neue Art ist von selbst dabei (ADR 0043).
+func test_chosen_kinds_are_all_but_the_switched_off() -> void:
+	assert_array(MiniBoss.kinds_without([])).is_equal(MiniBoss.KINDS)
+	assert_array(MiniBoss.kinds_without(["cloze", "unknown"])).is_equal(["forms", "duel"])
+	assert_array(MiniBoss.kinds_without(MiniBoss.KINDS)).is_empty()
+
+
+## Die Buchkarte zeigt nur, was mit den Aufgaben des Buchs auftreten kann (ADR 0043, Punkt 2):
+## ohne Formen und Lückentext bleibt das Duell, mit beidem kommen alle drei.
+func test_the_kinds_follow_the_tasks_of_the_book() -> void:
+	var plain: Array = []
+	for word in ["a", "b", "c"]:
+		plain.append(_translate(word, "de_to_en"))
+	assert_array(MiniBoss.kinds_in(plain, [])).is_equal(["duel"])
+	var rich := plain + [_form("a", "past"), _form("a", "participle"), _form("b", "past")]
+	var text := {"text": "{0} {1} {2} {3}", "gaps": []}
+	for gap in [["a", "past"], ["a", "participle"], ["b", "past"], ["c", ""]]:
+		text["gaps"].append({"lexeme_id": gap[0], "form": gap[1], "answer": "x", "accepted": ["x"]})
+	assert_array(MiniBoss.kinds_in(rich, [text])).is_equal(MiniBoss.KINDS)
+	assert_array(MiniBoss.kinds_in([], [text])).is_empty()
+
+
 func test_the_boss_is_a_word_with_translation_and_forms() -> void:
 	var listing := [_translate("plain"), _form("one", "a"), _translate("verb"),
 		_form("verb", "a"), _form("verb", "b"), _form("verb", "c")]

@@ -286,6 +286,16 @@ func set_selected_scope(scope: PackedStringArray, profile := "") -> void:
 	_save()
 
 
+## Abgewählte Arten der Mini-Bosse (MiniBoss.KINDS, ADR 0043). Gespeichert wird, was aus ist,
+## damit eine neue Art von selbst dabei ist.
+func mini_boss_off(profile := "") -> PackedStringArray:
+	return PackedStringArray(_profile_value("mini_boss_off", profile, PackedStringArray([])))
+
+
+func set_mini_boss_off(kinds: PackedStringArray, profile := "") -> void:
+	_set_profile_value("mini_boss_off", profile, kinds)
+
+
 ## Ausgewählte Aufgabentypen (Session-Filter). Leer -> keine Einschränkung.
 func selected_task_types(profile := "") -> PackedStringArray:
 	var id := profile if not profile.is_empty() else active_profile()

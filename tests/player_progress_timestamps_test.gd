@@ -158,3 +158,14 @@ func test_other_task_types_complete_no_word() -> void:
 	}
 	assert_str(PROGRESS.mastered_lexeme_in(records, "conjugation:zz.lex.a:past")).is_empty()
 	assert_str(PROGRESS.mastered_lexeme_in(records, "translate:de_to_en:zz.lex.a")).is_equal("zz.lex.a")
+
+
+## Eine gewählte statt getippte Antwort zählt halb (ADR 0042, Punkt 6).
+func test_a_gain_factor_shortens_the_gain_of_a_right_answer() -> void:
+	var other: Node = auto_free(PROGRESS.new())
+	other.player_id = TEST_PROFILE
+	_pp.record(TASK, true, 0, 0.2, 1000)
+	other.record(TASK, true, 0, 0.2, 1000, 0.5)
+	var full: float = _pp.confidence(TASK) - 0.2
+	var half: float = other.confidence(TASK) - 0.2
+	assert_float(half).is_equal_approx(full * 0.5, 0.0001)

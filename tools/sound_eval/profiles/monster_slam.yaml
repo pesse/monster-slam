@@ -281,6 +281,43 @@ effects:
     files: [crossbow_shot*]
     generation_prompt: >
       A small wooden crossbow firing: one instant chunky mechanical wooden clack with a low thick string thump and a very short bolt whoosh, dry, no impact, cartoon fantasy game sound effect
+  duel_swing:
+    description: Duell – der Skelett-Champion schlägt mit dem Langschwert zu; schweres, kurzes Schwert-Wusch, ohne Einschlag.
+    prompts:
+      - heavy sword swing whoosh through the air
+      - big blade swooshing past
+    duration: [0.4, 0.8]
+    files: [duel_swing*]
+    generation_prompt: >
+      A heavy longsword swung hard through the air: one deep fast whoosh with a short metallic shimmer, no impact, close, clean cartoon fantasy game sound effect
+  duel_dodge:
+    description: Duell – der Spieler weicht dem Hieb aus; schneller, leichter Luftzug.
+    prompts:
+      - quick light whoosh of a fast body movement
+      - short swift air swish
+    duration: [0.2, 0.5]
+    files: [duel_dodge*]
+    generation_prompt: >
+      A very quick light whoosh of someone dodging aside, short airy swish, soft cloth flutter, no impact, clean playful fantasy game sound effect
+  duel_slash_hit:
+    description: Duell – der eigene Schwerthieb trifft den Champion; heller Schwung, trockenes Knochen-Klacken, kein Blut.
+    prompts:
+      - sword slash hitting bones with a dry clack
+      - blade strike impact on a skeleton
+    avoid: [realistic violent gore sound]
+    duration: [0.3, 0.7]
+    files: [duel_slash_hit*]
+    generation_prompt: >
+      A sword slash hitting a cartoon skeleton warrior: bright quick blade swish ending in a dry hollow wooden bone clack and a light armor rattle, punchy, satisfying, no blood, no gore, clean fantasy game sound effect
+  duel_shield_clang:
+    description: Duell – der eigene Hieb prallt am Schild ab; Metall auf Holzschild mit Eisenrand, kurzes Klirren.
+    prompts:
+      - sword hitting a wooden shield with a metal clang
+      - blade blocked by a shield, ringing clank
+    duration: [0.3, 0.8]
+    files: [duel_shield_clang*]
+    generation_prompt: >
+      A sword blocked by a round wooden shield with an iron rim: one solid wooden thud with a bright short metallic clang ringing out briefly, close, clean fantasy game sound effect
   fortress_hit:
     description: Festung getroffen – dumpfer Einschlag in Stein/Holz.
     prompts:

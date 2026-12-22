@@ -27,6 +27,15 @@ signal answer_judged(text: String, verdict: Dictionary)
 ## Der Lückentext des Mini-Bosses ist abgegeben (ADR 0041). `gaps` je Lücke {id: learnable_id,
 ## hit, exact}, `typed` das Getippte in derselben Reihenfolge, `duration_ms` die stehende Zeit.
 signal cloze_submitted(cloze_id: String, gaps: Array, typed: Array, duration_ms: int)
+## Eine Antwort im Duell (ADR 0042): `phase` "pick" (Karte) oder "type" (getippt), `chosen`
+## die Karte 0–3 oder -1, `typed` das Getippte, `duration_ms` die Antwortzeit.
+signal duel_answered(learnable_id: String, phase: String, correct: bool, chosen: int,
+		typed: String, duration_ms: int)
+## Der Champion des Duells ist gefallen, nach `rounds` gestellten Fragen.
+signal duel_ended(rounds: int)
+## Ein Mini-Boss ist besiegt (ADR 0043, Punkt 3); `kind` aus MiniBoss.KINDS, `flawless`:
+## ohne durchgelassenen Splitter, ohne falsche Lücke, ohne eingesteckten Hieb.
+signal mini_boss_won(kind: String, flawless: bool)
 ## Jede Zeichenänderung in der Antwort-Eingabe.
 signal typing_activity()
 ## Eingabe abgeschickt oder geschlossen; die Zeitlupe endet sofort.

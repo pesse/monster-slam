@@ -1,0 +1,288 @@
+[gd_scene format=3 uid="uid://cmwm1am2o2lm"]
+
+[ext_resource type="Theme" uid="uid://cl05typg0mkgi" path="res://scenes/ui/ui_theme.tres" id="1_theme"]
+[ext_resource type="Shader" uid="uid://8sywylapjeuj" path="res://assets/shaders/slow_mo_vignette.gdshader" id="2_vignette"]
+[ext_resource type="Script" uid="uid://dl567jw0wlkh2" path="res://src/battle/duel_ring.gd" id="3_ring"]
+[ext_resource type="Script" uid="uid://c5w2h4ous6q8g" path="res://src/ui/slow_mo_vignette.gd" id="4_slow"]
+[ext_resource type="Shader" uid="uid://ccnnipg2vhs3m" path="res://assets/shaders/word_plate.gdshader" id="5_plate_shader"]
+[ext_resource type="Texture2D" uid="uid://bl1hdjve62u7e" path="res://assets/ui/gameplay/frames/word_plate_base.webp" id="6_plate_base"]
+
+[sub_resource type="ShaderMaterial" id="FlashMat"]
+shader = ExtResource("2_vignette")
+shader_parameter/tint = Color(0.75, 0.05, 0.03, 0.85)
+shader_parameter/strength = 0.0
+shader_parameter/inner_radius = 0.25
+shader_parameter/outer_radius = 0.8
+
+[sub_resource type="ShaderMaterial" id="SlowMat"]
+shader = ExtResource("2_vignette")
+shader_parameter/tint = null
+shader_parameter/strength = 0.0
+shader_parameter/inner_radius = null
+shader_parameter/outer_radius = null
+
+[sub_resource type="ShaderMaterial" id="PlateLayers"]
+shader = ExtResource("5_plate_shader")
+shader_parameter/base = ExtResource("6_plate_base")
+shader_parameter/base_tint = null
+
+[node name="DuelHud" type="Control" unique_id=1020766932]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="Flash" type="ColorRect" parent="." unique_id=1195374009]
+material = SubResource("FlashMat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Slow" type="ColorRect" parent="." unique_id=1700000001]
+unique_name_in_owner = true
+material = SubResource("SlowMat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_slow")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=792049907]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenMargin"
+
+[node name="Root" type="VBoxContainer" parent="Margin" unique_id=985187648]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenStack"
+
+[node name="HeaderSpace" type="Control" parent="Margin/Root" unique_id=1700000020]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Top" type="HBoxContainer" parent="Margin/Root" unique_id=233414943]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Fortress" type="VBoxContainer" parent="Margin/Root/Top" unique_id=1006210689]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Tight"
+
+[node name="FortressName" type="Label" parent="Margin/Root/Top/Fortress" unique_id=1625083040]
+layout_mode = 2
+theme_type_variation = &"HudText"
+text = "Festung"
+
+[node name="FortressHp" type="ProgressBar" parent="Margin/Root/Top/Fortress" unique_id=2121309382]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+theme_type_variation = &"HudHp"
+value = 100.0
+show_percentage = false
+
+[node name="LeftSpace" type="Control" parent="Margin/Root/Top" unique_id=1477011117]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Boss" type="VBoxContainer" parent="Margin/Root/Top" unique_id=423844839]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Tight"
+
+[node name="BossName" type="Label" parent="Margin/Root/Top/Boss" unique_id=1848700076]
+layout_mode = 2
+theme_type_variation = &"HudTitle"
+text = "Skelett-Champion"
+horizontal_alignment = 1
+
+[node name="BossHp" type="ProgressBar" parent="Margin/Root/Top/Boss" unique_id=649410117]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 16)
+layout_mode = 2
+theme_type_variation = &"BossHp"
+max_value = 3.0
+value = 3.0
+show_percentage = false
+
+[node name="RightSpace" type="Control" parent="Margin/Root/Top" unique_id=281887285]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Restart" type="Button" parent="Margin/Root/Top" unique_id=295919393]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+focus_mode = 0
+theme_type_variation = &"DebugButton"
+text = "Neu (N)"
+
+[node name="Middle" type="HBoxContainer" parent="Margin/Root" unique_id=1111194376]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="Left" type="VBoxContainer" parent="Margin/Root/Middle" unique_id=1700000002]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Slot1" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000011]
+custom_minimum_size = Vector2(300, 88)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer1" type="Button" parent="Margin/Root/Middle/Left/Slot1" unique_id=902975072]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "1  went"
+
+[node name="Gap" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000003]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Slot3" type="Control" parent="Margin/Root/Middle/Left" unique_id=1700000013]
+custom_minimum_size = Vector2(300, 88)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer3" type="Button" parent="Margin/Root/Middle/Left/Slot3" unique_id=998207419]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "3  gone"
+
+[node name="Center" type="Control" parent="Margin/Root/Middle" unique_id=1700000004]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Right" type="VBoxContainer" parent="Margin/Root/Middle" unique_id=1700000005]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Slot2" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000012]
+custom_minimum_size = Vector2(300, 88)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer2" type="Button" parent="Margin/Root/Middle/Right/Slot2" unique_id=694311122]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "2  goed"
+
+[node name="Gap" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000006]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Slot4" type="Control" parent="Margin/Root/Middle/Right" unique_id=1700000014]
+custom_minimum_size = Vector2(300, 88)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Answer4" type="Button" parent="Margin/Root/Middle/Right/Slot4" unique_id=1689248183]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_type_variation = &"AnswerCard"
+text = "4  wented"
+
+[node name="PromptRow" type="HBoxContainer" parent="Margin/Root" unique_id=332788742]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="PromptPlate" type="PanelContainer" parent="Margin/Root/PromptRow" unique_id=262594495]
+unique_name_in_owner = true
+material = SubResource("PlateLayers")
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"HudWordPlateLarge"
+
+[node name="Prompt" type="Label" parent="Margin/Root/PromptRow/PromptPlate" unique_id=1699892083]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudPlateTextLarge"
+text = "go → Simple Past"
+horizontal_alignment = 1
+
+[node name="Ring" type="Control" parent="Margin/Root/PromptRow" unique_id=676382038]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_ring")
+
+[node name="TypeRow" type="HBoxContainer" parent="Margin/Root" unique_id=358746923]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+
+[node name="Typed" type="LineEdit" parent="Margin/Root/TypeRow" unique_id=2137253358]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 72)
+layout_mode = 2
+theme_type_variation = &"HudAnswerLarge"
+placeholder_text = "Antwort tippen, Enter"
+
+[node name="Send" type="Button" parent="Margin/Root/TypeRow" unique_id=1169544876]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"DebugButton"
+text = "Los (Enter)"

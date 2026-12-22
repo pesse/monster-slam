@@ -103,6 +103,9 @@ func _initialize() -> void:
 	_export("fence", _fence())
 	_export("market_stall", _market_stall())
 	_export("sword", _sword())
+	# Duell-Werkbank (battle_theme_lab -- --duel) — kein Platz im BattleTheme.
+	_export("greatsword", _greatsword())
+	_export("round_shield", _round_shield())
 	# Bibliothek (scenes/ui/book_select.tscn) — kein Platz im BattleTheme.
 	_export("bookcase", _bookcase())
 	_export("candles", _candles())
@@ -150,7 +153,11 @@ func _initialize() -> void:
 	quit()
 
 
+## Nur diese Modelle schreiben, wenn Namen hinter `--` stehen; sonst alle.
 func _export(model_name: String, forge: Forge, scale := 1.0) -> void:
+	var only := OS.get_cmdline_user_args()
+	if not only.is_empty() and not only.has(model_name):
+		return
 	var root := Node3D.new()
 	root.name = model_name
 	var inst := MeshInstance3D.new()
@@ -2051,6 +2058,49 @@ func _sword() -> Forge:
 		f.tri_out(lo[j], lo[k], hi[k], col, inside)
 		f.tri_out(lo[j], hi[k], hi[j], col, inside)
 		f.tri_out(hi[j], hi[k], tip, col, Vector3(0, y1, 0))
+	return f
+
+
+## Langschwert für die Hand eines Skeletts (handslot): Griff am Ursprung, Klinge nach +y.
+## Etwa 1.45 lang, breiter als das Kurzschwert.
+func _greatsword() -> Forge:
+	var f := Forge.new()
+	var rng := _rng(89)
+	f.frustum(Vector3(0, -0.2, 0), Vector3(0, 0.12, 0), 0.032, 0.032, 5, GRIP)
+	f.blob(Vector3(0, -0.24, 0), 0.055, HILT, rng, 0.0)
+	f.box(Vector3(0, 0.15, 0), Vector3(0.42, 0.06, 0.08), HILT, 0.0)
+	var w := 0.08
+	var t := 0.02
+	var y0 := 0.18
+	var y1 := 1.12
+	var tip := Vector3(0, 1.3, 0)
+	var lo := [Vector3(w, y0, 0), Vector3(0, y0, t), Vector3(-w, y0, 0), Vector3(0, y0, -t)]
+	var hi := [Vector3(w * 0.8, y1, 0), Vector3(0, y1, t), Vector3(-w * 0.8, y1, 0), Vector3(0, y1, -t)]
+	for j in 4:
+		var k := (j + 1) % 4
+		var col := BLADE_A if j % 2 == 0 else BLADE_B
+		var inside := Vector3(0, (y0 + y1) * 0.5, 0)
+		f.tri_out(lo[j], lo[k], hi[k], col, inside)
+		f.tri_out(lo[j], hi[k], hi[j], col, inside)
+		f.tri_out(hi[j], hi[k], tip, col, Vector3(0, y1, 0))
+	return f
+
+
+const SHIELD_FACE := Color(0.55, 0.1, 0.09)
+const SHIELD_FACE_ALT := Color(0.46, 0.08, 0.07)
+const SHIELD_IRON := Color(0.42, 0.42, 0.45)
+
+
+## Rundschild: Mitte am Ursprung, Vorderseite nach +z, Griff hinten. Etwa 0.95 breit.
+func _round_shield() -> Forge:
+	var f := Forge.new()
+	var rng := _rng(97)
+	f.frustum(Vector3(0, 0, -0.035), Vector3(0, 0, 0.035), 0.44, 0.44, 12, SHIELD_FACE, 0.0,
+			SHIELD_FACE_ALT)
+	f.frustum(Vector3(0, 0, -0.045), Vector3(0, 0, 0.02), 0.475, 0.475, 12, SHIELD_IRON)
+	f.frustum(Vector3(0, 0, 0.035), Vector3(0, 0, 0.09), 0.13, 0.08, 8, SHIELD_IRON)
+	f.blob(Vector3(0, 0, 0.1), 0.05, SHIELD_IRON, rng, 0.0)
+	f.box(Vector3(0, 0, -0.07), Vector3(0.05, 0.22, 0.04), GRIP, 0.0)
 	return f
 
 

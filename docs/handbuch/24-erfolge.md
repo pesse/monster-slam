@@ -34,6 +34,8 @@ neuen Version nachgereicht, einer nach dem anderen. Als Tag steht dann dieser St
   Stufe 2 ([Kapitel 3](10-festung.md)).
 - **Bosse:** der erste Boss-Sieg, 5 und 10 Siege, eine Gold-Medaille, jeder Boss eines Buchs
   besiegt und jeder Boss eines Buchs auf Gold ([Kapitel 11](20-bosskampf.md)).
+- **Mini-Bosse:** 1, 10 und 50 Siege, für jede Art einzeln: Formen-Boss, Lückentext-Golem
+  und Skelett-Champion ([Kapitel 5](05-kampf.md#mini-boss)). Gezählt wird ab dieser Version.
 - **Ausdauer:** 7 und 30 Tage in Folge gespielt. Für die Serie zählt deine längste, auch eine
   vergangene. Dazu 50, 100 und 200 Spieltage insgesamt, egal ob in Folge.
   Tage auf dem Wehrgang zählen mit.

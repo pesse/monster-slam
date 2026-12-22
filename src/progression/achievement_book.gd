@@ -16,6 +16,8 @@ var player_id: String = "default"
 var _unlocked: Dictionary = {}
 ## Gefundene Spielzeuge der Karte (Achievements.SECRETS): Id -> Anzahl.
 var _secrets: Dictionary = {}
+## Siege über Mini-Bosse (ADR 0043): Art aus Achievements.mini_kinds -> Anzahl.
+var _mini_wins: Dictionary = {}
 ## Unlesbare Datei: dann wird nichts freigeschaltet, sonst käme alles noch einmal.
 var _readable := true
 ## Fakten, die am Frame-Ende geprüft werden (Schlüssel wie in Achievements.FIXED).
@@ -75,6 +77,7 @@ func _connect_triggers() -> void:
 	EventBus.boss_answer_judged.connect(on_boss_answer)
 	EventBus.boss_won.connect(on_boss_won)
 	EventBus.secret_found.connect(on_secret_found)
+	EventBus.mini_boss_won.connect(on_mini_boss_won)
 
 
 ## Was sich in einem Lauf an der Wellengrenze ändert.
@@ -188,6 +191,23 @@ func secret_count(id: String) -> int:
 	return int(_secrets.get(id, 0))
 
 
+## Ein besiegter Mini-Boss: zählt den Sieg, `flawless` schaltet den versteckten Erfolg der Art
+## frei (Achievements.mini_entries).
+func on_mini_boss_won(kind: String, flawless: bool) -> void:
+	if not kind in Achievements.mini_kinds() or not _readable or _in_workbench():
+		return
+	_mini_wins[kind] = mini_wins(kind) + 1
+	_save()
+	if flawless:
+		unlock(Achievements.mini_flawless_id(kind))
+	if not _under_test():
+		request(Achievements.MINI_FACT + kind)
+
+
+func mini_wins(kind: String) -> int:
+	return int(_mini_wins.get(kind, 0))
+
+
 func _stamp(id: String) -> void:
 	_unlocked[id] = int(Time.get_unix_time_from_system())
 	_save()
@@ -235,7 +255,8 @@ func save_suffix() -> String:
 
 
 func save_payload() -> Dictionary:
-	return {"player_id": player_id, "unlocked": _unlocked.duplicate(), "secrets": _secrets.duplicate()}
+	return {"player_id": player_id, "unlocked": _unlocked.duplicate(), "secrets": _secrets.duplicate(),
+			"mini_wins": _mini_wins.duplicate()}
 
 
 func _save() -> void:
@@ -245,6 +266,7 @@ func _save() -> void:
 func _load() -> void:
 	_unlocked = {}
 	_secrets = {}
+	_mini_wins = {}
 	_readable = true
 	var read := SaveStore.read(_save_path())
 	match int(read["status"]):
@@ -259,6 +281,10 @@ func _load() -> void:
 			if found is Dictionary:
 				for id: String in found:
 					_secrets[id] = int(found[id])
+			var wins: Variant = (read["data"] as Dictionary).get("mini_wins", {})
+			if wins is Dictionary:
+				for kind: String in wins:
+					_mini_wins[kind] = int(wins[kind])
 		_:
 			_readable = false
 			push_warning("AchievementBook: ungültige Datei '%s'" % _save_path())

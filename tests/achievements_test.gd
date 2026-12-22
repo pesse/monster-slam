@@ -204,6 +204,45 @@ func test_caught_fish_are_counted_and_kept() -> void:
 
 
 
+func test_mini_boss_wins_are_counted_per_kind_and_kept() -> void:
+	var book := _book()
+	for i in 10:
+		book.on_mini_boss_won("duel", false)
+	book.on_mini_boss_won("forms", false)
+	# Eine unbekannte Art zählt nicht.
+	book.on_mini_boss_won("dragon", true)
+	assert_int(book.mini_wins("duel")).is_equal(10)
+	assert_int(book.mini_wins("forms")).is_equal(1)
+	assert_int(book.mini_wins("dragon")).is_equal(0)
+	assert_bool(book.is_unlocked("mini_duel_flawless")).is_false()
+	var again := _book()
+	assert_int(again.mini_wins("duel")).is_equal(10)
+	var facts := {Achievements.MINI_FACT + "duel": again.mini_wins("duel")}
+	assert_array(again.check(facts, [])).contains(["mini_duel_1", "mini_duel_10"])
+
+
+func test_a_flawless_mini_boss_win_unlocks_its_hidden_achievement() -> void:
+	var book := _book()
+	book.on_mini_boss_won("cloze", true)
+	assert_bool(book.is_unlocked("mini_cloze_flawless")).is_true()
+	assert_bool(book.is_unlocked("mini_forms_flawless")).is_false()
+
+
+## Jede Art hat 1, 10 und 50 Siege und einen versteckten Erfolg ohne Fehler (ADR 0043).
+func test_every_mini_boss_kind_has_its_four_achievements() -> void:
+	assert_array(Achievements.mini_kinds()).is_equal(MiniBoss.KINDS)
+	for kind: String in MiniBoss.KINDS:
+		var steps: Array = []
+		for entry: Dictionary in Achievements.FIXED:
+			if entry.get("fact") == Achievements.MINI_FACT + kind:
+				steps.append(int(entry["need"]))
+		assert_array(steps).override_failure_message(kind).is_equal([1, 10, 50])
+		var hidden := Achievements.FIXED.filter(func(entry: Dictionary) -> bool:
+			return entry["id"] == Achievements.mini_flawless_id(kind))
+		assert_bool(bool(hidden[0].get("hidden", false)) if hidden.size() == 1 else false) \
+				.override_failure_message(kind).is_true()
+
+
 ## Jedes Spielzeug der Karte führt zu einem versteckten Erfolg, der es zählt.
 func test_every_secret_feeds_a_hidden_achievement() -> void:
 	for secret: String in Achievements.SECRETS:

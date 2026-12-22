@@ -126,7 +126,7 @@ oder nicht), ist das eine Endung: Sie steht in beiden Spalten mit demselben Stan
 
 Endungen fragen die Monster zwischen den Vokabeln ab („rēx, rēgis m → Abl. Pl.“); sie
 zählen nicht zur Festung. Dieselben Tabellen öffnet auf der Buchkarte der Knopf
-**„◆ Endungen“** unten links, dort für das ganze Buch.
+**„◆ Endungen & Mini-Bosse“** unten links, dort für das ganze Buch.
 
 ## Reiter „Aufgaben“: gezählt werden Aufgaben
 

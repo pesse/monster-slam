@@ -99,6 +99,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Title" type="Label" parent="Window/Layout/TitleBar/Header" unique_id=2019535625]
+unique_name_in_owner = true
 material = ExtResource("title_metal")
 layout_mode = 2
 size_flags_horizontal = 3
@@ -139,6 +140,33 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SectionStack"
 
+[node name="MiniBossHeading" type="Label" parent="Window/Layout/Content/Scroll/Gutter/Stack" unique_id=1700000101]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatHeading"
+text = "Mini-Bosse"
+
+[node name="MiniBossNote" type="Label" parent="Window/Layout/Content/Scroll/Gutter/Stack" unique_id=1700000102]
+layout_mode = 2
+theme_type_variation = &"Hint"
+text = "Jede fünfte Welle gehört einem Mini-Boss. Wen du abwählst, der kommt ab der nächsten Mini-Boss-Welle nicht mehr. Sind alle aus, bleibt die Welle eine gewöhnliche."
+autowrap_mode = 3
+
+[node name="MiniBossRows" type="VBoxContainer" parent="Window/Layout/Content/Scroll/Gutter/Stack" unique_id=1700000103]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EndingsRule" type="HSeparator" parent="Window/Layout/Content/Scroll/Gutter/Stack" unique_id=1700000104]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatRule"
+
+[node name="EndingsHeading" type="Label" parent="Window/Layout/Content/Scroll/Gutter/Stack" unique_id=1700000105]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatHeading"
+text = "Endungen"
+
 [node name="Summary" type="Label" parent="Window/Layout/Content/Scroll/Gutter/Stack" unique_id=169238673]
 unique_name_in_owner = true
 layout_mode = 2
@@ -146,6 +174,7 @@ theme_type_variation = &"StatSubline"
 text = "0 von 0 Endungen gemeistert"
 
 [node name="Legend" type="Label" parent="Window/Layout/Content/Scroll/Gutter/Stack" unique_id=1431649396]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Hint"
 text = "Grün sitzt, Rot wackelt, Grau ist noch nicht geübt. Blass ist, was hier nicht abgefragt wird: kein Wort des Buchs trägt die Endung, oder sie steht schon in der Aufgabe wie der Genitiv. Zeigt die Maus auf ein Feld, steht der Stand da. Geübt werden Endungen zwischen den Vokabeln und unter „Für eine Arbeit üben“."

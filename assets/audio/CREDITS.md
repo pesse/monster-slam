@@ -41,6 +41,10 @@ denselben Commit.
 | `sfx/badge_elephant.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-11-08 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `sfx/bow_shot.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-16 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `sfx/crossbow_shot.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-16 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/duel_swing.mp3` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-12-22 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/duel_dodge.mp3` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-12-22 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/duel_slash_hit.mp3` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-12-22 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/duel_shield_clang.mp3` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-12-22 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `music/standard/kingdom_at_dawn_1.ogg` | Suno, „Kingdom at Dawn“, generiert 2026-11-12, Id `b15d4856-fd58-4a79-8f0e-be8228734cd1` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
 | `music/standard/kingdom_at_dawn_2.ogg` | Suno, „Kingdom at Dawn“, generiert 2026-11-12, Id `9f47e165-7e51-4020-b755-2d7f5893791a` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
 | `music/standard/twilight_kingdom_1.ogg` | Suno, „twilight kingdom“, generiert 2026-11-12, Id `93f27ec8-980f-473f-b676-6a592d1fff2a` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
@@ -117,6 +121,14 @@ ausgeblendet; sonst unverändert.
 
 - `sfx/bow_shot.wav`: „A wooden bow releasing an arrow: one instant snappy string twang and a short light airy arrow whoosh flying away, dry, close, no impact, playful fantasy game sound effect", Variante 2.
 - `sfx/crossbow_shot.wav`: „A small wooden crossbow firing: one instant chunky mechanical wooden clack with a low thick string thump and a very short bolt whoosh, dry, no impact, cartoon fantasy game sound effect", Variante 3.
+
+Duell-Werkbank (`sfx/duel_*.mp3`), 2026-12-22, je 3 Varianten, `prompt_influence` 0,5,
+gewählt nach `sound-eval`-Rang; unbearbeitete MP3s.
+
+- `sfx/duel_swing.mp3`: „A heavy longsword swung hard through the air: one deep fast whoosh with a short metallic shimmer, no impact, close, clean cartoon fantasy game sound effect", 0,6 s, Variante 2.
+- `sfx/duel_dodge.mp3`: „A very quick light whoosh of someone dodging aside, short airy swish, soft cloth flutter, no impact, clean playful fantasy game sound effect", 0,5 s, Variante 2.
+- `sfx/duel_slash_hit.mp3`: „A sword slash hitting a cartoon skeleton warrior: bright quick blade swish ending in a dry hollow wooden bone clack and a light armor rattle, punchy, satisfying, no blood, no gore, clean fantasy game sound effect", 0,5 s, Variante 3.
+- `sfx/duel_shield_clang.mp3`: „A sword blocked by a round wooden shield with an iron rim: one solid wooden thud with a bright short metallic clang ringing out briefly, close, clean fantasy game sound effect", 0,55 s, Variante 3 (nach Gehör).
 
 Die Stücke unter `music/standard/` und `music/latein/` sind Suno-MP3s (Id aus dem
 Kommentar-Tag der Datei), ohne Metadaten als OGG Vorbis (Qualität 4) neu kodiert und linear
