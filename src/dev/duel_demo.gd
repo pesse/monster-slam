@@ -116,6 +116,20 @@ const SWORD_GLOW := Color(1.0, 0.3, 0.15)
 const FADE_TIME := 0.4
 ## So lange (s) steht die aufgelöste Wahl, bevor der Hieb weitergeht.
 const RESOLVE_TIME := 0.5
+## Aufblitzen der gewählten (und bei falscher Wahl der richtigen) Karte: Überhellung der
+## Färbung, Größe zu Beginn, Dauer bis zur Ruhe (s).
+const FLASH_GAIN := 2.2
+const FLASH_SCALE := 1.12
+const FLASH_TIME := 0.35
+## Schwungspur des eigenen Hiebs (nur bei Treffer): Klinge von–bis (m auf +y des Schwerts),
+## höchstens so viele Stützstellen, Farbe, Ausklingen (s).
+const TRAIL_FROM := 0.2
+const TRAIL_TO := 0.85
+const TRAIL_POINTS := 64
+## Zwischenstellungen je Bild, damit der schnelle Hieb ein glattes Band gibt.
+const TRAIL_STEPS := 8
+const TRAIL_COLOR := Color(1.0, 0.95, 0.8, 0.9)
+const TRAIL_FADE := 0.3
 const RIGHT_TINT := Color(0.55, 1.0, 0.55)
 const WRONG_TINT := Color(1.0, 0.45, 0.45)
 
@@ -151,6 +165,14 @@ var _glow: StandardMaterial3D
 var _block: BoneBend
 var _shoulder: Node3D
 var _held: Node3D
+var _trail: MeshInstance3D
+var _trail_mesh: ImmediateMesh
+## Stützstellen der Spur im Kameraraum: [Fuß, Spitze] je Bild.
+var _trail_points: Array = []
+var _trail_on := false
+## Drehungen von Schulter und Schwert im letzten Bild (für die Zwischenstellungen).
+var _trail_last: Array = []
+var _trail_alpha := 0.0
 var _card_in := 1.0
 var _card_time := 0.0
 var _slow: SlowMotion
@@ -186,6 +208,7 @@ func _ready() -> void:
 	_held.position = Vector3(0.0, 0.0, -ARM)
 	_shoulder.add_child(_held)
 	_build_arm()
+	_build_trail()
 	_pose_held("rest")
 	_slow = SlowMotion.new()
 	add_child(_slow)
@@ -194,6 +217,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_float_cards(delta)
+	_update_trail()
 	if not _waiting:
 		return
 	# Die Antwortzeit läuft in Echtzeit, auch in der Zeitlupe.
@@ -226,6 +250,8 @@ func start() -> void:
 	_glow.albedo_color.a = 0.0
 	_slow.stop()
 	_pose_held("rest")
+	_trail_on = false
+	_trail_alpha = 0.0
 	_show_input("")
 	_update_bars()
 	await _arrive(run)
@@ -265,6 +291,64 @@ func _build_arm() -> void:
 	var fist := MeshInstance3D.new()
 	fist.mesh = box
 	_held.add_child(fist)
+
+
+func _build_trail() -> void:
+	_trail_mesh = ImmediateMesh.new()
+	_trail = MeshInstance3D.new()
+	_trail.mesh = _trail_mesh
+	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.vertex_color_use_as_albedo = true
+	_trail.material_override = mat
+	_camera.add_child(_trail)
+
+
+## Hängt die aktuelle Klinge an und zeichnet das Band neu: hinten durchsichtig, vorn hell,
+## zur Spitze hin voller als am Fuß.
+func _update_trail() -> void:
+	if _trail_on:
+		var now := [_shoulder.rotation, _held.rotation]
+		var last: Array = now if _trail_last.is_empty() else _trail_last
+		for step in range(1, TRAIL_STEPS + 1):
+			var t := float(step) / TRAIL_STEPS
+			# Wie im Baum: Schulter an der Kamera, Schwert am Ende des Arms.
+			var to_cam := Transform3D(Basis.from_euler(Vector3(last[0]).lerp(now[0], t)), SHOULDER) \
+					* Transform3D(Basis.from_euler(Vector3(last[1]).lerp(now[1], t)), Vector3(0.0, 0.0, -ARM))
+			_trail_points.append([to_cam * Vector3(0.0, TRAIL_FROM, 0.0), to_cam * Vector3(0.0, TRAIL_TO, 0.0)])
+		_trail_last = now
+		while _trail_points.size() > TRAIL_POINTS:
+			_trail_points.pop_front()
+	_trail_mesh.clear_surfaces()
+	if _trail_points.size() < 2 or _trail_alpha <= 0.0:
+		return
+	_trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var n := _trail_points.size()
+	for i in n:
+		var k := float(i) / float(n - 1)
+		var ink := TRAIL_COLOR
+		ink.a *= k * _trail_alpha
+		_trail_mesh.surface_set_color(Color(ink, ink.a * 0.2))
+		_trail_mesh.surface_add_vertex(_trail_points[i][0])
+		_trail_mesh.surface_set_color(ink)
+		_trail_mesh.surface_add_vertex(_trail_points[i][1])
+	_trail_mesh.surface_end()
+
+
+func _start_trail() -> void:
+	_trail_points.clear()
+	_trail_last = []
+	_trail_alpha = 1.0
+	_trail_on = true
+
+
+func _end_trail() -> void:
+	_trail_on = false
+	create_tween().tween_property(self, "_trail_alpha", 0.0, TRAIL_FADE)
 
 
 func _flat(color: Color) -> StandardMaterial3D:
@@ -453,6 +537,7 @@ func _attack(run: int, q: Dictionary) -> void:
 	close.tween_property(_rig, "position", strike, CLOSE_TIME)
 	await close.finished
 	if right:
+		_start_trail()
 		await _wield("mid", CUT_TIME * 0.5).finished
 		_spark(_chest().lerp(_camera.global_position, 0.15), 0.3)
 		_anim.play(HIT, 0.05)
@@ -460,6 +545,7 @@ func _attack(run: int, q: Dictionary) -> void:
 		_update_bars()
 		await _moment("slash_hit")
 		await _wield("cut", CUT_TIME * 0.5).finished
+		_end_trail()
 	else:
 		await _wield("clang", CUT_TIME * 0.6).finished
 		_spark(_shield.global_position.lerp(_camera.global_position, 0.15), 0.3)
@@ -536,6 +622,7 @@ func _show_input(mode: String, options: Array = []) -> void:
 	for i in cards.size():
 		var card := cards[i]
 		card.modulate = Color.WHITE
+		card.scale = Vector2.ONE
 		card.visible = mode == "cards" and i < options.size()
 		if card.visible:
 			card.text = "%d  %s" % [i + 1, options[i]]
@@ -572,9 +659,18 @@ func _fade_input() -> void:
 
 func _mark_cards(answer: int, chosen: Variant) -> void:
 	var cards := _cards()
-	cards[answer].modulate = RIGHT_TINT
+	_flash_card(cards[answer], RIGHT_TINT)
 	if chosen != null and int(chosen) != answer:
-		cards[int(chosen)].modulate = WRONG_TINT
+		_flash_card(cards[int(chosen)], WRONG_TINT)
+
+
+func _flash_card(card: Control, tint: Color) -> void:
+	card.pivot_offset = card.size / 2.0
+	card.modulate = Color(tint * FLASH_GAIN, 1.0)
+	card.scale = Vector2.ONE * FLASH_SCALE
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(card, "modulate", tint, FLASH_TIME)
+	tw.tween_property(card, "scale", Vector2.ONE, FLASH_TIME)
 
 
 ## Mit `color` wie das Wortschild am Monster: Rand in der Wortartfarbe, Schrift aufgehellt;
