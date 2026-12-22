@@ -30,6 +30,18 @@ func test_latin_counts_lessons_through_the_book() -> void:
 	assert_str(BookNaming.part_glyph_in(LATIN, 2, 4)).is_equal("10")
 
 
+## Blue Line nennt seine Teile wie das Buch; ohne Namen zählt der Teil weiter.
+func test_named_parts_use_the_book_s_names() -> void:
+	var naming := {"part_names": {"1": ["Intro", "Topic 1", "Topic 2"]}}
+	assert_str(BookNaming.part_label_in(naming, 1, 1)).is_equal("Intro")
+	assert_str(BookNaming.part_label_in(naming, 1, 3)).is_equal("Topic 2")
+	assert_str(BookNaming.parts_label_in(naming, 1, [1, 2])).is_equal("Intro + Topic 1")
+	assert_str(BookNaming.part_glyph_in(naming, 1, 1)).is_equal("I")
+	assert_str(BookNaming.part_glyph_in(naming, 1, 2)).is_equal("1")
+	assert_str(BookNaming.part_label_in(naming, 1, 4)).is_equal("Teil 4")
+	assert_str(BookNaming.part_label_in(naming, 2, 1)).is_equal("Teil 1")
+
+
 ## Die Bücher im Repo tragen ihre Namen in der Karte.
 func test_the_books_name_themselves() -> void:
 	assert_str(BookNaming.unit_label("latein", 2)).is_equal("Abschnitt 2")
