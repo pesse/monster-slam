@@ -16,7 +16,7 @@ var player_id: String = "default"
 var _unlocked: Dictionary = {}
 ## Gefundene Spielzeuge der Karte (Achievements.SECRETS): Id -> Anzahl.
 var _secrets: Dictionary = {}
-## Siege über Mini-Bosse (ADR 0043): Art aus MiniBoss.KINDS -> Anzahl.
+## Siege über Mini-Bosse (ADR 0043): Art aus Achievements.mini_kinds -> Anzahl.
 var _mini_wins: Dictionary = {}
 ## Unlesbare Datei: dann wird nichts freigeschaltet, sonst käme alles noch einmal.
 var _readable := true
@@ -194,7 +194,7 @@ func secret_count(id: String) -> int:
 ## Ein besiegter Mini-Boss: zählt den Sieg, `flawless` schaltet den versteckten Erfolg der Art
 ## frei (Achievements.mini_entries).
 func on_mini_boss_won(kind: String, flawless: bool) -> void:
-	if not kind in MiniBoss.KINDS or not _readable or _in_workbench():
+	if not kind in Achievements.mini_kinds() or not _readable or _in_workbench():
 		return
 	_mini_wins[kind] = mini_wins(kind) + 1
 	_save()

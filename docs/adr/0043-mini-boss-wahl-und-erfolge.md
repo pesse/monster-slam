@@ -55,3 +55,6 @@ Mini-Bosse speichert das Spiel nirgends, also kann es sie auch nicht als Erfolge
 - Die Statistik zeigt die neuen Erfolge im Reiter „Erfolge“; einen eigenen Reiter für die
   Siege gibt es nicht.
 - Eine vierte Art bringt einen Schalter, einen Zähler-Schlüssel und vier Erfolge mit.
+- Die Erfolge kennen die Arten nur aus ihrem eigenen Katalog (`Achievements.mini_kinds`, die
+  Einträge mit `mini_wins_…`), nicht aus dem Kampf: `progression` liegt unter `battle`. Ein
+  Test hält Katalog und `MiniBoss.KINDS` gleich.

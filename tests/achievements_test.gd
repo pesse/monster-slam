@@ -230,6 +230,7 @@ func test_a_flawless_mini_boss_win_unlocks_its_hidden_achievement() -> void:
 
 ## Jede Art hat 1, 10 und 50 Siege und einen versteckten Erfolg ohne Fehler (ADR 0043).
 func test_every_mini_boss_kind_has_its_four_achievements() -> void:
+	assert_array(Achievements.mini_kinds()).is_equal(MiniBoss.KINDS)
 	for kind: String in MiniBoss.KINDS:
 		var steps: Array = []
 		for entry: Dictionary in Achievements.FIXED:

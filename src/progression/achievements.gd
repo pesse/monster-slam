@@ -20,7 +20,7 @@ const REVENGES := 3
 ## Spielzeuge der Gebietskarte (EventBus.secret_found), die AchievementBook zählt; jedes ist
 ## ein Fakt gleichen Namens.
 const SECRETS := ["fish", "stone7", "volcano_rage", "torch_out", "birds", "dust_devil"]
-## Fakt der Siege über eine Art Mini-Boss (MiniBoss.KINDS): MINI_FACT + Art.
+## Fakt der Siege über eine Art Mini-Boss: MINI_FACT + Art (mini_kinds).
 const MINI_FACT := "mini_wins_"
 
 ## Ein Erfolg: id, fact (Schlüssel in den Fakten, leer bei `moment`), need, title, body,
@@ -159,9 +159,19 @@ const FIXED := [
 ]
 
 
-## Der versteckte Erfolg eines Siegs ohne Fehler über die Art `kind` (MiniBoss.KINDS).
+## Der versteckte Erfolg eines Siegs ohne Fehler über die Art `kind`.
 static func mini_flawless_id(kind: String) -> String:
 	return "mini_%s_flawless" % kind
+
+
+## Die Arten Mini-Boss, für die es Erfolge gibt, in der Reihenfolge des Katalogs.
+static func mini_kinds() -> Array:
+	var out: Array = []
+	for entry: Dictionary in FIXED:
+		var key := str(entry.get("fact", ""))
+		if key.begins_with(MINI_FACT) and not key.trim_prefix(MINI_FACT) in out:
+			out.append(key.trim_prefix(MINI_FACT))
+	return out
 
 
 ## Alle Erfolge in der Reihenfolge der Ansicht: zuerst die Wörter je Sprache aus `languages`.
@@ -384,6 +394,6 @@ static func live_facts(languages: Array) -> Dictionary:
 		facts["words_" + lang] = func() -> int: return PlayerProgress.lexemes_answered(lang)
 	for secret: String in SECRETS:
 		facts[secret] = AchievementBook.secret_count(secret)
-	for kind: String in MiniBoss.KINDS:
+	for kind: String in mini_kinds():
 		facts[MINI_FACT + kind] = AchievementBook.mini_wins(kind)
 	return facts
