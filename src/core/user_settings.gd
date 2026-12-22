@@ -286,14 +286,19 @@ func set_selected_scope(scope: PackedStringArray, profile := "") -> void:
 	_save()
 
 
-## Abgewählte Arten der Mini-Bosse (MiniBoss.KINDS, ADR 0043). Gespeichert wird, was aus ist,
-## damit eine neue Art von selbst dabei ist.
-func mini_boss_off(profile := "") -> PackedStringArray:
-	return PackedStringArray(_profile_value("mini_boss_off", profile, PackedStringArray([])))
+## Abgewählte Arten der Mini-Bosse in `book` (MiniBoss.KINDS, ADR 0043). Gespeichert wird je
+## Buch, was aus ist, damit eine neue Art von selbst dabei ist.
+func mini_boss_off(book: String, profile := "") -> PackedStringArray:
+	var by_book: Variant = _profile_value("mini_boss_off", profile, {})
+	return PackedStringArray((by_book as Dictionary).get(book, [])) if by_book is Dictionary \
+			else PackedStringArray()
 
 
-func set_mini_boss_off(kinds: PackedStringArray, profile := "") -> void:
-	_set_profile_value("mini_boss_off", profile, kinds)
+func set_mini_boss_off(book: String, kinds: PackedStringArray, profile := "") -> void:
+	var by_book: Variant = _profile_value("mini_boss_off", profile, {})
+	var out: Dictionary = (by_book as Dictionary).duplicate() if by_book is Dictionary else {}
+	out[book] = kinds
+	_set_profile_value("mini_boss_off", profile, out)
 
 
 ## Ausgewählte Aufgabentypen (Session-Filter). Leer -> keine Einschränkung.

@@ -35,8 +35,8 @@ es gibt keine Karten zur Auswahl. **Enter** oder **Tab** springt zur nächsten L
 Danach zeigt die Tafel jeden Begriff grün oder rot. Jede richtige Lücke zählt wie ein
 Treffer im ersten Versuch, jede falsche wie ein Schuss auf deine Festung. In der Auflösung
 nach der Welle steht zu jeder Lücke die Beschreibung des Begriffs. Rastest du vor der
-Abgabe, kommt der Golem beim Fortsetzen mit demselben Text wieder. Abwählen kannst du ihn auf
-der Buchkarte unter **„◆ Mini-Bosse“** ([Kapitel 5](05-kampf.md#mini-boss)).
+Abgabe, kommt der Golem beim Fortsetzen mit demselben Text wieder. Abwählen kannst du ihn im Menü neben
+„Spielen“ unter **„Mini-Bosse“** ([Kapitel 5](05-kampf.md#mini-boss)).
 
 **Was zählt.** Für deinen Lernstand zählt nur der **erste Versuch** an jedem Skelett.
 Wer rät, bis es passt, lernt nichts dazu. Punkte und Erfahrung gibt es wie im Wellenkampf,

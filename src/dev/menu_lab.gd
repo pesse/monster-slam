@@ -14,7 +14,7 @@ extends Node
 ##     --handbook[=<datei>[#<anker>]]  Handbuch auf einem Kapitel
 ##     --hint=<knoten>, --badge-hint  Hinweiskarte an einem Knoten bzw. am Medaillon
 ##     --map=book|area [--book=<id>] [--unit=N]  Buch- oder Gebietskarte
-##     --map=book --endings   dazu Mini-Boss-Wahl und Endungen des Buchs (Knopf unten links)
+##     --map=book --endings   dazu die Endungstabelle des Buchs (Knopf unten links)
 ##     --map=area --select=<key>[,<key>]  markiert Orte (t1, all, boss, …)
 ##     --map=area --select=<key> --pick-content  öffnet dazu die Abfragewahl neben „Spielen“
 ##     --prep[=end] [--book=<id>]  „Für eine Arbeit üben“; =end rollt ans Ende der Liste

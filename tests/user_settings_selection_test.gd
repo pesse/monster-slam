@@ -13,6 +13,17 @@ func before_test() -> void:
 	UserSettings.set_selected_task_types(PackedStringArray([]), PROFILE)
 	UserSettings.set_selected_lexeme_types(PackedStringArray([]), PROFILE)
 	UserSettings.set_selected_scope(PackedStringArray([]), PROFILE)
+	for book in ["book_a", "book_b"]:
+		UserSettings.set_mini_boss_off(book, PackedStringArray([]), PROFILE)
+
+
+## Die Wahl der Mini-Bosse gilt je Buch (ADR 0043): abgewählt in einem, dabei im anderen.
+func test_mini_boss_choice_is_per_book() -> void:
+	UserSettings.set_mini_boss_off("book_a", PackedStringArray(["cloze"]), PROFILE)
+	assert_array(Array(UserSettings.mini_boss_off("book_a", PROFILE))).is_equal(["cloze"])
+	assert_array(Array(UserSettings.mini_boss_off("book_b", PROFILE))).is_empty()
+	UserSettings.set_mini_boss_off("book_b", PackedStringArray(["forms", "duel"]), PROFILE)
+	assert_array(Array(UserSettings.mini_boss_off("book_a", PROFILE))).is_equal(["cloze"])
 
 
 func test_selected_tags_default_empty() -> void:
