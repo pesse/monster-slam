@@ -1,0 +1,7 @@
+Precise image edit, retain exact composition, framing, resolution, camera, scale and geometry. Repaint vegetation and materials only. Lock all six island silhouettes, ocean, bridges, roads, plazas, buildings and landmarks to their original pixel locations. Preserve the crisp sunny miniature 3D game world style. Give every island a strikingly different dominant color across its entire land area.
+LOWER LEFT river neighbourhood: spring floodplain, light lime green meadows, fresh reeds, abundant soft pink and white flowering orchard trees, watery blue river.
+UPPER LEFT school: blazing autumn, abundant orange and scarlet deciduous trees and golden lawns around the red brick school, retain running track.
+UPPER MIDDLE harbour: warm ochre sandstone rocky shores, scattered pines, colourful pastel facades in peach mint yellow pink and sky blue around the market, retain lighthouse.
+UPPER RIGHT moor: intensely violet flowering purple heather with brown peat, stone walls and stone circle.
+LOWER RIGHT resort: bright ivory white chalk and pale beige sand, dry straw dune grasses instead of green, white seaside buildings, blue roofs, pier.
+LOWER MIDDLE castle highlands: dark evergreen conifer forests, cold blue grey rock, snowy white mountain peaks, blue lake, ruined castle. Keep roads completely clear. No lettering, numbers, UI or marks.
