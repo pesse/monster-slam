@@ -22,7 +22,9 @@ const SHAKE_MAGNITUDE := BattleScenery.SHAKE_MAGNITUDE
 const SPELLING_FOV := 0.6
 const SPELLING_TURN := 0.6
 ## Dauer der Kamerafahrt beim Kampfstart (s).
-const FLIGHT_TIME := 4.0
+const FLIGHT_TIME := 6.0
+## So viele Bilder steht ihr Anfang hinter dem Schleier.
+const FLIGHT_WARM_FRAMES := 2
 ## Schlüssel in `_warmed` außer den Zauberwirkungen.
 const WARMED_AURA := "boss_aura"
 const WARMED_FIRST_PERSON := "first_person"
@@ -117,7 +119,7 @@ var _fp: FirstPersonView = null
 var _view_selectable := false
 ## Die gelernten Boni des Laufs, für eine später entstehende Ich-Sicht.
 var _skill_bonuses: Dictionary = {}
-## Das Environment der Iso-Sicht; die Ich-Sicht nebelt eine Kopie.
+## Das Environment der Iso-Sicht, solange Ich-Sicht oder Kamerafahrt eine Kopie nebeln.
 var _iso_env: Environment = null
 ## Boden, Deko und Wind des Kampfs.
 var _scenery: BattleScenery
@@ -376,6 +378,11 @@ func warm_up() -> void:
 		extras.append(CatapultStone.new())
 	extras.append_array(_fresh_specimens(at))
 	await FxWarmup.run(_world, at, FxWarmup.monster_defs(), extras, _fp != null)
+	if _fp == null:
+		# Nebel und Perspektive der Kamerafahrt sind eigene Shader-Varianten.
+		_show_flight(0.0)
+		for i in FLIGHT_WARM_FRAMES:
+			await get_tree().process_frame
 	_celebration.cool_down()
 	_spelling.cool_down()
 	_warming = false
@@ -444,7 +451,7 @@ func intro_time() -> float:
 	return FLIGHT_TIME
 
 
-## Beim Kampfstart die Kamerafahrt (`k` aus dem Maßstab zurückgerechnet), danach rückt die
+## Beim Kampfstart die Kamerafahrt (`k` aus dem Maßstab zurückgerechnet), sonst rückt die
 ## Iso-Kamera heran; die Ich-Sicht bleibt, wo sie ist.
 func zoom(factor: float) -> void:
 	if not _flying:
@@ -457,13 +464,26 @@ func zoom(factor: float) -> void:
 		_fp.set_active(false)
 		_fp.fly(t)
 	else:
-		BattleScenery.flight_view($CameraPivot as Node3D, _camera, _view_size, t)
+		_show_flight(t)
 	if k >= 1.0:
 		_flying = false
 		_camera.position = _cam_base
 		if _fp != null:
 			_fp.set_active(_input_enabled)
+		elif _iso_env != null:
+			($WorldEnvironment as WorldEnvironment).environment = _iso_env
+			_iso_env = null
 		intro_done.emit()
+
+
+## Die Kamerafahrt der Draufsicht bei `t`, im Nebel (BattleScenery.flight_view).
+func _show_flight(t: float) -> void:
+	var world := $WorldEnvironment as WorldEnvironment
+	if _iso_env == null:
+		_iso_env = world.environment
+		world.environment = BattleScenery.flight_environment(_iso_env)
+	BattleScenery.flight_view($CameraPivot as Node3D, _camera, $Sun as DirectionalLight3D,
+			world.environment, _view_size, t)
 
 
 func set_input_enabled(on: bool) -> void:

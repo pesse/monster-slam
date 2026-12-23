@@ -35,6 +35,8 @@ func _fight() -> Fight:
 	var until := Time.get_ticks_msec() + 5000
 	while (fight.frame.is_warming() or fight.frame.scene_zoom.is_running()) \
 			and Time.get_ticks_msec() < until:
+		if not fight.frame.is_warming():
+			fight.frame.scene_zoom.skip()
 		await get_tree().process_frame
 	_open_wave(fight)
 	return fight

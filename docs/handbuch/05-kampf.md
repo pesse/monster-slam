@@ -2,7 +2,8 @@
 
 ## Kampfbeginn
 
-Zu Beginn fliegt die Kamera zu deinem Platz; die Monster kommen erst danach. Eine
+Zu Beginn fliegt die Kamera von dort, wo die Monster erscheinen, über deine Festung zu
+deinem Platz; die Monster kommen erst danach. Eine
 beliebige Taste oder ein Klick überspringt den Flug.
 
 ## Was du siehst

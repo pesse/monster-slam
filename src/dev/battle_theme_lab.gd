@@ -45,7 +45,8 @@ extends Node3D
 ##     --fight --intro  Kampfstart: Ladebalken hinter dem Schleier, dann die Kamerafahrt in
 ##                      Schritten (mit --first-person in der Ich-Sicht, mit --rampart im
 ##                      Wehrgang mit erfundenen Begriffen); im Wellenkampf dazu die Zeit bis
-##                      zum ersten Monster
+##                      zum ersten Monster; --tier=<0..4> stellt die Festung;
+##                      --frames misst statt der Bilder die längsten Bildzeiten
 ## Duell-Mini-Boss (DuelStage, ADR 0042) mit erfundenen Fragen (src/dev/duel_demo.gd):
 ##     --duel           spielbar: 1–4 wählt eine Karte, getippt wird mit Enter, N von vorn
 ##     --duel --shoot   Bilder der markanten Stellen nach reports/battle_themes/duel_*.png
@@ -85,7 +86,7 @@ const FIGHT_END_CORRECT := 5
 const FIGHT_END_SCORE := 500
 const FIGHT_END_XP := 62
 ## So viele Bilder der Kamerafahrt zeigt --fight --intro, das erste am Anfang, das letzte am Ende.
-const INTRO_SHOTS := 5
+const INTRO_SHOTS := 11
 const BOSS_SCENE := "res://scenes/battle/boss_fight.tscn"
 ## Erfundener Boss, Satz und Schreibaufgabe für --boss.
 const BOSS_SHOT_GOLEM := {"id": "boss.zz_lab", "name": "Der Satzmeister", "hp": 3}
@@ -1944,6 +1945,8 @@ func _shoot_fight() -> void:
 		fight.form.expect_intro()
 	fight.begin()
 	if _has_arg("intro"):
+		if not _arg("tier").is_empty():
+			await fight.form.show_fortress(clampi(int(_arg("tier")), 0, 4), 0)
 		await _shoot_intro(fight)
 		return
 	fight.form.zoom(1.0)
@@ -2200,6 +2203,27 @@ func _shoot_hidden() -> void:
 	get_tree().quit()
 
 
+## Die längsten Bilder der Kamerafahrt und der Sekunde danach (ms), mit ihrer Zeit.
+func _measure_intro(zoom: SceneZoom) -> void:
+	var start := Time.get_ticks_usec()
+	var last := start
+	var landed := 0
+	var frames: Array[Vector2] = []
+	while landed == 0 or last - landed < 1_000_000:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		frames.append(Vector2((now - last) / 1000.0, (now - start) / 1000.0))
+		last = now
+		if landed == 0 and not zoom.is_running():
+			landed = now
+	frames.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x > b.x)
+	print("battle_theme_lab: %d Bilder, Ende der Fahrt bei %d ms"
+			% [frames.size(), (landed - start) / 1000])
+	for frame in frames.slice(0, 6):
+		print("battle_theme_lab: %.1f ms bei %d ms" % [frame.x, frame.y])
+	get_tree().quit()
+
+
 ## Kampfstart wie im Spiel (FightFrame.open): ein Bild des Ladebalkens, dann INTRO_SHOTS
 ## Bilder der Kamerafahrt.
 func _shoot_intro(fight: Fight) -> void:
@@ -2219,6 +2243,9 @@ func _shoot_intro(fight: Fight) -> void:
 	var start := Time.get_ticks_msec()
 	var wave := fight.form as WaveForm
 	var early := false
+	if _has_arg("frames"):
+		await _measure_intro(zoom)
+		return
 	while shot < INTRO_SHOTS:
 		await get_tree().process_frame
 		if wave != null and zoom.is_running() and not wave._active.is_empty():

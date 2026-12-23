@@ -82,6 +82,8 @@ func _battle() -> WaveForm:
 	var until := Time.get_ticks_msec() + 5000
 	while (_fight.frame.is_warming() or _fight.frame.scene_zoom.is_running()) \
 			and Time.get_ticks_msec() < until:
+		if not _fight.frame.is_warming():
+			_fight.frame.scene_zoom.skip()
 		await get_tree().process_frame
 	_fight.set("_in_wave", true)
 	_fight.frame.set_active(true)

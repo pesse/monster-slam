@@ -28,6 +28,8 @@ const STAND_SHIFT_X := {0: 0.0, 1: 0.0, 2: 0.9, 3: 0.9, 4: 0.9}
 const STAND_Z := {0: 0.4, 1: 0.4, 2: 0.08, 3: 0.08, 4: 0.08}
 ## Augenhöhe über der Standspalte (m) und Blickziel.
 const EYE_HEIGHT := 1.6
+## Dauer der Kamerafahrt beim Kampfstart (s).
+const FLIGHT_TIME := 4.0
 ## Kamerafahrt (`fly`) relativ zum Stand (m): Anfang über dem Feld, Blickziel in der Festung.
 const FLIGHT_FROM := Vector3(6.0, 4.0, -26.0)
 const FLIGHT_FOCUS := Vector3(0.0, -3.5, 3.0)

@@ -201,7 +201,7 @@ func warm_up() -> void:
 
 
 func intro_time() -> float:
-	return WaveForm.FLIGHT_TIME
+	return RampartStage.FLIGHT_TIME
 
 
 func expect_intro() -> void:

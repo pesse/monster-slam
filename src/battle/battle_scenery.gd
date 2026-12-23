@@ -465,12 +465,37 @@ const CAMERA_DISTANCE := 64.0
 ## Neigung und Drehung des Kampfblicks (Grad).
 const VIEW_PITCH := -30.0
 const VIEW_YAW := 45.0
-## Anfang der Kamerafahrt (`flight_view`): Neigung, zusätzliche Drehung (Grad), Bildmitte auf
-## der Bahn (z, m) und Bildgröße als Anteil des Kampfblicks.
-const FLIGHT_PITCH := -55.0
-const FLIGHT_YAW := 40.0
-const FLIGHT_FROM_Z := SPAWN_Z + 4.0
-const FLIGHT_SIZE := 0.4
+## Stationen der Kamerafahrt (`fortress_flight`) in Feldkoordinaten, in gleichen Abständen der
+## Fahrt: flach am Spawn, tief im Bogen innerhalb der Baumreihe, im Steigflug vor der Mauer, gedreht
+## über der Burg. Ort (m) und Blick (Grad: Neigung, Gierwinkel, Schräglage).
+const FLIGHT_AT: Array[Vector3] = [Vector3(0.0, 3.0, SPAWN_Z), Vector3(6.5, 4.5, -7.0),
+		Vector3(7.0, 15.0, 8.0), Vector3(3.0, 27.0, 21.0)]
+const FLIGHT_LOOK: Array[Vector3] = [Vector3(3.0, 180.0, 0.0), Vector3(2.0, 165.0, 9.0),
+		Vector3(-12.0, 143.0, -10.0), Vector3(-50.0, 105.0, -16.0)]
+## Letzte Station vor dem Ziel. Ich-Sicht: hinter der Burg, dann über die Mauer hinunter.
+const FLIGHT_AT_FIRST: Array[Vector3] = [Vector3(-7.0, 25.0, 25.0), Vector3(-5.0, 13.0, 12.0)]
+const FLIGHT_LOOK_FIRST: Array[Vector3] = [Vector3(-38.0, 25.0, -8.0), Vector3(-22.0, -4.0, 3.0)]
+## Draufsicht: rückwärts von der Burg weg zum Kampfblick.
+const FLIGHT_AT_ISO: Array[Vector3] = [Vector3(17.0, 30.0, 29.0)]
+const FLIGHT_LOOK_ISO: Array[Vector3] = [Vector3(-40.0, 62.0, -6.0)]
+## Bildwinkel (Grad) am Anfang der Fahrt, und ab welchem Anteil er zu dem des Ziels übergeht.
+const FLIGHT_FOV := 80.0
+const FLIGHT_FOV_FROM := 0.5
+## Draufsicht: ab diesem Anteil rückt die Kamera bei gleichem Bild in die Ferne, bis höchstens
+## FLIGHT_FAR (m); so geht die Perspektive ohne Sprung in die orthografische über.
+const FLIGHT_FLATTEN_FROM := 0.6
+const FLIGHT_FAR := 1500.0
+const CAMERA_NEAR := 0.05
+## `shadow_normal_bias` des Kampfblicks, und was perspektivisch gleich aussieht: mit weniger
+## verschattet sich das Laub selbst.
+const SHADOW_NORMAL_BIAS := 1.0
+const FLIGHT_NORMAL_BIAS := 16.0
+## Nebel der Fahrt in der Draufsicht von bis (m), in der Farbe des Hintergrunds: er verdeckt
+## den Rand des Geländes. Er steht bis
+## zum Anteil FLIGHT_FOG_FROM und liegt beim Kampfblick ganz hinter dem Feld.
+const FLIGHT_FOG := Vector2(30.0, 62.0)
+const FLIGHT_FOG_FROM := 0.74
+const FLIGHT_FOG_HOME := Vector2(130.0, 190.0)
 ## Anflug (`approach`): so lange (Anteil der Zeit) liegt der Blick nur auf der Festung.
 const APPROACH_LOOK := 0.2
 ## Tiefe der Schattenkarte ab Kamera (m), zugleich `far`. Muss hinter den Boden reichen
@@ -485,19 +510,78 @@ static func widest_size(size: float) -> float:
 	return size / SceneZoom.FROM
 
 
-## Kamerafahrt beim Kampfstart (WaveForm.zoom): `t` von 0 bis 1 nach der Zeit, bei 1 genau
-## der Kampfblick aus `setup_view` mit der Bildgröße `view_size`. Sie beginnt nah und steil über
-## dem Spawn, gedreht, und gleitet die Bahn entlang zur Festung. Das Bild bleibt nie größer
-## als der Kampfblick: weiter reicht das Gelände nicht (`widest_size`).
-static func flight_view(pivot: Node3D, camera: Camera3D, view_size: float, t: float) -> void:
-	var s := smoothstep(0.0, 1.0, t)
-	pivot.rotation_degrees = Vector3(lerpf(FLIGHT_PITCH, VIEW_PITCH, s),
-			lerpf(VIEW_YAW + FLIGHT_YAW, VIEW_YAW, s), 0.0)
-	pivot.position = Vector3(0.0, 0.0, lerpf(FLIGHT_FROM_Z, VIEW_CENTER_Z, s))
-	camera.size = view_size * lerpf(FLIGHT_SIZE, 1.0, s)
+## Kamerafahrt beim Kampfstart (WaveForm.zoom) in der Draufsicht: `t` von 0 bis 1 nach der
+## Zeit, perspektivisch über die Festung; bei 1 genau der Kampfblick aus `setup_view` mit der
+## Bildgröße `view_size`. `env` ist das Environment aus `flight_environment`.
+static func flight_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D,
+		env: Environment, view_size: float, t: float) -> void:
+	if t >= 1.0:
+		setup_view(pivot, camera, sun, false)
+		camera.size = view_size
+		return
+	var s := flight_ease(t)
+	var home := pivot.transform * Vector3(0.0, 0.0, CAMERA_DISTANCE)
+	var view := fortress_flight(s, FLIGHT_AT_ISO, FLIGHT_LOOK_ISO, home,
+			Vector3(VIEW_PITCH, VIEW_YAW, 0.0))
+	var fov := flight_fov(s, rad_to_deg(2.0 * atan(view_size * 0.5 / CAMERA_DISTANCE)))
+	var flat := smoothstep(FLIGHT_FLATTEN_FROM, 1.0, s)
+	var far := minf(FLIGHT_FAR, CAMERA_DISTANCE / maxf(1.0 - flat, 0.001))
+	var back := far - CAMERA_DISTANCE
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * 0.5) * CAMERA_DISTANCE / far))
+	# Die Tiefe rückt mit, sonst reichte die Schattenkarte nicht mehr bis zum Feld.
+	camera.near = CAMERA_NEAR + back
+	camera.far = SHADOW_DISTANCE + back
+	sun.directional_shadow_max_distance = SHADOW_DISTANCE + back
+	sun.shadow_normal_bias = lerpf(SHADOW_NORMAL_BIAS, FLIGHT_NORMAL_BIAS, flat)
+	camera.transform = pivot.transform.affine_inverse() * view.translated_local(Vector3(0.0, 0.0, back))
+	var fog := FLIGHT_FOG.lerp(FLIGHT_FOG_HOME, smoothstep(FLIGHT_FOG_FROM, 1.0, s)) + Vector2.ONE * back
+	env.fog_depth_begin = fog.x
+	env.fog_depth_end = fog.y
 
 
-## Anflug in der Ich-Sicht und im Wehrgang, `t` von 0 bis 1 nach der Zeit: in einem Zug von
+## Kopie von `env` mit dem Nebel der Kamerafahrt.
+static func flight_environment(env: Environment) -> Environment:
+	var out := env.duplicate() as Environment
+	out.fog_enabled = true
+	out.fog_mode = Environment.FOG_MODE_DEPTH
+	out.fog_light_color = out.background_color
+	out.fog_density = 1.0
+	out.fog_depth_begin = FLIGHT_FOG.x
+	out.fog_depth_end = FLIGHT_FOG.y
+	return out
+
+
+## Ort und Blick der Kamerafahrt beim Anteil `s` (`flight_ease`), in Feldkoordinaten: vom Spawn
+## im Bogen über die Festung, über ihr gedreht, durch `last_at`/`last_look` nach `home` mit dem
+## Blick `home_look` (Grad wie FLIGHT_LOOK).
+static func fortress_flight(s: float, last_at: Array[Vector3], last_look: Array[Vector3],
+		home: Vector3, home_look: Vector3) -> Transform3D:
+	var look := along(FLIGHT_LOOK + last_look, home_look, s) * (PI / 180.0)
+	return Transform3D(Basis.from_euler(look), along(FLIGHT_AT + last_at, home, s))
+
+
+## Anteil der Fahrt nach der Zeit `t`: sie beginnt schon in Bewegung und bremst am Ende.
+static func flight_ease(t: float) -> float:
+	return t + t * t - t * t * t
+
+
+static func flight_fov(s: float, home_fov: float) -> float:
+	return lerpf(FLIGHT_FOV, home_fov, smoothstep(FLIGHT_FOV_FROM, 1.0, s))
+
+
+## Punkt auf der glatten Kurve durch `stations` und zuletzt `last`, `s` von 0 bis 1; jeder
+## Abschnitt bekommt gleich viel von `s`.
+static func along(stations: Array[Vector3], last: Vector3, s: float) -> Vector3:
+	var count := stations.size()
+	var at := clampf(s, 0.0, 1.0) * count
+	var i := mini(int(at), count - 1)
+	var station := func(k: int) -> Vector3: return last if k >= count else stations[maxi(k, 0)]
+	return (station.call(i) as Vector3).cubic_interpolate(station.call(i + 1),
+			station.call(i - 1), station.call(i + 2), at - i)
+
+
+## Anflug im Wehrgang, `t` von 0 bis 1 nach der Zeit: in einem Zug von
 ## `from` nach `home`; der Blick liegt zuerst auf `focus` (der Festung) und dreht im Flug zu
 ## Neigung `pitch` und Gierwinkel `yaw` (rad). Alles in den Koordinaten der Kamera-Eltern; bei
 ## 1 genau `home`. `from` seitlich versetzt legt fest, in welche Richtung der Blick dreht.
@@ -518,15 +602,19 @@ static func look_towards(dir: Vector3) -> Vector2:
 	return Vector2(atan2(dir.y, Vector2(dir.x, dir.z).length()), atan2(-dir.x, -dir.z))
 
 
-static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D) -> void:
+## `with_sun` stellt auch die Richtung der Sonne; aus, wenn `SunCycle` sie schon führt.
+static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D,
+		with_sun := true) -> void:
 	pivot.rotation_degrees = Vector3(VIEW_PITCH, VIEW_YAW, 0.0)
 	# Auf die Bahn zentriert; die Festung steht am Rand.
 	pivot.position = Vector3(0.0, 0.0, VIEW_CENTER_Z)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 34.0
-	camera.position = Vector3(0.0, 0.0, CAMERA_DISTANCE)
+	camera.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, CAMERA_DISTANCE))
+	camera.near = CAMERA_NEAR
 	# Mittags, hinter der Kamera; danach stellt sie SunCycle.
-	sun.rotation_degrees = Vector3(-SunCycle.HIGH, pivot.rotation_degrees.y, 0.0)
+	if with_sun:
+		sun.rotation_degrees = Vector3(-SunCycle.HIGH, pivot.rotation_degrees.y, 0.0)
 	# Eine Schattenkarte statt PSSM: die Staffelung liefert mit dieser Orthogonal-Kamera gar
 	# keinen Schatten.
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -536,4 +624,4 @@ static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D)
 	camera.far = SHADOW_DISTANCE
 	# Klein, weil der Boden keinen Schatten wirft (dress_ground).
 	sun.shadow_bias = 0.1
-	sun.shadow_normal_bias = 1.0
+	sun.shadow_normal_bias = SHADOW_NORMAL_BIAS

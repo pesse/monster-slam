@@ -797,7 +797,10 @@ fällt oder der Spieler rastet oder geht.
   `WarmupProgress` zuerst in einem Bild ohne 3D, dann die Landschaft allein, dann `FxWarmup`;
   die Gebietskarte zeigt denselben Balken schon in ihrem dunklen Bild vor dem Szenenwechsel;
   danach Einzoomen oder die Kamerafahrt der Form: `intro_time` sagt wie
-  lange, `zoom` zeigt sie, jede Taste springt ans Ende, die Uhr läuft erst danach), Pause
+  lange, `zoom` zeigt sie, jede Taste springt ans Ende, die Uhr läuft erst danach; im
+  Wellenkampf fliegen beide Sichten perspektivisch vom Spawn über die Festung
+  (`BattleScenery.fortress_flight`), die Draufsicht geht am Ende durch Wegrücken bei
+  schmalerem Bildwinkel in die orthografische Kamera über (`flight_view`)), Pause
   (`PauseOverlay`, Strg+P immer, das bare P nur, wenn nicht getippt wird, Pausenknopf),
   Einstellungen (`SettingsOverlay.attach` mit `in_run`), die Rückfrage (`ask`: hält Uhr,
   Eingabe und Baum an) und das Verlassen (`leave`: Uhr stoppen, `leaving`, Auszoomen,

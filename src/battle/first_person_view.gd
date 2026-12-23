@@ -9,10 +9,9 @@ extends Node3D
 const BASE_SPEED := 6.0
 ## Augenhöhe (m), Maus-Empfindlichkeit (rad je Pixel), größte Neigung des Blicks.
 const EYE_HEIGHT := 2.2
-## Kamerafahrt (`fly`) relativ zum Spieler (m): Anfang auf dem Feld, Blickziel in der Festung.
-const FLIGHT_FROM := Vector3(6.0, 5.0, -16.0)
-const FLIGHT_FOCUS := Vector3(0.0, 3.0, 6.0)
 const LOOK_SENSITIVITY := 0.0025
+## Neigung des Blicks am Anfang (rad).
+const START_PITCH := deg_to_rad(-8.0)
 const PITCH_LIMIT := deg_to_rad(70.0)
 ## Nebel von bis (m), in der Farbe des Hintergrunds: weiter reicht der Boden nicht.
 const FOG_BEGIN := 24.0
@@ -186,7 +185,7 @@ var bounds := Rect2(-10.0, -25.0, 20.0, 30.0)
 
 var _active := false
 var _yaw := 0.0
-var _pitch := deg_to_rad(-8.0)
+var _pitch := START_PITCH
 var _last_usec := 0
 var _base_fov := 70.0
 var _charge: Tween = null
@@ -221,13 +220,20 @@ func is_active() -> bool:
 	return _active
 
 
-## Kamerafahrt beim Kampfstart (WaveForm.zoom): `t` von 0 bis 1 nach der Zeit, vom Feld mit
-## Blick auf die Festung, im Flug umgedreht, bis genau auf die Augen (BattleScenery.approach).
+## Kamerafahrt beim Kampfstart (WaveForm.zoom): `t` von 0 bis 1 nach der Zeit, vom Spawn
+## über die Festung bis genau auf die Augen (BattleScenery.fortress_flight).
 func fly(t: float) -> void:
-	var view := BattleScenery.approach(t, FLIGHT_FROM, FLIGHT_FOCUS,
-			Vector3(0.0, EYE_HEIGHT, 0.0), _pitch, 0.0)
-	camera.position = view.origin
+	# Die Maus kann den Blick schon hinter dem Schleier gedreht haben.
+	_yaw = 0.0
+	_pitch = START_PITCH
+	_apply_look()
+	var s := BattleScenery.flight_ease(t)
+	var view := BattleScenery.fortress_flight(s, BattleScenery.FLIGHT_AT_FIRST,
+			BattleScenery.FLIGHT_LOOK_FIRST, position + Vector3(0.0, EYE_HEIGHT, 0.0),
+			Vector3(rad_to_deg(_pitch), 0.0, 0.0))
+	camera.position = view.origin - position
 	camera.rotation = view.basis.get_euler()
+	camera.fov = BattleScenery.flight_fov(s, _base_fov)
 
 
 ## Wackeln über die Bildverschiebung, damit der Blick selbst nicht wandert.
