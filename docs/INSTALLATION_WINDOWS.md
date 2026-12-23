@@ -3,24 +3,34 @@
 Monster Slam ist eine einzelne Datei, es gibt kein Setup. Herunterladen, in einen Ordner
 legen, starten. Weil die Datei neu und nicht bei Microsoft registriert ist, warnen
 Browser und Windows davor. Das ist bei kleinen Spielen normal. Unten steht, wie du
-trotzdem weiterkommst.
+trotzdem weiterkommst. Die Bilder zeigen Edge und Windows auf Deutsch; bei dir können
+Farben und Rahmen etwas anders aussehen, die Knöpfe heißen gleich.
 
 ## 1. Herunterladen
 
 Öffne <https://github.com/pesse/monster-slam/releases/latest> und klicke unter
-**Assets** auf **`MonsterSlam-<Version>.exe`** (rot markiert, etwa 160 MB).
+**Assets** auf **`MonsterSlam-<Version>.exe`** (rot markiert, gut 200 MB).
 
 ![Release-Seite mit der EXE unter „Assets“](images/install-windows-download.png)
 
 ### Wenn der Browser den Download blockiert
 
-- **Edge** meldet „… wird nicht häufig heruntergeladen“ oder „konnte nicht überprüft
-  werden“. Fahre mit der Maus über den Eintrag in der Download-Liste, klicke auf **„…“**
-  und dann **„Beibehalten“**. Fragt Edge noch einmal nach: **„Mehr anzeigen“** →
-  **„Trotzdem beibehalten“**.
-- **Chrome** meldet „Verdächtige Datei“ oder „Unsichere Datei“. Klicke in der
-  Download-Liste auf den Pfeil neben der Datei und dann auf **„Trotzdem herunterladen“**
-  bzw. **„Behalten“**.
+**Edge** meldet „… wird nicht häufig heruntergeladen“ oder „konnte nicht überprüft
+werden“.
+
+1. Fahre mit der Maus über den Eintrag in der Download-Liste und klicke auf **„…“**.
+2. Klicke auf **„Beibehalten“**.
+
+![Edge-Download-Liste: „…“ und dann „Beibehalten“](images/install-windows-edge-beibehalten.png)
+
+3. Fragt Edge noch einmal nach, klicke auf **„Mehr anzeigen“** und dann auf
+   **„Trotzdem beibehalten“**.
+
+![Edge fragt nach: „Mehr anzeigen“, dann „Trotzdem beibehalten“](images/install-windows-edge-trotzdem.png)
+
+**Chrome** meldet „Verdächtige Datei“ oder „Unsichere Datei“. Klicke in der
+Download-Liste auf den Pfeil neben der Datei und dann auf **„Trotzdem herunterladen“**
+bzw. **„Behalten“**.
 
 ## 2. Einen Ordner wählen
 
@@ -37,7 +47,15 @@ Beim ersten Doppelklick zeigt Windows (SmartScreen) einen blauen Kasten, in dem 
 „Nicht ausführen“ zu sehen ist.
 
 1. Klicke auf den Link **„Weitere Informationen“**.
-2. Jetzt erscheint **„Trotzdem ausführen“**. Klicke darauf.
+
+   ![SmartScreen: Klick auf „Weitere Informationen“](images/install-windows-smartscreen-1.png)
+
+2. Jetzt stehen dort der Name der Datei und „Unbekannter Herausgeber“, und unten
+   erscheint **„Trotzdem ausführen“**. Klicke darauf.
+
+   ![SmartScreen: Klick auf „Trotzdem ausführen“](images/install-windows-smartscreen-2.png)
+
+Danach startet das Spiel.
 
 Das kommt nur beim ersten Start, und nach jedem Update eventuell einmal wieder.
 
