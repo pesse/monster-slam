@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bph4e1oaxwwx5"]
 
 [ext_resource type="Script" uid="uid://lqpo0iaf6pp" path="res://src/dev/cutscene_lab.gd" id="1_lab"]
-[ext_resource type="PackedScene" path="res://scenes/dev/cutscenes/plan_meadow.tscn" id="2_plan"]
+[ext_resource type="PackedScene" uid="uid://ckkspw61lxvwk" path="res://scenes/dev/cutscenes/plan.tscn" id="2_plan"]
 
 [node name="CutsceneLab" type="Node" unique_id=1184532775]
 script = ExtResource("1_lab")
@@ -54,6 +54,12 @@ step = 0.01
 [node name="Readout" type="Label" parent="UI/Panel/Row" unique_id=1818852694]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="SetButton" type="Button" parent="UI/Panel/Row" unique_id=1921264341]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Kulisse (K)"
 
 [node name="HideButton" type="Button" parent="UI/Panel/Row" unique_id=1794501638]
 unique_name_in_owner = true

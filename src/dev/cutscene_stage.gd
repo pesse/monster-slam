@@ -1,7 +1,16 @@
 @tool
 extends Node3D
 ## Wurzel einer Cutscene-Szene (scenes/dev/cutscenes/). Der Ablauf steht im AnimationPlayer
-## „Ablauf“ und lässt sich im Editor durchfahren; dieses Skript schaltet nur die Kamera um.
+## „Ablauf“ und lässt sich im Editor durchfahren; dieses Skript schaltet die Kamera um und stellt die
+## Kulisse auf.
+
+## Landschaft samt Himmel und Licht (scenes/dev/cutscenes/sets/, gebaut von
+## cutscene_set_forge). Alle Kulissen haben dieselben Bodenhöhen, der Ablauf passt auf jede.
+@export var scenery: PackedScene:
+	set(value):
+		scenery = value
+		if is_node_ready():
+			_place_scenery()
 
 ## Welche Kamera unter „Kameras“ das Bild zeigt, von oben gezählt ab 0. Schnitte sind
 ## Schlüsselbilder auf diesem Wert.
@@ -11,8 +20,23 @@ extends Node3D
 		_cut()
 
 
+var _set: Node
+
+
 func _ready() -> void:
+	_place_scenery()
 	_cut()
+
+
+## Ohne `owner`, damit der Editor die Kulisse nicht in die Cutscene speichert.
+func _place_scenery() -> void:
+	if _set != null:
+		remove_child(_set)
+		_set.queue_free()
+		_set = null
+	if scenery != null:
+		_set = scenery.instantiate()
+		add_child(_set)
 
 
 func _cut() -> void:

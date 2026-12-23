@@ -1,0 +1,954 @@
+[gd_scene format=3 uid="uid://ckkspw61lxvwk"]
+
+[ext_resource type="Script" uid="uid://b7d3uxappc5n4" path="res://src/dev/cutscene_stage.gd" id="1_d4lxq"]
+[ext_resource type="Texture2D" uid="uid://x0xv4ffjxst4" path="res://scenes/dev/cutscenes/plan_sheet_1.svg" id="10_iyhtp"]
+[ext_resource type="Texture2D" uid="uid://xeqyijhp7m7n" path="res://scenes/dev/cutscenes/plan_sheet_2.svg" id="11_30iux"]
+[ext_resource type="Texture2D" uid="uid://qokngt0y0bt5" path="res://scenes/dev/cutscenes/plan_sheet_3.svg" id="12_5lm8s"]
+[ext_resource type="PackedScene" uid="uid://btb38apgn0qhk" path="res://assets/models/monsters/Skeleton_Mage.glb" id="13_018l7"]
+[ext_resource type="Script" uid="uid://bl2t7lm00qqi0" path="res://src/dev/bone_pose.gd" id="14_j2g7t"]
+[ext_resource type="AnimationLibrary" path="res://scenes/dev/cutscenes/rig_medium_general.res" id="15_lkdwf"]
+[ext_resource type="AnimationLibrary" path="res://scenes/dev/cutscenes/rig_medium_move.res" id="16_cc0uc"]
+[ext_resource type="AnimationLibrary" path="res://scenes/dev/cutscenes/rig_medium_ranged.res" id="17_bdqr5"]
+[ext_resource type="AnimationLibrary" path="res://scenes/dev/cutscenes/rig_medium_tools.res" id="18_fqxnm"]
+[ext_resource type="FontFile" uid="uid://bx3d1j6e813vy" path="res://assets/fonts/fira_sans/FiraSans-SemiBold.ttf" id="19_748ub"]
+[ext_resource type="PackedScene" uid="uid://ctqlan6tpi2gb" path="res://assets/models/monsters/Skeleton_Warrior.glb" id="20_xkd2i"]
+[ext_resource type="PackedScene" uid="uid://5ejfl4cab8xl" path="res://assets/models/monsters/Skeleton_Minion.glb" id="21_lh4h3"]
+[ext_resource type="AudioStream" uid="uid://dhuh37u0emadk" path="res://assets/audio/sfx/duel_swing.mp3" id="22_0g8xj"]
+[ext_resource type="PackedScene" uid="uid://cvqrmgh261ry6" path="res://scenes/dev/cutscenes/sets/meadow.tscn" id="set_meadow"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v74ej"]
+albedo_color = Color(0.42, 0.27, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hghw0"]
+material = SubResource("StandardMaterial3D_v74ej")
+size = Vector3(0.1, 2.45, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ivjii"]
+material = SubResource("StandardMaterial3D_v74ej")
+size = Vector3(0.1, 2.45, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u5375"]
+material = SubResource("StandardMaterial3D_v74ej")
+size = Vector3(0.1, 2.4, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xplwk"]
+material = SubResource("StandardMaterial3D_v74ej")
+size = Vector3(3.5, 0.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6vmjq"]
+material = SubResource("StandardMaterial3D_v74ej")
+size = Vector3(3.5, 0.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f835t"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_color = Color(0.8, 0.72, 0.56, 1)
+albedo_texture = ExtResource("10_iyhtp")
+
+[sub_resource type="QuadMesh" id="QuadMesh_78yvf"]
+material = SubResource("StandardMaterial3D_f835t")
+size = Vector2(1.03, 1.23)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gy6ca"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_color = Color(0.8, 0.72, 0.56, 1)
+albedo_texture = ExtResource("11_30iux")
+
+[sub_resource type="QuadMesh" id="QuadMesh_0qdfj"]
+material = SubResource("StandardMaterial3D_gy6ca")
+size = Vector2(1.03, 1.23)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3t33e"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_color = Color(0.8, 0.72, 0.56, 1)
+albedo_texture = ExtResource("12_5lm8s")
+
+[sub_resource type="QuadMesh" id="QuadMesh_qy4r8"]
+material = SubResource("StandardMaterial3D_3t33e")
+size = Vector2(1.03, 1.23)
+
+[sub_resource type="Animation" id="Animation_psgdk"]
+length = 17.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:shot")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2, 4.7, 6.5, 9.1, 11.4, 12.8, 14.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5, 6, 7]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Bild/Blende:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 17, 17.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Kameras/0_Totale:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(0.7, 1),
+"update": 0,
+"values": [Vector3(-1.4, 2.4, 10.4), Vector3(-1.0999999, 2.2, 8.799999)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Kameras/1_Plan:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(2, 2.65, 2.95, 3.5, 3.8, 4.7),
+"transitions": PackedFloat32Array(1, -2, 1, -2, 1, 1),
+"update": 0,
+"values": [Vector3(-1.12, 1.52, 2.35), Vector3(-1.12, 1.52, 2.35), Vector3(0, 1.52, 2.35), Vector3(0, 1.52, 2.35), Vector3(1.12, 1.52, 2.35), Vector3(1.12, 1.52, 2.35)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Kameras/2_Reaktion:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(4.7, 6.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-0.2, 1.6, 0.4), Vector3(0, 1.57, 0.54)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Kameras/3_Abmarsch:position")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(6.5, 9.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-0.8, 2.2, 9.6), Vector3(-0.8, 2.1000001, 8.900001)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Kameras/4_Sortieren:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(9.1, 11.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-0.5, 1.75, 5.1), Vector3(-0.5, 1.75, 4.7)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Kameras/7_Hinterher:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(14.9, 17.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(6.4, 2.6, 5.2), Vector3(5.8, 2.6999998, 5)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Staffelei/Blatt1:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 1.15, 1.4, 1.51),
+"transitions": PackedFloat32Array(1, 0.5, 1, 1),
+"update": 0,
+"values": [Vector3(1, 0.03, 1), Vector3(1, 0.03, 1), Vector3(1, 1.06, 1), Vector3(1, 1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Staffelei/Blatt2:scale")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.95, 1.2, 1.31),
+"transitions": PackedFloat32Array(1, 0.5, 1, 1),
+"update": 0,
+"values": [Vector3(1, 0.03, 1), Vector3(1, 0.03, 1), Vector3(1, 1.06, 1), Vector3(1, 1, 1)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Staffelei/Blatt3:scale")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.75, 1, 1.11),
+"transitions": PackedFloat32Array(1, 0.5, 1, 1),
+"update": 0,
+"values": [Vector3(1, 0.03, 1), Vector3(1, 0.03, 1), Vector3(1, 1.06, 1), Vector3(1, 1, 1)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Staffelei/Blatt3:position")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 10.1, 10.4, 10.7),
+"transitions": PackedFloat32Array(1, -1.6, 1, 1),
+"update": 0,
+"values": [Vector3(-1.12, 1.5, 0.06), Vector3(-1.12, 1.5, 0.06), Vector3(0, 2.2, 0.34), Vector3(1.12, 1.5, 0.06)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Staffelei/Blatt1:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 10.1, 10.4, 10.7),
+"transitions": PackedFloat32Array(1, -1.6, 1, 1),
+"update": 0,
+"values": [Vector3(1.12, 1.5, 0.06), Vector3(1.12, 1.5, 0.06), Vector3(0, 1, 0.22), Vector3(-1.12, 1.5, 0.06)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Staffelei/Blatt3:rotation_degrees")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 10.1, 10.4, 10.7, 10.85, 10.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, -24), Vector3(0, 0, 9), Vector3(0, 0, -4), Vector3(0, 0, 0)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Staffelei/Blatt1:rotation_degrees")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 10.1, 10.4, 10.7, 10.85, 10.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 20), Vector3(0, 0, -9), Vector3(0, 0, 4), Vector3(0, 0, 0)]
+}
+tracks/15/type = "animation"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Figuren/Magier/Anim")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"clips": PackedStringArray("general/Idle_A", "ranged/Ranged_Magic_Raise", "ranged/Ranged_1H_Aiming", "general/Idle_A", "ranged/Ranged_1H_Aiming", "move/Walking_A"),
+"times": PackedFloat32Array(0, 0.35, 1.6, 4.7, 6.55, 7.3)
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Figuren/Magier:position")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 7.3, 9.4, 14.89, 14.9, 15.35, 15.8, 16.25, 16.7, 17.15, 17.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-2.75, 0, 0.5), Vector3(-2.75, 0, 0.5), Vector3(-8.2, 0, 1), Vector3(-8.2, 0, 1), Vector3(-8.6, 0, -1.3), Vector3(-9.35, 0, -1.3), Vector3(-10.1, 0, -1.3), Vector3(-10.85, 0, -1.3), Vector3(-11.6, 0, -1.3), Vector3(-12.35, 0, -1.3), Vector3(-13.1, 0, -1.3)]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Figuren/Magier:rotation_degrees")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 1.4, 1.7, 6.3, 6.31, 6.6, 6.8, 7.3, 17.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 20, 0), Vector3(0, 20, 0), Vector3(0, 98, 0), Vector3(0, 98, 0), Vector3(0, 20, 0), Vector3(0, 20, 0), Vector3(0, -75, 0), Vector3(0, -85, 0), Vector3(0, -88, 0)]
+}
+tracks/18/type = "animation"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Figuren/Krieger/Anim")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"clips": PackedStringArray("general/Idle_A", "move/Walking_A"),
+"times": PackedFloat32Array(0, 7.3)
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Figuren/Krieger:position")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0, 7.3, 10, 14.89, 14.9, 15.35, 15.8, 16.25, 16.7, 17.15, 17.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(2.7, 0, 1.5), Vector3(2.7, 0, 1.5), Vector3(-6.6, 0, 2.3), Vector3(-6.6, 0, 2.3), Vector3(-6.4, 0, 1.5), Vector3(-7.15, 0, 1.5), Vector3(-7.9, 0, 1.5), Vector3(-8.65, 0, 1.5), Vector3(-9.4, 0, 1.5), Vector3(-10.15, 0, 1.5), Vector3(-10.9, 0, 1.5)]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Figuren/Krieger:rotation_degrees")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0, 7.1, 7.4, 17.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -120, 0), Vector3(0, -120, 0), Vector3(0, -85, 0), Vector3(0, -88, 0)]
+}
+tracks/21/type = "animation"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("Figuren/Klapper/Anim")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"clips": PackedStringArray("general/Idle_B", "move/Walking_A", "move/Jump_Full_Short", "general/Idle_A", "ranged/Ranged_1H_Aiming", "general/Idle_A", "move/Running_A"),
+"times": PackedFloat32Array(0, 9.5, 9.9, 10.9, 11.75, 12.8, 14.7)
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Figuren/Klapper:position")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"times": PackedFloat32Array(0, 1.99, 2, 4.69, 4.7, 9.5, 9.9, 11.39, 11.4, 12.79, 12.8, 14.7, 14.89, 14.9, 17.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1.35, 0, 2.3), Vector3(1.35, 0, 2.3), Vector3(3.6, 0, 3.6), Vector3(3.6, 0, 3.6), Vector3(1.35, 0, 2.3), Vector3(1.35, 0, 2.3), Vector3(0.1, 0, 1.25), Vector3(0.1, 0, 1.25), Vector3(1.9, 0, 1.35), Vector3(1.9, 0, 1.35), Vector3(1.6, 0, 1.35), Vector3(1.6, 0, 1.35), Vector3(1, 0, 1.35), Vector3(2.6, 0, 1.4), Vector3(-6.4, 0, 1.2)]
+}
+tracks/23/type = "value"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("Figuren/Klapper:rotation_degrees")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"times": PackedFloat32Array(0, 7.3, 7.7, 8.8, 9.1, 11.39, 11.4, 11.55, 11.8, 12.79, 12.8, 13.35, 13.6, 14.6, 14.75, 17.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -150, 0), Vector3(0, -150, 0), Vector3(0, -100, 0), Vector3(0, -100, 0), Vector3(0, -170, 0), Vector3(0, -178, 0), Vector3(0, -165, 0), Vector3(0, -165, 0), Vector3(0, -230, 0), Vector3(0, -230, 0), Vector3(0, -30, 0), Vector3(0, -30, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, -88, 0), Vector3(0, -88, 0)]
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("Figuren/Krieger/Modell/Rig_Medium/Skeleton3D/Kopf:turn")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0, 4.9, 5.1, 5.3, 5.5, 5.7, 5.9, 6.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(24, 0, 0), Vector3(0, 0, 0), Vector3(24, 0, 0), Vector3(0, 0, 0), Vector3(24, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("Figuren/Klapper/Modell/Rig_Medium/Skeleton3D/Kopf:turn")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(0, 5.2, 5.7, 6.45, 6.7, 9.1, 9.25, 9.45, 9.55, 12.8, 13.35, 13.6, 13.7, 13.85, 14.4, 14.6),
+"transitions": PackedFloat32Array(1, 1, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 38), Vector3(0, 0, 38), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, -24), Vector3(0, 0, -24), Vector3(0, 0, 0), Vector3(0, -45, 0), Vector3(0, -45, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(-6, 0, 20), Vector3(-6, 0, 20), Vector3(0, 0, 0)]
+}
+tracks/26/type = "value"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("Figuren/Klapper/Modell/Rig_Medium/Skeleton3D/ArmRechts:turn")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"times": PackedFloat32Array(0, 13.65, 13.85, 14.4, 14.6),
+"transitions": PackedFloat32Array(1, 0.5, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(7.7360907, 1.5381495, 22.458626), Vector3(7.7360907, 1.5381495, 22.458626), Vector3(0, 0, 0)]
+}
+tracks/27/type = "value"
+tracks/27/imported = false
+tracks/27/enabled = true
+tracks/27/path = NodePath("Figuren/Klapper/Modell/Rig_Medium/Skeleton3D/UnterarmRechts:turn")
+tracks/27/interp = 1
+tracks/27/loop_wrap = true
+tracks/27/keys = {
+"times": PackedFloat32Array(0, 13.65, 13.85, 14.4, 14.6),
+"transitions": PackedFloat32Array(1, 0.5, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(79.16325, -75.378426, -86.12197), Vector3(79.16325, -75.378426, -86.12197), Vector3(0, 0, 0)]
+}
+tracks/28/type = "value"
+tracks/28/imported = false
+tracks/28/enabled = true
+tracks/28/path = NodePath("Figuren/Klapper/Modell/Rig_Medium/Skeleton3D/ArmLinks:turn")
+tracks/28/interp = 1
+tracks/28/loop_wrap = true
+tracks/28/keys = {
+"times": PackedFloat32Array(0, 13.65, 13.85, 14.4, 14.6),
+"transitions": PackedFloat32Array(1, 0.5, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(6.2258835, -0.98252213, -17.919142), Vector3(6.2258835, -0.98252213, -17.919142), Vector3(0, 0, 0)]
+}
+tracks/29/type = "value"
+tracks/29/imported = false
+tracks/29/enabled = true
+tracks/29/path = NodePath("Figuren/Klapper/Modell/Rig_Medium/Skeleton3D/UnterarmLinks:turn")
+tracks/29/interp = 1
+tracks/29/loop_wrap = true
+tracks/29/keys = {
+"times": PackedFloat32Array(0, 13.65, 13.85, 14.4, 14.6),
+"transitions": PackedFloat32Array(1, 0.5, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(81.91963, 41.770958, 47.457794), Vector3(81.91963, 41.770958, 47.457794), Vector3(0, 0, 0)]
+}
+tracks/30/type = "value"
+tracks/30/imported = false
+tracks/30/enabled = true
+tracks/30/path = NodePath("Figuren/Klapper/Zeichen:scale")
+tracks/30/interp = 1
+tracks/30/loop_wrap = true
+tracks/30/keys = {
+"times": PackedFloat32Array(0, 5.8, 5.94, 6.04, 6.4, 6.52),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.001, 0.001, 0.001), Vector3(0.001, 0.001, 0.001), Vector3(1.25, 1.25, 1.25), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(0.001, 0.001, 0.001)]
+}
+tracks/31/type = "value"
+tracks/31/imported = false
+tracks/31/enabled = true
+tracks/31/path = NodePath("Figuren/Magier/Zeichen:scale")
+tracks/31/interp = 1
+tracks/31/loop_wrap = true
+tracks/31/keys = {
+"times": PackedFloat32Array(0, 6.6, 6.74, 6.84, 7.2, 7.32),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.001, 0.001, 0.001), Vector3(0.001, 0.001, 0.001), Vector3(1.25, 1.25, 1.25), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(0.001, 0.001, 0.001)]
+}
+tracks/32/type = "audio"
+tracks/32/imported = false
+tracks/32/enabled = true
+tracks/32/path = NodePath("Ton")
+tracks/32/interp = 1
+tracks/32/loop_wrap = true
+tracks/32/keys = {
+"clips": [{
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("22_0g8xj")
+}],
+"times": PackedFloat32Array(10.1)
+}
+tracks/32/use_blend = true
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_3ebyk"]
+_data = {
+&"plan": SubResource("Animation_psgdk")
+}
+
+[node name="Plan" type="Node3D" unique_id=1432828419]
+script = ExtResource("1_d4lxq")
+scenery = ExtResource("set_meadow")
+
+[node name="Staffelei" type="Node3D" parent="." unique_id=1414725033]
+
+[node name="BeinLinks" type="MeshInstance3D" parent="Staffelei" unique_id=482679602]
+transform = Transform3D(0.9975641, 0.06975647, 0, -0.06949103, 0.9937681, 0.08715574, 0.0060796766, -0.08694343, 0.9961947, -1.45, 1.17, -0.12)
+mesh = SubResource("BoxMesh_hghw0")
+
+[node name="BeinRechts" type="MeshInstance3D" parent="Staffelei" unique_id=901678682]
+transform = Transform3D(0.9975641, -0.06975647, 0, 0.06949103, 0.9937681, 0.08715574, -0.0060796766, -0.08694343, 0.9961947, 1.45, 1.17, -0.12)
+mesh = SubResource("BoxMesh_ivjii")
+
+[node name="BeinHinten" type="MeshInstance3D" parent="Staffelei" unique_id=1747933256]
+transform = Transform3D(1, 0, 0, 0, 0.95105654, -0.309017, 0, 0.309017, 0.95105654, 0, 1.08, -0.55)
+mesh = SubResource("BoxMesh_u5375")
+
+[node name="LeisteOben" type="MeshInstance3D" parent="Staffelei" unique_id=1069022884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.14, -0.06)
+mesh = SubResource("BoxMesh_xplwk")
+
+[node name="LeisteUnten" type="MeshInstance3D" parent="Staffelei" unique_id=989694237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, -0.06)
+mesh = SubResource("BoxMesh_6vmjq")
+
+[node name="Blatt1" type="MeshInstance3D" parent="Staffelei" unique_id=1885965985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 1.5, 0.06)
+mesh = SubResource("QuadMesh_78yvf")
+
+[node name="Blatt2" type="MeshInstance3D" parent="Staffelei" unique_id=612127854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.06)
+mesh = SubResource("QuadMesh_0qdfj")
+
+[node name="Blatt3" type="MeshInstance3D" parent="Staffelei" unique_id=463743401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 1.5, 0.06)
+mesh = SubResource("QuadMesh_qy4r8")
+
+[node name="Figuren" type="Node3D" parent="." unique_id=1714078229]
+
+[node name="Magier" type="Node3D" parent="Figuren" unique_id=1284317448]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -2.75, 0, 0.5)
+
+[node name="Modell" parent="Figuren/Magier" unique_id=220395375 instance=ExtResource("13_018l7")]
+
+[node name="Kopf" type="SkeletonModifier3D" parent="Figuren/Magier/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(220395375, 532780601) index="9" unique_id=23499232]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+
+[node name="ArmRechts" type="SkeletonModifier3D" parent="Figuren/Magier/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(220395375, 532780601) index="10" unique_id=1704771240]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "upperarm.r"
+
+[node name="UnterarmRechts" type="SkeletonModifier3D" parent="Figuren/Magier/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(220395375, 532780601) index="11" unique_id=46249913]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "lowerarm.r"
+
+[node name="ArmLinks" type="SkeletonModifier3D" parent="Figuren/Magier/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(220395375, 532780601) index="12" unique_id=315186433]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "upperarm.l"
+
+[node name="UnterarmLinks" type="SkeletonModifier3D" parent="Figuren/Magier/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(220395375, 532780601) index="13" unique_id=1379865571]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "lowerarm.l"
+
+[node name="Anim" type="AnimationPlayer" parent="Figuren/Magier" unique_id=1152873293]
+root_node = NodePath("../Modell")
+libraries/general = ExtResource("15_lkdwf")
+libraries/move = ExtResource("16_cc0uc")
+libraries/ranged = ExtResource("17_bdqr5")
+libraries/tools = ExtResource("18_fqxnm")
+playback_default_blend_time = 0.2
+
+[node name="Zeichen" type="Label3D" parent="Figuren/Magier" unique_id=52515392]
+transform = Transform3D(0.001, 0, 0, 0, 0.001, 0, 0, 0, 0.001, 0, 2.75, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.87, 0.35, 1)
+outline_modulate = Color(0.15, 0.1, 0.08, 1)
+text = "!"
+font = ExtResource("19_748ub")
+font_size = 220
+outline_size = 48
+
+[node name="Krieger" type="Node3D" parent="Figuren" unique_id=1635404676]
+transform = Transform3D(-0.50000006, 0, -0.8660254, 0, 1, 0, 0.8660254, 0, -0.50000006, 2.7, 0, 1.5)
+
+[node name="Modell" parent="Figuren/Krieger" unique_id=1006390021 instance=ExtResource("20_xkd2i")]
+
+[node name="Kopf" type="SkeletonModifier3D" parent="Figuren/Krieger/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(1006390021, 1608208177) index="10" unique_id=960953077]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+
+[node name="ArmRechts" type="SkeletonModifier3D" parent="Figuren/Krieger/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(1006390021, 1608208177) index="11" unique_id=1789717843]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "upperarm.r"
+
+[node name="UnterarmRechts" type="SkeletonModifier3D" parent="Figuren/Krieger/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(1006390021, 1608208177) index="12" unique_id=1934201492]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "lowerarm.r"
+
+[node name="ArmLinks" type="SkeletonModifier3D" parent="Figuren/Krieger/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(1006390021, 1608208177) index="13" unique_id=721245258]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "upperarm.l"
+
+[node name="UnterarmLinks" type="SkeletonModifier3D" parent="Figuren/Krieger/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(1006390021, 1608208177) index="14" unique_id=353665646]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "lowerarm.l"
+
+[node name="Anim" type="AnimationPlayer" parent="Figuren/Krieger" unique_id=267227572]
+root_node = NodePath("../Modell")
+libraries/general = ExtResource("15_lkdwf")
+libraries/move = ExtResource("16_cc0uc")
+libraries/ranged = ExtResource("17_bdqr5")
+libraries/tools = ExtResource("18_fqxnm")
+playback_default_blend_time = 0.2
+
+[node name="Zeichen" type="Label3D" parent="Figuren/Krieger" unique_id=2084754580]
+transform = Transform3D(0.001, 0, 0, 0, 0.001, 0, 0, 0, 0.001, 0, 2.75, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.87, 0.35, 1)
+outline_modulate = Color(0.15, 0.1, 0.08, 1)
+font = ExtResource("19_748ub")
+font_size = 220
+outline_size = 48
+
+[node name="Klapper" type="Node3D" parent="Figuren" unique_id=1514380095]
+transform = Transform3D(-0.6235383, 0, -0.36000004, 0, 0.72, 0, 0.36000004, 0, -0.6235383, 1.35, 0, 2.3)
+
+[node name="Modell" parent="Figuren/Klapper" unique_id=861686590 instance=ExtResource("21_lh4h3")]
+
+[node name="Kopf" type="SkeletonModifier3D" parent="Figuren/Klapper/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(861686590, 1956012701) index="9" unique_id=115794839]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+
+[node name="ArmRechts" type="SkeletonModifier3D" parent="Figuren/Klapper/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(861686590, 1956012701) index="10" unique_id=155861955]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "upperarm.r"
+
+[node name="UnterarmRechts" type="SkeletonModifier3D" parent="Figuren/Klapper/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(861686590, 1956012701) index="11" unique_id=447416105]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "lowerarm.r"
+
+[node name="ArmLinks" type="SkeletonModifier3D" parent="Figuren/Klapper/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(861686590, 1956012701) index="12" unique_id=1915516086]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "upperarm.l"
+
+[node name="UnterarmLinks" type="SkeletonModifier3D" parent="Figuren/Klapper/Modell/Rig_Medium/Skeleton3D" parent_id_path=PackedInt32Array(861686590, 1956012701) index="13" unique_id=1633502658]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("14_j2g7t")
+bone = "lowerarm.l"
+
+[node name="Anim" type="AnimationPlayer" parent="Figuren/Klapper" unique_id=833062098]
+root_node = NodePath("../Modell")
+libraries/general = ExtResource("15_lkdwf")
+libraries/move = ExtResource("16_cc0uc")
+libraries/ranged = ExtResource("17_bdqr5")
+libraries/tools = ExtResource("18_fqxnm")
+playback_default_blend_time = 0.2
+
+[node name="Zeichen" type="Label3D" parent="Figuren/Klapper" unique_id=1847322374]
+transform = Transform3D(0.001, 0, 0, 0, 0.001, 0, 0, 0, 0.001, 0, 2.25, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.87, 0.35, 1)
+outline_modulate = Color(0.15, 0.1, 0.08, 1)
+text = "?"
+font = ExtResource("19_748ub")
+font_size = 220
+outline_size = 48
+
+[node name="Kameras" type="Node3D" parent="." unique_id=531918556]
+
+[node name="0_Totale" type="Camera3D" parent="Kameras" unique_id=1289557675]
+transform = Transform3D(0.98322934, 0.009387102, -0.18213145, 0, 0.9986744, 0.05147194, 0.18237318, -0.050608724, 0.9819261, -1.4, 2.4, 10.4)
+current = true
+fov = 42.0
+
+[node name="1_Plan" type="Camera3D" parent="Kameras" unique_id=905302037]
+transform = Transform3D(1, 0, 0, 0, 0.99996376, 0.008510322, 0, -0.008510322, 0.99996376, -1.12, 1.52, 2.35)
+fov = 36.0
+
+[node name="2_Reaktion" type="Camera3D" parent="Kameras" unique_id=281044328]
+transform = Transform3D(-0.6031083, 0.04647654, -0.79630417, 0, 0.99830115, 0.05826615, 0.79765934, 0.035140797, -0.6020837, -0.2, 1.6, 0.4)
+fov = 52.0
+
+[node name="3_Abmarsch" type="Camera3D" parent="Kameras" unique_id=1595541917]
+transform = Transform3D(0.9937789, 0.004290391, -0.111289084, 0, 0.9992578, 0.038523152, 0.111371756, -0.038283497, 0.99304116, -0.8, 2.2, 9.6)
+fov = 44.0
+
+[node name="4_Sortieren" type="Camera3D" parent="Kameras" unique_id=1088173879]
+transform = Transform3D(0.9931506, 0.005681554, -0.11670304, 0, 0.9988171, 0.048626266, 0.11684126, -0.048293207, 0.9919758, -0.5, 1.75, 5.1)
+fov = 42.0
+
+[node name="5_Festung" type="Camera3D" parent="Kameras" unique_id=815343824]
+transform = Transform3D(0.839153, -0.016895963, -0.5436329, 0, 0.9995173, -0.031064728, 0.5438954, 0.02606806, 0.838748, -1, 1.6, 5.4)
+fov = 42.0
+
+[node name="6_Achselzucken" type="Camera3D" parent="Kameras" unique_id=1269916114]
+transform = Transform3D(0.9954955, 0.004489341, -0.094702765, 0, 0.9988783, 0.047351364, 0.094809115, -0.04713807, 0.9943788, 1.3, 1.3, 4.5)
+fov = 40.0
+
+[node name="7_Hinterher" type="Camera3D" parent="Kameras" unique_id=1110811233]
+transform = Transform3D(0.31622776, -0.09944903, 0.9434564, 0, 0.9944903, 0.104828484, -0.94868326, -0.03314968, 0.31448546, 6.4, 2.6, 5.2)
+fov = 38.0
+
+[node name="Bild" type="CanvasLayer" parent="." unique_id=926458517]
+
+[node name="BalkenOben" type="ColorRect" parent="Bild" unique_id=142694824]
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.09
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BalkenUnten" type="ColorRect" parent="Bild" unique_id=1730748013]
+anchors_preset = -1
+anchor_top = 0.91
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Blende" type="ColorRect" parent="Bild" unique_id=89008787]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Ton" type="AudioStreamPlayer" parent="." unique_id=617879418]
+bus = &"SFX"
+
+[node name="Ablauf" type="AnimationPlayer" parent="." unique_id=874890477]
+libraries/ = SubResource("AnimationLibrary_3ebyk")
+
+[editable path="Figuren/Magier/Modell"]
+[editable path="Figuren/Krieger/Modell"]
+[editable path="Figuren/Klapper/Modell"]
