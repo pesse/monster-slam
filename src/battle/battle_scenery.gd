@@ -484,12 +484,8 @@ const FLIGHT_FOV_FROM := 0.5
 ## Draufsicht: ab diesem Anteil rückt die Kamera bei gleichem Bild in die Ferne, bis höchstens
 ## FLIGHT_FAR (m); so geht die Perspektive ohne Sprung in die orthografische über.
 const FLIGHT_FLATTEN_FROM := 0.6
-const FLIGHT_FAR := 1500.0
+const FLIGHT_FAR := 6000.0
 const CAMERA_NEAR := 0.05
-## `shadow_normal_bias` des Kampfblicks, und was perspektivisch gleich aussieht: mit weniger
-## verschattet sich das Laub selbst.
-const SHADOW_NORMAL_BIAS := 1.0
-const FLIGHT_NORMAL_BIAS := 16.0
 ## Nebel der Fahrt in der Draufsicht von bis (m), in der Farbe des Hintergrunds: er verdeckt
 ## den Rand des Geländes. Er steht bis
 ## zum Anteil FLIGHT_FOG_FROM und liegt beim Kampfblick ganz hinter dem Feld.
@@ -501,6 +497,8 @@ const APPROACH_LOOK := 0.2
 ## Tiefe der Schattenkarte ab Kamera (m), zugleich `far`. Muss hinter den Boden reichen
 ## (etwa 110 m); größer heißt weichere Schatten.
 const SHADOW_DISTANCE := 400.0
+## Ab diesem Anteil der Tiefe blendet Godot die Schatten aus.
+const SHADOW_FADE_START := 0.8
 
 
 ## Orthografische Iso-Kamera und Sonne; statisch, damit ein Test dieselbe Kamera aufbaut.
@@ -527,13 +525,16 @@ static func flight_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D
 	var flat := smoothstep(FLIGHT_FLATTEN_FROM, 1.0, s)
 	var far := minf(FLIGHT_FAR, CAMERA_DISTANCE / maxf(1.0 - flat, 0.001))
 	var back := far - CAMERA_DISTANCE
-	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * 0.5) * CAMERA_DISTANCE / far))
 	# Die Tiefe rückt mit, sonst reichte die Schattenkarte nicht mehr bis zum Feld.
 	camera.near = CAMERA_NEAR + back
+	# FRUSTUM statt PERSPECTIVE, weil `fov` nicht unter 1° geht; `size` ist die Bildhöhe an `near`.
+	camera.projection = Camera3D.PROJECTION_FRUSTUM
+	camera.size = 2.0 * tan(deg_to_rad(fov) * 0.5) * CAMERA_DISTANCE / far * camera.near
 	camera.far = SHADOW_DISTANCE + back
 	sun.directional_shadow_max_distance = SHADOW_DISTANCE + back
-	sun.shadow_normal_bias = lerpf(SHADOW_NORMAL_BIAS, FLIGHT_NORMAL_BIAS, flat)
+	# Der Anteil zählt ab der Kamera; ohne Nachführen läge das Feld in der Ausblendung.
+	sun.directional_shadow_fade_start = (SHADOW_DISTANCE * SHADOW_FADE_START + back) \
+			/ (SHADOW_DISTANCE + back)
 	camera.transform = pivot.transform.affine_inverse() * view.translated_local(Vector3(0.0, 0.0, back))
 	var fog := FLIGHT_FOG.lerp(FLIGHT_FOG_HOME, smoothstep(FLIGHT_FOG_FROM, 1.0, s)) + Vector2.ONE * back
 	env.fog_depth_begin = fog.x
@@ -619,9 +620,10 @@ static func setup_view(pivot: Node3D, camera: Camera3D, sun: DirectionalLight3D,
 	# keinen Schatten.
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = SHADOW_DISTANCE
+	sun.directional_shadow_fade_start = SHADOW_FADE_START
 	# Die Karte spannt sich über die ganze Tiefe bis `far`; beim Standard (4000 m) ist sie
 	# zu grob für Schatten.
 	camera.far = SHADOW_DISTANCE
 	# Klein, weil der Boden keinen Schatten wirft (dress_ground).
 	sun.shadow_bias = 0.1
-	sun.shadow_normal_bias = SHADOW_NORMAL_BIAS
+	sun.shadow_normal_bias = 1.0

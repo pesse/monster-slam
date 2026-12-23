@@ -34,13 +34,15 @@ func test_iso_flight_ends_in_the_battle_view() -> void:
 	var home := camera.transform
 	var sun_turn := (rig[2] as DirectionalLight3D).rotation
 	var start := _fly(rig, 0.0)
-	assert_int(camera.projection).is_equal(Camera3D.PROJECTION_PERSPECTIVE)
+	assert_int(camera.projection).is_equal(Camera3D.PROJECTION_FRUSTUM)
 	assert_vector(start.origin).is_equal_approx(BattleScenery.FLIGHT_AT[0], Vector3.ONE * 0.001)
 	_fly(rig, 1.0)
 	assert_int(camera.projection).is_equal(Camera3D.PROJECTION_ORTHOGONAL)
 	assert_float(camera.size).is_equal_approx(34.0, 0.001)
 	assert_bool(camera.transform.is_equal_approx(home)).is_true()
 	assert_float(camera.far).is_equal(BattleScenery.SHADOW_DISTANCE)
+	assert_float((rig[2] as DirectionalLight3D).directional_shadow_fade_start) \
+			.is_equal_approx(BattleScenery.SHADOW_FADE_START, 0.0001)
 	assert_vector((rig[2] as DirectionalLight3D).rotation).is_equal(sun_turn)
 
 
@@ -50,14 +52,26 @@ func test_iso_flight_flattens_before_it_switches() -> void:
 	var camera: Camera3D = rig[1]
 	for i in 200:
 		_fly(rig, i / 200.0)
-		assert_float(camera.fov).is_between(1.0, 90.0)
+		assert_float(camera.size / camera.near).is_between(0.001, 2.0)
 	var view := _fly(rig, 0.999)
 	for z: float in [BattleScenery.SPAWN_Z, BattleScenery.GOAL_Z]:
 		var local := view.affine_inverse() * Vector3(0.0, 0.0, z)
-		var shown := local.y / (-local.z * tan(deg_to_rad(camera.fov) * 0.5))
+		var shown := local.y / (-local.z * camera.size * 0.5 / camera.near)
 		var pivot: Node3D = rig[0]
 		var flat := (pivot.transform.affine_inverse() * Vector3(0.0, 0.0, z)).y / 17.0
-		assert_float(shown).is_equal_approx(flat, 0.03)
+		assert_float(shown).is_equal_approx(flat, 0.01)
+
+
+## Die Schatten blenden nach einem Anteil der Tiefe aus; das Feld bleibt auch davor, wenn die
+## Kamera in die Ferne rückt.
+func test_the_field_keeps_its_shadows_during_the_iso_flight() -> void:
+	var rig := _rig()
+	var sun: DirectionalLight3D = rig[2]
+	for i in 201:
+		var view := _fly(rig, i / 200.0)
+		var fade := sun.directional_shadow_max_distance * sun.directional_shadow_fade_start
+		for z: float in [BattleScenery.SPAWN_Z, BattleScenery.GOAL_Z]:
+			assert_float(-(view.affine_inverse() * Vector3(0.0, 0.0, z)).z).is_less(fade - 100.0)
 
 
 ## Beide Fahrten gehen über die Burg (20 m hoch, höchste Stufe), ohne sie, die Mauer oder

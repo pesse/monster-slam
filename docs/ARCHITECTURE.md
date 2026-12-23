@@ -737,6 +737,9 @@ Runden-Setup (`session_setup.tscn`) ist der Expertenmodus.
   spannt sie sich bis `camera.far`, deshalb setzt `setup_view` `far` auf `SHADOW_DISTANCE`
   — der Wert bestimmt zugleich, wie weich die Schatten sind. Der Boden selbst wirft keinen
   Schatten (`dress_ground`), sonst braucht es einen großen Bias, der Baumschatten schluckt.
+  Die Mesh-Vereinfachung ist aus (`mesh_lod/lod_change/threshold_pixels=0`): für die
+  Schattenkarte einer Orthogonal-Kamera wählt Godot viel zu grobe Stufen, das Laub
+  verschattet sich dann anders als in der Kamerafahrt und der Ich-Sicht.
 - **Weg, Flecken, Hügelfuß.** Jeder Kampf hat einen Weg vom hinteren Bildrand ins
   Festungstor (`BattlePath`): Bildgestaltung, kein Spielfeld — die Monster laufen über die
   ganze Bahn. Der Verlauf (zwei Bögen und eine Schräge) wird je Kampf gewürfelt, die Art
