@@ -18,6 +18,8 @@ var _unlocked: Dictionary = {}
 var _secrets: Dictionary = {}
 ## Siege über Mini-Bosse (ADR 0043): Art aus Achievements.mini_kinds -> Anzahl.
 var _mini_wins: Dictionary = {}
+## Gesehene Cutscenes (ADR 0044): „<book>/<unit>“ -> Zeitpunkt (unix).
+var _cutscenes: Dictionary = {}
 ## Unlesbare Datei: dann wird nichts freigeschaltet, sonst käme alles noch einmal.
 var _readable := true
 ## Fakten, die am Frame-Ende geprüft werden (Schlüssel wie in Achievements.FIXED).
@@ -211,6 +213,21 @@ func mini_wins(kind: String) -> int:
 	return int(_mini_wins.get(kind, 0))
 
 
+## Hat das Profil die Cutscene dieser Unit gesehen? Bei unlesbarer Datei ja: der Vermerk
+## ließe sich nicht speichern, und sie käme jedes Mal wieder.
+func cutscene_seen(book: String, unit: int) -> bool:
+	return not _readable or _cutscenes.has("%s/%d" % [book, unit])
+
+
+## Eine Cutscene beginnt: vermerkt sie beim ersten Mal, die erste überhaupt ist ein Erfolg.
+func note_cutscene(book: String, unit: int) -> void:
+	if cutscene_seen(book, unit) or _in_workbench():
+		return
+	_cutscenes["%s/%d" % [book, unit]] = int(Time.get_unix_time_from_system())
+	_save()
+	unlock("cutscene_first")
+
+
 func _stamp(id: String) -> void:
 	_unlocked[id] = int(Time.get_unix_time_from_system())
 	_save()
@@ -259,7 +276,7 @@ func save_suffix() -> String:
 
 func save_payload() -> Dictionary:
 	return {"player_id": player_id, "unlocked": _unlocked.duplicate(), "secrets": _secrets.duplicate(),
-			"mini_wins": _mini_wins.duplicate()}
+			"mini_wins": _mini_wins.duplicate(), "cutscenes": _cutscenes.duplicate()}
 
 
 func _save() -> void:
@@ -270,6 +287,7 @@ func _load() -> void:
 	_unlocked = {}
 	_secrets = {}
 	_mini_wins = {}
+	_cutscenes = {}
 	_readable = true
 	var read := SaveStore.read(_save_path())
 	match int(read["status"]):
@@ -288,6 +306,10 @@ func _load() -> void:
 			if wins is Dictionary:
 				for kind: String in wins:
 					_mini_wins[kind] = int(wins[kind])
+			var watched: Variant = (read["data"] as Dictionary).get("cutscenes", {})
+			if watched is Dictionary:
+				for key: String in watched:
+					_cutscenes[key] = int(watched[key])
 		_:
 			_readable = false
 			push_warning("AchievementBook: ungültige Datei '%s'" % _save_path())

@@ -32,6 +32,7 @@ const BossFight := preload("res://src/battle/boss_fight.gd")
 @onready var _fortress_level: Label = %FortressLevel
 @onready var _play: Button = %PlayButton
 @onready var _discard_run: Button = %DiscardRunButton
+@onready var _cutscene: Button = %CutsceneButton
 ## Bei „Gesamt“: ob die Sätze aus dem Buch mitkommen (RunRequest.want_examples, ADR 0026).
 @onready var _examples: Button = %ExamplesToggle
 ## Was ein Level abfragt: die Wörter, ihre Formen je Zeit, im Lateinischen die Deklinationen
@@ -96,6 +97,9 @@ func _ready() -> void:
 	_play.pressed.connect(_start)
 	_boss_choice.chosen.connect(_start_boss)
 	_discard_run.pressed.connect(_ask_discard)
+	_cutscene.pressed.connect(_play_cutscene)
+	Hints.attach(_cutscene, "Szene noch einmal ansehen",
+			"Deine Belohnung dafür, dass du diese Unit ganz gemeistert hast.")
 	_confirm.confirmed.connect(func() -> void:
 		if _on_confirmed.is_valid():
 			_on_confirmed.call())
@@ -137,6 +141,21 @@ func _ready() -> void:
 	_canvas.appear()
 	for part: Control in [_fortress, _medal, _actions]:
 		create_tween().tween_property(part, "modulate:a", 1.0, MapCanvas.APPEAR_TIME)
+	_show_cutscene_button()
+	if not _confirm.visible and UnitCutscene.is_due(MapSelection.book, MapSelection.unit):
+		_play_cutscene()
+
+
+## Die Cutscene der ganz gemeisterten Unit (ADR 0044): von selbst, wenn sie noch niemand
+## gesehen hat, danach über den Knopf.
+func _play_cutscene() -> void:
+	await CutscenePlayer.play_unit(self, MapSelection.book, MapSelection.unit)
+	_show_cutscene_button()
+
+
+func _show_cutscene_button() -> void:
+	_cutscene.visible = AchievementBook.cutscene_seen(MapSelection.book, MapSelection.unit) \
+			and not UnitCutscene.id_for(MapSelection.book, MapSelection.unit).is_empty()
 
 
 ## Der Schalter für die Ich-Sicht steht nur da, wenn der Späherblick gelernt ist

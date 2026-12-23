@@ -1,13 +1,13 @@
 extends Node
 ## Baut die Kulisse einer Cutscene aus einem BattleTheme: Himmel, Licht, Boden, Festung,
-## Bäume und Gras. Den Ablauf (scenes/dev/cutscenes/plan.tscn) fasst sie nicht an.
+## Bäume und Gras. Den Ablauf (scenes/cutscenes/plan.tscn) fasst sie nicht an.
 ##
 ##     tools/godot.sh res://scenes/dev/cutscene_set_forge.tscn -- spring_grove [meadow …]
 ##
 ## Schreibt sets/<Thema>.tscn und sets/<Thema>_ground.res und ersetzt dabei Handarbeit an
 ## genau diesen Kulissen. Fester Samen: ein neuer Lauf stellt alles an dieselben Plätze.
 
-const OUT := "res://scenes/dev/cutscenes/sets"
+const OUT := "res://scenes/cutscenes/sets"
 const SKY_SOURCE := "res://scenes/ui/menu_backdrop.tscn"
 const CASTLE := "hexagon/building_castle_blue.gltf"
 const CASTLE_SPOT := Vector2(15.5, -31.0)

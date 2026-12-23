@@ -269,6 +269,16 @@ grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 
+[node name="CutsceneButton" type="Button" parent="Hud/Corners/BottomRight"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"WindowToggle"
+text = "👏"
+
 [node name="DiscardRunButton" type="Button" parent="Hud/Corners/BottomRight" unique_id=1053661562]
 unique_name_in_owner = true
 visible = false

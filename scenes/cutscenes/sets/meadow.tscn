@@ -2,7 +2,7 @@
 
 [ext_resource type="Shader" uid="uid://bxywwr8eah2if" path="res://assets/shaders/battle_ground.gdshader" id="1_3pn81"]
 [ext_resource type="Texture2D" uid="uid://dvrnagr6t21n8" path="res://assets/textures/ground/grass.png" id="2_6uddj"]
-[ext_resource type="ArrayMesh" path="res://scenes/dev/cutscenes/sets/meadow_ground.res" id="3_32uc0"]
+[ext_resource type="ArrayMesh" path="res://scenes/cutscenes/sets/meadow_ground.res" id="3_32uc0"]
 [ext_resource type="PackedScene" uid="uid://bfm5g7076dhoq" path="res://assets/models/hexagon/building_castle_blue.gltf" id="4_epkv1"]
 [ext_resource type="PackedScene" uid="uid://mcxglmjoipbk" path="res://assets/models/props/tree.glb" id="5_0u8pj"]
 [ext_resource type="PackedScene" uid="uid://ch4m2fcjwlx2r" path="res://assets/models/forge/blossom_tree.glb" id="6_f533i"]

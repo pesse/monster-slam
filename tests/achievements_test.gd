@@ -221,6 +221,16 @@ func test_mini_boss_wins_are_counted_per_kind_and_kept() -> void:
 	assert_array(again.check(facts, [])).contains(["mini_duel_1", "mini_duel_10"])
 
 
+func test_a_cutscene_is_noted_once_and_the_first_is_an_achievement() -> void:
+	var book := _book()
+	assert_bool(book.cutscene_seen("zz", 1)).is_false()
+	book.note_cutscene("zz", 1)
+	assert_bool(book.is_unlocked("cutscene_first")).is_true()
+	var again := _book()
+	assert_bool(again.cutscene_seen("zz", 1)).is_true()
+	assert_bool(again.cutscene_seen("zz", 2)).is_false()
+
+
 func test_a_flawless_mini_boss_win_unlocks_its_hidden_achievement() -> void:
 	var book := _book()
 	book.on_mini_boss_won("cloze", true)

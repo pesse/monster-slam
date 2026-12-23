@@ -1,6 +1,6 @@
 extends Node
 ## Werkbank: Cutscenes abspielen, anhalten und durchfahren (scenes/dev/cutscene_lab.tscn).
-## Den Ablauf selbst bearbeitet man im Editor: scenes/dev/cutscenes/plan.tscn öffnen,
+## Den Ablauf selbst bearbeitet man im Editor: scenes/cutscenes/plan.tscn öffnen,
 ## Knoten „Ablauf“ wählen.
 ##     GODOT_WINDOW=1 tools/godot.sh res://scenes/dev/cutscene_lab.tscn
 ##         Leertaste hält an, R von vorn, Enter überspringt, K wechselt die Kulisse,
@@ -9,7 +9,7 @@ extends Node
 ##     … -- --shoot[=<s>,<s>…]   Bilder dieser Zeitpunkte nach reports/cutscenes/, dann Ende
 ##     … --write-movie <datei.avi> --fixed-fps 30 res://… -- --movie   Film mit Ton, dann Ende
 
-const SET_DIR := "res://scenes/dev/cutscenes/sets"
+const SET_DIR := "res://scenes/cutscenes/sets"
 const SHOT_DIR := "res://reports/cutscenes"
 ## Abstand (s) der Bilder von --shoot ohne Zeiten.
 const SHOT_STEP := 0.6

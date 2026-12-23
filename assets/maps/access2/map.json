@@ -1132,6 +1132,9 @@
 			]
 		}
 	},
+	"cutscenes": {
+		"1": "plan"
+	},
 	"themes": {
 		"1": "meadow",
 		"2": "meadow",

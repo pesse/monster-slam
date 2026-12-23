@@ -129,6 +129,8 @@ const FIXED := [
 			"title": "Ast ausgebaut", "body": "Einen Ast eines Fähigkeitsbaums bis ans Ende gelernt."},
 	{"id": "badges_all", "fact": "badge_kinds", "need": 8,
 			"title": "Plakettensammler", "body": "Jede Plakette des Tages mindestens einmal verdient."},
+	{"id": "cutscene_first", "moment": true, "hidden": true,
+			"title": "Alles nach Plan", "body": "Eine Unit zu 100 % gemeistert. Die Skelette haben jetzt einen neuen Plan."},
 	{"id": "wave_last_hp", "moment": true, "hidden": true,
 			"title": "Am seidenen Faden", "body": "Eine Welle gewonnen, als die Festung nur noch 5 HP oder weniger hatte."},
 	{"id": "run_untouched", "moment": true, "hidden": true,

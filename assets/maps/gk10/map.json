@@ -18,6 +18,9 @@
 			}
 		}
 	},
+	"cutscenes": {
+		"1": "plan"
+	},
 	"themes": {
 		"1": {
 			"default": "spring_grove"

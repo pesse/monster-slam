@@ -1,0 +1,40 @@
+# ADR 0044 — Cutscene als Belohnung für eine gemeisterte Unit
+
+Status: **Angenommen** · Datum: 2026-12-23 · ergänzt ADR 0040, 0043
+
+## Kontext
+
+Die höchste Festungsstufe gibt es ab 75 % der Wörter. Für die letzten Wörter einer Unit fehlt
+ein eigener Lohn. Eine kurze, lustige Szene soll ihn geben, ohne das Tippen zu unterbrechen
+und ohne den Erfolg erst viel später zu feiern.
+
+## Entscheidung
+
+1. **Auslöser sind 100 % der Unit**, gezählt wie bei der Festung (`FortressTier`, mit
+   Fachbegriffen, ohne Boni), nicht der einzelne Teil. Die Regel steht in `UnitCutscene`.
+2. **Gezeigt wird sie am Ende der gewonnenen Welle**, nach der Auflösung und vor dem Ergebnis
+   mit der Schatzkiste (`Fight._conclude`). Geprüft wird erst dort, weil ein Fehler ein
+   gemeistertes Wort zurückwerfen kann.
+3. **Die Gebietskarte holt nach**, was am Wellenende nicht lief: Units, die schon vorher voll
+   waren, eine gefallene Festung, Bosskampf, Testliste.
+4. **Einmal je Unit und Profil von selbst.** Der Vermerk `cutscenes` steht in
+   `<profil>_achievements.json` und geht nie zurück (`SaveGuard`), auch wenn die Unit wieder
+   unter 100 % fällt. Danach gibt es auf der Gebietskarte einen Knopf zum Wiederansehen. Vermerkt
+   wird mit dem Beginn der Szene, Überspringen zählt also als gesehen.
+5. **Der versteckte Erfolg `cutscene_first`** kommt mit dem Beginn der ersten Cutscene. Seine
+   Einblendung liegt über der Szene.
+6. **Welche Unit welche Szene hat, steht in `map.json`** (`cutscenes`: Unit -> Name). Handlung
+   und Kulisse sind getrennt: `scenes/cutscenes/<name>.tscn` spielt vor
+   `scenes/cutscenes/sets/<thema>.tscn`, gewählt nach dem Kampfthema der Unit. Ohne passende
+   Kulisse gilt die eingebaute.
+7. **Eigene 3D-Welt über der laufenden Szene** (`CutscenePlayer`) statt eines Szenenwechsels:
+   der Kampf bleibt stehen, wie er ist. Das 3D darunter ist so lange aus. Laden und Vorwärmen
+   liegen hinter Schwarz. Überspringen geht nach einer Sekunde, damit das Enter der letzten
+   Antwort nicht zählt.
+
+## Folgen
+
+- Der Eintrag in `map.json` kommt mit dem Karten-Pack. Ältere Versionen des Spiels übergehen
+  ihn, ein Name ohne Szene in der installierten Version bleibt wirkungslos.
+- Neue Kulissen baut `scenes/dev/cutscene_set_forge.tscn`, angesehen werden sie in
+  `scenes/dev/cutscene_lab.tscn`.

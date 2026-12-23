@@ -1,10 +1,11 @@
 @tool
+class_name CutsceneStage
 extends Node3D
-## Wurzel einer Cutscene-Szene (scenes/dev/cutscenes/). Der Ablauf steht im AnimationPlayer
+## Wurzel einer Cutscene-Szene (scenes/cutscenes/). Der Ablauf steht im AnimationPlayer
 ## „Ablauf“ und lässt sich im Editor durchfahren; dieses Skript schaltet die Kamera um und stellt die
 ## Kulisse auf.
 
-## Landschaft samt Himmel und Licht (scenes/dev/cutscenes/sets/, gebaut von
+## Landschaft samt Himmel und Licht (scenes/cutscenes/sets/, gebaut von
 ## cutscene_set_forge). Alle Kulissen haben dieselben Bodenhöhen, der Ablauf passt auf jede.
 @export var scenery: PackedScene:
 	set(value):
@@ -20,7 +21,12 @@ extends Node3D
 		_cut()
 
 
+## Die Animation des Ablaufs im AnimationPlayer „Ablauf“.
+const CLIP := &"plan"
+
 var _set: Node
+
+@onready var flow: AnimationPlayer = $Ablauf
 
 
 func _ready() -> void:
@@ -37,6 +43,19 @@ func _place_scenery() -> void:
 	if scenery != null:
 		_set = scenery.instantiate()
 		add_child(_set)
+
+
+## Die Zeitpunkte (s), zu denen die Kamera wechselt, dazu der Anfang.
+func cut_times() -> Array[float]:
+	var out: Array[float] = [0.0]
+	var clip := flow.get_animation(CLIP)
+	var track := clip.find_track(^".:shot", Animation.TYPE_VALUE)
+	if track >= 0:
+		for i in clip.track_get_key_count(track):
+			var at := clip.track_get_key_time(track, i)
+			if not at in out:
+				out.append(at)
+	return out
 
 
 func _cut() -> void:

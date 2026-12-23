@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://x0xv4ffjxst4"
-path="res://.godot/imported/plan_sheet_1.svg-a3f5e045d1a19abcf3a57d902bf14852.ctex"
+uid="uid://xeqyijhp7m7n"
+path="res://.godot/imported/plan_sheet_2.svg-fbd92cb18a1a1e966bc0b835f134dac0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://scenes/dev/cutscenes/plan_sheet_1.svg"
-dest_files=["res://.godot/imported/plan_sheet_1.svg-a3f5e045d1a19abcf3a57d902bf14852.ctex"]
+source_file="res://scenes/cutscenes/plan_sheet_2.svg"
+dest_files=["res://.godot/imported/plan_sheet_2.svg-fbd92cb18a1a1e966bc0b835f134dac0.ctex"]
 
 [params]
 

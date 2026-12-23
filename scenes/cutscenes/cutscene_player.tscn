@@ -1,0 +1,50 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/cutscenes/cutscene_player.gd" id="1_player"]
+
+[node name="CutscenePlayer" type="CanvasLayer"]
+process_mode = 3
+layer = 99
+script = ExtResource("1_player")
+
+[node name="Picture" type="SubViewportContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="View" type="SubViewport" parent="Picture"]
+unique_name_in_owner = true
+own_world_3d = true
+handle_input_locally = false
+render_target_update_mode = 4
+
+[node name="Cover" type="ColorRect" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="SkipHint" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -36.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"Hint"
+text = "Überspringen: Enter, Esc oder Klick"
+horizontal_alignment = 1

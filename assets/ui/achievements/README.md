@@ -1,6 +1,6 @@
 # Monster-Slam-Erfolgs-Icons
 
-68 Icons mit 256 × 256 Pixeln als verlustfreie RGBA-WebP-Dateien in `icons/`. Die bemalten Kacheln reichen bis zum schmalen Metallrahmen. Außerhalb der abgerundeten Ecken (Radius 25,6 px) transparent, innen deckend; geglättete Alphakante. Licht von oben links, keine Schrift oder Zahlen. Für 64 px in der Statistik und 56 px in der Erfolgseinblendung.
+69 Icons mit 256 × 256 Pixeln als verlustfreie RGBA-WebP-Dateien in `icons/`. Die bemalten Kacheln reichen bis zum schmalen Metallrahmen. Außerhalb der abgerundeten Ecken (Radius 25,6 px) transparent, innen deckend; geglättete Alphakante. Licht von oben links, keine Schrift oder Zahlen. Für 64 px in der Statistik und 56 px in der Erfolgseinblendung.
 
 | Datei unter icons/ | Motiv | Rahmen / Hintergrund |
 | --- | --- | --- |
@@ -80,3 +80,4 @@ Die Exportprüfung kontrolliert für jede Datei Maße, RGBA, VP8L-Kodierung, pix
 | mini_duel_10.webp | Gekreuzte Langschwerter vor Rundschild, Funkenschlag | Silber / Glutrot |
 | mini_duel_50.webp | Gekreuzte Langschwerter vor Rundschild, Krone und Lorbeer | Gold / Weinrot |
 | mini_duel_flawless.webp | Unversehrter Rundschild, an dem eine Klinge abprallt, Lichtkranz | Diamant / Cyan und Rot |
+| cutscene_first.webp | Skelett-Magier hält einen Schlachtplan verkehrt herum, Burg auf dem Kopf | Gold / Wiesengrün |

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bph4e1oaxwwx5"]
 
 [ext_resource type="Script" uid="uid://lqpo0iaf6pp" path="res://src/dev/cutscene_lab.gd" id="1_lab"]
-[ext_resource type="PackedScene" uid="uid://ckkspw61lxvwk" path="res://scenes/dev/cutscenes/plan.tscn" id="2_plan"]
+[ext_resource type="PackedScene" uid="uid://ckkspw61lxvwk" path="res://scenes/cutscenes/plan.tscn" id="2_plan"]
 
 [node name="CutsceneLab" type="Node" unique_id=1184532775]
 script = ExtResource("1_lab")
