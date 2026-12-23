@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://bph4e1oaxwwx5"]
+
+[ext_resource type="Script" uid="uid://lqpo0iaf6pp" path="res://src/dev/cutscene_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://scenes/dev/cutscenes/plan_meadow.tscn" id="2_plan"]
+
+[node name="CutsceneLab" type="Node" unique_id=1184532775]
+script = ExtResource("1_lab")
+
+[node name="Cutscene" parent="." unique_id=1545245811 instance=ExtResource("2_plan")]
+unique_name_in_owner = true
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=31468931]
+layer = 2
+
+[node name="Panel" type="PanelContainer" parent="UI" unique_id=683078022]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Row" type="HBoxContainer" parent="UI/Panel" unique_id=445765742]
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="UI/Panel/Row" unique_id=1503028828]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Anhalten (Leertaste)"
+
+[node name="RestartButton" type="Button" parent="UI/Panel/Row" unique_id=499445032]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Von vorn (R)"
+
+[node name="SkipButton" type="Button" parent="UI/Panel/Row" unique_id=580409030]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Überspringen (Enter)"
+
+[node name="TimeSlider" type="HSlider" parent="UI/Panel/Row" unique_id=275999682]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+step = 0.01
+
+[node name="Readout" type="Label" parent="UI/Panel/Row" unique_id=1818852694]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HideButton" type="Button" parent="UI/Panel/Row" unique_id=1794501638]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Leiste (H)"
+
+[node name="QuitButton" type="Button" parent="UI/Panel/Row" unique_id=998626479]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Ende (Esc)"
