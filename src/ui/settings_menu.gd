@@ -200,19 +200,23 @@ func _refresh_offline() -> void:
 
 func _refresh_name() -> void:
 	_rename_input.text = UserSettings.display_name()
-	if not SaveCode.of_profile(UserSettings.active_profile()).is_empty():
-		_show_save_code()
+	var code := SaveCode.pretty(SaveCode.of_profile(UserSettings.active_profile()))
+	if not code.is_empty():
+		_show_save_code(code)
 
 
-## Ein Code-Profil (ADR 0036) heißt wie sein Code und speichert auf dem Server; einen
-## Namen und das Sichern als Datei gibt es dort nicht.
-func _show_save_code() -> void:
+## Ein Code-Profil (ADR 0036) zeigt seinen Code neben dem Namen und speichert auf dem
+## Server; das Sichern als Datei gibt es dort nicht.
+func _show_save_code(code: String) -> void:
 	var profile := "Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile/"
-	(get_node(profile + "NameLabel") as Label).text = "Spielstand-Code"
-	(get_node(profile + "NameNote") as Label).text = "Mit diesem Code spielst du auf jedem " \
-			+ "Rechner weiter. Das Spiel speichert nach jeder Welle auf dem Server."
-	_rename_input.editable = false
-	for node in ["RenameRow/RenameButton", "SaveLabel", "SaveRow", "SaveNote", "SaveStatus"]:
+	(get_node(profile + "NameNote") as Label).text = "Der Name bleibt in diesem Browser und geht " \
+			+ "nicht an den Server. Ohne Namen steht hier und im Spiel dein Code."
+	_rename_input.text = UserSettings.own_name()
+	_rename_input.placeholder_text = code
+	(%CodeInput as LineEdit).text = code
+	for node: Control in [%CodeLabel, %CodeInput, %CodeNote, %CodeRule]:
+		node.visible = true
+	for node in ["SaveLabel", "SaveRow", "SaveNote", "SaveStatus"]:
 		(get_node(profile + node) as Control).visible = false
 
 
@@ -360,7 +364,11 @@ func _refresh_flags() -> void:
 
 
 func _on_rename_profile() -> void:
-	UserSettings.set_display_name(_rename_input.text)
+	var name := _rename_input.text.strip_edges()
+	# Ein geleertes Feld gibt einem Code-Profil seinen Code als Namen zurück.
+	if name.is_empty():
+		name = SaveCode.pretty(SaveCode.of_profile(UserSettings.active_profile()))
+	UserSettings.set_display_name(name)
 	_refresh()
 
 

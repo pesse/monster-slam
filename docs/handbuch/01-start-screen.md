@@ -14,7 +14,8 @@ vom Server und zeigt ihn einmal groß an. Schreib ihn dir auf, Groß- und Kleins
 Rechner und in jedem Browser weiter, wenn du ihn ins Feld tippst und **„Weiterspielen“**
 drückst. Auf dem Tablet tippst du das Feld an, dann öffnet sich die Bildschirmtastatur.
 Das Spiel speichert nach jeder Welle auf dem Server. Kacheln gibt es nur für
-Codes, mit denen in diesem Browser schon gespielt wurde. Wer den Code kennt, kann mit
+Codes, mit denen in diesem Browser schon gespielt wurde. Einen Namen dafür vergibst du in den
+Einstellungen ([Kapitel 18](13-einstellungen.md)), er bleibt in diesem Browser. Wer den Code kennt, kann mit
 deinem Spielstand spielen.
 
 Einmal geladen, startet das Spiel im Browser auch **ohne Netz**, etwa unterwegs. Gibt es

@@ -246,6 +246,35 @@ autowrap_mode = 3
 layout_mode = 2
 theme_type_variation = &"StatRule"
 
+[node name="CodeLabel" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1736843057]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StatHeading"
+text = "Spielstand-Code"
+
+[node name="CodeInput" type="LineEdit" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=1380933988]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+editable = false
+
+[node name="CodeNote" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=476353850]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Mit diesem Code spielst du auf jedem Rechner weiter. Das Spiel speichert nach jeder Welle auf dem Server."
+autowrap_mode = 3
+
+[node name="CodeRule" type="HSeparator" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=533081783]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StatRule"
+
 [node name="DiffLabel" type="Label" parent="Window/Layout/Content/Body/Pages/ProfilePage/Gutter/Profile" unique_id=71973730]
 layout_mode = 2
 theme_type_variation = &"StatHeading"

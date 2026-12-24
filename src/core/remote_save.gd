@@ -36,7 +36,7 @@ const MESSAGES := {
 var endpoint := ""
 ## Tests setzen einen eigenen Pfad.
 var state_path := STATE_PATH
-## Woher der Offline-Modus kommt; Tests setzen eine eigene Instanz.
+## Woher Offline-Modus und Profilliste kommen; Tests setzen eine eigene Instanz.
 var settings: Node
 
 ## [synced] <id>=Stand des Servers beim letzten Abgleich, [dirty] <id>=true, wenn seither
@@ -197,8 +197,16 @@ func _resolve_endpoint() -> String:
 
 ## Das Profil zum Code anlegen (idempotent) und aktiv machen.
 func _adopt(code: String) -> String:
-	var id := UserSettings.create_profile(SaveCode.pretty(code), SaveCode.profile_id(code))
+	var id := _register(code)
 	UserSettings.set_active_profile(id)
+	return id
+
+
+## Trägt das Profil zum Code ein; ein selbst vergebener Name bleibt.
+func _register(code: String) -> String:
+	var id := SaveCode.profile_id(code)
+	if id not in settings.profiles() or settings.own_name(id).is_empty():
+		settings.create_profile(SaveCode.pretty(code), id)
 	return id
 
 

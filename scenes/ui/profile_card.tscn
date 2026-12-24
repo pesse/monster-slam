@@ -46,6 +46,13 @@ text = "Spieler"
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
+[node name="CodeLabel" type="Label" parent="Stack" unique_id=2087980210]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"IntroCardNote"
+horizontal_alignment = 1
+
 [node name="LevelLabel" type="Label" parent="Stack" unique_id=596829474]
 unique_name_in_owner = true
 layout_mode = 2

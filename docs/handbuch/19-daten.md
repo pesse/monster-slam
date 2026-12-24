@@ -18,8 +18,8 @@ geht. Wie die Sicherungen funktionieren, steht in [Kapitel 20](23-spielstand-und
 <!-- nur istqb: Alles, was du dir erspielst (Lernstand, Gold, Erfahrung, Fähigkeiten und
 Einstellungen), liegt im Speicher dieses Browsers. Der Spielstand geht nach jeder Welle
 außerdem an unseren Server, unter deinem Spielstand-Code. Leert der Browser seinen Speicher,
-etwa beim Abmelden in der Firma, holst du den Stand mit dem Code zurück. Nur die
-Einstellungen und das Protokoll bleiben allein im Browser
+etwa beim Abmelden in der Firma, holst du den Stand mit dem Code zurück. Nur dein
+Name, die Einstellungen und das Protokoll bleiben allein im Browser
 ([Kapitel 20](23-spielstand-und-sicherungen.md#der-spielstand-auf-dem-server)). -->
 
 Was davon für die Entwicklung an unseren Server geht, und was nie, steht in

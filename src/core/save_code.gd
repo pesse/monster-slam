@@ -1,8 +1,8 @@
 class_name SaveCode
 extends RefCounted
 ## Der Spielstand-Code der Browser-Fassung (ADR 0036): 10 Zeichen, angezeigt als `y82Kb-Q9xHm`,
-## Groß- und Kleinschreibung zählt. Der Code ist das Profil: player_id und Anzeigename sind
-## seine Anzeige.
+## Groß- und Kleinschreibung zählt. Der Code ist das Profil: die player_id ist seine
+## Anzeige, der Anzeigename auch, bis der Spieler einen eigenen vergibt.
 ##
 ## Codes der ersten Form haben 12 Zeichen ohne Kleinbuchstaben (`K7M2-Q9XH-4TRW`) und gelten
 ## weiter; ihre player_id ist kleingeschrieben.

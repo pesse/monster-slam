@@ -95,6 +95,13 @@ func display_name(profile := "") -> String:
 	return name if not name.is_empty() else id
 
 
+## Der selbst vergebene Name; "" bei einem Code-Profil (ADR 0036), das noch wie sein Code heißt.
+func own_name(profile := "") -> String:
+	var id := profile if not profile.is_empty() else active_profile()
+	var name := display_name(id)
+	return "" if SaveCode.profile_id(name) == id else name
+
+
 ## Ändert nur den Anzeigenamen, die player_id bleibt. Leere Eingabe wird ignoriert.
 func set_display_name(name: String, profile := "") -> void:
 	var trimmed := name.strip_edges()

@@ -61,6 +61,14 @@ Das Preset schaltet Godots experimentelle Bildschirmtastatur ein
 die Groß- und Kleinschreibung nicht verändert. Auf Touch-Geräten steht es am oberen Rand,
 weil die Tastatur die untere Bildhälfte verdeckt.
 
+## Änderung 2026-12-24: eigener Name, nur im Browser
+
+Ein Code-Profil darf einen eigenen Anzeigenamen haben (Einstellungen, Reiter „Profil“). Er
+steht wie bei jedem Profil in `settings.cfg` und geht damit nicht an den Server (Punkt 4):
+Der Spielstand dort bleibt ohne Namen. An einem anderen Gerät heißt das Profil wieder wie
+sein Code. Ohne eigenen Namen ist der Code der Anzeigename; die Kachel zeigt zum Namen immer
+auch den Code.
+
 ## Folgen
 
 - Wer den Code verliert, verliert den Zugang. Wer ihn kennt, spielt mit diesem Spielstand.

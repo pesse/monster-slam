@@ -34,7 +34,10 @@ er schon in der Pause, bleibt er es auch nach dem Schließen. Was du getippt has
 - **„Profilname“**: dem Profil, das gerade spielt, mit **„Umbenennen“** einen neuen Namen
   geben. Wer spielt, wählst du nicht hier, sondern mit „Profil wechseln“ im Start-Screen.
 <!-- /ohne istqb -->
-<!-- nur istqb: - **„Spielstand-Code“**: der Code, mit dem du gerade spielst. Einen anderen
+<!-- nur istqb: - **„Profilname“**: mit **„Umbenennen“** gibst du deinem Spielstand einen Namen.
+  Er steht dann im Spiel statt des Codes. Der Name bleibt in diesem Browser und geht nicht an
+  den Server, an einem anderen Rechner vergibst du ihn neu. Leer gelassen gilt wieder der Code.
+- **„Spielstand-Code“**: der Code, mit dem du gerade spielst. Einen anderen
   wählst du mit „Profil wechseln“ im Start-Screen. -->
 - **„Standard-Schwierigkeit“** (1 bis 5): damit beginnt die erste Welle jedes Laufs. Die
   gewählte Stufe steht gedrückt und golden.

@@ -79,6 +79,24 @@ func test_code_profile_keeps_upper_and_lower_case() -> void:
 		assert_bool(id in settings.profiles()).is_true()
 
 
+## Der eigene Name überlebt das erneute Öffnen des Codes; ohne eigenen gilt der Code.
+func test_own_name_survives_opening_the_code_again() -> void:
+	var settings := auto_free(load("res://src/core/user_settings.gd").new()) as Node
+	settings.config_path = SETTINGS
+	var remote := auto_free(load("res://src/core/remote_save.gd").new()) as Node
+	remote.settings = settings
+	for code: String in ["y82KbQ9xHm", "K7M2Q9XH4TRW"]:
+		var id: String = remote._register(code)
+		assert_str(settings.display_name(id)).is_equal(SaveCode.pretty(code))
+		assert_str(settings.own_name(id)).is_empty()
+		settings.set_display_name("Alex", id)
+		assert_str(remote._register(code)).is_equal(id)
+		assert_str(settings.display_name(id)).is_equal("Alex")
+		assert_str(settings.own_name(id)).is_equal("Alex")
+		settings.set_display_name(SaveCode.pretty(code), id)
+		assert_str(settings.own_name(id)).is_empty()
+
+
 # --- Abgleich -----------------------------------------------------------------
 
 func test_new_server_state_is_imported_when_nothing_changed_here() -> void:
@@ -119,6 +137,20 @@ func test_upload_carries_profile_files_without_code_or_settings() -> void:
 	for text: String in files.values():
 		assert_str(text).not_contains(PROFILE)
 	assert_str(files["_level"]).contains("\"total_xp\": 40")
+
+
+## Der Name steht nur in der settings.cfg, auch in der Sicherung, und die geht nie mit.
+func test_upload_never_carries_the_own_name() -> void:
+	_generation(40)
+	var settings := auto_free(load("res://src/core/user_settings.gd").new()) as Node
+	settings.config_path = SETTINGS
+	settings.create_profile("K7M2-Q9XH-4TRW", PROFILE)
+	settings.set_display_name("Geheimname", PROFILE)
+	var dir := Backups.create(BASE, PROFILE, PROGRESS, SUFFIXES, "test", NOW + 1000, SETTINGS)
+	assert_str(FileAccess.get_file_as_string(dir.path_join("settings.cfg"))).contains("Geheimname")
+	var files := RemoteSave.encode_generation(Backups.verify(dir))
+	assert_array(files.keys()).contains_exactly_in_any_order(["", "_level"])
+	assert_str(JSON.stringify(files)).not_contains("Geheimname")
 
 
 func test_uploaded_files_come_back_intact() -> void:
