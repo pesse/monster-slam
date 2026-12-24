@@ -261,5 +261,48 @@ scenario('Ablage', ['MS_SAVES_CODES' => 1], function (array $ctx): void {
     check('Ablage über keine URL', $status === 404 || $status === 405 || $status === 400, "Status $status");
 });
 
+scenario('Löschfrist', [], function (array $ctx): void {
+    $day = 86400;
+    $dir_of = fn(string $code): string =>
+        $ctx['saves'] . '/' . substr(hash_hmac('sha256', $code, $ctx['secret']), 0, 32);
+    // Als wäre heute noch nicht aufgeräumt worden.
+    $new_day = function () use ($ctx): void {
+        foreach (glob($ctx['saves'] . '/_rate/*-purge') ?: [] as $marker) {
+            unlink($marker);
+        }
+    };
+    $idle = create($ctx);
+    $opened = create($ctx);
+    $recent = create($ctx);
+    foreach ([$idle, $opened, $recent] as $code) {
+        save($ctx, $code, 0, FILES);
+    }
+    touch($dir_of($idle) . '/head.json', time() - 731 * $day);
+    touch($dir_of($opened) . '/head.json', time() - 731 * $day);
+    touch($dir_of($recent) . '/head.json', time() - 729 * $day);
+    mkdir($ctx['saves'] . '/fremd');
+    file_put_contents($ctx['saves'] . '/fremd/head.json', '{"generation":0}');
+    touch($ctx['saves'] . '/fremd/head.json', time() - 731 * $day);
+
+    [$status] = post($ctx['url'], ['action' => 'load', 'code' => $opened]);
+    check('aufgeräumt wird nur einmal am Tag', $status === 200 && is_dir($dir_of($idle)), "Status $status");
+    $new_day();
+    [$status, $data] = post($ctx['url'], ['action' => 'load', 'code' => $idle]);
+    check('zwei Jahre ungenutzt: gelöscht', $status === 404 && ($data['error'] ?? '') === 'unknown'
+        && !file_exists($dir_of($idle)), "Status $status");
+    check('Öffnen zählt als Nutzung', is_file($dir_of($opened) . '/v1.json.gz'));
+    [$status, $data] = post($ctx['url'], ['action' => 'load', 'code' => $recent]);
+    check('kurz vor der Frist bleibt er', $status === 200 && ($data['files'] ?? null) === FILES, "Status $status");
+    check('fremde Ordner bleiben', is_file($ctx['saves'] . '/fremd/head.json'));
+
+    touch($dir_of($recent) . '/head.json', time() - 731 * $day);
+    $lock = fopen($dir_of($recent) . '/lock', 'c');
+    flock($lock, LOCK_SH);
+    $new_day();
+    post($ctx['url'], ['action' => 'load', 'code' => $opened]);
+    check('ein gerade benutzter bleibt', is_file($dir_of($recent) . '/v1.json.gz'));
+    fclose($lock);
+});
+
 printf("\n%d Prüfungen, %d fehlgeschlagen\n", $GLOBALS['ms_checks'], $GLOBALS['ms_failed']);
 exit($GLOBALS['ms_failed'] === 0 ? 0 : 1);

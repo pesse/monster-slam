@@ -21,6 +21,9 @@ Spiel nicht an zwei Geräten gleichzeitig: Beim nächsten Abgleich gewinnt der S
 Erfahrung, was auf dem anderen Gerät dazukam, ist dann weg. Wer deinen Code kennt, kann mit
 deinem Spielstand spielen.
 
+Öffnest du deinen Spielstand zwei Jahre lang nicht, löscht ihn der Server. Der Code gilt dann
+nicht mehr.
+
 ## Sicherungen
 
 Nach jedem Speichern legt das Spiel eine **Sicherung** des ganzen Profils an. Es hebt die

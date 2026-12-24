@@ -21,6 +21,9 @@ declare(strict_types=1);
  * (wie SaveCoordinator.PROFILE_SUFFIXES) und die Größen. Ob eine Datei heil ist, prüft
  * die App beim Laden selbst (SaveStore.decode).
  *
+ * Ein Spielstand, den so lange niemand geöffnet oder gespeichert hat, wird gelöscht
+ * (MS_SAVE_IDLE_DAYS). Letzte Nutzung ist die Änderungszeit von head.json.
+ *
  * Fehler: bad_request, bad_code, unknown, conflict, too_large, rate_limited, quota,
  * bad_payload, server_error.
  *
@@ -70,6 +73,9 @@ const MS_SAVE_PER_IP_DAY = 20000;
 
 /** Mehr Codes nimmt die Ablage nicht an. */
 const MS_SAVE_MAX_CODES = 2000;
+
+/** Ungenutzte Tage bis zum Löschen, zwei Jahre. Die Frist nennt auch die Datenschutzerklärung. */
+const MS_SAVE_IDLE_DAYS = 730;
 
 
 function ms_send(array $body, int $status = 200): void
@@ -185,6 +191,40 @@ function ms_prune(string $dir, int $keep): void
     }
 }
 
+/**
+ * Löscht Spielstände, deren head.json älter als `$before` (unix) ist. Ein gerade benutzter
+ * bleibt; head.json geht als letzte Datei, damit ein abgebrochener Lauf morgen weitermacht.
+ */
+function ms_purge(string $saves_dir, int $before): void
+{
+    foreach (glob("$saves_dir/*", GLOB_ONLYDIR) ?: [] as $dir) {
+        if (preg_match('/^[0-9a-f]{32}$/', basename($dir)) !== 1) {
+            continue;
+        }
+        $used = @filemtime("$dir/head.json");
+        if ($used === false || $used >= $before) {
+            continue;
+        }
+        $lock = @fopen("$dir/lock", 'c');
+        if ($lock === false) {
+            continue;
+        }
+        if (flock($lock, LOCK_EX | LOCK_NB)) {
+            clearstatcache();
+            $used = @filemtime("$dir/head.json");
+            if ($used !== false && $used < $before) {
+                foreach (array_merge(glob("$dir/v*.json.gz*") ?: [], glob("$dir/head.json.tmp*") ?: [],
+                        ["$dir/lock", "$dir/head.json"]) as $file) {
+                    @unlink($file);
+                }
+                @rmdir($dir);
+            }
+            flock($lock, LOCK_UN);
+        }
+        fclose($lock);
+    }
+}
+
 
 // --- 1. Rahmen -----------------------------------------------------------------------
 
@@ -205,6 +245,7 @@ $create_per_ip = defined('MS_SAVES_RATE_CREATE') ? MS_SAVES_RATE_CREATE : MS_SAV
 $miss_per_ip = defined('MS_SAVES_RATE_MISS') ? MS_SAVES_RATE_MISS : MS_SAVE_MISS_PER_IP_DAY;
 $per_code_day = defined('MS_SAVES_RATE_CODE') ? MS_SAVES_RATE_CODE : MS_SAVE_PER_CODE_DAY;
 $per_ip_day = defined('MS_SAVES_RATE_IP') ? MS_SAVES_RATE_IP : MS_SAVE_PER_IP_DAY;
+$idle_days = defined('MS_SAVES_IDLE_DAYS') ? MS_SAVES_IDLE_DAYS : MS_SAVE_IDLE_DAYS;
 
 if ($require_https && !ms_is_https()) {
     ms_fail('bad_request', 400);
@@ -248,6 +289,9 @@ $day = gmdate('Y-m-d');
 $ip_key = substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), MS_SECRET_HEX), 0, 16);
 if (ms_count($rate_dir, "ip-$ip_key", $day) >= $per_ip_day) {
     ms_fail('rate_limited', 429);
+}
+if (ms_count($rate_dir, 'purge', $day) === 0) {
+    ms_purge($saves_dir, time() - $idle_days * 86400);
 }
 
 // --- 2. Neuer Code -------------------------------------------------------------------
@@ -295,6 +339,9 @@ if ($lock === false || !flock($lock, $action === 'save' ? LOCK_EX : LOCK_SH)) {
     ms_fail('server_error', 500);
 }
 $head = ms_head($dir);
+if ($head === null) {   // zwischen Prüfung und Sperre gelöscht
+    ms_fail('unknown', 404);
+}
 $generation = (int) $head['generation'];
 
 if ($action === 'load') {
@@ -307,6 +354,7 @@ if ($action === 'load') {
             ms_fail('server_error', 500);
         }
     }
+    @touch("$dir/head.json");
     // Ein leeres Objekt bleibt in JSON ein Objekt.
     ms_send(['ok' => true, 'generation' => $generation, 'files' => (object) $files]);
 }

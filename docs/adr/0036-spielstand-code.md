@@ -69,6 +69,15 @@ Der Spielstand dort bleibt ohne Namen. An einem anderen Gerät heißt das Profil
 sein Code. Ohne eigenen Namen ist der Code der Anzeigename; die Kachel zeigt zum Namen immer
 auch den Code.
 
+## Änderung 2026-12-24: Löschfrist
+
+Ein Spielstand, den zwei Jahre lang niemand geöffnet oder gespeichert hat, wird mit allen
+Fassungen gelöscht (`MS_SAVE_IDLE_DAYS`). Letzte Nutzung ist die Änderungszeit von
+`head.json`, Laden setzt sie neu. Aufgeräumt wird bei der ersten Anfrage eines Tages, weil es
+auf dem Webspace keinen Zeitplaner braucht; ohne Anfragen bleibt also auch ein abgelaufener
+Stand liegen. Der Code gilt danach als unbekannt. Die Frist steht in der Datenschutzerklärung
+(`server/startseite/datenschutz.html`), beide ändern sich zusammen.
+
 ## Folgen
 
 - Wer den Code verliert, verliert den Zugang. Wer ihn kennt, spielt mit diesem Spielstand.

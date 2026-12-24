@@ -15,7 +15,7 @@ nur `MS_SECRET_HEX`, dazu **zlib** (`gzdecode`, `gzencode`).
   ms-saves/              ← wird angelegt (Modus 0700/0600)
     <HMAC des Codes>/
       head.json          ← aktueller Stand
-      v<n>.json.gz       ← die letzten 20 Fassungen
+      v<n>.json.gz       ← die letzten 20 Fassungen; der Ordner geht nach zwei Jahren ohne Nutzung
     _rate/               ← Tageszähler je IP-HMAC und je Code
 
 <Docroot>/spielstand/spielstand.php   ← der Endpunkt
@@ -55,6 +55,7 @@ wie `ms-reports/`.
    // const MS_SAVES_RATE_MISS = 300;     // Anfragen mit unbekanntem Code je IP und Tag
    // const MS_SAVES_RATE_CODE = 1000;    // Speichervorgänge je Code und Tag
    // const MS_SAVES_RATE_IP = 20000;     // alle Anfragen je IP und Tag
+   // const MS_SAVES_IDLE_DAYS = 730;     // so lange ungenutzt, dann gelöscht (steht im Datenschutz)
    ```
 
 5. **Prüfen:**
@@ -74,7 +75,7 @@ tools/report/php.sh server/spielstand/test_endpoint.php
 
 Der Prüfstand spielt Anlegen, Speichern und Laden durch, dazu Konflikte, ungültige Codes
 und Inhalte, Größengrenzen (auch eine Zip-Bombe), Tagesgrenzen, das Abräumen alter
-Fassungen und die Zahl der Codes.
+Fassungen, die Zahl der Codes und die Löschfrist.
 
 ## Einen Stand von Hand zurückholen
 
