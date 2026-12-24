@@ -1,10 +1,11 @@
 extends Node
 ## Werkbank: Cutscenes abspielen, anhalten und durchfahren (scenes/dev/cutscene_lab.tscn).
-## Den Ablauf selbst bearbeitet man im Editor: scenes/cutscenes/plan.tscn öffnen,
+## Den Ablauf selbst bearbeitet man im Editor: scenes/cutscenes/<Name>.tscn öffnen,
 ## Knoten „Ablauf“ wählen.
 ##     GODOT_WINDOW=1 tools/godot.sh res://scenes/dev/cutscene_lab.tscn
 ##         Leertaste hält an, R von vorn, Enter überspringt, K wechselt die Kulisse,
 ##         H blendet die Leiste aus, Escape beendet. Jede Taste hat auch einen Knopf.
+##     … -- --scene=<Name>     Cutscene, ohne Angabe plan; auch mit --shoot und --movie
 ##     … -- --set=<Thema>       Kulisse, z. B. spring_grove; auch mit --shoot und --movie
 ##     … -- --shoot[=<s>,<s>…]   Bilder dieser Zeitpunkte nach reports/cutscenes/, dann Ende
 ##     … --write-movie <datei.avi> --fixed-fps 30 res://… -- --movie   Film mit Ton, dann Ende
@@ -16,7 +17,8 @@ const SHOT_STEP := 0.6
 ## Bilder, die nach einem Sprung vergehen, bis Skelette und Kamera stehen.
 const SETTLE_FRAMES := 3
 
-@onready var _flow: AnimationPlayer = %Cutscene.get_node("Ablauf")
+@onready var _stage: CutsceneStage = %Cutscene
+@onready var _flow: AnimationPlayer = _stage.flow
 @onready var _panel: Control = %Panel
 @onready var _play: Button = %PlayButton
 @onready var _time: HSlider = %TimeSlider
@@ -25,9 +27,11 @@ const SETTLE_FRAMES := 3
 var _clip: StringName
 var _sets: Array[String] = []
 var _set := 0
+var _scene := "plan"
 
 
 func _ready() -> void:
+	_pick_scene()
 	_clip = _flow.get_animation_list()[0]
 	_time.max_value = _length()
 	_time.value_changed.connect(_scrub)
@@ -77,6 +81,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Tauscht die Cutscene gegen die aus --scene.
+func _pick_scene() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--scene="):
+			_scene = arg.trim_prefix("--scene=")
+	if _scene == "plan":
+		return
+	var packed := load(UnitCutscene.scene_path(_scene)) as PackedScene
+	if packed == null:
+		push_error("Cutscene „%s“ fehlt" % _scene)
+		return
+	_stage.free()
+	_stage = packed.instantiate()
+	add_child(_stage)
+	_flow = _stage.flow
+
+
 func _find_sets() -> void:
 	for file in ResourceLoader.list_directory(SET_DIR):
 		if file.ends_with(".tscn"):
@@ -87,7 +108,7 @@ func _find_sets() -> void:
 			wanted = arg.trim_prefix("--set=")
 			if not _sets.has(wanted):
 				push_error("Kulisse „%s“ fehlt, vorhanden: %s" % [wanted, ", ".join(_sets)])
-	var current := (%Cutscene.scenery as PackedScene).resource_path.get_file().get_basename()
+	var current := (_stage.scenery as PackedScene).resource_path.get_file().get_basename()
 	_set = maxi(_sets.find(current), 0)
 	if _sets.has(wanted):
 		_show_set(_sets.find(wanted))
@@ -99,7 +120,7 @@ func _next_set() -> void:
 
 func _show_set(index: int) -> void:
 	_set = index
-	%Cutscene.scenery = load("%s/%s.tscn" % [SET_DIR, _sets[index]])
+	_stage.scenery = load("%s/%s.tscn" % [SET_DIR, _sets[index]])
 
 
 func _length() -> float:
@@ -155,6 +176,6 @@ func _shoot(times: Array[float]) -> void:
 		for k in SETTLE_FRAMES:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		var path := "%s/plan_%s_%03d_%05.2fs.png" % [SHOT_DIR, _sets[_set], i, times[i]]
+		var path := "%s/%s_%s_%03d_%05.2fs.png" % [SHOT_DIR, _scene, _sets[_set], i, times[i]]
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(path))
 	get_tree().quit()
