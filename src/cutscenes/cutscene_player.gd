@@ -24,6 +24,7 @@ var _skippable := false
 ## Das Bild darunter, solange sein 3D aus ist, und ob es das schon vorher war.
 var _host: Viewport
 var _host_3d_off := false
+var _holds_music := false
 
 @onready var _view: SubViewport = %View
 @onready var _picture: Control = %Picture
@@ -64,8 +65,10 @@ func play(scene_path: String, set_path := "") -> void:
 	if stage == null:
 		push_error("Cutscene fehlt: " + scene_path)
 	else:
+		_hold_music(true)
 		await _fade(1.0)
 		await _perform(stage)
+		_hold_music(false)
 		await _fade(0.0)
 	finished.emit()
 
@@ -118,6 +121,13 @@ func _restore_host() -> void:
 
 func _exit_tree() -> void:
 	_restore_host()
+	if _holds_music:
+		_hold_music(false)
+
+
+func _hold_music(on: bool) -> void:
+	_holds_music = on
+	Music.held = on
 
 
 ## Zeichnet jede Einstellung einmal, stumm, damit im Ablauf nichts mehr lädt.

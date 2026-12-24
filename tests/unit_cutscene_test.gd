@@ -220,6 +220,7 @@ func test_a_key_skips_only_after_the_grace_time() -> void:
 	while seen["started"] == 0:
 		await get_tree().process_frame
 	assert_bool(get_viewport().disable_3d).is_true()
+	assert_bool(Music.held).is_true()
 	player._input(_enter())
 	await get_tree().create_timer(0.5).timeout
 	assert_int(seen["finished"]).is_equal(0)
@@ -227,6 +228,7 @@ func test_a_key_skips_only_after_the_grace_time() -> void:
 	player._input(_enter())
 	await get_tree().create_timer(CutscenePlayer.FADE_S * 2.0 + 0.6).timeout
 	assert_int(seen["finished"]).is_equal(1)
+	assert_bool(Music.held).is_false()
 	assert_int(seen["started"]).is_equal(1)
 	assert_bool(get_viewport().disable_3d).is_equal(was_off)
 

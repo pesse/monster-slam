@@ -26,6 +26,8 @@ const SLOW_RAMP_PER_SEC := 4.0
 
 ## Aus unter gdUnit4: kein Test spielt Musik.
 var enabled := true
+## Hält die Musik an (Cutscene): sie blendet aus und setzt danach an derselben Stelle fort.
+var held := false
 
 var _players: Array[AudioStreamPlayer] = []
 var _gain_db: Array[float] = [SILENT_DB, SILENT_DB]
@@ -73,11 +75,15 @@ func _process(_delta: float) -> void:
 	var duck := SLOW_DUCK_DB * _slow + (PAUSE_DUCK_DB if get_tree().paused else 0.0)
 	for i in _players.size():
 		var player := _players[i]
-		var target := 0.0 if i == _current and player.playing else SILENT_DB
+		if not held and player.stream_paused:
+			player.stream_paused = false
+		var target := 0.0 if i == _current and player.playing and not held else SILENT_DB
 		_gain_db[i] = move_toward(_gain_db[i], target, FADE_DB_PER_SEC * real_delta)
 		player.volume_db = _gain_db[i] + duck
 		if i != _current and player.playing and _gain_db[i] <= SILENT_DB:
 			player.stop()
+		elif held and player.playing and _gain_db[i] <= SILENT_DB:
+			player.stream_paused = true
 
 
 ## Bereich einer Szene; unbekannte Szenen gehören zur Lobby. Den Kampfbereich setzt der Lauf
@@ -216,6 +222,7 @@ func _play(stream: AudioStream) -> void:
 	_current = 1 - _current
 	var next := _players[_current]
 	next.stop()
+	next.stream_paused = false
 	next.stream = stream
 	_gain_db[_current] = SILENT_DB
 	next.volume_db = SILENT_DB
