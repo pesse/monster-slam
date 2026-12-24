@@ -26,7 +26,7 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
+#status, #status-splash {
 	position: absolute;
 	left: 0;
 	right: 0;
@@ -66,14 +66,53 @@ body {
 	image-rendering: pixelated;
 }
 
-#status-progress, #status-notice {
+#status-loading, #status-notice {
 	display: none;
 }
 
-#status-progress {
+#status-loading {
+	position: absolute;
+	left: 0;
+	right: 0;
 	bottom: 10%;
-	width: 50%;
+	width: min(80%, 32rem);
 	margin: 0 auto;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+}
+
+#status-line {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.5rem;
+	color: #f2e6c8;
+}
+
+#status-percent {
+	font-variant-numeric: tabular-nums;
+}
+
+#status-progress {
+	display: block;
+	appearance: none;
+	width: 100%;
+	height: 0.75rem;
+	border: 1px solid #7a5a24;
+	border-radius: 0.5rem;
+	overflow: hidden;
+	background-color: #141c30;
+}
+
+#status-progress::-webkit-progress-bar {
+	background-color: #141c30;
+}
+
+#status-progress::-webkit-progress-value {
+	background-color: #f0a830;
+}
+
+#status-progress::-moz-progress-bar {
+	background-color: #f0a830;
 }
 
 #status-notice {
@@ -118,7 +157,13 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
-			<progress id="status-progress"></progress>
+			<div id="status-loading">
+				<div id="status-line">
+					<span id="status-text" role="status"></span>
+					<span id="status-percent"></span>
+				</div>
+				<progress id="status-progress" aria-labelledby="status-text"></progress>
+			</div>
 			<div id="status-notice"></div>
 		</div>
 
@@ -139,25 +184,39 @@ const STALL_MS = 60000;
 const PREVIEW_BYTES = 200;
 // So lange darf die Frage nach einer neuen Fassung dauern, danach startet die gespeicherte (ms).
 const UPDATE_CHECK_MS = 8000;
+const TEXT_LOADING = 'Spiel wird geladen';
+const TEXT_UPDATING = 'Neue Version wird heruntergeladen';
+const TEXT_STARTING = 'Spiel startet …';
+// Der Engine-Start blockiert die Seite; so lange hat der Browser vorher Zeit zum Zeichnen (ms).
+const PAINT_MS = 50;
 
 (function () {
 	const statusOverlay = document.getElementById('status');
 	const statusSplash = document.getElementById('status-splash');
+	const statusLoading = document.getElementById('status-loading');
+	const statusText = document.getElementById('status-text');
+	const statusPercent = document.getElementById('status-percent');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 	let failed = false;
 	let started = false;
+	let updating = false;
 	// Nur die echte Fassung mit Pack-Teilen, und nur über HTTPS oder localhost (ADR 0041).
 	const offlineCapable = PACK_PARTS !== null && 'serviceWorker' in navigator && window.isSecureContext;
 
-	function showProgress(loaded, total) {
+	function showProgress(text, loaded, total) {
 		if (failed || started) {
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = 'block';
+		statusLoading.style.display = 'block';
+		if (statusText.textContent !== text) {
+			statusText.textContent = text;
+		}
+		const done = Math.min(loaded, total);
+		statusPercent.textContent = `${Math.floor(100 * done / total)} %`;
 		statusProgress.max = total;
-		statusProgress.value = Math.min(loaded, total);
+		statusProgress.value = done;
 	}
 
 	function showFailure(err) {
@@ -176,7 +235,7 @@ const UPDATE_CHECK_MS = 8000;
 		add('pre', err.details || String((err && err.message) || err));
 		statusOverlay.style.visibility = 'visible';
 		statusSplash.style.display = 'none';
-		statusProgress.style.display = 'none';
+		statusLoading.style.display = 'none';
 		statusNotice.style.display = 'block';
 	}
 
@@ -360,7 +419,8 @@ const UPDATE_CHECK_MS = 8000;
 		if (!worker) {
 			return;
 		}
-		showProgress(0, 1);
+		updating = true;
+		showProgress(TEXT_UPDATING, 0, 1);
 		const activated = await new Promise((resolve) => {
 			const check = () => {
 				if (worker.state === 'activated' || worker.state === 'redundant') {
@@ -374,6 +434,7 @@ const UPDATE_CHECK_MS = 8000;
 			location.reload();
 			await new Promise(() => {});
 		}
+		updating = false;
 		console.warn('Neue Fassung nicht gespeichert, es startet die vorige.');
 	}
 
@@ -389,8 +450,8 @@ const UPDATE_CHECK_MS = 8000;
 
 	if (offlineCapable) {
 		navigator.serviceWorker.addEventListener('message', (event) => {
-			if (event.data && event.data.source === 'ms-sw' && event.data.type === 'progress') {
-				showProgress(event.data.loaded, event.data.total);
+			if (updating && event.data && event.data.source === 'ms-sw' && event.data.type === 'progress') {
+				showProgress(TEXT_UPDATING, event.data.loaded, event.data.total);
 			}
 		});
 		// Eine neue Fassung, die während des Ladens übernimmt, hat die Dateien dieser Seite schon
@@ -411,7 +472,7 @@ const UPDATE_CHECK_MS = 8000;
 		const total = wasmSize + parts.reduce((sum, part) => sum + part.size, 0);
 		let wasmLoaded = 0;
 		let packLoaded = 0;
-		const update = () => showProgress(wasmLoaded + packLoaded, total);
+		const update = () => showProgress(TEXT_LOADING, wasmLoaded + packLoaded, total);
 
 		const engine = new Engine(Object.assign({}, GODOT_CONFIG, {
 			onProgress: (current) => {
@@ -430,13 +491,21 @@ const UPDATE_CHECK_MS = 8000;
 				packLoaded = count;
 				update();
 			}).then((buffer) => engine.preloadFile(buffer, packName)),
-		]).then(() => engine.start({ args: ['--main-pack', packName].concat(GODOT_CONFIG.args) })).then(() => {
+		]).then(() => {
+			showProgress(TEXT_STARTING, 1, 1);
+			return new Promise((resolve) => {
+				setTimeout(resolve, PAINT_MS);
+			});
+		}).then(() => {
+			return engine.start({ args: ['--main-pack', packName].concat(GODOT_CONFIG.args) });
+		}).then(() => {
 			started = true;
 			statusOverlay.remove();
 			keepOffline();
 		}).catch(showFailure);
 	}
 
+	showProgress(TEXT_LOADING, 0, 1);
 	freshest().catch((err) => console.warn('Abfrage der Fassung gescheitert:', err)).then(boot);
 }());
 		</script>
