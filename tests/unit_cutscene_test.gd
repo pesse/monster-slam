@@ -160,6 +160,21 @@ func test_only_a_full_unit_is_complete() -> void:
 	assert_bool(UnitCutscene.is_complete({})).is_false()
 
 
+func test_a_unit_is_near_from_three_quarters_on() -> void:
+	assert_bool(UnitCutscene.is_near({"total": 40, "done": 29})).is_false()
+	assert_bool(UnitCutscene.is_near({"total": 40, "done": 30})).is_true()
+	assert_bool(UnitCutscene.is_near({})).is_false()
+
+
+func test_preparing_shows_nothing_and_leaves_nothing() -> void:
+	CutscenePlayer._prepared.clear()
+	await CutscenePlayer.prepare(self, BOOK, 1)
+	await get_tree().process_frame
+	assert_bool(CutscenePlayer._prepared.has(PLAN)).is_true()
+	assert_object(_player_in(self)).is_null()
+	assert_bool(AchievementBook.cutscene_seen(BOOK, 1)).is_false()
+
+
 func test_the_name_comes_from_the_block_of_the_map() -> void:
 	assert_str(UnitCutscene.id_in({"1": "plan"}, 1)).is_equal("plan")
 	assert_str(UnitCutscene.id_in({"1": "plan"}, 2)).is_empty()

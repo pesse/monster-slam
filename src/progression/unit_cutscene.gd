@@ -5,6 +5,8 @@ extends RefCounted
 
 const DIR := "res://scenes/cutscenes"
 const SET_DIR := "res://scenes/cutscenes/sets"
+## Ab diesem gemeisterten Anteil kann ein Lauf die Unit voll machen.
+const NEAR_SHARE := 0.75
 
 
 ## Der Name der Cutscene einer Unit, leer ohne Eintrag oder ohne Szene in dieser Version.
@@ -34,11 +36,28 @@ static func is_complete(group: Dictionary) -> bool:
 	return total > 0 and int(group.get("done", 0)) >= total
 
 
+## Ist die Unit so weit, dass ein Lauf sie voll machen kann?
+static func is_near(group: Dictionary) -> bool:
+	var total := int(group.get("total", 0))
+	return total > 0 and float(group.get("done", 0)) / total >= NEAR_SHARE
+
+
 ## Hat die Unit eine Cutscene, die noch niemand gesehen hat, und ist sie ganz gemeistert?
 static func is_due(book: String, unit: int) -> bool:
-	if id_for(book, unit).is_empty() or AchievementBook.cutscene_seen(book, unit):
-		return false
+	return _is_unseen(book, unit) and is_complete(_group(book, unit))
+
+
+## Könnte ihre Cutscene in einem Lauf beginnen, der jetzt startet?
+static func may_come(book: String, unit: int) -> bool:
+	return _is_unseen(book, unit) and is_near(_group(book, unit))
+
+
+static func _is_unseen(book: String, unit: int) -> bool:
+	return not id_for(book, unit).is_empty() and not AchievementBook.cutscene_seen(book, unit)
+
+
+static func _group(book: String, unit: int) -> Dictionary:
 	var units := FortressTier.with_term_units(
 			FortressTier.unit_tiers(ContentRegistry.lexemes.values(), PlayerProgress.mastered_lexemes()),
 			ContentRegistry.terms_by_unit(), PlayerProgress.is_mastered)
-	return is_complete(units.get("%s/%d" % [book, unit], {}))
+	return units.get("%s/%d" % [book, unit], {})

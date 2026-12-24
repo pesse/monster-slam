@@ -29,7 +29,9 @@ und ohne den Erfolg erst viel später zu feiern.
    Kulisse gilt die eingebaute.
 7. **Eigene 3D-Welt über der laufenden Szene** (`CutscenePlayer`) statt eines Szenenwechsels:
    der Kampf bleibt stehen, wie er ist. Das 3D darunter ist so lange aus. Laden und Vorwärmen
-   liegen hinter Schwarz. Überspringen geht nach einer Sekunde, damit das Enter der letzten
+   geschehen unsichtbar vor dem Abdunkeln. Ab 75 % der Unit erledigt das schon der Kampfstart
+   hinter seinem Schleier (`CutscenePlayer.prepare`), weil das Übersetzen der Shader rund eine
+   Sekunde stocken kann. Überspringen geht nach einer Sekunde, damit das Enter der letzten
    Antwort nicht zählt.
 
 ## Folgen

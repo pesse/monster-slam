@@ -14,6 +14,13 @@
 [ext_resource type="PackedScene" uid="uid://ctqlan6tpi2gb" path="res://assets/models/monsters/Skeleton_Warrior.glb" id="20_xkd2i"]
 [ext_resource type="PackedScene" uid="uid://5ejfl4cab8xl" path="res://assets/models/monsters/Skeleton_Minion.glb" id="21_lh4h3"]
 [ext_resource type="AudioStream" uid="uid://dhuh37u0emadk" path="res://assets/audio/sfx/duel_swing.mp3" id="22_0g8xj"]
+[ext_resource type="AudioStream" uid="uid://dclxu75oiceao" path="res://assets/audio/sfx/duel_dodge.mp3" id="ton_0"]
+[ext_resource type="AudioStream" uid="uid://coygs4s2mcn5u" path="res://assets/audio/sfx/spell_bones_pile.wav" id="ton_1"]
+[ext_resource type="AudioStream" uid="uid://co5ice5helamb" path="res://assets/audio/sfx/spell_bones.wav" id="ton_2"]
+[ext_resource type="AudioStream" uid="uid://41wovco0fumy" path="res://assets/audio/sfx/spell_shrink.wav" id="ton_3"]
+[ext_resource type="AudioStream" uid="uid://6x6vg1qeq1b0" path="res://assets/audio/sfx/badge_comeback.wav" id="ton_4"]
+[ext_resource type="AudioStream" uid="uid://11lhbcaufcyu" path="res://assets/audio/sfx/badge_better.wav" id="ton_5"]
+[ext_resource type="AudioStream" uid="uid://b2xjrc4lmmonl" path="res://assets/audio/sfx/badge_revenge.wav" id="ton_6"]
 [ext_resource type="PackedScene" uid="uid://cvqrmgh261ry6" path="res://scenes/cutscenes/sets/meadow.tscn" id="set_meadow"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v74ej"]
@@ -465,11 +472,128 @@ tracks/32/keys = {
 "clips": [{
 "end_offset": 0.0,
 "start_offset": 0.0,
+"stream": ExtResource("ton_0")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_0")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_0")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
 "stream": ExtResource("22_0g8xj")
 }],
-"times": PackedFloat32Array(10.1)
+"times": PackedFloat32Array(0.75, 0.95, 1.15, 10.1)
 }
 tracks/32/use_blend = true
+tracks/33/type = "audio"
+tracks/33/imported = false
+tracks/33/enabled = true
+tracks/33/path = NodePath("TonKnochen")
+tracks/33/interp = 1
+tracks/33/loop_wrap = true
+tracks/33/keys = {
+"clips": [{
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_2")
+}],
+"times": PackedFloat32Array(5.1, 5.5, 5.9, 10.55, 13.65)
+}
+tracks/33/use_blend = true
+tracks/34/type = "audio"
+tracks/34/imported = false
+tracks/34/enabled = true
+tracks/34/path = NodePath("TonSchritte")
+tracks/34/interp = 1
+tracks/34/loop_wrap = true
+tracks/34/keys = {
+"clips": [{
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_1")
+}],
+"times": PackedFloat32Array(7.4, 7.9, 8.4, 8.9, 15.0, 15.3, 15.6, 15.9, 16.2)
+}
+tracks/34/use_blend = true
+tracks/35/type = "audio"
+tracks/35/imported = false
+tracks/35/enabled = true
+tracks/35/path = NodePath("TonSignal")
+tracks/35/interp = 1
+tracks/35/loop_wrap = true
+tracks/35/keys = {
+"clips": [{
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_3")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_4")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_5")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("ton_6")
+}],
+"times": PackedFloat32Array(5.8, 6.6, 11.75, 16.4)
+}
+tracks/35/use_blend = true
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_3ebyk"]
 _data = {
@@ -944,6 +1068,19 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Ton" type="AudioStreamPlayer" parent="." unique_id=617879418]
+volume_db = -3.0
+bus = &"SFX"
+
+[node name="TonKnochen" type="AudioStreamPlayer" parent="."]
+volume_db = -2.0
+bus = &"SFX"
+
+[node name="TonSchritte" type="AudioStreamPlayer" parent="."]
+volume_db = -4.0
+bus = &"SFX"
+
+[node name="TonSignal" type="AudioStreamPlayer" parent="."]
+volume_db = -3.0
 bus = &"SFX"
 
 [node name="Ablauf" type="AnimationPlayer" parent="." unique_id=874890477]

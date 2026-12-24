@@ -143,6 +143,13 @@ func _warm_up() -> void:
 		return
 	_celebration.cool_down()
 	_hud.level_flare.cool_down()
+	if not is_inside_tree() or not book_results or not RunRequest.is_level():
+		return
+	var level := RunRequest.level()
+	var book := str(level.get("book", ""))
+	var unit := int(level.get("unit", 0))
+	if UnitCutscene.may_come(book, unit):
+		await CutscenePlayer.prepare(self, book, unit)
 
 
 ## Eine Feier hält den Baum selbst an und gibt ihn wieder frei, wie manches in der Form.

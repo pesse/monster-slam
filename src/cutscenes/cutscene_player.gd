@@ -1,7 +1,7 @@
 class_name CutscenePlayer
 extends CanvasLayer
 ## Spielt eine Cutscene über der laufenden Szene, in einer eigenen 3D-Welt (ADR 0044). Laden
-## und Vorwärmen liegen hinter einem schwarzen Bild. Solange sie steht, bekommt nichts darunter
+## und Vorwärmen geschehen unsichtbar vor dem Abdunkeln oder schon früher (`prepare`). Solange sie steht, bekommt nichts darunter
 ## Tasten oder Klicks. Ebene unter AchievementToast, damit der Erfolg darüber erscheint.
 
 const SCENE := "res://scenes/cutscenes/cutscene_player.tscn"
@@ -16,6 +16,9 @@ const WARM_FRAMES := 2
 signal started()
 signal finished()
 signal _ended()
+
+## Vorbereitete Szenen, Pfad -> PackedScene. Gehalten, damit ihre Shader übersetzt bleiben.
+static var _prepared := {}
 
 var _skippable := false
 ## Das Bild darunter, solange sein 3D aus ist, und ob es das schon vorher war.
@@ -42,32 +45,57 @@ static func play_unit(host: Node, book: String, unit: int) -> void:
 	player.queue_free()
 
 
+## Lädt und wärmt die Cutscene der Unit vor, für eine Stelle, an der ein Ruckler nicht
+## auffällt. Danach beginnt `play_unit` ohne Wartezeit.
+static func prepare(host: Node, book: String, unit: int) -> void:
+	var id := UnitCutscene.id_for(book, unit)
+	var scenery := UnitCutscene.scenery_path(book, unit)
+	if id.is_empty() or (_prepared.has(UnitCutscene.scene_path(id))
+			and (scenery.is_empty() or _prepared.has(scenery))):
+		return
+	var player := (load(SCENE) as PackedScene).instantiate() as CutscenePlayer
+	host.add_child(player)
+	await player._set_up(UnitCutscene.scene_path(id), scenery)
+	player.queue_free()
+
+
 func play(scene_path: String, set_path := "") -> void:
-	await _fade(1.0)
-	var scene := await _load(scene_path)
-	var scenery := await _load(set_path) if not set_path.is_empty() else null
-	if scene == null:
+	var stage := await _set_up(scene_path, set_path)
+	if stage == null:
 		push_error("Cutscene fehlt: " + scene_path)
 	else:
-		await _perform(scene, scenery)
-	await _fade(0.0)
+		await _fade(1.0)
+		await _perform(stage)
+		await _fade(0.0)
 	finished.emit()
 
 
-func _perform(scene: PackedScene, scenery: PackedScene) -> void:
-	# Die Welt darunter ist verdeckt und muss nicht gezeichnet werden.
-	_host = get_viewport()
-	_host_3d_off = _host.disable_3d
-	_host.disable_3d = true
+## Stellt die Cutscene auf und wärmt sie vor, ohne dass man sie sieht; null ohne Szene.
+func _set_up(scene_path: String, set_path: String) -> CutsceneStage:
+	var scene := await _load(scene_path)
+	var scenery := await _load(set_path) if not set_path.is_empty() else null
+	if scene == null:
+		return null
 	var stage := scene.instantiate() as CutsceneStage
 	if scenery != null:
 		stage.scenery = scenery
 	_view.msaa_3d = GraphicsQuality.msaa()
+	# Sichtbar, aber durchsichtig: das Bild bekommt so schon seine richtige Größe.
+	_picture.modulate.a = 0.0
+	_picture.show()
 	_view.add_child(stage)
 	for world: WorldEnvironment in stage.find_children("*", "WorldEnvironment", true, false):
 		GraphicsQuality.apply_environment(world)
-	_picture.show()
 	await _warm_up(stage)
+	return stage
+
+
+func _perform(stage: CutsceneStage) -> void:
+	# Die Welt darunter ist verdeckt und muss nicht gezeichnet werden.
+	_host = get_viewport()
+	_host_3d_off = _host.disable_3d
+	_host.disable_3d = true
+	_picture.modulate.a = 1.0
 	_cover.modulate.a = 0.0
 	stage.flow.animation_finished.connect(func(_name: StringName) -> void: _ended.emit())
 	stage.flow.play(CutsceneStage.CLIP)
@@ -92,11 +120,11 @@ func _exit_tree() -> void:
 	_restore_host()
 
 
-## Zeigt jede Einstellung einmal hinter dem Schwarz, damit im Ablauf nichts mehr lädt.
+## Zeichnet jede Einstellung einmal, stumm, damit im Ablauf nichts mehr lädt.
 func _warm_up(stage: CutsceneStage) -> void:
 	for at in stage.cut_times():
 		stage.flow.play(CutsceneStage.CLIP)
-		stage.flow.seek(at, true)
+		stage.flow.seek(at, true, true)
 		stage.flow.pause()
 		for i in WARM_FRAMES:
 			await get_tree().process_frame
@@ -131,7 +159,9 @@ func _load(path: String) -> PackedScene:
 		return null
 	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
-	return ResourceLoader.load_threaded_get(path) as PackedScene
+	var scene := ResourceLoader.load_threaded_get(path) as PackedScene
+	_prepared[path] = scene
+	return scene
 
 
 func _fade(alpha: float) -> void:
