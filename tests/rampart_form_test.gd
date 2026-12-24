@@ -715,7 +715,8 @@ func _booked_run(play: Callable) -> Dictionary:
 	_seen.clear()
 	_args.clear()
 	var signals := ["rampart_answered", "run_started", "run_ended", "wave_started",
-			"wave_cleared", "monster_defeated", "fortress_damaged", "item_reviewed"]
+			"wave_cleared", "monster_defeated", "fortress_damaged", "item_reviewed",
+			"task_mastered", "term_mastered"]
 	var taps := {}
 	for entry in EventBus.get_signal_list():
 		var id := str(entry["name"])
@@ -752,8 +753,79 @@ func test_an_aborted_run_is_a_session_and_counts_first_tries_only() -> void:
 	assert_int(int(session["waves_cleared"])).is_equal(0)
 	assert_int(int(session["ended_at"])).is_greater(0)
 	assert_array(_seen).contains_exactly(
-			["run_started", "wave_started", "rampart_answered", "rampart_answered", "run_ended"])
+			["run_started", "wave_started", "item_reviewed", "rampart_answered",
+			"item_reviewed", "rampart_answered", "run_ended"])
 	assert_dict(_args["run_started"][0]).is_equal(FightKinds.RAMPART)
+
+
+## Bringt die Aufgabe `id` knapp unter die Schwelle: die nächste richtige Antwort meistert sie.
+func _almost(id: String) -> void:
+	PlayerProgress.record(id, true)
+	PlayerProgress._records[id]["confidence"] = PlayerProgress.MASTERY_CONFIDENCE - 0.001
+
+
+## Trägt den Begriff der gewählten Frage ein; die übrigen Aufgaben des Begriffs sitzen schon.
+func _last_task_of_a_term() -> String:
+	var id := str(_form.selected_question()["learnable_id"])
+	var term_id := id.get_slice(":", 2)
+	var term: Dictionary = _terms().filter(func(t): return t["id"] == term_id)[0]
+	ContentRegistry.terms["topic.zz.t"] = {"id": "topic.zz.t", "book": "zz", "unit": 1,
+			"terms": _terms()}
+	ContentRegistry._term_index_generation = -1
+	for direction: String in TermQuiz.directions_of(term):
+		var other := TermQuiz.learnable_id(direction, term_id)
+		_almost(other)
+		if other != id:
+			PlayerProgress.record(other, true)
+	return term_id
+
+
+## Wie im Wellenkampf: gefeiert wird nach dem Einschlag, der Baum steht, dann geht es weiter.
+func test_a_mastered_term_is_celebrated_before_the_fight_goes_on() -> void:
+	var seen := {"paused": false, "busy": false, "headline": "", "detail": "", "term": ""}
+	await _booked_run(func() -> void:
+		seen["term"] = _last_task_of_a_term()
+		var celebration := _form.ledger.celebration
+		celebration.started.connect(func(_ms: int) -> void:
+			if str(seen["headline"]).is_empty():
+				seen["paused"] = get_tree().paused
+				seen["busy"] = _fight._is_busy()
+				seen["headline"] = (celebration.get_node("%Headline") as Label).text
+				seen["detail"] = (celebration.get_node("%Detail") as Label).text)
+		await _form.choose(int(_form.selected_question()["answer"]))
+		seen["after"] = get_tree().paused or _fight._is_busy())
+	ContentRegistry.terms.erase("topic.zz.t")
+	ContentRegistry._term_index_generation = -1
+	assert_array(_seen).contains(["task_mastered", "term_mastered"])
+	assert_str(str(_args["term_mastered"][0])).is_equal(str(seen["term"]))
+	assert_str(str(seen["headline"])).is_equal("Begriff gemeistert!")
+	assert_str(str(seen["detail"])).starts_with("Begriff ")
+	assert_bool(seen["paused"]).is_true()
+	assert_bool(seen["busy"]).is_true()
+	assert_bool(seen["after"]).is_false()
+
+
+## Sitzt der Begriff erst in einer Aufgabe, ist nur sie gemeistert.
+func test_a_mastered_task_alone_is_no_mastered_term() -> void:
+	await _booked_run(func() -> void:
+		_almost(str(_form.selected_question()["learnable_id"]))
+		await _form.choose(int(_form.selected_question()["answer"])))
+	assert_array(_seen).contains(["task_mastered"])
+	assert_array(_seen).not_contains(["term_mastered"])
+
+
+## Eine Aufgabe, die zuletzt daneben ging, bringt im ersten Versuch die Revanche.
+func test_a_hit_brings_the_badges_of_the_wave_fight() -> void:
+	var earned: Array = []
+	var tap := func(id: String, _tier: int) -> void: earned.append(id)
+	EventBus.badge_earned.connect(tap)
+	await _booked_run(func() -> void:
+		var id := str(_form.selected_question()["learnable_id"])
+		PlayerProgress.record(id, false)
+		PlayerProgress._records[id]["confidence"] = 0.5
+		await _form.choose(int(_form.selected_question()["answer"])))
+	EventBus.badge_earned.disconnect(tap)
+	assert_array(earned).contains(["revenge"])
 
 
 func test_a_run_without_an_answer_is_no_session() -> void:
@@ -768,7 +840,7 @@ func test_a_fallen_wall_ends_the_session_once() -> void:
 	assert_int(int(session["answers"])).is_equal(1)
 	assert_bool(bool(session["last_wave_won"])).is_false()
 	assert_array(_seen).contains_exactly(
-			["run_started", "wave_started", "rampart_answered", "run_ended"])
+			["run_started", "wave_started", "item_reviewed", "rampart_answered", "run_ended"])
 	var summary: Dictionary = _args["run_ended"][0]
 	assert_str(str(summary["kind"])).is_equal("rampart")
 	assert_bool(bool(summary["last_wave_won"])).is_false()

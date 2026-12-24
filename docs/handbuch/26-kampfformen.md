@@ -25,6 +25,7 @@ gehört zu keiner der beiden Arten und hat eigene Regeln.
   die Schatzkiste und die Bilanz ([Kapitel 10](08-wellenabschluss.md)).
 - **Gold, Erfahrung und Fähigkeiten** sammelst du in beiden ([Kapitel 13](09-gold-erfahrung-level.md),
   [Kapitel 14](11-faehigkeiten.md)).
+- **Feiern und Plaketten** gibt es in beiden ([Kapitel 5](05-kampf.md#feier-beim-meistern)).
 - **Dein Lernstand** zählt in beiden nach denselben Regeln ([Kapitel 17](18-wie-das-spiel-lernt.md)).
 
 ## Was sie unterscheidet
@@ -37,7 +38,7 @@ gehört zu keiner der beiden Arten und hat eigene Regeln.
 | Was zählt | jede Antwort | nur der erste Versuch |
 | Monster je Welle | eins mehr als in der vorigen | fünf, nach je zwei Wellen eins mehr, höchstens sieben |
 | Schwierigkeit der nächsten Welle | wählbar (1 bis 5) | fest |
-| Zauber und Plaketten | ja | nein |
+| Zauber | ja | nein |
 
 ---
 

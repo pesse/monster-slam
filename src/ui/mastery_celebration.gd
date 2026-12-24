@@ -1,8 +1,8 @@
 class_name MasteryCelebration
 extends Control
-## Feier im Kampf, wenn eine Aufgabe oder ein Wort zum ersten Mal gemeistert ist (Issue #23),
-## dazu Plaketten (Issue #63). `started` meldet die Dauer, die Pause macht der Aufrufer. Im
-## selben Frame geht die Wort- vor der Aufgaben-Feier, Plaketten danach; weitere warten.
+## Feier im Kampf, wenn eine Aufgabe, ein Wort oder ein Fachbegriff zum ersten Mal gemeistert
+## ist (Issue #23), dazu Plaketten (Issue #63). `started` meldet die Dauer, die Pause macht
+## der Aufrufer. Im selben Frame geht die Wort- vor der Aufgaben-Feier, Plaketten danach.
 ## Eine Plakette endet vorzeitig mit der Leertaste, mit Enter (öffnet die Eingabe) oder mit
 ## einer abgeschickten Antwort; dann kommt `cut_short`.
 
@@ -11,7 +11,8 @@ signal started(duration_ms: int)
 signal cut_short(remaining_ms: int)
 signal finished()
 
-enum Kind { NONE, TASK, WORD, BADGE }
+## TERM ist die Wort-Feier für einen Fachbegriff.
+enum Kind { NONE, TASK, WORD, TERM, BADGE }
 
 ## Dauer je Feier (ms).
 const TASK_MS := 1200
@@ -68,6 +69,7 @@ func _ready() -> void:
 	visible = false
 	EventBus.task_mastered.connect(_on_task_mastered)
 	EventBus.lexeme_mastered.connect(_on_lexeme_mastered)
+	EventBus.term_mastered.connect(func(term_id: String) -> void: celebrate(Kind.TERM, term_id))
 	EventBus.typing_started.connect(func() -> void:
 		_typing = true
 		skip_badge())
@@ -207,12 +209,20 @@ func _run() -> void:
 
 
 func _play(kind: Kind, id: String) -> void:
-	var big := kind == Kind.WORD
+	var big := kind != Kind.TASK
 	var duration := WORD_MS if big else TASK_MS
 	# Inhalt vor dem Einblenden festlegen (CONVENTIONS „Oberfläche“).
 	_headline.theme_type_variation = &"CelebrateWord" if big else &"CelebrateTask"
-	_headline.text = "Wort gemeistert!" if big else "Aufgabe gemeistert!"
-	_detail.text = _word_label(id) if big else TaskResolver.new().describe_learnable(id)
+	match kind:
+		Kind.WORD:
+			_headline.text = "Wort gemeistert!"
+			_detail.text = _word_label(id)
+		Kind.TERM:
+			_headline.text = "Begriff gemeistert!"
+			_detail.text = str(ContentRegistry.term(id).get("term", ""))
+		_:
+			_headline.text = "Aufgabe gemeistert!"
+			_detail.text = TaskResolver.new().describe_learnable(id)
 	_content.visible = true
 	_badge_content.visible = false
 	visible = true

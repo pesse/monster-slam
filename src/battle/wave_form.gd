@@ -197,7 +197,8 @@ var _nothing_due := false
 @onready var _word_plates: WordPlates = $UI/WordPlates
 ## Fing die Ich-Sicht die Maus, als die Einstellungen aufgingen?
 var _view_was_active := false
-@onready var _celebration: MasteryCelebration = $UI/MasteryCelebration
+## Die Feier des Gerüsts; sie steht vor dem Einhängen der Form.
+@onready var _celebration: MasteryCelebration = ledger.celebration
 @onready var _spelling: SpellingFreeze = $UI/SpellingFreeze
 @onready var _spell_slots: SpellSlots = $UI/SpellSlots
 @onready var _legend: Control = $UI/WordTypeLegend
@@ -209,8 +210,6 @@ var _spells := SpellCaster.new()
 var _spell_fx := SpellFx.new()
 ## Der wievielte Blitz des laufenden Donnerschlags als nächster fällt (`_strike`).
 var _strike_index := 0
-## Kleine Erfolge; gezeigt von der Meister-Feier.
-var _badges := Badges.new()
 ## Tiefster HP-Stand der laufenden Welle — für das Comeback.
 var _wave_low_hp := 0
 ## Ob die Festung in der laufenden Welle Schaden nahm (Ergebnis von `wave_cleared`).
@@ -246,7 +245,6 @@ func _ready() -> void:
 	_sun_cycle = SunCycle.attach(self, $Sun as DirectionalLight3D, $CameraPivot as Node3D)
 	_scenery.add_air(air_area, func() -> bool: return _fp != null)
 	_cam_base = _camera.position
-	SaveCoordinator.register(_badges)
 	SaveCoordinator.register(_cloze_history)
 	EventBus.answer_submitted.connect(_on_answer_submitted)
 	# Vor dem Gerüst verbunden: die gestockte Zeit fällt aus der Bedenkzeit, bevor es pausiert.
@@ -294,7 +292,6 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	SaveCoordinator.unregister(_badges)
 	SaveCoordinator.unregister(_cloze_history)
 
 
@@ -361,7 +358,6 @@ func warm_up() -> void:
 		xp.fix_on_screen()
 	var at := FxWarmup.point_in_view(get_viewport().get_camera_3d(),
 			Vector3(0.0, 1.0, VIEW_CENTER_Z))
-	_celebration.warm_up(FxWarmup.GLYPHS)
 	_spelling.warm_up(FxWarmup.GLYPHS)
 	var extras: Array[Node3D] = [xp, Blast.new()]
 	if _fp != null:
@@ -383,7 +379,6 @@ func warm_up() -> void:
 		_show_flight(0.0)
 		for i in FLIGHT_WARM_FRAMES:
 			await get_tree().process_frame
-	_celebration.cool_down()
 	_spelling.cool_down()
 	_warming = false
 	_warmed_start = true
@@ -576,12 +571,11 @@ func is_typing() -> bool:
 	return _answer_input.is_typing() or (_duel_on and _duel.is_typing())
 
 
-## Feier, Standbild und Ausbau geben den Baum selbst wieder frei; der Zeitraffer und seine
+## Standbild und Ausbau geben den Baum selbst wieder frei; der Zeitraffer und seine
 ## Rückfrage laufen ohne Pause zu Ende.
 func is_busy() -> bool:
 	return _cutscene or _fast_resolving or _fast_resolve_confirm.visible \
-			or _celebration.is_busy() or _celebration.is_playing() or _spelling.is_busy() \
-			or _cloze_since_ms >= 0
+			or _spelling.is_busy() or _cloze_since_ms >= 0
 
 
 ## Spawns und Zeitlupe enden; was noch läuft, bucht nichts mehr.
@@ -944,7 +938,6 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	# Ein Pfeil zu einem Monster mit Standbild kann die Feier über das Wellenende gehalten haben.
 	_spelling_due.clear()
 	_celebration.release()
-	_badges.new_wave()
 	_wave_low_hp = GameState.fortress_health
 	_wave_damaged = false
 	_last_left = INF
@@ -1453,10 +1446,8 @@ func _on_duel_answered(q: Dictionary, phase: String, correct: bool, chosen: int,
 	var task_id := str(task.get("learnable_id", ""))
 	var picked := phase == DuelStage.PICK
 	_wave_shown[str(task.get("source_id", ""))] = _spawned
-	var newly := PlayerProgress.record(task_id, correct, ms,
-			float(task.get("initial_confidence", -1.0)), -1,
+	var receipt := ledger.book(task_id, correct, ms, float(task.get("initial_confidence", -1.0)),
 			DuelBoss.PICK_GAIN if picked else 1.0)
-	EventBus.item_reviewed.emit(task_id, correct, ms)
 	EventBus.duel_answered.emit(task_id, phase, correct, chosen, typed, ms)
 	var snapshot := _snapshot_of(task, not correct)
 	_wave_played_tasks.append(snapshot)
@@ -1467,11 +1458,7 @@ func _on_duel_answered(q: Dictionary, phase: String, correct: bool, chosen: int,
 		var info := (plan["monster_def"] as Dictionary).duplicate()
 		info["reward"] = plan["reward"]
 		EventBus.monster_defeated.emit(info, true)
-		if newly:
-			EventBus.task_mastered.emit(task_id)
-			var lexeme_id := PlayerProgress.mastered_lexeme_of(task_id)
-			if not lexeme_id.is_empty():
-				EventBus.lexeme_mastered.emit(lexeme_id)
+		if ledger.report_mastery(receipt):
 			_check_level_mastered()
 		return
 	if not picked:
@@ -1671,9 +1658,7 @@ func _book_cloze(rows: Array) -> void:
 		var task_id := str(task.get("learnable_id", ""))
 		_wave_shown[str(task.get("source_id", ""))] = _spawned
 		_spawned += 1
-		var newly := PlayerProgress.record(task_id, hit, 0,
-				float(task.get("initial_confidence", -1.0)))
-		EventBus.item_reviewed.emit(task_id, hit, 0)
+		var receipt := ledger.book(task_id, hit, 0, float(task.get("initial_confidence", -1.0)))
 		var snapshot := _snapshot_of(task, not hit)
 		_wave_played_tasks.append(snapshot)
 		if hit:
@@ -1683,12 +1668,8 @@ func _book_cloze(rows: Array) -> void:
 			var info := (plan["monster_def"] as Dictionary).duplicate()
 			info["reward"] = plan["reward"]
 			EventBus.monster_defeated.emit(info, true)
-			if newly:
+			if ledger.report_mastery(receipt):
 				mastered = true
-				EventBus.task_mastered.emit(task_id)
-				var lexeme_id := PlayerProgress.mastered_lexeme_of(task_id)
-				if not lexeme_id.is_empty():
-					EventBus.lexeme_mastered.emit(lexeme_id)
 			continue
 		missed += 1
 		_wave_leaked += 1
@@ -1926,7 +1907,7 @@ func _score_hit(monster: Monster, text: String = "", verdict: Dictionary = {}) -
 	var rt := Time.get_ticks_msec() - monster.spawned_at_ms
 	var task_id := str(monster.task.get("learnable_id", ""))
 	if not full_form.is_empty():
-		# Vor record(): eine Meisterung durch diese Antwort feiert erst nach dem Standbild.
+		# Vor dem Buchen: eine Meisterung durch diese Antwort feiert erst nach dem Standbild.
 		_celebration.hold()
 		_spelling_due[monster.get_instance_id()] = [full_form,
 				AnswerEvaluator.spelling_marks(full_form, text),
@@ -1935,12 +1916,9 @@ func _score_hit(monster: Monster, text: String = "", verdict: Dictionary = {}) -
 	if bool(monster.task.get("help", false)):
 		_score_copy(monster, text, complete, exact, full_form, rt)
 		return
-	# Der Stand davor: record() überschreibt, woran Revanche und Co. hängen.
-	var badge_ctx := _badges.before_hit(task_id)
-	var newly_mastered := PlayerProgress.record(task_id, true, rt,
+	var receipt := ledger.book(task_id, true, rt,
 			float(monster.task.get("initial_confidence", -1.0)))
-	EventBus.item_reviewed.emit(task_id, true, rt)
-	# Nach record(): Mithörer lesen die neue Confidence, die alte steht in der Spawn-Zeile.
+	# Nach dem Buchen: Mithörer lesen die neue Confidence, die alte steht in der Spawn-Zeile.
 	EventBus.answer_judged.emit(text, {
 		"matched": true, "complete": complete, "exact": exact, "learnable_id": task_id,
 		"source_id": str(monster.task.get("source_id", "")), "response_time_ms": rt,
@@ -1948,17 +1926,10 @@ func _score_hit(monster: Monster, text: String = "", verdict: Dictionary = {}) -
 		"hint": monster.initial_shown,
 	})
 	# Nach answer_judged, damit die Spur erst die Antwort und dann die Meisterung zeigt.
-	if newly_mastered:
-		EventBus.task_mastered.emit(task_id)
-		var lexeme_id := PlayerProgress.mastered_lexeme_of(task_id)
-		if not lexeme_id.is_empty():
-			EventBus.lexeme_mastered.emit(lexeme_id)
-	# Nach der Meisterung: ihre Feier geht vor.
-	_announce_badges(_badges.after_hit(badge_ctx))
+	var newly_mastered := ledger.report_mastery(receipt)
+	ledger.report_badges(receipt)
 	if newly_mastered:
 		_check_level_mastered()
-	if _badges.revenges_this_wave >= Achievements.REVENGES:
-		AchievementBook.unlock("revenge_3")
 	_finish_hit(monster)
 
 
@@ -1988,17 +1959,14 @@ func _finish_hit(monster: Monster) -> void:
 	_flash_feedback(FLASH_CORRECT)
 
 
-## Eine Meister-Feier pausiert den Baum; nur process_mode ALWAYS läuft weiter (Feier,
-## Eingabe, Sfx). Die Feier zählt nicht als Bedenkzeit der Monster (Antwortzeit ist
-## Echtzeit). Bei mehreren Feiern kommt `started` je Feier, `finished` nach der letzten.
+## In der Feier steht der Baum (Fight); nur process_mode ALWAYS läuft weiter (Feier, Eingabe,
+## Sfx). Sie zählt nicht als Bedenkzeit der Monster (Antwortzeit ist Echtzeit). Bei mehreren Feiern kommt `started` je Feier, `finished` nach der letzten.
 func _on_celebration_started(duration_ms: int) -> void:
-	get_tree().paused = true
 	for monster in _active:
 		monster.spawned_at_ms += duration_ms
 
 
 func _on_celebration_finished() -> void:
-	get_tree().paused = false
 	var held := _held_answers.duplicate()
 	_held_answers.clear()
 	for text in held:
@@ -2049,6 +2017,7 @@ static func spelling_zoom(camera: Camera3D, target: Vector3, turn := SPELLING_TU
 func _on_spelling_started(duration_ms: int) -> void:
 	if _finished:
 		return
+	get_tree().paused = true
 	_on_celebration_started(duration_ms)
 
 
@@ -2104,14 +2073,6 @@ func _on_debug_celebration(word: bool) -> void:
 		_celebration.celebrate(MasteryCelebration.Kind.WORD, str(task.get("source_id", "")))
 	else:
 		_celebration.celebrate(MasteryCelebration.Kind.TASK, str(task.get("learnable_id", "")))
-
-
-## Meldet Plaketten der Spur und der Feier; true, wenn welche da waren.
-func _announce_badges(badges: Array) -> bool:
-	for badge: Dictionary in badges:
-		EventBus.badge_earned.emit(str(badge["id"]), int(badge["tier"]))
-		_celebration.announce(badge)
-	return not badges.is_empty()
 
 
 ## „Meistern“: ist jetzt nichts mehr offen, feiert eine Plakette das Level. Keine Plakette
@@ -2409,9 +2370,8 @@ func _on_monster_reached_goal(monster: Monster) -> void:
 	# Tiefer als der Kill-Sound (600 statt 809 Hz Schwerpunkt), damit beide unterscheidbar sind.
 	Sfx.play(&"fortress_hit")
 	var task_id := str(monster.task.get("learnable_id", ""))
-	PlayerProgress.record(task_id, false, 0, float(monster.task.get("initial_confidence", -1.0)))
 	# 0 ms: ein durchgelassenes Monster hat keine gemessene Antwortzeit.
-	EventBus.item_reviewed.emit(task_id, false, 0)
+	ledger.book(task_id, false, 0, float(monster.task.get("initial_confidence", -1.0)))
 	EventBus.fortress_damaged.emit(monster.damage)
 	if monster.damage > 0:
 		_wave_damaged = true
@@ -2454,7 +2414,7 @@ func _check_end() -> void:
 		if not _wave_badges_done:
 			_wave_badges_done = true
 			var low := float(_wave_low_hp) / float(maxi(1, GameState.fortress_max_health))
-			if _announce_badges(_badges.wave_won(low, _last_left)):
+			if ledger.wave_won(low, _last_left):
 				return
 		_finish_wave(true)
 

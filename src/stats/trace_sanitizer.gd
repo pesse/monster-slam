@@ -42,6 +42,7 @@ const KEEP := {
 	"spell": ["spell", "wave"],
 	"mastered": ["id"],
 	"word_mastered": ["lex"],
+	"term_mastered": ["id"],
 	"badge": ["id", "tier"],
 	"achievement": ["id"],
 	# Spielstand (ADR 0024): nur Endungen, Zeitpunkte und Werte, kein Profilname.

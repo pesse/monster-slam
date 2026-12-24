@@ -104,9 +104,9 @@ Wiedererkennen: Welche Definition gehört zu welchem Begriff?
 
 ## Folgen
 
-- Plaketten und die Feier beim Meistern gibt es im Wehrgang nicht. Seine richtigen Antworten
-  stehen aber in der Sitzung und zählen damit für die Treffer-Plakette des Tages in der
-  Statistik. Seine Kampfzeit steht je Welle in `battles`, nicht an der Sitzung.
+- Plaketten und die Feier beim Meistern gibt es im Wehrgang wie im Wellenkampf (ADR 0040,
+  Nachtrag „Buchen und Feiern“). Sitzt ein Begriff in allen Aufgaben, sendet der EventBus
+  `term_mastered`, das Gegenstück zu `lexeme_mastered`. Seine Kampfzeit steht je Welle in `battles`, nicht an der Sitzung.
 - Die Spur kennt `rampart_start`, `rampart_answer`, `rampart_wave` und `rampart_end`;
   `TraceSanitizer` lässt deren Zahlen und Aufgaben-Ids durch. `rampart_answer` trägt
   daheim auch die gezeigten Texte (`prompt`, `cards`) und die Indizes `pick` und `right`,

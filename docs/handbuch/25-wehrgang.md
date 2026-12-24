@@ -59,7 +59,14 @@ Wehrgang-Lauf und dein Wellenkampf-Lauf in derselben Unit lassen einander liegen
 **Serie und Erfolge.** Hast du mindestens eine Aufgabe beantwortet, zählt der Tag für deine
 Tages-Serie und deine Spieltage, auch wenn du vorher hinausgehst
 ([Kapitel 16](12-statistik.md)). Für gemeisterte Fachbegriffe gibt es eigene Erfolge
-([Kapitel 15](24-erfolge.md)). Plaketten gibt es auf dem Wehrgang nicht zu sehen.
+([Kapitel 15](24-erfolge.md)).
+
+**Feier und Plaketten.** Meisterst du eine Aufgabe zum ersten Mal, hält das Spiel kurz an und
+zeigt „Aufgabe gemeistert!“. Sitzt damit der ganze Begriff, wird die Feier größer: „Begriff
+gemeistert!“. Unterwegs gibt es **Plaketten** für kleine Erfolge, zum Beispiel für viele
+Treffer an einem Tag, für eine Aufgabe, die du dir von gestern gemerkt hast, oder für eine,
+die beim letzten Mal danebenging. Sie zählen wie die im Wellenkampf, und die **Leertaste**
+drückt sie weg.
 
 **Deine Festung.** Oben steht dieselbe Leiste wie im Wellenkampf. Du stehst auf deiner Festung,
 und sie wächst mit den Begriffen: Je mehr Begriffe der Unit du gemeistert hast, desto

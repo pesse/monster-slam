@@ -50,6 +50,7 @@ func _ready() -> void:
 	EventBus.spell_activated.connect(note_spell)
 	EventBus.task_mastered.connect(note_task_mastered)
 	EventBus.lexeme_mastered.connect(note_lexeme_mastered)
+	EventBus.term_mastered.connect(note_term_mastered)
 	EventBus.badge_earned.connect(note_badge)
 	EventBus.achievement_unlocked.connect(note_achievement)
 	EventBus.boss_started.connect(note_boss_start)
@@ -348,6 +349,10 @@ func note_task_mastered(task_id: String) -> void:
 
 func note_lexeme_mastered(lexeme_id: String) -> void:
 	_write({"e": "word_mastered", "lex": lexeme_id})
+
+
+func note_term_mastered(term_id: String) -> void:
+	_write({"e": "term_mastered", "id": term_id})
 
 
 ## Eine Plakette ist verdient. Steht hinter der auslösenden answer-Zeile.

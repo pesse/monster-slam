@@ -333,15 +333,17 @@ in den Pool:
 
 Der Anlass ist der Übergang von `mastered_at` 0 auf einen Zeitstempel: `PlayerProgress.record()`
 liefert dann `true` (nur wenn die Confidence vorher unter der Schwelle lag, sonst würde
-Altbestand ohne Zeitstempel gefeiert). Die WaveForm meldet danach `EventBus.task_mastered`
-und, wenn `mastered_lexeme_of()` ein Lexem nennt, `lexeme_mastered`. Kein neues Speicherfeld.
+Altbestand ohne Zeitstempel gefeiert). Gebucht wird in jeder Kampfform über `AnswerLedger`
+(`src/battle/answer_ledger.gd`, ADR 0040, Nachtrag): es meldet danach `EventBus.task_mastered`
+und, wenn `mastered_lexeme_of()` ein Lexem nennt, `lexeme_mastered`, bei einem Fachbegriff, der
+in allen Aufgaben sitzt, `term_mastered`. Kein neues Speicherfeld.
 
-- **Anzeige** `MasteryCelebration` (`scenes/ui/mastery_celebration.tscn`) hängt nur am
-  EventBus. Sie sammelt bis zum Frame-Ende und nimmt die größere Feier; jede weitere stellt
-  sich an. Solange eine ansteht (`is_busy`), hält `WaveForm._check_end` das Wellenende
-  zurück — auch das letzte Monster wird gefeiert. Die Spur schreibt `mastered` und
-  `word_mastered`; das Debug-Panel feiert über `celebrate()` an beidem vorbei.
-- **Anhalten** über die Baum-Pause (`get_tree().paused`), nicht über `time_scale`: die
+- **Anzeige** `MasteryCelebration` (`scenes/ui/mastery_celebration.tscn`) steht im Gerüst
+  (`fight.tscn`) und hängt nur am EventBus. Sie sammelt bis zum Frame-Ende und nimmt die größere Feier; jede weitere stellt
+  sich an. Solange eine ansteht (`is_busy`), halten `WaveForm._check_end` und
+  `RampartForm._hit` das Wellenende zurück — auch das letzte Monster wird gefeiert. Die Spur
+  schreibt `mastered`, `word_mastered` und `term_mastered`; das Debug-Panel feiert über `celebrate()` an beidem vorbei.
+- **Anhalten** über die Baum-Pause (`Fight`, `get_tree().paused`), nicht über `time_scale`: die
   Effekte sind `GPUParticles2D` in der Szene, und die hängen an `delta` — bei time_scale 0
   stünden sie mit. Weiter laufen nur Knoten auf `process_mode = ALWAYS`: die Feier, die
   Antwort-Eingabe (in `wave_form.tscn`) und `Sfx`. Wer einen Timer im Kampf anlegt, der in
@@ -838,11 +840,11 @@ fällt oder der Spieler rastet oder geht.
   dann mit der gespeicherten Stufe. Was die Form über den Lauf trägt (beim Wellenkampf die
   Schwierigkeit), gibt sie mit `run_carry()` ab und bekommt es in `start_run` zurück.
   `run_suspended`/`run_resumed` sendet das Gerüst.
-- `FightForm` ist der Vertrag ohne Zustand: das Gerüst ruft `fortress_tier`, `show_fortress`,
+- `FightForm` ist der Vertrag, dazu `ledger` zum Buchen (vor dem Einhängen gesetzt): das Gerüst ruft `fortress_tier`, `show_fortress`,
   `start_run`, `run_carry`, `start_wave`, `set_input_enabled`, `open_wave`, `stop_wave`
   (Rasten und Gehen), `warm_up`, `zoom`, dazu `is_typing` (dann ist ein bares P ein
-  Buchstabe) und `is_busy` (eine Feier, ein Standbild, der Ausbau oder der Zeitraffer läuft:
-  keine Pause, keine Einstellungen, kein Esc); die Form meldet `wave_finished`, `fortress_fell` und `state_changed` (Kopfleiste neu
+  Buchstabe) und `is_busy` (ein Standbild, der Ausbau oder der Zeitraffer läuft:
+  keine Pause, keine Einstellungen, kein Esc; nach der Feier fragt das Gerüst selbst); die Form meldet `wave_finished`, `fortress_fell` und `state_changed` (Kopfleiste neu
   zeichnen). Das Ergebnis trägt nur Tatsachen (richtig, falsch, Punkte, Erfahrung, Schaden,
   gespielte Aufgaben). Weitere Felder von `open_wave` gehören der Form: das Gerüst legt sie
   beim Rasten unverändert in den Stand und gibt sie in `start_wave` zurück.

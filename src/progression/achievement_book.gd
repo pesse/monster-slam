@@ -51,6 +51,9 @@ func _connect_triggers() -> void:
 		request("irregular_units")
 		request("best_unit_tier")
 		request("best_book_tier"))
+	EventBus.term_mastered.connect(func(_id) -> void:
+		request("terms_mastered")
+		request("best_rampart_tier"))
 	EventBus.boss_won.connect(func(_boss, _unit) -> void:
 		request("boss_wins")
 		request("best_medal")

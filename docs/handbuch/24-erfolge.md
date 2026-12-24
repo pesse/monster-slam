@@ -1,6 +1,6 @@
 # 15. Erfolge
 
-Im Wellenkampf gibt es Plaketten für den Tag und die Welle ([Kapitel 5](05-kampf.md#plaketten)). Was du dagegen
+Im Kampf gibt es Plaketten für den Tag und die Welle ([Kapitel 5](05-kampf.md#plaketten)). Was du dagegen
 einmal und für immer erreichst, ist ein **Erfolg**: das hundertste gemeisterte Wort, der
 erste Boss, eine Woche am Stück gespielt.
 

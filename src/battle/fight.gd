@@ -70,6 +70,7 @@ var _run_started_at := 0
 ## Ist die offene Rückfrage „Rasten?“ (sonst „Kampf verlassen?“)?
 var _asking_rest := false
 var _battle_clock := BattleClock.new()
+var _ledger: AnswerLedger
 
 ## Pause, Einstellungen, Rückfrage und Verlassen.
 @onready var frame: FightFrame = %Frame
@@ -80,11 +81,18 @@ var _battle_clock := BattleClock.new()
 @onready var _bar_slot: HBoxContainer = %BarSlot
 @onready var _stats: PanelContainer = %WaveStats
 @onready var _leak_reveal: Control = %LeakReveal
+@onready var _celebration: MasteryCelebration = %MasteryCelebration
 
 
 func _ready() -> void:
 	if form == null:
 		form = (load(RunRequest.form_scene()) as PackedScene).instantiate() as FightForm
+	_ledger = AnswerLedger.new(_celebration)
+	SaveCoordinator.register(_ledger.badges)
+	form.ledger = _ledger
+	# Vor den Hörern der Form: nach der letzten Feier läuft der Baum für sie schon wieder.
+	_celebration.started.connect(func(_ms: int) -> void: get_tree().paused = true)
+	_celebration.finished.connect(func() -> void: get_tree().paused = false)
 	add_child(form)
 	move_child(form, 0)
 	form.wave_finished.connect(_on_wave_finished)
@@ -93,7 +101,7 @@ func _ready() -> void:
 	EventBus.frame_stalled.connect(_on_frame_stalled)
 	_fill_slots()
 	_apply_presentation(form.presentation())
-	frame.bind(self, _battle_clock, form.is_busy, form.is_typing, form.set_input_enabled,
+	frame.bind(self, _battle_clock, _is_busy, form.is_typing, form.set_input_enabled,
 			form.zoom)
 	frame.intro_time = form.intro_time()
 	if auto_start and frame.intro_time > 0.0:
@@ -123,8 +131,15 @@ func _ready() -> void:
 
 func _warm_up() -> void:
 	_hud.level_flare.warm_up()
+	_celebration.warm_up(FxWarmup.GLYPHS)
 	await form.warm_up()
+	_celebration.cool_down()
 	_hud.level_flare.cool_down()
+
+
+## Eine Feier hält den Baum selbst an und gibt ihn wieder frei, wie manches in der Form.
+func _is_busy() -> bool:
+	return _celebration.is_busy() or form.is_busy()
 
 
 func _exit_tree() -> void:
@@ -135,6 +150,7 @@ func _exit_tree() -> void:
 	# einer abgebrochenen Welle.
 	_report_end()
 	_commit("run_end" if _saved_on_exit else "run_abort")
+	SaveCoordinator.unregister(_ledger.badges)
 	SaveCoordinator.release()
 
 
@@ -196,6 +212,7 @@ func _start_wave(number: int, open := {}) -> void:
 	_stats.hide_stats()
 	var armor := GameState.fortress_armor
 	var carry := _carry_of(open)
+	_ledger.badges.new_wave()
 	form.start_wave(number, carry)
 	if _reported:
 		EventBus.wave_started.emit(GameState.current_wave)
@@ -527,7 +544,7 @@ func _ask_leave() -> void:
 		if not (_may_rest() and _last_won and not _over):
 			frame.leave()
 		return
-	if form.is_busy():
+	if _is_busy():
 		return
 	var open := form.open_wave()
 	_asking_rest = _rests_on_escape()

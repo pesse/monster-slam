@@ -76,6 +76,8 @@ var _wave_correct := 0
 var _wave_missed := 0
 ## Ob die Mauer in dieser Welle Schaden nahm, auch von einem späteren Versuch.
 var _wave_damaged := false
+## Tiefster HP-Stand der laufenden Welle, für das Comeback (Badges.wave_won).
+var _wave_low_hp := 0
 ## Die Fragen dieser Welle mit einem Versuch, als Karten der Auflösung (LeakReveal.play).
 var _played: Array = []
 ## Verdiente Erfahrung dieser Welle.
@@ -235,6 +237,8 @@ func start_wave(number: int, carry: Dictionary) -> void:
 	_wave_correct = int(carry.get("correct", 0))
 	_wave_missed = int(carry.get("missed", 0))
 	_wave_damaged = bool(carry.get("damaged", false))
+	_wave_low_hp = mini(GameState.fortress_health,
+			int(carry.get("low_hp", GameState.fortress_health)))
 	_played = Array(carry.get("played", [])).duplicate(true)
 	_wave_xp = int(carry.get("xp", 0))
 	for slot: int in _slots:
@@ -289,7 +293,8 @@ func open_wave() -> Dictionary:
 	var remaining := _slots.size() + (_cloze["questions"] as Array).size() \
 			if not _cloze.is_empty() else _slots.size()
 	var open := {"correct": _wave_correct, "missed": _wave_missed, "score": _wave_score,
-			"xp": _wave_xp, "damaged": _wave_damaged, "played": _played.duplicate(),
+			"xp": _wave_xp, "damaged": _wave_damaged, "low_hp": _wave_low_hp,
+			"played": _played.duplicate(),
 			"remaining": remaining, "total": _wave_total}
 	if not _cloze.is_empty():
 		open["mini_boss"] = {"kind": ClozeBoss.KIND_CLOZE, "id": str(_cloze["cloze"].get("id", ""))}
@@ -480,7 +485,8 @@ func choose(index: int) -> void:
 
 
 ## Bucht den ersten Versuch: Lernstand, Punkte und Erfahrung aus t − c. Zurück kommt die
-## Erfahrung; ohne `book_results` gerechnet, aber nicht gebucht.
+## Erfahrung; ohne `book_results` gerechnet, aber nicht gebucht. Feiern warten auf
+## `ledger.settle`.
 func _book(question: Dictionary, correct: bool, chosen: int) -> int:
 	var id := str(question["learnable_id"])
 	booked.append({"learnable_id": id, "correct": correct})
@@ -498,11 +504,17 @@ func _book(question: Dictionary, correct: bool, chosen: int) -> int:
 	_wave_xp += xp
 	if not book_results:
 		return xp
-	PlayerProgress.record(id, correct)
+	var receipt := ledger.book(id, correct)
 	if correct:
 		_wave_score += WaveGenerator.reward_of(net, mastered)
 		PlayerLevel.gain(xp)
 	EventBus.rampart_answered.emit(id, correct, question, chosen)
+	if correct:
+		ledger.celebration.hold()
+		ledger.report_mastery(receipt)
+		# Eine Lücke (`chosen` -1) bringt wie im Wellenkampf keine Treffer-Plakette.
+		if chosen >= 0:
+			ledger.report_badges(receipt)
 	return xp
 
 
@@ -530,6 +542,9 @@ func _hit(slot: int, xp: int, first: bool) -> void:
 		Sfx.play(&"monster_kill")
 	if xp > 0 and is_inside_tree():
 		_stage.show_xp(slot, xp)
+	# Gefeiert wird nach dem Einschlag, auch das letzte Monster der Welle.
+	if is_inside_tree():
+		await ledger.settle()
 	if _slots.is_empty() and is_inside_tree():
 		var rest := maxf(LAST_XP_TIME if xp > 0 else 0.0,
 				RampartStage.BLAST_SETTLE if _stage.explosive else 0.0)
@@ -550,8 +565,7 @@ func _miss(slot: int) -> void:
 	if not is_inside_tree():
 		return
 	Sfx.play(&"fortress_hit")
-	GameState.damage_fortress(miss_damage(wave))
-	_wave_damaged = true
+	_hurt_wall()
 	state_changed.emit()
 	_flash_once(MISS_FLASH)
 	_busy = false
@@ -561,6 +575,12 @@ func _miss(slot: int) -> void:
 		_select(slot)
 
 
+func _hurt_wall() -> void:
+	GameState.damage_fortress(miss_damage(wave))
+	_wave_damaged = true
+	_wave_low_hp = mini(_wave_low_hp, GameState.fortress_health)
+
+
 func _flash_once(color: Color) -> void:
 	_flash.color = color
 	var tw := create_tween()
@@ -568,8 +588,13 @@ func _flash_once(color: Color) -> void:
 	tw.tween_property(_flash, "modulate:a", 0.0, 0.35)
 
 
-## Alle Monster sind gefallen.
+## Alle Monster sind gefallen. Die Plaketten der gewonnenen Welle feiern noch im Kampf.
 func _end_wave() -> void:
+	if book_results and ledger.wave_won(
+			float(_wave_low_hp) / float(maxi(1, GameState.fortress_max_health))):
+		await ledger.settle()
+		if not is_inside_tree():
+			return
 	# Nur ein Lauf, der rasten kann, rät dazu.
 	_nothing_due = RunRequest.keeps_run() and nothing_due(_pool, PlayerProgress.state_of,
 			int(Time.get_unix_time_from_system()))
@@ -693,10 +718,9 @@ func _book_cloze(rows: Array) -> void:
 			GameState.heal_for_correct()
 		else:
 			missed += 1
-			GameState.damage_fortress(miss_damage(wave))
+			_hurt_wall()
 	state_changed.emit()
 	if missed > 0:
-		_wave_damaged = true
 		Sfx.play(&"fortress_hit")
 		_flash_once(MISS_FLASH)
 		_stage.shake()
@@ -704,6 +728,9 @@ func _book_cloze(rows: Array) -> void:
 		_flash_once(HIT_FLASH)
 	Sfx.play(&"monster_kill")
 	_stage.burst_golem()
+	await ledger.settle()
+	if not is_inside_tree():
+		return
 	if GameState.fortress_health <= 0:
 		_lose()
 		return

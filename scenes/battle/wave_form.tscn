@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://boy2w6qegk2ge" path="res://scenes/ui/slow_mo_vignette.tscn" id="9_vignette"]
 [ext_resource type="Script" uid="uid://bki5fyilpihyp" path="res://src/battle/slow_mo_sfx.gd" id="10_slowmosfx"]
 [ext_resource type="PackedScene" uid="uid://f0ojpbs2lx7v" path="res://scenes/ui/confirm_dialog.tscn" id="11_confirm"]
-[ext_resource type="PackedScene" uid="uid://boy2y8whb3cou" path="res://scenes/ui/mastery_celebration.tscn" id="12_celebration"]
 [ext_resource type="PackedScene" uid="uid://dpknk5ekk21c1" path="res://scenes/ui/fast_resolve_button.tscn" id="13_fast_resolve"]
 [ext_resource type="PackedScene" uid="uid://cxl4hlnmn0l3t" path="res://scenes/ui/word_plates.tscn" id="14_plates"]
 [ext_resource type="PackedScene" uid="uid://bsmw31rcs1ed7" path="res://scenes/ui/spelling_freeze.tscn" id="21_spelling"]
@@ -96,8 +95,6 @@ anchors_preset = 15
 
 [node name="SpellingFreeze" parent="UI" unique_id=570636120 instance=ExtResource("21_spelling")]
 
-[node name="MasteryCelebration" parent="UI" unique_id=1551685001 instance=ExtResource("12_celebration")]
-
 [node name="SpellBanner" parent="UI" unique_id=1875016055 instance=ExtResource("25_spell_banner")]
 
 [node name="MiniBossBanner" parent="UI" unique_id=569579371 instance=ExtResource("25_mini_boss_banner")]
@@ -154,7 +151,7 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="ClozePanel" parent="UI" instance=ExtResource("28_cloze")]
+[node name="ClozePanel" parent="UI" unique_id=1754243046 instance=ExtResource("28_cloze")]
 
 [node name="DebugLayer" type="CanvasLayer" parent="UI" unique_id=1130495353]
 layer = 2

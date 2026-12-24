@@ -147,7 +147,7 @@ Richtung sitzt.
 
 ## Reiter „Plaketten“
 
-Deine Sammlung der Plaketten aus dem Wellenkampf ([Kapitel 5](05-kampf.md)). Hier steht nur,
+Deine Sammlung der Plaketten aus dem Kampf ([Kapitel 5](05-kampf.md)). Hier steht nur,
 was du schon geholt hast – was noch kommt, bleibt eine Überraschung. Zeigt die Maus auf
 eine Plakette, steht da, wofür es sie gab.
 

@@ -1,7 +1,6 @@
 class_name FightForm
 extends Node
-## Der Vertrag einer Kampfform im Gerüst `Fight` (ADR 0040, Punkt 2), ohne Zustand und ohne
-## Logik. Das Gerüst ruft nur diese Methoden, die Form meldet mit den Signalen nach oben.
+## Der Vertrag einer Kampfform im Gerüst `Fight` (ADR 0040, Punkt 2), ohne Logik. Das Gerüst ruft nur diese Methoden, die Form meldet mit den Signalen nach oben.
 ## Eine Form überschreibt jede Methode, die hier einen Fehler meldet; Formen erben nicht
 ## voneinander. Ihre Bühne und Eingabe sind Kinder der Form.
 ##
@@ -30,6 +29,10 @@ const SLOT_HEADER := &"header"
 const SLOT_INPUT_BAR := &"input_bar"
 const SLOT_NEXT_WAVE := &"next_wave"
 const SLOTS: Array[StringName] = [SLOT_HEADER, SLOT_INPUT_BAR, SLOT_NEXT_WAVE]
+
+
+## Darüber bucht die Form jede Antwort; das Gerüst setzt es, bevor es sie einhängt.
+var ledger: AnswerLedger
 
 
 ## Die Beschreibung der Form (`FightKinds`), wie sie die Lauf- und Wellensignale tragen.
@@ -118,8 +121,9 @@ func is_typing() -> bool:
 	return false
 
 
-## Läuft in der Form etwas, das weder Pause noch Einstellungen unterbrechen dürfen, etwa eine
-## Feier, die den Baum selbst anhält und wieder freigibt?
+## Läuft in der Form etwas, das weder Pause noch Einstellungen unterbrechen dürfen, etwa ein
+## Standbild, das den Baum selbst anhält und wieder freigibt? Nach der Feier fragt das Gerüst
+## selbst.
 func is_busy() -> bool:
 	return false
 

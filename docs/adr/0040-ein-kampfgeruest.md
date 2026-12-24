@@ -161,7 +161,7 @@ Regeln verschieden sind.
   Musik, Statistik, Sitzung und Spur kommen vom Gerüst. Neu prüfen muss man nur die Regeln,
   die nach einem Merkmal fragen, dessen Wert die Form neu einführt.
 - `WaveRunner` wird zur Form `WaveForm`. Was nur das Tippen betrifft, bleibt dort: Zeitlupe,
-  Standbild, Feier, Zauber, Mini-Boss, Ich-Sicht, Schnell auflösen. Die Tests, die heute
+  Standbild, Zauber, Mini-Boss, Ich-Sicht, Schnell auflösen. Die Tests, die heute
   `battle.tscn` laden, laden `fight.tscn` mit einem Wellenkampf-Level.
 - `AchievementBook` prüft „Unberührt“ und „Am seidenen Faden“ nur bei
   `answer_mode = "typed"`. `SessionLog`, `TraceLog` und `AchievementBook` hören nur noch auf
@@ -184,3 +184,20 @@ Jeder Schritt ist für sich spielbar und wird einzeln committet.
 4. Rasten und Fortsetzen im Wehrgang, Lauf ohne Grenzen (Punkt 7, 8).
 5. Der Wellenkampf zieht als `WaveForm` ins Gerüst.
 6. Der Boss nimmt Pause, Einstellungen und Verlassen aus dem Gerüst (Punkt 10).
+
+## Nachtrag: Buchen und Feiern (2026-12-24)
+
+Die Feier beim Meistern und die Plaketten hingen am Wellenkampf. Der Wehrgang verwarf, was
+`PlayerProgress.record` meldet, und im Wellenkampf stand derselbe Ablauf an drei Stellen.
+Wer nur Begriffe übt, erfuhr nie, dass eine Aufgabe sitzt.
+
+- **`AnswerLedger` bucht für alle Formen:** Lernstand, `item_reviewed`, `task_mastered`,
+  `lexeme_mastered` oder `term_mastered`, Plaketten. Das Gerüst legt es an und gibt es der
+  Form; eine Form ruft `PlayerProgress.record` nicht selbst.
+- **Die Feier gehört dem Gerüst** (`fight.tscn`), samt Pause des Baums, Vorwärmen und der
+  Sperre von Pause und Esc. Wann gefeiert wird, sagt die Form: der Wehrgang nach dem
+  Einschlag (`AnswerLedger.settle`), die Welle endet erst danach.
+- **Was als Antwort zählt, bleibt bei der Form** (Punkt 5): im Wehrgang nur der erste
+  Versuch. `rampart_answered` bleibt für die Spur; die Sitzung zählt `item_reviewed`.
+- **„In letzter Sekunde“** braucht eine Restzeit und kommt im Wehrgang nicht vor. Die
+  Erfolge aus Punkt 4 („Unberührt“, „Am seidenen Faden“) gelten weiter nur beim Tippen.

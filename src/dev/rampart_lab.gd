@@ -8,6 +8,7 @@ extends Control
 ##                                 Bolzen des Monsters kurz nach dem Abschuss
 ##   -- --shoot --xp               Bild mit dem „+N XP“ nach einem Treffer
 ##   -- --shoot --blast            Bild der Explosion nach einem Treffer, immer mit Explosionspfeil
+##   -- --shoot --mastered         Bild der Feier für einen gemeisterten Begriff
 ##   -- --explosive                mit Explosionspfeil, auch ohne die Fähigkeit
 ##   -- --shoot --end | --lost     Bild des Abschlusses (WaveStats) in seiner höchsten Form
 ##                                 (Aufstieg, Kiste) oder nach der Niederlage
@@ -44,6 +45,8 @@ const BOLT_SHOT_DELAY := RampartStage.RELEASE_TIME + 0.15
 const XP_SHOT_DELAY := 0.4
 ## Wie lange (s) nach dem Einschlag das Bild bei --blast entsteht: Feuerball groß, Nachbarn zucken.
 const BLAST_SHOT_DELAY := 0.25
+## Wie lange (s) nach dem Start der Feier das Bild bei --mastered entsteht: Schrift steht.
+const MASTERED_SHOT_DELAY := 0.6
 ## Punkte und Erfahrung, mit denen --end und --lost den Abschluss zeigen.
 const END_SCORE := 500
 const END_XP := 62
@@ -169,6 +172,11 @@ func _shoot() -> void:
 			(_fight.get_node("%WaveStats").get_node("%ResultContinue") as Button).pressed.emit()
 		await get_tree().create_timer(XP_SHOT_DELAY).timeout
 		name += "_lost" if _has_arg("lost") else "_next" if _has_arg("next") else "_end"
+	elif _has_arg("mastered"):
+		var id := str((_form._slots.values()[0]["question"] as Dictionary)["learnable_id"])
+		_form.ledger.celebration.celebrate(MasteryCelebration.Kind.TERM, id.get_slice(":", 2))
+		await get_tree().create_timer(MASTERED_SHOT_DELAY).timeout
+		name += "_mastered"
 	elif _has_arg("pause"):
 		_fight.frame.toggle_pause()
 		name += "_pause"
