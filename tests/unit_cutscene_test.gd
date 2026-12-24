@@ -139,6 +139,9 @@ func test_the_map_makes_up_for_a_missed_cutscene_and_offers_it_again() -> void:
 	_master(true)
 	MapSelection.book = BOOK
 	MapSelection.unit = 1
+	# Andere Tests verlassen einen Kampf; die Karte zoomte sonst erst.
+	MapSelection.zoom_in = false
+	MapSelection.zoom_out = false
 	var area: Control = auto_free(AREA.instantiate())
 	add_child(area)
 	var button := area.get_node("%CutsceneButton") as Button
