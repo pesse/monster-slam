@@ -1536,6 +1536,7 @@ func _measure_hitches() -> void:
 	if _has_arg("warm"):
 		var t0 := Time.get_ticks_usec()
 		celebration.warm_up(FxWarmup.GLYPHS)
+		await ShaderSteps.emit(celebration.particles(), FxWarmup.report)
 		await FxWarmup.run(self, at, FxWarmup.monster_defs(),
 				[XpPopup.new(FxWarmup.GLYPHS), Blast.new()])
 		celebration.cool_down()

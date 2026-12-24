@@ -799,7 +799,8 @@ fällt oder der Spieler rastet oder geht.
 - **`FightFrame`** (`src/battle/fight_frame.gd`, ein Knoten `%Frame` in `fight.tscn`,
   `boss_fight.tscn` und `writing_boss.tscn`) ist der Rahmen jedes Kampfs, ADR 0040 Punkt 10:
   Start hinter dem Schleier (`open(warm)`: Uhr halten, Balken und Sprüche aus
-  `WarmupProgress` zuerst in einem Bild ohne 3D, dann die Landschaft allein, dann `FxWarmup`;
+  `WarmupProgress` zuerst in einem Bild ohne 3D, dann die Landschaft und die Partikel der
+  Feiern je Bild um eine Shader-Sorte weiter (`ShaderSteps`), dann `FxWarmup`;
   die Gebietskarte zeigt denselben Balken schon in ihrem dunklen Bild vor dem Szenenwechsel;
   danach Einzoomen oder die Kamerafahrt der Form: `intro_time` sagt wie
   lange, `zoom` zeigt sie, jede Taste springt ans Ende, die Uhr läuft erst danach; im

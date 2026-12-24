@@ -23,32 +23,28 @@ var _tween: Tween
 ## Ein Aufstieg: alle Partikel zünden, das Badge leuchtet. Ein zweiter Aufruf, während der
 ## erste noch glüht, fängt von vorn an.
 func play() -> void:
-	for particles in _all_particles():
-		_emit(particles)
+	for system in particles():
+		_emit(system)
 	_pulse()
 
 
-## Vorwärmen (FxWarmup): zündet jedes Partikelsystem einmal. Danach cool_down().
-func warm_up() -> void:
-	for particles in _all_particles():
-		_emit(particles)
-
-
+## Nach dem Vorwärmen (ShaderSteps.emit mit `particles`).
 func cool_down() -> void:
-	for particles in _all_particles():
-		particles.emitting = false
+	for system in particles():
+		system.emitting = false
 
 
-func _all_particles() -> Array[GPUParticles2D]:
+## Alle Partikelsysteme, zum Vorwärmen.
+func particles() -> Array[GPUParticles2D]:
 	var found: Array[GPUParticles2D] = []
 	for node in find_children("*", "GPUParticles2D", true, false):
 		found.append(node as GPUParticles2D)
 	return found
 
 
-func _emit(particles: GPUParticles2D) -> void:
-	particles.restart()
-	particles.emitting = true
+func _emit(system: GPUParticles2D) -> void:
+	system.restart()
+	system.emitting = true
 
 
 func _pulse() -> void:

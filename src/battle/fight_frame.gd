@@ -18,8 +18,8 @@ signal leaving
 ## So viele Bildwechsel wartet der Ladebalken ohne 3D; der erste fällt noch in das Bild, in dem
 ## der Kampf aufgebaut wird.
 const LOADING_FRAMES := 2
-## Anteil des Ladebalkens für das erste Bild mit Landschaft; den Rest füllt FxWarmup.
-const LANDSCAPE_SHARE := 0.2
+## Anteil des Ladebalkens für die Landschaft; den Rest füllt das Vorwärmen des Kampfs.
+const LANDSCAPE_SHARE := 0.4
 
 @export var pause_overlay: PauseOverlay
 @export var confirm: ConfirmDialog
@@ -89,7 +89,7 @@ func open(warm: Callable) -> void:
 	if not is_inside_tree():
 		_warming = false
 		return
-	scene_zoom.loading.set_progress(LANDSCAPE_SHARE)
+	FxWarmup.span = Vector2(0.0, 1.0)
 	FxWarmup.progress = _on_warm_progress
 	AchievementToast.warm_up(FxWarmup.GLYPHS)
 	await warm.call()
@@ -114,8 +114,8 @@ func _on_warm_progress(k: float) -> void:
 	scene_zoom.loading.set_progress(lerpf(LANDSCAPE_SHARE, 1.0, k))
 
 
-## Zeichnet Schleier und Ladebalken ohne 3D (LOADING_FRAMES), dann ein Bild mit der Landschaft
-## allein.
+## Zeichnet Schleier und Ladebalken ohne 3D (LOADING_FRAMES), dann die Landschaft in Schritten
+## (ShaderSteps).
 func _show_loading() -> void:
 	var viewport := get_viewport()
 	var tree := get_tree()
@@ -124,7 +124,11 @@ func _show_loading() -> void:
 		await tree.process_frame
 	if is_instance_valid(viewport):
 		viewport.disable_3d = false
-	await tree.process_frame
+	if not is_inside_tree():
+		return
+	await ShaderSteps.reveal(owner if owner != null else get_parent(), func(k: float) -> void:
+		if is_instance_valid(scene_zoom):
+			scene_zoom.loading.set_progress(k * LANDSCAPE_SHARE))
 
 
 ## Ab jetzt darf pausiert werden, oder nicht mehr; eine laufende Pause und eine offene

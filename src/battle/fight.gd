@@ -26,6 +26,8 @@ const SAVED_FIELDS := ["remaining", "total", "correct", "leaked", "score_gained"
 const STALL_NOTE := "Das Spiel hat gestockt – weiter, wenn du bereit bist."
 ## `BattleClock.kind` je `kind` der Form, wo die Namen abweichen.
 const CLOCK_KINDS := {"waves": "wave"}
+## Anteil des Vorwärmens für die Partikel der Feiern; den Rest hat die Form.
+const PARTICLE_SHARE := 0.8
 
 ## Die Form dieses Laufs; vor dem Einhängen setzen, sonst kommt sie aus RunRequest.
 var form: FightForm
@@ -130,9 +132,15 @@ func _ready() -> void:
 
 
 func _warm_up() -> void:
-	_hud.level_flare.warm_up()
 	_celebration.warm_up(FxWarmup.GLYPHS)
-	await form.warm_up()
+	FxWarmup.span = Vector2(0.0, PARTICLE_SHARE)
+	await ShaderSteps.emit(_hud.level_flare.particles() + _celebration.particles(), FxWarmup.report)
+	FxWarmup.span = Vector2(PARTICLE_SHARE, 1.0)
+	if is_inside_tree():
+		await form.warm_up()
+	FxWarmup.span = Vector2(0.0, 1.0)
+	if not is_inside_tree():
+		return
 	_celebration.cool_down()
 	_hud.level_flare.cool_down()
 

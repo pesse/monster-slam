@@ -149,8 +149,8 @@ func release() -> void:
 		_run()
 
 
-## Vorwärmen (FxWarmup): zündet jedes Partikelsystem und zeigt die Schriften mit `glyphs`,
-## ohne Klang, ohne `started`, an der Warteschlange vorbei. Danach cool_down().
+## Vorwärmen (FxWarmup): zeigt Blitze und die Schriften mit `glyphs`; die Partikel zündet
+## ShaderSteps.emit. Ohne Klang, ohne `started`, an der Warteschlange vorbei. Danach cool_down().
 func warm_up(glyphs: String) -> void:
 	if is_busy():
 		return
@@ -166,21 +166,20 @@ func warm_up(glyphs: String) -> void:
 	_badge_content.visible = true
 	_flash.modulate.a = FLASH_ALPHA
 	visible = true
-	for particles in _all_particles():
-		_emit(particles)
 	_lightning.play(size.length() / 2.0, 50)
 
 
 func cool_down() -> void:
 	if is_busy():
 		return
-	for particles in _all_particles():
-		particles.emitting = false
+	for system in particles():
+		system.emitting = false
 	_flash.modulate.a = 0.0
 	visible = false
 
 
-func _all_particles() -> Array[GPUParticles2D]:
+## Alle Partikelsysteme, zum Vorwärmen.
+func particles() -> Array[GPUParticles2D]:
 	var found: Array[GPUParticles2D] = []
 	for node in find_children("*", "GPUParticles2D", true, false):
 		found.append(node as GPUParticles2D)
@@ -252,8 +251,8 @@ func _play_badge(badge: Dictionary) -> void:
 	var unscaled := _badge_content.get_global_transform().affine_inverse() * medal
 	_badge_fx.global_position = get_global_transform() * (_badge_content.position + unscaled)
 	_badge_fx.modulate = BadgePlate.glow(palette)
-	for particles in _badge_fx.get_children():
-		_emit(particles as GPUParticles2D)
+	for system in _badge_fx.get_children():
+		_emit(system as GPUParticles2D)
 	var tree := get_tree()
 	var timer := tree.create_timer(BADGE_MS / 1000.0, true)
 	_badge_up = true
@@ -291,9 +290,9 @@ func _fire(big: bool) -> void:
 	_glitter_later()
 
 
-func _emit(particles: GPUParticles2D) -> void:
-	particles.restart()
-	particles.emitting = true
+func _emit(system: GPUParticles2D) -> void:
+	system.restart()
+	system.emitting = true
 
 
 func _stop_embers_later() -> void:

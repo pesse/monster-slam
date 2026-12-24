@@ -31,6 +31,8 @@ const HIDDEN_SCREEN_Y := 0.85
 
 ## Wer den Fortschritt von `run` zeigt, (k: float von 0 bis 1) -> void; leer: niemand.
 static var progress := Callable()
+## Abschnitt des Fortschritts (von, bis), auf den `report` sein `k` abbildet.
+static var span := Vector2(0.0, 1.0)
 
 
 ## Stellt `extras` und die Effekte bei `at` unter `parent` auf, Stück für Stück, wartet und
@@ -65,17 +67,17 @@ static func run(parent: Node3D, at: Vector3, monster_defs: Array, extras: Array[
 				node.free()
 	parent.tree_exiting.connect(drop_pending, CONNECT_ONE_SHOT)
 	var batches := mini(BATCHES, steps.size())
-	_report(0.0)
+	report(0.0)
 	await _frames(1)
-	_report(LIGHT_SHARE)
+	report(LIGHT_SHARE)
 	for b in batches:
 		if not is_instance_valid(parent) or not parent.is_inside_tree():
 			break
 		for i in range(_share(steps.size(), b, batches), _share(steps.size(), b + 1, batches)):
 			shown.append_array(steps[i].call())
 		await _frames(BATCH_FRAMES)
-		_report(lerpf(LIGHT_SHARE, 1.0, float(b + 1) / batches))
-	_report(1.0)
+		report(lerpf(LIGHT_SHARE, 1.0, float(b + 1) / batches))
+	report(1.0)
 	await _frames(maxi(0, FRAMES - BATCH_FRAMES))
 	# Die Explosion gibt sich selbst frei (sie wartet auf ihren Timer); nur ausblenden.
 	if is_instance_valid(fx):
@@ -141,9 +143,9 @@ static func _share(count: int, b: int, batches: int) -> int:
 	return floori(float(count * b) / batches)
 
 
-static func _report(k: float) -> void:
+static func report(k: float) -> void:
 	if progress.is_valid():
-		progress.call(k)
+		progress.call(lerpf(span.x, span.y, k))
 
 
 ## FRAMES Bilder abwarten und dabei `progress` melden (process_frame und nicht
@@ -152,7 +154,7 @@ static func _report(k: float) -> void:
 static func frames() -> void:
 	for i in FRAMES:
 		await _frames(1)
-		_report(float(i + 1) / FRAMES)
+		report(float(i + 1) / FRAMES)
 
 
 static func _frames(count: int) -> void:
