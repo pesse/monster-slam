@@ -10,7 +10,7 @@ extends RefCounted
 ##       "areas": { "2": { "t1": {x, y}, …, "all": {x, y}, "boss": {x, y}, "path": […] } },
 ##       (ein Weg je Ast: `path`, `path/2`, `path/3` …; ältere Clients kennen nur `path`)
 ##       "themes": { "2": "desert", "3": { "default": "outback", "t3": "homestead" } },
-##       "cutscenes": { "2": "plan" },   (Belohnung für die ganz gemeisterte Unit, UnitCutscene)
+##       "cutscenes": { "2": {"scene": "plan", "title": "…"} },   (Belohnung für die ganz gemeisterte Unit, UnitCutscene)
 ##       "ambience": { "2": [ {"kind": "water", "style": "rings"}, {"kind": "mist", "mask": "mist2"},
 ##                            {"kind": "smoke", "x": …, "y": …, "size": 1.0, "intensity": 1.5} ] } }
 ##

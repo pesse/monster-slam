@@ -1,12 +1,34 @@
 class_name UnitCutscene
 extends RefCounted
 ## Die Cutscene als Belohnung für eine ganz gemeisterte Unit (ADR 0044). Welche Unit eine hat,
-## steht in map.json (`cutscenes`: Unit -> Name); gesehen merkt sich `AchievementBook`.
+## steht in map.json (`cutscenes`: Unit -> {scene, title}); gesehen ist sie mit dem Erfolg der Unit.
 
 const DIR := "res://scenes/cutscenes"
 const SET_DIR := "res://scenes/cutscenes/sets"
 ## Ab diesem gemeisterten Anteil kann ein Lauf die Unit voll machen.
 const NEAR_SHARE := 0.75
+## Titel des Erfolgs einer Unit ohne eigenen `title`.
+const DEFAULT_TITLE := "Alles nach Plan"
+
+static var _all: Array = []
+## ContentRegistry.generation, zu der `_all` gehört.
+static var _generation := -1
+
+
+## Die Cutscenes der Bücher im Regal: [{book, unit, id, title}].
+static func all() -> Array:
+	if _generation != ContentRegistry.generation:
+		_generation = ContentRegistry.generation
+		_all = []
+		for book in ContentRegistry.shelf_books():
+			var block: Variant = MapLayout.data(book).get("cutscenes", {})
+			if block is Dictionary:
+				for unit: String in block:
+					var id := id_for(book, int(unit))
+					if not id.is_empty():
+						_all.append({"book": book, "unit": int(unit), "id": id,
+								"title": title_in(block, int(unit))})
+	return _all
 
 
 ## Der Name der Cutscene einer Unit, leer ohne Eintrag oder ohne Szene in dieser Version.
@@ -17,7 +39,17 @@ static func id_for(book: String, unit: int) -> String:
 
 ## Der Name aus einem `cutscenes`-Block.
 static func id_in(cutscenes: Variant, unit: int) -> String:
-	return str((cutscenes as Dictionary).get(str(unit), "")) if cutscenes is Dictionary else ""
+	return str(_entry_in(cutscenes, unit).get("scene", ""))
+
+
+## Der Titel des Erfolgs aus einem `cutscenes`-Block.
+static func title_in(cutscenes: Variant, unit: int) -> String:
+	return str(_entry_in(cutscenes, unit).get("title", DEFAULT_TITLE))
+
+
+static func _entry_in(cutscenes: Variant, unit: int) -> Dictionary:
+	var entry: Variant = (cutscenes as Dictionary).get(str(unit)) if cutscenes is Dictionary else null
+	return entry if entry is Dictionary else {}
 
 
 static func scene_path(id: String) -> String:

@@ -19,7 +19,10 @@
 		}
 	},
 	"cutscenes": {
-		"1": "plan"
+		"1": {
+			"scene": "plan",
+			"title": "Einstimmig falsch abgebogen"
+		}
 	},
 	"themes": {
 		"1": {

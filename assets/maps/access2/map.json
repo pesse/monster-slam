@@ -1133,7 +1133,10 @@
 		}
 	},
 	"cutscenes": {
-		"1": "plan"
+		"1": {
+			"scene": "plan",
+			"title": "Den Bach runter"
+		}
 	},
 	"themes": {
 		"1": "meadow",

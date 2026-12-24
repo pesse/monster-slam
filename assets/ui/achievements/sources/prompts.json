@@ -667,8 +667,8 @@
       "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Unversehrter Rundschild, an dem eine Klinge abprallt, Lichtkranz; frame / background: Diamant / Cyan und Rot (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
     },
     {
-      "file": "cutscene_first_raw.png",
-      "output": "cutscene_first.webp",
+      "file": "cutscene_plan_raw.png",
+      "output": "cutscene_plan.webp",
       "date": "2026-12-23",
       "references": [
         "unit_tier_4.webp",

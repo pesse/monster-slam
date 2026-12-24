@@ -3020,7 +3020,10 @@
 		}
 	},
 	"cutscenes": {
-		"1": "plan"
+		"1": {
+			"scene": "plan",
+			"title": "Alle Klippen umschifft"
+		}
 	},
 	"themes": {
 		"1": {

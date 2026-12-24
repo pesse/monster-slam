@@ -80,4 +80,4 @@ Die Exportprüfung kontrolliert für jede Datei Maße, RGBA, VP8L-Kodierung, pix
 | mini_duel_10.webp | Gekreuzte Langschwerter vor Rundschild, Funkenschlag | Silber / Glutrot |
 | mini_duel_50.webp | Gekreuzte Langschwerter vor Rundschild, Krone und Lorbeer | Gold / Weinrot |
 | mini_duel_flawless.webp | Unversehrter Rundschild, an dem eine Klinge abprallt, Lichtkranz | Diamant / Cyan und Rot |
-| cutscene_first.webp | Skelett-Magier hält einen Schlachtplan verkehrt herum, Burg auf dem Kopf | Gold / Wiesengrün |
+| cutscene_plan.webp | Skelett-Magier hält einen Schlachtplan verkehrt herum, Burg auf dem Kopf | Gold / Wiesengrün |

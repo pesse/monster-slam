@@ -13,7 +13,7 @@ const MONOTONIC := {
 	"_sessions": ["#sessions", "#battles"],
 	"_bosses": ["#wins"],
 	"_badges": ["#days"],
-	"_achievements": ["#unlocked", "+secrets", "+mini_wins", "#cutscenes"],
+	"_achievements": ["#unlocked", "+secrets", "+mini_wins"],
 	"_writing": ["#submissions"],
 	"_cloze": ["#shown"],
 }

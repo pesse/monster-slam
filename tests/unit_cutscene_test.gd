@@ -54,7 +54,7 @@ class PlainForm extends FightForm:
 
 
 func before() -> void:
-	MapLayout.save(BOOK, {"cutscenes": {"1": "plan"}})
+	MapLayout.save(BOOK, {"cutscenes": {"1": {"scene": "plan"}}})
 
 
 func after() -> void:
@@ -125,7 +125,7 @@ func test_a_won_wave_shows_the_cutscene_before_the_result() -> void:
 	assert_object(player).is_not_null()
 	assert_bool(stats.visible).is_false()
 	await player.started
-	assert_bool(AchievementBook.is_unlocked("cutscene_first")).is_true()
+	assert_bool(AchievementBook.is_unlocked(Achievements.cutscene_id(BOOK, 1))).is_true()
 	player._ended.emit()
 	await player.finished
 	await get_tree().process_frame
@@ -176,19 +176,29 @@ func test_preparing_shows_nothing_and_leaves_nothing() -> void:
 
 
 func test_the_name_comes_from_the_block_of_the_map() -> void:
-	assert_str(UnitCutscene.id_in({"1": "plan"}, 1)).is_equal("plan")
-	assert_str(UnitCutscene.id_in({"1": "plan"}, 2)).is_empty()
+	var block := {"1": {"scene": "plan", "title": "Verlaufen"}, "3": {"scene": "plan"}}
+	assert_str(UnitCutscene.id_in(block, 1)).is_equal("plan")
+	assert_str(UnitCutscene.id_in(block, 2)).is_empty()
+	assert_str(UnitCutscene.title_in(block, 1)).is_equal("Verlaufen")
+	assert_str(UnitCutscene.title_in(block, 3)).is_equal(UnitCutscene.DEFAULT_TITLE)
 	assert_str(UnitCutscene.id_in(null, 1)).is_empty()
 
 
-## Jeder Eintrag in map.json zeigt auf eine Szene, die ihren Ablauf mitbringt.
-func test_every_cutscene_of_the_maps_exists() -> void:
+## Jeder Eintrag in map.json hat eine Szene, ein Erfolgsbild und einen eigenen Titel.
+func test_every_cutscene_of_the_maps_is_complete() -> void:
+	var titles := {}
 	for book in DirAccess.get_directories_at("res://assets/maps"):
 		var block: Dictionary = MapLayout.data(book).get("cutscenes", {})
 		for unit: String in block:
-			var path := UnitCutscene.scene_path(str(block[unit]))
+			var path := UnitCutscene.scene_path(UnitCutscene.id_in(block, int(unit)))
 			assert_bool(ResourceLoader.exists(path)).override_failure_message(
 					"%s/%s: %s fehlt" % [book, unit, path]).is_true()
+			assert_object(Achievements.icon("cutscene_" + UnitCutscene.id_in(block, int(unit)))).is_not_null()
+			if book != BOOK:
+				var title := UnitCutscene.title_in(block, int(unit))
+				assert_str(title).is_not_equal(UnitCutscene.DEFAULT_TITLE)
+				assert_bool(titles.has(title)).override_failure_message(title).is_false()
+				titles[title] = true
 
 
 func test_the_stage_names_its_cuts() -> void:

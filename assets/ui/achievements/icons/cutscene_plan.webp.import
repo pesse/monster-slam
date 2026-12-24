@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://g28jpgdx72uo"
-path="res://.godot/imported/cutscene_first.webp-8270d24ed1f8d8b60a99b2218bbc84c0.ctex"
+path="res://.godot/imported/cutscene_plan.webp-1fb8beef7415e3bb04b3d6a522765de8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/achievements/icons/cutscene_first.webp"
-dest_files=["res://.godot/imported/cutscene_first.webp-8270d24ed1f8d8b60a99b2218bbc84c0.ctex"]
+source_file="res://assets/ui/achievements/icons/cutscene_plan.webp"
+dest_files=["res://.godot/imported/cutscene_plan.webp-1fb8beef7415e3bb04b3d6a522765de8.ctex"]
 
 [params]
 

@@ -17,13 +17,14 @@ und ohne den Erfolg erst viel später zu feiern.
    gemeistertes Wort zurückwerfen kann.
 3. **Die Gebietskarte holt nach**, was am Wellenende nicht lief: Units, die schon vorher voll
    waren, eine gefallene Festung, Bosskampf, Testliste.
-4. **Einmal je Unit und Profil von selbst.** Der Vermerk `cutscenes` steht in
-   `<profil>_achievements.json` und geht nie zurück (`SaveGuard`), auch wenn die Unit wieder
-   unter 100 % fällt. Danach gibt es auf der Gebietskarte einen Knopf zum Wiederansehen. Vermerkt
-   wird mit dem Beginn der Szene, Überspringen zählt also als gesehen.
-5. **Der versteckte Erfolg `cutscene_first`** kommt mit dem Beginn der ersten Cutscene. Seine
-   Einblendung liegt über der Szene.
-6. **Welche Unit welche Szene hat, steht in `map.json`** (`cutscenes`: Unit -> Name). Handlung
+4. **Einmal je Unit und Profil von selbst**, auch wenn die Unit wieder unter 100 % fällt.
+   Danach gibt es auf der Gebietskarte einen Knopf zum Wiederansehen.
+5. **Jede dieser Units hat einen eigenen versteckten Erfolg** (`cutscene_<book>/<unit>`). Er
+   kommt mit dem Beginn der Szene, seine Einblendung liegt darüber. Er ist zugleich der
+   Vermerk „gesehen“, Überspringen zählt also als gesehen. Der Titel gehört zur Unit
+   und spielt auf ihre Landschaft an, das Bild gehört zur Szene (`cutscene_<name>.webp`).
+6. **Welche Unit welche Szene hat, steht in `map.json`** (`cutscenes`: Unit -> `scene` und
+   `title`). Handlung
    und Kulisse sind getrennt: `scenes/cutscenes/<name>.tscn` spielt vor
    `scenes/cutscenes/sets/<thema>.tscn`, gewählt nach dem Kampfthema der Unit. Ohne passende
    Kulisse gilt die eingebaute.
