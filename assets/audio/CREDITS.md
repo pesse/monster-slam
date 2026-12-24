@@ -45,6 +45,11 @@ denselben Commit.
 | `sfx/duel_dodge.mp3` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-12-22 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `sfx/duel_slash_hit.mp3` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-12-22 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `sfx/duel_shield_clang.mp3` | ElevenLabs Sound Effects (`eleven_text_to_sound_v3`), generiert 2026-12-22 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/bridge_creak.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-24 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/bridge_snap.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-24 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/water_splash.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-24 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/water_blub.wav` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-24 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
+| `sfx/river_flow.ogg` | ElevenLabs Sound Effects (`eleven_text_to_sound_v2`), generiert 2026-12-24 | ElevenLabs-Nutzungsbedingungen (Abo des Projekts) | ElevenLabs, Prompt s. u. |
 | `music/standard/kingdom_at_dawn_1.ogg` | Suno, „Kingdom at Dawn“, generiert 2026-11-12, Id `b15d4856-fd58-4a79-8f0e-be8228734cd1` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
 | `music/standard/kingdom_at_dawn_2.ogg` | Suno, „Kingdom at Dawn“, generiert 2026-11-12, Id `9f47e165-7e51-4020-b755-2d7f5893791a` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
 | `music/standard/twilight_kingdom_1.ogg` | Suno, „twilight kingdom“, generiert 2026-11-12, Id `93f27ec8-980f-473f-b676-6a592d1fff2a` | Suno-Nutzungsbedingungen (bezahlter Plan des Projekts) | Suno (Generierung im Projekt), s. u. |
@@ -135,3 +140,13 @@ Kommentar-Tag der Datei), ohne Metadaten als OGG Vorbis (Qualität 4) neu kodier
 auf −16 LUFS gebracht; sonst unverändert. Varianten desselben Titels sind eigene
 Generierungen; `custodes_silentii_1` hieß bei Suno „Lobby metal 1“ und trägt denselben Text
 wie `custodes_silentii_2`.
+
+Cutscene „Grenzwertig“ (`sfx/bridge_*`, `sfx/water_*`, `sfx/river_flow`), 2026-12-24,
+`prompt_influence` 0,5, gewählt nach `sound-eval`-Rang und vom Nutzer im Film bestätigt. Bearbeitung: zu Mono gemischt,
+Hochpass 20 Hz, Stille vorn entfernt, True Peak ≤ −1 dBTP, letzte 10 ms ausgeblendet.
+
+- `sfx/bridge_creak.wav`: „An old wooden rope bridge creaking under a heavy step: one slow groaning wood creak with a straining twisting rope, dry, close, comically worrying, no music, cartoon fantasy game sound effect", 1,2 s, Variante 2 von 3.
+- `sfx/bridge_snap.wav`: „A thick rope suddenly snapping: one instant sharp loud twang crack, then loose wooden planks clattering away, dry, punchy, no music, cartoon fantasy game sound effect", 0,9 s, Variante 1 von 3.
+- `sfx/water_splash.wav`: „A cartoon character plopping into a river: one instant big round funny water splash with a deep plunge and a few droplets falling back, no voice, no music, playful game sound effect", 1,0 s, Variante 2 von 3.
+- `sfx/water_blub.wav`: „Funny cartoon underwater bubbles: a quick round glub glub blub of three air bubbles popping at the water surface, no voice, no music, cute game sound effect", 0,8 s, Variante 1 von 3.
+- `sfx/river_flow.ogg`: „Calm steady river flowing between rocks in a narrow canyon, soft even water rushing with light gurgling, constant level from start to end, seamless loop, no birds, no wind, no music, ambience", 8,0 s, Variante 2 von 2, wegen des gleichmäßigeren Pegels. Zusätzlich um rund 20 dB angehoben und über 0,8 s zur Schleife (7,2 s) überblendet, Ogg Vorbis.
