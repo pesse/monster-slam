@@ -79,6 +79,12 @@ static func is_due(book: String, unit: int) -> bool:
 	return _is_unseen(book, unit) and is_complete(_group(book, unit))
 
 
+## Bietet die Gebietskarte die Cutscene der Unit zum Abspielen an? Im Debug-Build (`debug`)
+## auch, bevor sie jemand gesehen hat.
+static func is_offered(book: String, unit: int, debug: bool) -> bool:
+	return not id_for(book, unit).is_empty() and (debug or AchievementBook.cutscene_seen(book, unit))
+
+
 ## Könnte ihre Cutscene in einem Lauf beginnen, der jetzt startet?
 static func may_come(book: String, unit: int) -> bool:
 	return _is_unseen(book, unit) and is_near(_group(book, unit))

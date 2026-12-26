@@ -19,6 +19,8 @@ und ohne den Erfolg erst viel später zu feiern.
    waren, eine gefallene Festung, Bosskampf, Testliste.
 4. **Einmal je Unit und Profil von selbst**, auch wenn die Unit wieder unter 100 % fällt.
    Danach gibt es auf der Gebietskarte einen Knopf zum Wiederansehen.
+   Im Debug-Build steht er bei jeder Unit mit Cutscene; vor 100 % gilt sie damit nicht als
+   gesehen.
 5. **Jede dieser Units hat einen eigenen versteckten Erfolg** (`cutscene_<book>/<unit>`). Er
    kommt mit dem Beginn der Szene, seine Einblendung liegt darüber. Er ist zugleich der
    Vermerk „gesehen“, Überspringen zählt also als gesehen. Der Titel gehört zur Unit

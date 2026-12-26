@@ -32,15 +32,16 @@ var _holds_music := false
 @onready var _hint: Label = %SkipHint
 
 
-## Spielt die Cutscene der Unit über `host` und merkt sie als gesehen. Kehrt nach dem
-## Aufblenden zurück, ohne Cutscene sofort.
+## Spielt die Cutscene der Unit über `host` und merkt sie als gesehen, wenn die Unit ganz
+## gemeistert ist. Kehrt nach dem Aufblenden zurück, ohne Cutscene sofort.
 static func play_unit(host: Node, book: String, unit: int) -> void:
 	var id := UnitCutscene.id_for(book, unit)
 	if id.is_empty():
 		return
 	var player := (load(SCENE) as PackedScene).instantiate() as CutscenePlayer
 	host.add_child(player)
-	player.started.connect(AchievementBook.note_cutscene.bind(book, unit))
+	if UnitCutscene.is_due(book, unit):
+		player.started.connect(AchievementBook.note_cutscene.bind(book, unit))
 	player.play(UnitCutscene.scene_path(id), UnitCutscene.scenery_path(book, unit))
 	await player.finished
 	player.queue_free()

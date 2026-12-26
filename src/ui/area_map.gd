@@ -154,8 +154,8 @@ func _play_cutscene() -> void:
 
 
 func _show_cutscene_button() -> void:
-	_cutscene.visible = AchievementBook.cutscene_seen(MapSelection.book, MapSelection.unit) \
-			and not UnitCutscene.id_for(MapSelection.book, MapSelection.unit).is_empty()
+	_cutscene.visible = UnitCutscene.is_offered(MapSelection.book, MapSelection.unit,
+			OS.is_debug_build())
 
 
 ## Der Schalter für die Ich-Sicht steht nur da, wenn der Späherblick gelernt ist

@@ -145,7 +145,6 @@ func test_the_map_makes_up_for_a_missed_cutscene_and_offers_it_again() -> void:
 	var area: Control = auto_free(AREA.instantiate())
 	add_child(area)
 	var button := area.get_node("%CutsceneButton") as Button
-	assert_bool(button.visible).is_false()
 	var player := _player_in(area)
 	assert_object(player).is_not_null()
 	await player.started
@@ -154,6 +153,27 @@ func test_the_map_makes_up_for_a_missed_cutscene_and_offers_it_again() -> void:
 	await get_tree().process_frame
 	assert_bool(button.visible).is_true()
 	remove_child(area)
+
+
+func test_the_map_offers_a_seen_cutscene_and_in_debug_every_one() -> void:
+	assert_bool(UnitCutscene.is_offered(BOOK, 1, false)).is_false()
+	assert_bool(UnitCutscene.is_offered(BOOK, 1, true)).is_true()
+	assert_bool(UnitCutscene.is_offered(BOOK, 2, true)).is_false()
+	AchievementBook.note_cutscene(BOOK, 1)
+	assert_bool(UnitCutscene.is_offered(BOOK, 1, false)).is_true()
+
+
+## Der Debug-Knopf schaltet nichts frei: die Belohnung kommt später trotzdem.
+func test_playing_it_early_leaves_it_unseen() -> void:
+	CutscenePlayer.play_unit(self, BOOK, 1)
+	var player := _player_in(self)
+	await player.started
+	assert_bool(AchievementBook.cutscene_seen(BOOK, 1)).is_false()
+	player._ended.emit()
+	await player.finished
+	await get_tree().process_frame
+	_master(true)
+	assert_bool(UnitCutscene.is_due(BOOK, 1)).is_true()
 
 
 func test_only_a_full_unit_is_complete() -> void:
