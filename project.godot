@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Monster Slam"
 config/description="Offline-Singleplayer-Lernspiel in isometrischer Fantasy-Welt. Verteidige die Festung durch das Lösen deutscher und englischer Sprachaufgaben."
-config/version="0.62.0"
+config/version="0.63.0"
 run/main_scene="res://scenes/ui/profile_menu.tscn"
 boot_splash/bg_color=Color(0.03137255, 0.050980393, 0.101960786, 1)
 boot_splash/image="res://assets/ui/boot_splash.png"
