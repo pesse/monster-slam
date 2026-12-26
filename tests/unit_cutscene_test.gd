@@ -163,6 +163,30 @@ func test_the_map_offers_a_seen_cutscene_and_in_debug_every_one() -> void:
 	assert_bool(UnitCutscene.is_offered(BOOK, 1, false)).is_true()
 
 
+## Beim ersten Mal steht sofort der Ladebalken da, vorbereitet nicht.
+func test_an_unprepared_cutscene_shows_the_loading_bar_at_once() -> void:
+	CutscenePlayer._prepared.clear()
+	for prepared in [false, true]:
+		CutscenePlayer.play_unit(self, BOOK, 1)
+		var player := _player_in(self)
+		assert_bool(player._loading.modulate.a > 0.0).is_equal(not prepared)
+		await player.started
+		assert_bool(player._loading.visible).is_false()
+		player._ended.emit()
+		await player.finished
+		await get_tree().process_frame
+
+
+func test_preparing_reports_its_progress() -> void:
+	CutscenePlayer._prepared.clear()
+	var seen: Array[float] = []
+	await CutscenePlayer.prepare(self, BOOK, 1, func(k: float) -> void: seen.append(k))
+	var sorted := seen.duplicate()
+	sorted.sort()
+	assert_array(seen).is_equal(sorted)
+	assert_float(seen[-1]).is_equal_approx(1.0, 0.001)
+
+
 ## Der Debug-Knopf schaltet nichts frei: die Belohnung kommt später trotzdem.
 func test_playing_it_early_leaves_it_unseen() -> void:
 	CutscenePlayer.play_unit(self, BOOK, 1)

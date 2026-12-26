@@ -1,8 +1,9 @@
 class_name CutscenePlayer
 extends CanvasLayer
 ## Spielt eine Cutscene über der laufenden Szene, in einer eigenen 3D-Welt (ADR 0044). Laden
-## und Vorwärmen geschehen unsichtbar vor dem Abdunkeln oder schon früher (`prepare`). Solange sie steht, bekommt nichts darunter
-## Tasten oder Klicks. Ebene unter AchievementToast, damit der Erfolg darüber erscheint.
+## und Vorwärmen geschehen hinter einem Ladebalken oder schon früher (`prepare`). Solange sie
+## steht, bekommt nichts darunter Tasten oder Klicks. Ebene unter AchievementToast, damit der
+## Erfolg darüber erscheint.
 
 const SCENE := "res://scenes/cutscenes/cutscene_player.tscn"
 ## Ab- und Aufblenden (s).
@@ -11,6 +12,10 @@ const FADE_S := 0.3
 const SKIP_GRACE_S := 1.0
 ## So viele Bilder steht beim Vorwärmen jede Einstellung.
 const WARM_FRAMES := 2
+## Anteile des Ladebalkens: bis hier das Laden, bis dort das erste Zeichnen, der Rest sind die
+## übrigen Einstellungen.
+const LOAD_SHARE := 0.3
+const DRAW_SHARE := 0.9
 
 ## Die Cutscene beginnt; vorher war nur Schwarz zu sehen.
 signal started()
@@ -30,6 +35,7 @@ var _holds_music := false
 @onready var _picture: Control = %Picture
 @onready var _cover: ColorRect = %Cover
 @onready var _hint: Label = %SkipHint
+@onready var _loading: WarmupProgress = %Loading
 
 
 ## Spielt die Cutscene der Unit über `host` und merkt sie als gesehen, wenn die Unit ganz
@@ -48,36 +54,51 @@ static func play_unit(host: Node, book: String, unit: int) -> void:
 
 
 ## Lädt und wärmt die Cutscene der Unit vor, für eine Stelle, an der ein Ruckler nicht
-## auffällt. Danach beginnt `play_unit` ohne Wartezeit.
-static func prepare(host: Node, book: String, unit: int) -> void:
+## auffällt; `report` (k: float von 0 bis 1) bekommt den Stand. Danach beginnt `play_unit` ohne
+## Ladebalken.
+static func prepare(host: Node, book: String, unit: int, report := Callable()) -> void:
 	var id := UnitCutscene.id_for(book, unit)
 	var scenery := UnitCutscene.scenery_path(book, unit)
-	if id.is_empty() or (_prepared.has(UnitCutscene.scene_path(id))
-			and (scenery.is_empty() or _prepared.has(scenery))):
+	if id.is_empty() or _is_prepared(UnitCutscene.scene_path(id), scenery):
 		return
 	var player := (load(SCENE) as PackedScene).instantiate() as CutscenePlayer
 	host.add_child(player)
-	await player._set_up(UnitCutscene.scene_path(id), scenery)
+	await player._set_up(UnitCutscene.scene_path(id), scenery, report)
 	player.queue_free()
 
 
+static func _is_prepared(scene_path: String, set_path: String) -> bool:
+	return _prepared.has(scene_path) and (set_path.is_empty() or _prepared.has(set_path))
+
+
 func play(scene_path: String, set_path := "") -> void:
-	var stage := await _set_up(scene_path, set_path)
+	_hold_music(true)
+	if not _is_prepared(scene_path, set_path):
+		_loading.start()
+	await _fade(1.0)
+	var stage := await _set_up(scene_path, set_path, _loading.set_progress)
 	if stage == null:
 		push_error("Cutscene fehlt: " + scene_path)
-	else:
-		_hold_music(true)
-		await _fade(1.0)
+	_loading.hide()
+	if stage != null:
 		await _perform(stage)
-		_hold_music(false)
-		await _fade(0.0)
+	_hold_music(false)
+	await _fade(0.0)
 	finished.emit()
 
 
 ## Stellt die Cutscene auf und wärmt sie vor, ohne dass man sie sieht; null ohne Szene.
-func _set_up(scene_path: String, set_path: String) -> CutsceneStage:
-	var scene := await _load(scene_path)
-	var scenery := await _load(set_path) if not set_path.is_empty() else null
+## `report` wie bei `prepare`.
+func _set_up(scene_path: String, set_path: String, report := Callable()) -> CutsceneStage:
+	var tell := func(k: float) -> void:
+		if report.is_valid():
+			report.call(k)
+	var first := not _is_prepared(scene_path, set_path)
+	var half := LOAD_SHARE * 0.5
+	var scene := await _load(scene_path, func(k: float) -> void: tell.call(k * half))
+	var scenery: PackedScene = null
+	if not set_path.is_empty():
+		scenery = await _load(set_path, func(k: float) -> void: tell.call(half + k * half))
 	if scene == null:
 		return null
 	var stage := scene.instantiate() as CutsceneStage
@@ -90,7 +111,7 @@ func _set_up(scene_path: String, set_path: String) -> CutsceneStage:
 	_view.add_child(stage)
 	for world: WorldEnvironment in stage.find_children("*", "WorldEnvironment", true, false):
 		GraphicsQuality.apply_environment(world)
-	await _warm_up(stage)
+	await _warm_up(stage, first, tell)
 	return stage
 
 
@@ -131,14 +152,20 @@ func _hold_music(on: bool) -> void:
 	Music.held = on
 
 
-## Zeichnet jede Einstellung einmal, stumm, damit im Ablauf nichts mehr lädt.
-func _warm_up(stage: CutsceneStage) -> void:
-	for at in stage.cut_times():
+## Zeichnet jede Einstellung einmal, stumm, damit im Ablauf nichts mehr lädt; beim ersten Mal
+## (`first`) kommt das Bild Sorte für Sorte (ShaderSteps).
+func _warm_up(stage: CutsceneStage, first: bool, tell: Callable) -> void:
+	var cuts := stage.cut_times()
+	for c in cuts.size():
 		stage.flow.play(CutsceneStage.CLIP)
-		stage.flow.seek(at, true, true)
+		stage.flow.seek(cuts[c], true, true)
 		stage.flow.pause()
+		if first and c == 0:
+			await ShaderSteps.reveal(stage, func(k: float) -> void:
+				tell.call(lerpf(LOAD_SHARE, DRAW_SHARE, k)))
 		for i in WARM_FRAMES:
 			await get_tree().process_frame
+		tell.call(lerpf(DRAW_SHARE, 1.0, float(c + 1) / cuts.size()))
 	stage.flow.stop()
 
 
@@ -165,11 +192,14 @@ static func _skips(event: InputEvent) -> bool:
 			or event.is_action("ui_cancel")
 
 
-func _load(path: String) -> PackedScene:
+func _load(path: String, tell: Callable) -> PackedScene:
 	if not ResourceLoader.exists(path) or ResourceLoader.load_threaded_request(path) != OK:
 		return null
-	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	var progress := []
+	while ResourceLoader.load_threaded_get_status(path, progress) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		tell.call(float(progress[0]))
 		await get_tree().process_frame
+	tell.call(1.0)
 	var scene := ResourceLoader.load_threaded_get(path) as PackedScene
 	_prepared[path] = scene
 	return scene

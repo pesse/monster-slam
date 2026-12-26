@@ -28,6 +28,8 @@ const STALL_NOTE := "Das Spiel hat gestockt – weiter, wenn du bereit bist."
 const CLOCK_KINDS := {"waves": "wave"}
 ## Anteil des Vorwärmens für die Partikel der Feiern; den Rest hat die Form.
 const PARTICLE_SHARE := 0.8
+## Bis hier reicht das Vorwärmen des Kampfs, wenn danach noch eine Cutscene vorbereitet wird.
+const CUTSCENE_FROM := 0.6
 
 ## Die Form dieses Laufs; vor dem Einhängen setzen, sonst kommt sie aus RunRequest.
 var form: FightForm
@@ -132,24 +134,25 @@ func _ready() -> void:
 
 
 func _warm_up() -> void:
+	var level := RunRequest.level() if book_results and RunRequest.is_level() else {}
+	var book := str(level.get("book", ""))
+	var unit := int(level.get("unit", 0))
+	var cutscene := not level.is_empty() and UnitCutscene.may_come(book, unit)
+	var top := CUTSCENE_FROM if cutscene else 1.0
 	_celebration.warm_up(FxWarmup.GLYPHS)
-	FxWarmup.span = Vector2(0.0, PARTICLE_SHARE)
+	FxWarmup.span = Vector2(0.0, PARTICLE_SHARE * top)
 	await ShaderSteps.emit(_hud.level_flare.particles() + _celebration.particles(), FxWarmup.report)
-	FxWarmup.span = Vector2(PARTICLE_SHARE, 1.0)
+	FxWarmup.span = Vector2(PARTICLE_SHARE * top, top)
 	if is_inside_tree():
 		await form.warm_up()
-	FxWarmup.span = Vector2(0.0, 1.0)
+	FxWarmup.span = Vector2(top, 1.0) if cutscene else Vector2(0.0, 1.0)
 	if not is_inside_tree():
 		return
 	_celebration.cool_down()
 	_hud.level_flare.cool_down()
-	if not is_inside_tree() or not book_results or not RunRequest.is_level():
-		return
-	var level := RunRequest.level()
-	var book := str(level.get("book", ""))
-	var unit := int(level.get("unit", 0))
-	if UnitCutscene.may_come(book, unit):
-		await CutscenePlayer.prepare(self, book, unit)
+	if cutscene:
+		await CutscenePlayer.prepare(self, book, unit, FxWarmup.report)
+		FxWarmup.span = Vector2(0.0, 1.0)
 
 
 ## Eine Feier hält den Baum selbst an und gibt ihn wieder frei, wie manches in der Form.

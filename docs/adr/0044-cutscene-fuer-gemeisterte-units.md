@@ -32,10 +32,11 @@ und ohne den Erfolg erst viel später zu feiern.
    Kulisse gilt die eingebaute.
 7. **Eigene 3D-Welt über der laufenden Szene** (`CutscenePlayer`) statt eines Szenenwechsels:
    der Kampf bleibt stehen, wie er ist. Das 3D darunter ist so lange aus, die Musik hält an
-   (`Music.held`) und läuft danach an derselben Stelle weiter. Laden und Vorwärmen
-   geschehen unsichtbar vor dem Abdunkeln. Ab 75 % der Unit erledigt das schon der Kampfstart
-   hinter seinem Schleier (`CutscenePlayer.prepare`), weil das Übersetzen der Shader rund eine
-   Sekunde stocken kann. Überspringen geht nach einer Sekunde, damit das Enter der letzten
+   (`Music.held`) und läuft danach an derselben Stelle weiter. Es wird
+   sofort dunkel; Laden und Vorwärmen zeigen beim ersten Mal den Ladebalken des Kampfstarts
+   (`WarmupProgress`), weil das Übersetzen der Shader einige Sekunden dauern kann. Ab 75 % der
+   Unit erledigt das schon der Kampfstart hinter seinem Schleier (`CutscenePlayer.prepare`).
+   Überspringen geht nach einer Sekunde, damit das Enter der letzten
    Antwort nicht zählt.
 
 ## Folgen

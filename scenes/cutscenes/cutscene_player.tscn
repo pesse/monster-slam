@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/cutscenes/cutscene_player.gd" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://cajkd332qoysq" path="res://scenes/ui/warmup_progress.tscn" id="2_loading"]
 
 [node name="CutscenePlayer" type="CanvasLayer"]
 process_mode = 3
@@ -32,6 +33,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
+
+[node name="Loading" parent="." instance=ExtResource("2_loading")]
+unique_name_in_owner = true
 
 [node name="SkipHint" type="Label" parent="."]
 unique_name_in_owner = true
