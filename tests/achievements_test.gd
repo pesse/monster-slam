@@ -221,6 +221,28 @@ func test_mini_boss_wins_are_counted_per_kind_and_kept() -> void:
 	assert_array(again.check(facts, [])).contains(["mini_duel_1", "mini_duel_10"])
 
 
+func test_each_unit_has_its_own_cutscene_achievement() -> void:
+	var book := _book()
+	assert_bool(book.cutscene_seen("zz", 1)).is_false()
+	book.note_cutscene("zz", 1)
+	assert_bool(book.is_unlocked(Achievements.cutscene_id("zz", 1))).is_true()
+	assert_bool(book.is_unlocked(Achievements.cutscene_id("zz", 2))).is_false()
+	var again := _book()
+	assert_bool(again.cutscene_seen("zz", 1)).is_true()
+	assert_bool(again.cutscene_seen("zz", 2)).is_false()
+
+
+func test_cutscene_achievements_name_their_unit_and_have_a_picture() -> void:
+	var entries := Achievements.cutscene_entries([
+			{"book": "greenline", "unit": 1, "id": "plan", "title": "Verlaufen"},
+			{"book": "greenline", "unit": 2, "id": "plan", "title": "Verirrt"}])
+	assert_str(str(entries[0]["title"])).is_equal("Verlaufen")
+	assert_str(str(entries[0]["body"])).contains("Unit 1")
+	assert_str(str(entries[1]["body"])).contains("Unit 2")
+	assert_str(str(entries[0]["id"])).is_not_equal(str(entries[1]["id"]))
+	assert_object(Achievements.icon(entries[0])).is_not_null()
+
+
 func test_a_flawless_mini_boss_win_unlocks_its_hidden_achievement() -> void:
 	var book := _book()
 	book.on_mini_boss_won("cloze", true)

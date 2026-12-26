@@ -2109,6 +2109,12 @@
 			]
 		}
 	},
+	"cutscenes": {
+		"1": {
+			"scene": "plan",
+			"title": "Veni, vidi, verlaufen"
+		}
+	},
 	"themes": {
 		"1": {
 			"default": "spring_grove",

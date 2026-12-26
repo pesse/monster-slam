@@ -211,6 +211,18 @@ func mini_wins(kind: String) -> int:
 	return int(_mini_wins.get(kind, 0))
 
 
+## Hat das Profil die Cutscene dieser Unit gesehen? Das sagt ihr Erfolg. Bei unlesbarer
+## Datei ja: er ließe sich nicht speichern, und sie käme jedes Mal wieder.
+func cutscene_seen(book: String, unit: int) -> bool:
+	return not _readable or is_unlocked(Achievements.cutscene_id(book, unit))
+
+
+## Die Cutscene einer Unit beginnt: beim ersten Mal der Erfolg dieser Unit.
+func note_cutscene(book: String, unit: int) -> void:
+	if not cutscene_seen(book, unit) and not _in_workbench():
+		unlock(Achievements.cutscene_id(book, unit))
+
+
 func _stamp(id: String) -> void:
 	_unlocked[id] = int(Time.get_unix_time_from_system())
 	_save()

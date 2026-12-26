@@ -3019,6 +3019,12 @@
 			]
 		}
 	},
+	"cutscenes": {
+		"1": {
+			"scene": "plan",
+			"title": "Alle Klippen umschifft"
+		}
+	},
 	"themes": {
 		"1": {
 			"default": "meadow",

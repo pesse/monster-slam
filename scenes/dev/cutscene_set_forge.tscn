@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://xtphon05fjxp"]
+
+[ext_resource type="Script" uid="uid://bxpuj3oidii6i" path="res://src/dev/cutscene_set_forge.gd" id="1_forge"]
+
+[node name="CutsceneSetForge" type="Node" unique_id=78345073]
+script = ExtResource("1_forge")

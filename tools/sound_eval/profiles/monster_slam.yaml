@@ -379,6 +379,51 @@ effects:
       - short time slowing down whoosh sweep
     duration: [0.2, 1.0]
     files: [slow_mo_*]
+  bridge_creak:
+    description: Hängebrücke (Cutscene „Grenzwertig“) – Holz und Seil ächzen unter einem Schritt; bedenklich, aber komisch.
+    prompts:
+      - old wooden rope bridge creaking under weight
+      - slow cartoon wood creak with a straining rope
+    duration: [0.9, 1.5]
+    files: [bridge_creak*]
+    generation_prompt: >
+      An old wooden rope bridge creaking under a heavy step: one slow groaning wood creak with a straining twisting rope, dry, close, comically worrying, no music, cartoon fantasy game sound effect
+  bridge_snap:
+    description: Die Hängebrücke reißt – ein Seilknall, danach klappern die Planken weg.
+    prompts:
+      - thick rope snapping followed by falling wooden planks
+      - sudden cartoon rope break with wood clatter
+    duration: [0.7, 1.1]
+    files: [bridge_snap*]
+    generation_prompt: >
+      A thick rope suddenly snapping: one instant sharp loud twang crack, then loose wooden planks clattering away, dry, punchy, no music, cartoon fantasy game sound effect
+  water_splash:
+    description: Ein Skelett fällt ins Wasser – ein runder, komischer Platscher.
+    prompts:
+      - cartoon character falling into water, big funny splash
+      - round playful water plunge
+    duration: [0.8, 1.2]
+    files: [water_splash*]
+    generation_prompt: >
+      A cartoon character plopping into a river: one instant big round funny water splash with a deep plunge and a few droplets falling back, no voice, no music, playful game sound effect
+  water_blub:
+    description: Klapper taucht auf und geht wieder unter – ein paar runde Luftblasen.
+    prompts:
+      - funny cartoon water bubbles, glub glub
+      - small object bobbing in water with bubbles
+    duration: [0.6, 1.0]
+    files: [water_blub*]
+    generation_prompt: >
+      Funny cartoon underwater bubbles: a quick round glub glub blub of three air bubbles popping at the water surface, no voice, no music, cute game sound effect
+  river_flow:
+    description: Flussrauschen als ruhige Schleife unter der ganzen Cutscene.
+    prompts:
+      - calm steady river flowing between rocks
+      - gentle stream ambience without birds
+    duration: [7.5, 8.5]
+    files: [river_flow*]
+    generation_prompt: >
+      Calm steady river flowing between rocks in a narrow canyon, soft even water rushing with light gurgling, constant level from start to end, seamless loop, no birds, no wind, no music, ambience
 
 # Optional: Generierung über ElevenLabs (sound-eval generate). Credit-Sätze sind Schätzungen.
 elevenlabs:

@@ -119,3 +119,31 @@ func test_the_boss_track_starts_from_the_scene_ready() -> void:
 	get_tree().current_scene = previous
 	assert_int(music._area).is_equal(BOSS)
 	assert_str(music._boss_id).is_equal("boss.grammar_golem")
+
+
+func test_held_music_goes_on_where_it_stopped() -> void:
+	var music: Node = auto_free((load("res://src/core/music.gd") as GDScript).new())
+	add_child(music)
+	music.set_process(false)
+	music.enabled = true
+	var stream: AudioStream = Music.tracks_for(MusicSet.Area.LOBBY, "", MusicSet.DEFAULT_ID)[0]
+	music._play(stream)
+	var player: AudioStreamPlayer = music._players[music._current]
+	await get_tree().create_timer(0.3).timeout
+	music.held = true
+	for i in 2:
+		music._last_tick_ms -= 2000
+		music._process(0.0)
+	assert_bool(player.stream_paused).is_true()
+	await get_tree().create_timer(0.1).timeout
+	var stopped_at := player.get_playback_position()
+	assert_float(stopped_at).is_greater(0.0)
+	await get_tree().create_timer(0.3).timeout
+	assert_float(player.get_playback_position()).is_equal_approx(stopped_at, 0.02)
+	music.held = false
+	music._process(0.0)
+	await get_tree().create_timer(0.3).timeout
+	assert_bool(player.stream_paused).is_false()
+	assert_bool(player.playing).is_true()
+	assert_float(player.get_playback_position()).is_greater(stopped_at)
+	assert_object(player.stream).is_same(stream)

@@ -1033,6 +1033,12 @@
 			]
 		}
 	},
+	"cutscenes": {
+		"1": {
+			"scene": "plan",
+			"title": "Auf dem Holzweg"
+		}
+	},
 	"themes": {
 		"1": {
 			"default": "spring_grove",

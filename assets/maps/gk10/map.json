@@ -18,6 +18,12 @@
 			}
 		}
 	},
+	"cutscenes": {
+		"1": {
+			"scene": "plan",
+			"title": "Einstimmig falsch abgebogen"
+		}
+	},
 	"themes": {
 		"1": {
 			"default": "spring_grove"

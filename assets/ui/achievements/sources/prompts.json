@@ -665,6 +665,28 @@
         "boss_flawless.webp"
       ],
       "prompt": "Monster Slam achievement icon like the reference images (boss_first, boss_5, boss_10, boss_flawless): edge-filling square painted tile, slim metal frame, corner radius 10 %, only outer corners transparent, opaque inside, light from upper left, clear at 56 px, no text or numbers. Motif: Unversehrter Rundschild, an dem eine Klinge abprallt, Lichtkranz; frame / background: Diamant / Cyan und Rot (Codex session 01a29e1f-083d-7923-9fa2-5c3567de7912)."
+    },
+    {
+      "file": "cutscene_plan_raw.png",
+      "output": "cutscene_plan.webp",
+      "date": "2026-12-23",
+      "references": [
+        "unit_tier_4.webp",
+        "book_tier_2.webp",
+        "run_untouched.webp"
+      ],
+      "prompt": "Ein einzelnes quadratisches Monster-Slam-Erfolgsicon im gemalten Stil der Bilder 1–3. Bild 4 nur als Figurenreferenz. Nahaufnahme des stolz grinsenden Skelett-Magiers mit riesigem magentafarbenem Spitzhut und leuchtend gelben Augen. Beide Knochenhände zeigen uns ein verkehrt herum gehaltenes großes Pergament. Darauf ausschließlich eine einfache dick gezeichnete kopfstehende Burg (Bodenlinie oben, Türme und Zinnen zeigen nach unten) und ein roter gestrichelter Pfeil. Freundlich, komisch, klare Formen bei 56 px. Grüne Wiese, heller Himmel, Licht von links oben. Schmaler glänzender Goldrahmen bündig an allen vier Bildrändern, Eckradius 10 %, innen vollständig deckend, nur außerhalb der runden Ecken transparent. Keine Schrift oder Zahlen. (Codex session 01a2a3b1-bc7f-7843-9a2b-c6dd4350bda2)"
+    },
+    {
+      "file": "cutscene_bridge_raw.png",
+      "output": "cutscene_bridge.webp",
+      "date": "2026-12-24",
+      "references": [
+        "cutscene_plan.webp",
+        "stone_7.webp",
+        "torch_out.webp"
+      ],
+      "prompt": "Ein quadratisches Monster-Slam-Erfolgsicon im leuchtend gemalten Stil der Vorlagen. Schmaler Goldrahmen wie Bild 1 bündig am Bildrand, Eckenradius 10 %, nur außerhalb transparent. Licht von links oben. Ein niedlicher runder Elfenbeinschädel mit riesigen runden Augen in dunklen Augenhöhlen schaut leicht schielend und komisch ergeben aus türkisem Flusswasser. Wasserlinie direkt unter den Augen, zwei helle Wasserringe. Genau ein großes orangerotes Ahornblatt liegt auf dem Schädel. Kopf und Blatt bildfüllend, bei 56 px klar erkennbar. Dahinter klein und unscharf zwei abgerissene Enden einer hölzernen Hängebrücke zwischen Felsen im rot-gelben Herbstwald. Keine Schrift oder Zahlen. (Codex session 01a2a7c4-51b4-7851-a182-68dc8838eaa7)"
     }
   ]
 }

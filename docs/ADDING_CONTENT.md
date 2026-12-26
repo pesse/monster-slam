@@ -366,6 +366,11 @@ Ein Fach ohne Vokabeln (z. B. `gk10`, `istqb`) braucht dazu:
   Schlüssel `path/2`, `path/3` …, in `map_lab` je ein Eintrag der Auswahl. Ältere Clients
   zeichnen nur `path`, ein Kartenpack mit Ästen hebt deshalb sein `min_app_version`.
 
+Unter `cutscenes` (`{"1": {"scene": "plan", "title": "Auf dem Holzweg"}}`) nennt `map.json` die Szene, die eine ganz gemeisterte Unit
+belohnt (ADR 0044); sie liegt unter `scenes/cutscenes/<name>.tscn`.
+`title` ist der Titel des versteckten Erfolgs dieser Unit, je Unit ein eigener. Eine neue Szene
+braucht dazu ein Erfolgsbild `cutscene_<name>.webp`.
+
 ### 4. Aufgaben-*Regel* → `data/task_definitions/…json`
 Beschreibt eine **Regel**, was abgefragt wird — **nicht** pro Wort, sondern einmal pro
 Aufgabentyp/Richtung. Der `WaveGenerator` kombiniert sie zur Laufzeit mit allen passenden

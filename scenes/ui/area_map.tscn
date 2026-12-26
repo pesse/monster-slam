@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://snht6xwu26bk" path="res://scenes/ui/boss_choice.tscn" id="14_choice"]
 [ext_resource type="Script" uid="uid://cyfdagiq8j4bp" path="res://src/ui/check_menu.gd" id="15_check"]
 [ext_resource type="PackedScene" uid="uid://cajkd332qoysq" path="res://scenes/ui/warmup_progress.tscn" id="16_loading"]
+[ext_resource type="Texture2D" uid="uid://vs8yrsu5g8me" path="res://assets/ui/main_menu/icons/cutscene.webp" id="17_film"]
 [ext_resource type="PackedScene" uid="uid://badeio0oospuy" path="res://scenes/ui/handbook_link.tscn" id="handbook_link"]
 [ext_resource type="PackedScene" uid="uid://c4h4iuqumtpl1" path="res://scenes/ui/settings_link.tscn" id="settings_link"]
 
@@ -268,6 +269,18 @@ anchor_bottom = 1.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
+
+[node name="CutsceneButton" type="Button" parent="Hud/Corners/BottomRight"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"WindowToggle"
+icon = ExtResource("17_film")
+icon_alignment = 1
+expand_icon = true
 
 [node name="DiscardRunButton" type="Button" parent="Hud/Corners/BottomRight" unique_id=1053661562]
 unique_name_in_owner = true

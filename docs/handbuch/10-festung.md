@@ -14,6 +14,10 @@ zählen ihre gemeisterten Begriffe ([Kapitel 8](25-wehrgang.md#wann-ein-begriff-
 | 3 | 53 % | eine Burg |
 | 4 | 75 % | Burg mit Nebengebäuden und Fahnen |
 
+**Hast du eine Unit zu 100 % gemeistert**, wartet in manchen Units noch eine Überraschung: eine
+kurze Szene nach der gewonnenen Welle oder auf der Gebietskarte. Mit Enter, Esc oder einem
+Klick überspringst du sie. Mit **👏** auf der Gebietskarte siehst du sie noch einmal an.
+
 Hat eine Unit nur **Fachbegriffe** und keine Vokabeln, zählen die gemeisterten Begriffe, mit
 denselben Schwellen ([Kapitel 8](25-wehrgang.md)).
 

@@ -24,8 +24,8 @@ const SECRETS := ["fish", "stone7", "volcano_rage", "torch_out", "birds", "dust_
 const MINI_FACT := "mini_wins_"
 
 ## Ein Erfolg: id, fact (Schlüssel in den Fakten, leer bei `moment`), need, title, body,
-## hidden, dazu `icon`, wo das Bild nicht wie die Id heißt. Die Wort-Erfolge je Sprache
-## kommen in `catalog` dazu.
+## hidden, dazu `icon`, wo das Bild nicht wie die Id heißt. Die Wort-Erfolge je Sprache und
+## die der Cutscenes je Unit kommen in `catalog` dazu.
 const FIXED := [
 	{"id": "mastered_first", "fact": "mastered", "need": 1,
 			"title": "Das erste Wort sitzt", "body": "Ein Wort in allen Richtungen gemeistert."},
@@ -174,7 +174,25 @@ static func mini_kinds() -> Array:
 	return out
 
 
-## Alle Erfolge in der Reihenfolge der Ansicht: zuerst die Wörter je Sprache aus `languages`.
+## Der Erfolg für die Cutscene einer Unit (ADR 0044).
+static func cutscene_id(book: String, unit: int) -> String:
+	return "cutscene_%s/%d" % [book, unit]
+
+
+## Je Cutscene aus `units` (wie UnitCutscene.all) ein versteckter Erfolg: der Titel gehört zur
+## Unit, das Bild zur Szene.
+static func cutscene_entries(units: Array) -> Array:
+	return units.map(func(at: Dictionary) -> Dictionary:
+		var id := str(at["id"])
+		var where := "%s, %s" % [ContentRegistry.book_label(str(at["book"])),
+				BookNaming.unit_label(str(at["book"]), int(at["unit"]))]
+		return {"id": cutscene_id(str(at["book"]), int(at["unit"])), "moment": true, "hidden": true,
+				"icon": "cutscene_" + id, "title": str(at["title"]),
+				"body": "%s: zu 100 %% gemeistert." % where})
+
+
+## Alle Erfolge in der Reihenfolge der Ansicht: zuerst die Wörter je Sprache aus `languages`,
+## zuletzt die Cutscenes der installierten Bücher.
 static func catalog(languages: Array) -> Array:
 	var out: Array = []
 	for lang: String in languages:
@@ -186,6 +204,7 @@ static func catalog(languages: Array) -> Array:
 					"body": "%d %s-Vokabeln schon einmal richtig übersetzt." % [WORD_STEPS[i], language]})
 	for entry: Dictionary in FIXED:
 		out.append(entry.duplicate())
+	out.append_array(cutscene_entries(UnitCutscene.all()))
 	return out
 
 

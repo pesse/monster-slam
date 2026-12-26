@@ -84,6 +84,12 @@
       "width": 256,
       "height": 256,
       "notes": "256×256, zentriert, für Anzeige mit 24–40 px. Quelle sources/skills_tree_raw.png."
+    },
+    "icons/cutscene": {
+      "file": "icons/cutscene.webp",
+      "width": 256,
+      "height": 256,
+      "notes": "256×256, zentriert, für Anzeige mit etwa 32 px. Quelle sources/cutscene_raw.png."
     }
   }
 }
