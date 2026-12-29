@@ -63,7 +63,8 @@ Tages-Serie und deine Spieltage, auch wenn du vorher hinausgehst
 
 **Feier und Plaketten.** Meisterst du eine Aufgabe zum ersten Mal, hält das Spiel kurz an und
 zeigt „Aufgabe gemeistert!“. Sitzt damit der ganze Begriff, wird die Feier größer: „Begriff
-gemeistert!“. Unterwegs gibt es **Plaketten** für kleine Erfolge, zum Beispiel für viele
+gemeistert!“. Fällt eine Aufgabe nach Fehlern zurück und sitzt dann wieder, heißt es „Aufgabe
+sitzt wieder!“, und ein Begriff, der damit komplett ist, wird auch dann gefeiert. Unterwegs gibt es **Plaketten** für kleine Erfolge, zum Beispiel für viele
 Treffer an einem Tag, für eine Aufgabe, die du dir von gestern gemerkt hast, oder für eine,
 die beim letzten Mal danebenging. Sie zählen wie die im Wellenkampf, und die **Leertaste**
 drückt sie weg.

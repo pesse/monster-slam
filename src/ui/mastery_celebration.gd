@@ -1,8 +1,8 @@
 class_name MasteryCelebration
 extends Control
-## Feier im Kampf, wenn eine Aufgabe, ein Wort oder ein Fachbegriff zum ersten Mal gemeistert
-## ist (Issue #23), dazu Plaketten (Issue #63). `started` meldet die Dauer, die Pause macht
-## der Aufrufer. Im selben Frame geht die Wort- vor der Aufgaben-Feier, Plaketten danach.
+## Feier im Kampf, wenn eine Aufgabe, ein Wort oder ein Fachbegriff gemeistert ist (Issue #23),
+## dazu Plaketten (Issue #63). `started` meldet die Dauer, die Pause macht der Aufrufer. Im
+## selben Frame feiert jedes Wort und jeder Begriff, eine Aufgabe nur ohne sie; Plaketten danach.
 ## Eine Plakette endet vorzeitig mit der Leertaste, mit Enter (öffnet die Eingabe) oder mit
 ## einer abgeschickten Antwort; dann kommt `cut_short`.
 
@@ -11,8 +11,9 @@ signal started(duration_ms: int)
 signal cut_short(remaining_ms: int)
 signal finished()
 
-## TERM ist die Wort-Feier für einen Fachbegriff.
-enum Kind { NONE, TASK, WORD, TERM, BADGE }
+## REGAINED ist die Aufgaben-Feier nach einem Rückfall, TERM die Wort-Feier für einen
+## Fachbegriff. Unter Aufgaben geht die größere vor.
+enum Kind { NONE, REGAINED, TASK, WORD, TERM, BADGE }
 
 ## Dauer je Feier (ms).
 const TASK_MS := 1200
@@ -33,8 +34,11 @@ const POP_S := 0.3
 const FADE_IN_S := 0.15
 const FADE_OUT_S := 0.3
 
+## Im selben Frame gemeldete Aufgabe, die größte Feier zählt.
 var _pending: Kind = Kind.NONE
 var _pending_id: String = ""
+## Im selben Frame gemeldete Wörter und Begriffe als [Kind, id].
+var _pending_words: Array = []
 var _flush_queued: bool = false
 ## Im selben Frame gemeldete Plaketten; sie stellen sich hinter die Meister-Feier.
 var _pending_badges: Array = []
@@ -68,6 +72,7 @@ var _pop_tween: Tween
 func _ready() -> void:
 	visible = false
 	EventBus.task_mastered.connect(_on_task_mastered)
+	EventBus.task_regained.connect(func(task_id: String) -> void: celebrate(Kind.REGAINED, task_id))
 	EventBus.lexeme_mastered.connect(_on_lexeme_mastered)
 	EventBus.term_mastered.connect(func(term_id: String) -> void: celebrate(Kind.TERM, term_id))
 	EventBus.typing_started.connect(func() -> void:
@@ -103,7 +108,9 @@ func _on_lexeme_mastered(lexeme_id: String) -> void:
 
 ## Meldet eine Feier an, ohne dass eine Meisterung in die Spur geht.
 func celebrate(kind: Kind, id: String) -> void:
-	if kind > _pending:
+	if _is_big(kind):
+		_pending_words.append([kind, id])
+	elif kind > _pending:
 		_pending = kind
 		_pending_id = id
 	if not _flush_queued:
@@ -126,8 +133,11 @@ func _flush() -> void:
 	var id := _pending_id
 	_pending = Kind.NONE
 	_pending_id = ""
-	if kind != Kind.NONE:
+	if not _pending_words.is_empty():
+		_queue_list.append_array(_pending_words)
+	elif kind != Kind.NONE:
 		_queue_list.append([kind, id])
+	_pending_words.clear()
 	for badge in _pending_badges:
 		_queue_list.append([Kind.BADGE, badge])
 	_pending_badges.clear()
@@ -207,8 +217,12 @@ func _run() -> void:
 	finished.emit()
 
 
+static func _is_big(kind: Kind) -> bool:
+	return kind == Kind.WORD or kind == Kind.TERM
+
+
 func _play(kind: Kind, id: String) -> void:
-	var big := kind != Kind.TASK
+	var big := _is_big(kind)
 	var duration := WORD_MS if big else TASK_MS
 	# Inhalt vor dem Einblenden festlegen (CONVENTIONS „Oberfläche“).
 	_headline.theme_type_variation = &"CelebrateWord" if big else &"CelebrateTask"
@@ -220,7 +234,8 @@ func _play(kind: Kind, id: String) -> void:
 			_headline.text = "Begriff gemeistert!"
 			_detail.text = str(ContentRegistry.term(id).get("term", ""))
 		_:
-			_headline.text = "Aufgabe gemeistert!"
+			_headline.text = "Aufgabe sitzt wieder!" if kind == Kind.REGAINED \
+					else "Aufgabe gemeistert!"
 			_detail.text = TaskResolver.new().describe_learnable(id)
 	_content.visible = true
 	_badge_content.visible = false

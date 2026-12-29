@@ -49,6 +49,7 @@ func _ready() -> void:
 	EventBus.monster_struck.connect(note_struck)
 	EventBus.spell_activated.connect(note_spell)
 	EventBus.task_mastered.connect(note_task_mastered)
+	EventBus.task_regained.connect(note_task_regained)
 	EventBus.lexeme_mastered.connect(note_lexeme_mastered)
 	EventBus.term_mastered.connect(note_term_mastered)
 	EventBus.badge_earned.connect(note_badge)
@@ -345,6 +346,11 @@ func note_spell(spell_id: String) -> void:
 ## Eine Aufgabe ist zum ersten Mal gemeistert; steht hinter der auslösenden answer-Zeile.
 func note_task_mastered(task_id: String) -> void:
 	_write({"e": "mastered", "id": task_id})
+
+
+## Eine Aufgabe sitzt nach einem Rückfall wieder.
+func note_task_regained(task_id: String) -> void:
+	_write({"e": "regained", "id": task_id})
 
 
 func note_lexeme_mastered(lexeme_id: String) -> void:

@@ -336,13 +336,15 @@ liefert dann `true` (nur wenn die Confidence vorher unter der Schwelle lag, sons
 Altbestand ohne Zeitstempel gefeiert). Gebucht wird in jeder Kampfform über `AnswerLedger`
 (`src/battle/answer_ledger.gd`, ADR 0040, Nachtrag): es meldet danach `EventBus.task_mastered`
 und, wenn `mastered_lexeme_of()` ein Lexem nennt, `lexeme_mastered`, bei einem Fachbegriff, der
-in allen Aufgaben sitzt, `term_mastered`. Kein neues Speicherfeld.
+in allen Aufgaben sitzt, `term_mastered`. Kommt eine Aufgabe nach einem Rückfall wieder über die
+Schwelle, meldet es statt `task_mastered` `task_regained`; Wort und Begriff wie sonst. Ob ein Wort
+schon einmal komplett war, ist nicht gespeichert. Kein neues Speicherfeld.
 
 - **Anzeige** `MasteryCelebration` (`scenes/ui/mastery_celebration.tscn`) steht im Gerüst
-  (`fight.tscn`) und hängt nur am EventBus. Sie sammelt bis zum Frame-Ende und nimmt die größere Feier; jede weitere stellt
-  sich an. Solange eine ansteht (`is_busy`), halten `WaveForm._check_end` und
+  (`fight.tscn`) und hängt nur am EventBus. Sie sammelt bis zum Frame-Ende: jedes Wort und jeder Begriff feiert, eine Aufgabe nur ohne sie;
+  jede weitere stellt sich an. Solange eine ansteht (`is_busy`), halten `WaveForm._check_end` und
   `RampartForm._hit` das Wellenende zurück — auch das letzte Monster wird gefeiert. Die Spur
-  schreibt `mastered`, `word_mastered` und `term_mastered`; das Debug-Panel feiert über `celebrate()` an beidem vorbei.
+  schreibt `mastered`, `regained`, `word_mastered` und `term_mastered`; das Debug-Panel feiert über `celebrate()` an beidem vorbei.
 - **Anhalten** über die Baum-Pause (`Fight`, `get_tree().paused`), nicht über `time_scale`: die
   Effekte sind `GPUParticles2D` in der Szene, und die hängen an `delta` — bei time_scale 0
   stünden sie mit. Weiter laufen nur Knoten auf `process_mode = ALWAYS`: die Feier, die

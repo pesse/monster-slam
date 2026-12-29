@@ -716,7 +716,7 @@ func _booked_run(play: Callable) -> Dictionary:
 	_args.clear()
 	var signals := ["rampart_answered", "run_started", "run_ended", "wave_started",
 			"wave_cleared", "monster_defeated", "fortress_damaged", "item_reviewed",
-			"task_mastered", "term_mastered"]
+			"task_mastered", "task_regained", "term_mastered"]
 	var taps := {}
 	for entry in EventBus.get_signal_list():
 		var id := str(entry["name"])
@@ -812,6 +812,30 @@ func test_a_mastered_task_alone_is_no_mastered_term() -> void:
 		await _form.choose(int(_form.selected_question()["answer"])))
 	assert_array(_seen).contains(["task_mastered"])
 	assert_array(_seen).not_contains(["term_mastered"])
+
+
+## War die letzte offene Aufgabe schon einmal gemeistert, ist der Begriff trotzdem jetzt komplett.
+func test_a_regained_task_completes_its_term() -> void:
+	var seen := {"term": ""}
+	await _booked_run(func() -> void:
+		seen["term"] = _last_task_of_a_term()
+		PlayerProgress._records[str(_form.selected_question()["learnable_id"])]["mastered_at"] = 1000
+		await _form.choose(int(_form.selected_question()["answer"])))
+	ContentRegistry.terms.erase("topic.zz.t")
+	ContentRegistry._term_index_generation = -1
+	assert_array(_seen).contains(["task_regained", "term_mastered"])
+	assert_array(_seen).not_contains(["task_mastered"])
+	assert_str(str(_args["term_mastered"][0])).is_equal(str(seen["term"]))
+
+
+## Ein Treffer auf eine Aufgabe, die schon sitzt, meldet nichts.
+func test_a_hit_on_a_mastered_task_is_no_mastery() -> void:
+	await _booked_run(func() -> void:
+		var id := str(_form.selected_question()["learnable_id"])
+		_almost(id)
+		PlayerProgress.record(id, true)
+		await _form.choose(int(_form.selected_question()["answer"])))
+	assert_array(_seen).not_contains(["task_mastered", "task_regained", "term_mastered"])
 
 
 ## Eine Aufgabe, die zuletzt daneben ging, bringt im ersten Versuch die Revanche.

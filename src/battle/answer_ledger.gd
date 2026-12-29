@@ -20,19 +20,26 @@ func book(task_id: String, correct: bool, response_time_ms := 0, initial_confide
 		gain_factor := 1.0) -> Dictionary:
 	# Vor record(): das überschreibt, woran Revanche und Co. hängen.
 	var receipt := badges.before_hit(task_id)
+	var lapsed := PlayerProgress.has_seen(task_id) and not PlayerProgress.is_mastered(task_id)
 	receipt["newly_mastered"] = PlayerProgress.record(task_id, correct, response_time_ms,
 			initial_confidence, -1, gain_factor)
+	receipt["regained"] = lapsed and not bool(receipt["newly_mastered"]) \
+			and PlayerProgress.is_mastered(task_id)
 	EventBus.item_reviewed.emit(task_id, correct, response_time_ms)
 	return receipt
 
 
-## Meldet, was die Antwort zum ersten Mal gemeistert hat: die Aufgabe und, wenn es damit
-## sitzt, das Wort oder den Fachbegriff. true, wenn es etwas gab.
+## Meldet, was die Antwort über die Schwelle gebracht hat, zum ersten Mal oder nach einem
+## Rückfall: die Aufgabe und, wenn es damit sitzt, das Wort oder den Fachbegriff. true, wenn
+## es etwas gab.
 func report_mastery(receipt: Dictionary) -> bool:
-	if not bool(receipt["newly_mastered"]):
-		return false
 	var task_id := str(receipt["task"])
-	EventBus.task_mastered.emit(task_id)
+	if bool(receipt["newly_mastered"]):
+		EventBus.task_mastered.emit(task_id)
+	elif bool(receipt["regained"]):
+		EventBus.task_regained.emit(task_id)
+	else:
+		return false
 	var lexeme_id := PlayerProgress.mastered_lexeme_of(task_id)
 	if not lexeme_id.is_empty():
 		EventBus.lexeme_mastered.emit(lexeme_id)

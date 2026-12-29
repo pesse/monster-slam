@@ -287,16 +287,16 @@ Funkenregen mit Schockwelle und „Aufgabe gemeistert!“, gut eine Sekunde lang
 dieser Antwort ein **Wort** in beiden Richtungen, wird es größer: ein weißer Blitz über das
 ganze Bild, goldene Lichtstrahlen, zwei Funkenwellen, aufsteigende Glut, Blitze vom Rand
 und „Wort gemeistert!“, zwei Sekunden lang. Schafft eine Antwort beides,
-gibt es nur die Wort-Feier. Wann eine Aufgabe als gemeistert gilt, steht in
+gibt es nur die Wort-Feier. Fällt eine Aufgabe nach Fehlern zurück und sitzt dann wieder, heißt es
+„Aufgabe sitzt wieder!“. Ist damit das ganze Wort wieder komplett, kommt auch die Wort-Feier noch einmal. Wann eine Aufgabe als gemeistert gilt, steht in
 [Kapitel 17](18-wie-das-spiel-lernt.md).
 
 Während der Feier stehen die Monster still und es erscheinen keine neuen. Die Zeit zählt
 auch nicht als Bedenkzeit. Du kannst weitertippen, und was du mit Enter abschickst, wird
 direkt nach der Feier gewertet.
 
-Jede Aufgabe und jedes Wort wird nur einmal gefeiert. Fällt eine Aufgabe später zurück und
-sitzt dann wieder, gibt es keine zweite Feier. Jede Meisterung bekommt ihre Feier, auch die
-mit dem letzten Monster einer Welle – die Welle endet erst danach.
+Jede Meisterung bekommt ihre Feier, auch die mit dem letzten Monster einer Welle – die Welle
+endet erst danach.
 
 ## Plaketten
 

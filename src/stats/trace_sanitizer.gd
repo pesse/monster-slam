@@ -41,6 +41,7 @@ const KEEP := {
 	"struck": ["id", "lex"],
 	"spell": ["spell", "wave"],
 	"mastered": ["id"],
+	"regained": ["id"],
 	"word_mastered": ["lex"],
 	"term_mastered": ["id"],
 	"badge": ["id", "tier"],

@@ -103,8 +103,8 @@ So ist eine Aufgabe über ein Schuljahr immer wieder dabei, aber immer seltener.
 | Dienstag | richtig | 70 % |
 | Mittwoch | richtig | 82 % — wieder gemeistert |
 
-Eine zweite Feier gibt es dafür nicht ([Kapitel 5](05-kampf.md)), in der Lernkurve der Statistik bleibt
-die Aufgabe die ganze Zeit gezählt.
+Dafür heißt es im Kampf „Aufgabe sitzt wieder!“ ([Kapitel 5](05-kampf.md)). In der Lernkurve der
+Statistik bleibt die Aufgabe die ganze Zeit gezählt.
 
 ## Welche Aufgabe als Nächstes kommt
 

@@ -101,11 +101,14 @@ signal rampart_answered(learnable_id: String, correct: bool, question: Dictionar
 signal item_reviewed(item_id: String, correct: bool, response_time_ms: int)
 ## Eine Aufgabe ist zum ersten Mal gemeistert; nie ein zweites Mal für dieselbe Aufgabe.
 signal task_mastered(task_id: String)
-## Ein Wort sitzt zum ersten Mal in allen Richtungen (Lexeme.mastery_directions).
-## Kommt direkt nach dem `task_mastered`, das es abgeschlossen hat.
+## Eine schon einmal gemeisterte Aufgabe sitzt nach einem Rückfall wieder.
+signal task_regained(task_id: String)
+## Ein Wort sitzt jetzt in allen Richtungen (Lexeme.mastery_directions), nach einem Rückfall
+## auch wiederholt. Kommt direkt nach dem `task_mastered` oder `task_regained`, das es
+## abgeschlossen hat.
 signal lexeme_mastered(lexeme_id: String)
-## Ein Fachbegriff sitzt zum ersten Mal in allen Aufgaben (TermQuiz.counts); wie
-## `lexeme_mastered` direkt nach dem `task_mastered`.
+## Ein Fachbegriff sitzt jetzt in allen Aufgaben (TermQuiz.counts); wann und wie oft wie
+## `lexeme_mastered`.
 signal term_mastered(term_id: String)
 ## Plakette verdient: `id` wie in Badges, `tier` 1..4 oder 0 ohne Stufe.
 signal badge_earned(id: String, tier: int)

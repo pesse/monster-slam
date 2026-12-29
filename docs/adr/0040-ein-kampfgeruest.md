@@ -201,3 +201,15 @@ Wer nur Begriffe übt, erfuhr nie, dass eine Aufgabe sitzt.
   Versuch. `rampart_answered` bleibt für die Spur; die Sitzung zählt `item_reviewed`.
 - **„In letzter Sekunde“** braucht eine Restzeit und kommt im Wehrgang nicht vor. Die
   Erfolge aus Punkt 4 („Unberührt“, „Am seidenen Faden“) gelten weiter nur beim Tippen.
+
+## Nachtrag: Rückfall und Feier (2026-12-29)
+
+Gefeiert wurde nur, was `mastered_at` zum ersten Mal setzte. War die letzte offene Aufgabe
+eines Begriffs schon einmal gemeistert und zurückgefallen, wurde er ohne Meldung komplett;
+auf der Karte zählte er plötzlich mit.
+
+- **`AnswerLedger` meldet jeden Übergang über die Schwelle:** `task_mastered` beim ersten Mal,
+  sonst `task_regained` („Aufgabe sitzt wieder!“). `mastered_at` bleibt das Datum der ersten.
+- **Wort und Begriff feiern bei jedem Komplettwerden** mit demselben Text: ob sie schon einmal
+  komplett waren, ist nicht gespeichert.
+- **Mehrere in einem Frame** (Lückentext) feiern alle, nicht nur eines.

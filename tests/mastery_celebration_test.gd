@@ -52,6 +52,24 @@ func test_a_word_beats_its_task() -> void:
 	assert_str(str(_c.get_node("%Headline").theme_type_variation)).is_equal("CelebrateWord")
 
 
+func test_a_regained_task_says_so() -> void:
+	EventBus.task_regained.emit(TASK)
+	await _frame()
+	assert_array(_started).is_equal([MasteryCelebration.TASK_MS])
+	assert_str((_c.get_node("%Headline") as Label).text).is_equal("Aufgabe sitzt wieder!")
+
+
+## Ein Lückentext bucht alle Lücken in einem Frame: jeder Begriff kommt dran.
+func test_two_terms_in_one_frame_both_celebrate() -> void:
+	EventBus.task_mastered.emit(TASK)
+	EventBus.term_mastered.emit("term.zz.a")
+	EventBus.task_regained.emit(TASK)
+	EventBus.term_mastered.emit("term.zz.b")
+	await _frame()
+	await _pump(MasteryCelebration.WORD_MS + 200)
+	assert_array(_started).is_equal([MasteryCelebration.WORD_MS, MasteryCelebration.WORD_MS])
+
+
 ## Jede Meisterung wird gefeiert: eine zweite während der Feier stellt sich an, und
 ## `finished` kommt erst nach der letzten.
 func test_a_second_mastery_waits_its_turn() -> void:
