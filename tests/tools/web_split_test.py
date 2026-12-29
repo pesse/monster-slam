@@ -55,6 +55,13 @@ class SplitTest(unittest.TestCase):
     def test_shell_has_the_marker_once(self):
         shell = (ROOT / "tools" / "web" / "shell.html").read_text(encoding="utf-8")
         self.assertEqual(1, shell.count(split_pack.MARKER))
+        self.assertEqual(1, shell.count(split_pack.VERSION_MARKER))
+
+    def test_the_page_names_its_version(self):
+        page = self.folder / "index.html"
+        page.write_text(f"window.MS_VERSION = {split_pack.VERSION_MARKER};\n")
+        split_pack.write_version(self.folder, "1.2.3 (abc1234)")
+        self.assertEqual('window.MS_VERSION = "1.2.3 (abc1234)";\n', page.read_text())
 
 
 class ServiceWorkerTest(unittest.TestCase):
@@ -89,6 +96,10 @@ class ServiceWorkerTest(unittest.TestCase):
         self.assertEqual(first, split_pack.write_service_worker(self.folder)["version"])
         (self.folder / "index.wasm").write_bytes(b"neu")
         self.assertNotEqual(first, split_pack.write_service_worker(self.folder)["version"])
+
+    def test_carries_the_label_for_the_update_text(self):
+        split_pack.write_service_worker(self.folder, "1.2.3 (abc1234)")
+        self.assertEqual("1.2.3 (abc1234)", self._manifest()["label"])
 
     def test_template_has_the_marker_once(self):
         source = split_pack.SW_TEMPLATE.read_text(encoding="utf-8")

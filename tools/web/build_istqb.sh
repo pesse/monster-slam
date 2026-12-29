@@ -11,12 +11,19 @@ cd "$(dirname "$0")/../.."
 
 out=exports/web
 mkdir -p "$out"
+# Mit Commit, weil zwischen zwei Releases mehrere Fassungen online gehen; „+“ heißt: mit
+# Änderungen, die nicht committet sind.
+version="$(grep -oP '^config/version="\K[^"]+' project.godot)"
+commit="$(git rev-parse --short HEAD)"
+git diff --quiet --ignore-submodules=untracked HEAD || commit+="+"
+label="$version ($commit)"
 # Sonst importiert der Editor die exportierten Icons als Projektdateien.
 touch exports/.gdignore
 # Nur Neuerungen mit <!-- web --> (tools/release/news.py).
 tools/release/write_news.sh web
 tools/godot.sh --export-release "Web ISTQB" "$out/index.html"
-python3 tools/web/split_pack.py "$out"
+python3 tools/web/split_pack.py "$out" "$label"
+echo "Fassung: $label"
 du -ch "$out"/index-*.pck "$out"/index.wasm | tail -1
 
 if [[ "${1:-}" == "--serve" ]]; then

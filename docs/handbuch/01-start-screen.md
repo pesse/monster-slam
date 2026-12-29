@@ -26,6 +26,9 @@ spielen“** unter den Knöpfen hält ihn ganz zurück, etwa in einem WLAN mit A
 Für einen neuen Code braucht es den Server
 ([Kapitel 20](23-spielstand-und-sicherungen.md#ohne-netz-spielen)).
 
+Welche **Version** du spielst, steht im Browser rechts unten, schon bei „Dein Spielstand“
+und im Hauptmenü. Beim Laden nennt die Seite die Version, die sie gerade holt.
+
 Hinter dem Menü steht ein Lager am Waldrand mit einem Skelett in roter Kapuze – das Bild
 bewegt sich leise, und ab und zu geht das Skelett hinüber zum Marktstand, schaut sich um
 und kommt zurück (manchmal bis ins Bild von „Wer spielt?“). Spielen kann man dort nichts.

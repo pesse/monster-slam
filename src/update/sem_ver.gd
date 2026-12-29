@@ -64,3 +64,13 @@ static func is_newer(candidate: String, current: String) -> bool:
 ## Die laufende Programmfassung aus `config/version` in project.godot.
 static func app_version() -> String:
 	return str(ProjectSettings.get_setting("application/config/version", ""))
+
+
+## Die Fassung zum Anzeigen. Im Browser mit Commit, wie ihn der Web-Build in die Seite
+## schreibt (tools/web/build_istqb.sh), sonst wie `app_version`. Nicht zum Vergleichen.
+static func display_version() -> String:
+	if OS.has_feature("web"):
+		var label: Variant = JavaScriptBridge.eval("window.MS_VERSION || ''", true)
+		if label is String and not str(label).is_empty():
+			return str(label)
+	return app_version()

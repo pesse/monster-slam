@@ -1,6 +1,7 @@
 // Service Worker der Browser-Fassung (ADR 0041): hält genau eine Fassung des Spiels in
 // Cache Storage, damit es ohne Netz startet. tools/web/split_pack.py setzt die Fassung ein:
-// { version, files: [{ file, size, sha256 }, …] }, Pfade relativ zu diesem Skript.
+// { version, label, files: [{ file, size, sha256 }, …] }, Pfade relativ zu diesem Skript;
+// `label` ist die Fassung für Menschen.
 const MANIFEST = /*SW_MANIFEST*/null;
 
 // Mit dem Ordner im Namen: ein zweites Spiel auf demselben Host behält seine Caches.
@@ -131,7 +132,7 @@ async function fill() {
 		const now = Date.now();
 		if (now - lastTold > 250) {
 			lastTold = now;
-			tell({ type: 'progress', loaded: loaded.reduce((a, b) => a + b, 0), total });
+			tell({ type: 'progress', label: MANIFEST.label, loaded: loaded.reduce((a, b) => a + b, 0), total });
 		}
 	};
 	let next = 0;

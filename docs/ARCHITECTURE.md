@@ -1481,6 +1481,11 @@ ISTQB“ nutzt `tools/web/shell.html`. `tools/web/split_pack.py` zerlegt nach de
 ein. Die Seite lädt sie, prüft jeden Teil, setzt sie im Speicher zusammen und startet die
 Engine; ein gesperrter oder veränderter Download wird erklärt, mit Angaben für die IT.
 
+`build_istqb.sh` gibt der Fassung einen Namen aus Version und Commit (`0.62.0 (bf6378c)`,
+„+“ bei nicht committeten Änderungen). `split_pack.py` schreibt ihn in Seite und Service
+Worker: Ladetext, Update-Text und Fehlermeldung nennen ihn, und das Menü liest ihn über
+`SemVer.display_version`.
+
 Offline (ADR 0041): `split_pack.py` schreibt aus `tools/web/sw.js` den Service Worker mit
 Name, Größe und SHA-256 jeder Datei. Er hält genau eine Fassung in Cache Storage und
 antwortet nur für diese Dateien. Die Seite registriert ihn nach dem Start; bei jedem

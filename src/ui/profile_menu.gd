@@ -35,6 +35,7 @@ static var intro_done := false
 @onready var _library: BookSelect = %Library
 @onready var _backdrop: MenuBackdrop = $Backdrop
 @onready var _shade: Control = %Shade
+@onready var _version: Label = %VersionLabel
 
 var _page := MENU
 ## Ob in diesem Besuch geklickt wurde; erst dann meldet der Link Ergebnis oder Fehlschlag.
@@ -253,6 +254,7 @@ func _show_page(page: float) -> void:
 	layer.anchor_left = shift
 	layer.anchor_right = 1.0 + shift
 	layer.visible = page > INTRO
+	_version.visible = OS.has_feature("web") and page <= MENU
 	_badge.compact = clampf(page - MENU, 0.0, 1.0)
 	_backdrop.page = page
 
@@ -282,11 +284,13 @@ func _unveil() -> void:
 
 
 ## Im Browser gibt es kein Beenden, keine Updates und keine Packs; der Web-Build trägt
-## nur Fachbegriffe, also weder Wellenkampf mit Filtern noch Zauber.
+## nur Fachbegriffe, also weder Wellenkampf mit Filtern noch Zauber. Die Version, sonst am
+## Update-Knopf, steht dort als eigene Zeile, auch schon vor der Code-Eingabe.
 func _hide_desktop_only() -> void:
 	for node: Control in [%ExpertButton, %SpellButton, %QuitButton, _update_check,
 			_update_button, _content_button, _content_update_button]:
 		node.visible = false
+	_version.text = "Version %s" % SemVer.display_version()
 
 
 ## „Neu“ am Knopf, solange das aktive Profil eine Fassung noch nicht gesehen hat. Ein
